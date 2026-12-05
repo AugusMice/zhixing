@@ -226,10 +226,22 @@ export function Home() {
         <div className="obs-porthole-frame" />
       </div>
 
-      {/* 隐藏界面后的轻提示与退出按钮 */}
+      {/* 隐藏界面后的轻提示、场景快捷切换与退出按钮 */}
       {uiHidden && (
         <div className="obs-ui-hidden-bar" role="region" aria-label="纯享舷窗模式控制栏">
-          <span className="obs-ui-hidden-hint mono">纯享舷窗 · 按 ESC 键返回</span>
+          <div className="obs-ui-hidden-scenes">
+            {OBSERVATORY_SCENES.map((s) => (
+              <button
+                type="button"
+                key={s.id}
+                className={`obs-ui-hidden-scene ${s.id === scene ? 'is-active' : ''}`}
+                onClick={() => changeScene(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <span className="obs-ui-hidden-hint mono">ESC 返回</span>
           <button
             type="button"
             className="obs-ui-hidden-exit"

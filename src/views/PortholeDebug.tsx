@@ -22,6 +22,7 @@ function getInitialScene(): ObservatoryScene {
 
 export function PortholeDebug() {
   const [scene, setScene] = useState<ObservatoryScene>(getInitialScene);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [fps, setFps] = useState(0);
   const fpsRef = useRef({ frameCount: 0, lastTime: Date.now() });
 
@@ -36,7 +37,6 @@ export function PortholeDebug() {
       }
     }, 100);
 
-    // 在浏览器主循环中计数
     let rafId: number;
     const countFrame = () => {
       fpsRef.current.frameCount++;
@@ -61,15 +61,14 @@ export function PortholeDebug() {
         overflow: 'hidden',
       }}
     >
-      {/* Canvas 区域 */}
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         <ObservatoryViewport
           scene={scene}
+          theme={theme}
           opacity={1}
           className="porthole-canvas"
         />
-        
-        {/* 叠加面板 */}
+
         <div
           style={{
             position: 'absolute',
@@ -85,11 +84,11 @@ export function PortholeDebug() {
           }}
         >
           <div>Scene: {scene}</div>
+          <div>Theme: {theme}</div>
           <div>FPS: {fps}</div>
           <div>WebGL2 Ready</div>
         </div>
 
-        {/* 场景选择按钮 */}
         <div
           style={{
             position: 'absolute',
@@ -101,6 +100,20 @@ export function PortholeDebug() {
             maxWidth: '50%',
           }}
         >
+          <button
+            onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+            style={{
+              padding: '8px 12px',
+              backgroundColor: 'rgba(255, 255, 255, 0.2)',
+              color: '#0f0',
+              border: '1px solid #0f0',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: '12px',
+            }}
+          >
+            Toggle Theme
+          </button>
           {OBSERVATORY_SCENES.map((s) => (
             <button
               key={s.id}
@@ -122,7 +135,6 @@ export function PortholeDebug() {
           ))}
         </div>
 
-        {/* 信息面板 */}
         <div
           style={{
             position: 'absolute',
@@ -139,11 +151,10 @@ export function PortholeDebug() {
           }}
         >
           <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>WebGL2 Shader Porthole</div>
-          <div>• Rayleigh Scattering</div>
-          <div>• Blackbody Radiation</div>
-          <div>• Gravitational Lensing</div>
-          <div>• Multi-layer FBM</div>
-          <div>• Real-time Parameters</div>
+          <div>• Multi-layer 3D Ray-marching</div>
+          <div>• Relativistic Accretion Disk</div>
+          <div>• 3D Crater Relief</div>
+          <div>• Real-time Atmospheric Scattering</div>
           <div style={{ marginTop: '8px', fontSize: '10px', opacity: 0.7 }}>
             按 ESC 关闭调试视图
           </div>

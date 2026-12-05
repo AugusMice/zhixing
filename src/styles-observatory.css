@@ -1585,21 +1585,26 @@ body {
   object-fit: cover;
 }
 
-/* 叠层遮罩：只在底部与极边缘轻微压暗，让中间宇宙主体清晰通透 */
+/* 叠层遮罩：保持极轻柔四周暗角，完整保留底部磨砂地板的实时反射与漫反射 */
 .obs-porthole-frame {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
   background:
-    linear-gradient(to bottom, rgba(6, 9, 16, 0.35) 0%, transparent 18%, transparent 72%, rgba(6, 9, 16, 0.72) 100%),
-    radial-gradient(ellipse 80% 75% at 50% 45%, transparent 45%, rgba(6, 9, 16, 0.45) 100%);
+    linear-gradient(to bottom, rgba(6, 9, 16, 0.24) 0%, transparent 14%, transparent 86%, rgba(6, 9, 16, 0.22) 100%),
+    radial-gradient(ellipse 88% 82% at 50% 45%, transparent 56%, rgba(6, 9, 16, 0.28) 100%);
+  transition: opacity 0.3s ease;
 }
 
 [data-theme="light"] .obs-porthole-frame {
   background:
-    linear-gradient(to bottom, rgba(246, 244, 238, 0.36) 0%, transparent 22%, transparent 66%, rgba(246, 244, 238, 0.64) 100%),
-    radial-gradient(ellipse 84% 78% at 50% 44%, transparent 52%, rgba(236, 232, 222, 0.34) 100%);
+    linear-gradient(to bottom, rgba(246, 244, 238, 0.22) 0%, transparent 16%, transparent 86%, rgba(246, 244, 238, 0.22) 100%),
+    radial-gradient(ellipse 88% 82% at 50% 44%, transparent 58%, rgba(236, 232, 222, 0.22) 100%);
+}
+
+.obs-home.is-ui-hidden .obs-porthole-frame {
+  opacity: 0;
 }
 
 /* 大厅分三层：舷窗、面板、含场景菜单的顶栏。 */
@@ -1653,6 +1658,35 @@ body.obs-ui-hidden .obs-porthole-bg {
 .obs-ui-hidden-bar:focus-within {
   opacity: 1;
   border-color: var(--obs-brass-line);
+}
+
+.obs-ui-hidden-scenes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.obs-ui-hidden-scene {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--obs-ink-2);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.obs-ui-hidden-scene:hover {
+  color: var(--obs-ink);
+  background: var(--obs-hair-subtle);
+}
+
+.obs-ui-hidden-scene.is-active {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
 }
 
 .obs-ui-hidden-hint {
