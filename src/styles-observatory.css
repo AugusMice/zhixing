@@ -1,0 +1,2154 @@
+/* ============================================================================
+   知星 · 极简精密观测站设计系统（ZHISTAR OBSERVATORY DESIGN SYSTEM）
+   气质锚点：宏伟文明怀揣无上理想，面向无垠宇宙的极尽谦逊
+   双主题同构：空夜（VOID NIGHT） × 晨曦（DAWN）
+   ============================================================================ */
+
+:root {
+  --obs-bg: #0a0d14;
+  --obs-bg-2: #0e131d;
+  --obs-surface: rgba(16, 21, 32, 0.84);
+  --obs-surface-solid: #111722;
+  --obs-surface-raise: #171f2e;
+  --obs-hair: rgba(214, 224, 240, 0.11);
+  --obs-hair-strong: rgba(214, 224, 240, 0.22);
+  --obs-hair-subtle: rgba(214, 224, 240, 0.06);
+  --obs-ink: #e8ecf2;
+  --obs-ink-2: #9aa5b8;
+  --obs-ink-3: #68748a;
+  --obs-brass: #d8b884;
+  --obs-brass-soft: rgba(216, 184, 132, 0.12);
+  --obs-brass-line: rgba(216, 184, 132, 0.34);
+  --obs-brass-ink: #14110b;
+  --star-core: #fffdf7;
+  --obs-rail-w: 236px;
+  --obs-grid-line: rgba(214, 224, 240, 0.028);
+  --obs-r: 4px;
+  --obs-r-lg: 6px;
+
+  /* 向下兼容老子页面的全局 token 收敛，消除旧蓝紫与大圆角 */
+  --bg: var(--obs-bg);
+  --bg-soft: var(--obs-bg-2);
+  --panel: var(--obs-surface);
+  --panel-solid: var(--obs-surface-solid);
+  --panel-raise: var(--obs-surface-raise);
+  --line: var(--obs-hair);
+  --line-strong: var(--obs-hair-strong);
+  --text: var(--obs-ink);
+  --text-2: var(--obs-ink-2);
+  --text-3: var(--obs-ink-3);
+  --accent: var(--obs-brass);
+  --accent-2: #c4a16a;
+  --accent-text: var(--obs-brass);
+  --accent-ink: var(--obs-brass-ink);
+  --accent-soft: var(--obs-brass-soft);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme='light'] {
+  --obs-bg: #f4f2ec;
+  --obs-bg-2: #ece9e0;
+  --obs-surface: rgba(252, 251, 247, 0.92);
+  --obs-surface-solid: #fbfaf6;
+  --obs-surface-raise: #f0ede4;
+  --obs-hair: rgba(28, 36, 52, 0.12);
+  --obs-hair-strong: rgba(28, 36, 52, 0.24);
+  --obs-hair-subtle: rgba(28, 36, 52, 0.055);
+  --obs-ink: #1b2230;
+  --obs-ink-2: #5b667a;
+  --obs-ink-3: #838ea2;
+  --obs-brass: #9b7336;
+  --obs-brass-soft: rgba(155, 115, 54, 0.10);
+  --obs-brass-line: rgba(155, 115, 54, 0.34);
+  --obs-brass-ink: #fcfbf8;
+  --star-core: #2c2418;
+  --obs-grid-line: rgba(28, 36, 52, 0.036);
+
+  --bg: var(--obs-bg);
+  --bg-soft: var(--obs-bg-2);
+  --panel: var(--obs-surface);
+  --panel-solid: var(--obs-surface-solid);
+  --panel-raise: var(--obs-surface-raise);
+  --line: var(--obs-hair);
+  --line-strong: var(--obs-hair-strong);
+  --text: var(--obs-ink);
+  --text-2: var(--obs-ink-2);
+  --text-3: var(--obs-ink-3);
+  --accent: var(--obs-brass);
+  --accent-2: #87632c;
+  --accent-text: #7c5a27;
+  --accent-ink: var(--obs-brass-ink);
+  --accent-soft: var(--obs-brass-soft);
+  --shadow: 0 18px 40px -28px rgba(24, 34, 56, 0.25);
+}
+
+/* 等宽数据数字规范 */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 背景：极克制天文制图细网格 + 顶部极淡暖光，去浮躁霓虹 */
+body {
+  background-color: var(--obs-bg);
+  background-image:
+    radial-gradient(960px 520px at 78% -14%, color-mix(in srgb, var(--obs-brass) 7%, transparent), transparent 65%),
+    linear-gradient(to right, var(--obs-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--obs-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+:root[data-theme='light'] body {
+  background-color: var(--obs-bg);
+  background-image:
+    radial-gradient(960px 520px at 78% -14%, rgba(155, 115, 54, 0.06), transparent 65%),
+    linear-gradient(to right, var(--obs-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--obs-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* ============================================================================
+   1. 应用壳层：桌面左侧极简观测轨 + 宽屏主舞台 / 移动端自动回落到底部导航
+   ============================================================================ */
+
+.app--shell {
+  min-height: 100dvh;
+  display: flex;
+  align-items: stretch;
+}
+
+.app-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--obs-bg);
+}
+
+.app--shell .route-shell {
+  flex: 1;
+  min-width: 0;
+  background: var(--obs-bg);
+}
+
+/* 旧页面的 .view 容器在桌面端释放宽度，统一呼吸感 */
+.app--shell .view {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 36px 56px;
+}
+
+.app--full .app-stage {
+  width: 100%;
+}
+
+/* 左侧固定窄轨（桌面端） */
+.obs-rail {
+  width: var(--obs-rail-w);
+  flex: 0 0 var(--obs-rail-w);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--obs-surface);
+  border-right: 1px solid var(--obs-hair);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 30;
+  padding: 20px 14px 16px;
+  gap: 20px;
+}
+
+.obs-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 8px 14px;
+  border-bottom: 1px solid var(--obs-hair);
+  cursor: pointer;
+}
+
+.obs-emblem {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--obs-brass);
+  border: 1px solid var(--obs-brass-line);
+  border-radius: var(--obs-r);
+  background: var(--obs-brass-soft);
+  flex-shrink: 0;
+}
+
+.obs-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.obs-brand-zh {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--obs-ink);
+}
+
+.obs-brand-en {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--obs-ink-3);
+}
+
+.obs-rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.obs-rail-section--sub {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--obs-hair-subtle);
+}
+
+.obs-rail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--obs-ink-3);
+}
+
+.obs-rail-heading i {
+  font-style: normal;
+  opacity: 0.7;
+}
+
+.obs-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.obs-rail-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--obs-r);
+  border: 1px solid transparent;
+  text-align: left;
+  color: var(--obs-ink-2);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.obs-rail-item:hover {
+  background: var(--obs-hair-subtle);
+  color: var(--obs-ink);
+}
+
+.obs-rail-item.is-on {
+  background: var(--obs-brass-soft);
+  border-color: var(--obs-brass-line);
+  color: var(--obs-ink);
+}
+
+.obs-rail-item.is-on::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  background: var(--obs-brass);
+}
+
+.obs-rail-code {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--obs-ink-3);
+  letter-spacing: 0.04em;
+}
+
+.obs-rail-item.is-on .obs-rail-code,
+.obs-rail-item.is-on .obs-rail-icon {
+  color: var(--obs-brass);
+}
+
+.obs-rail-icon {
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+}
+
+.obs-rail-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.obs-rail-label strong {
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.obs-rail-label small {
+  font-size: 0.68rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-rail-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--obs-brass-line);
+  color: var(--obs-brass);
+  background: var(--obs-brass-soft);
+}
+
+/* 进行中会话侧栏条 */
+.obs-rail-resume {
+  padding-top: 4px;
+}
+
+.obs-resume-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-ink);
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.obs-resume-btn:hover {
+  border-color: var(--obs-brass);
+}
+
+.obs-resume-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.obs-resume-copy strong {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--obs-brass);
+}
+
+.obs-resume-copy small {
+  font-size: 0.68rem;
+  color: var(--obs-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.obs-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--obs-brass);
+  box-shadow: 0 0 0 3px var(--obs-brass-soft);
+  flex-shrink: 0;
+}
+
+/* 左侧底栏：主题切换 + ZS-00「星」静默在场标尺 */
+.obs-rail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--obs-hair);
+}
+
+.obs-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--obs-ink-2);
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.obs-theme-toggle:hover {
+  border-color: var(--obs-hair-strong);
+  color: var(--obs-ink);
+}
+
+.obs-theme-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--obs-brass);
+  background: var(--obs-brass);
+}
+
+:root[data-theme='light'] .obs-theme-indicator {
+  background: transparent;
+}
+
+.obs-theme-name {
+  flex: 1;
+  text-align: left;
+  letter-spacing: 0.06em;
+}
+
+.obs-theme-act {
+  font-family: var(--font-sans);
+  color: var(--obs-ink-3);
+}
+
+.obs-origin-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--obs-ink-3);
+}
+
+.obs-origin-point {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--star-core);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--star-core) 65%, transparent);
+}
+
+.obs-origin-code {
+  flex: 1;
+}
+
+.obs-origin-state {
+  font-size: 0.6rem;
+  padding: 1px 5px;
+  border: 1px solid var(--obs-hair);
+  border-radius: 2px;
+}
+
+/* 桌面端隐藏底部导航；移动端隐藏左侧轨 */
+@media (min-width: 960px) {
+  .bottom-nav {
+    display: none;
+  }
+  .app--tabbed .view,
+  .app--tabbed .obs-view {
+    padding-bottom: 56px;
+  }
+  .obs-mobile-gear {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .obs-rail {
+    display: none;
+  }
+  .app--shell {
+    display: block;
+  }
+  .app--shell .view {
+    padding: 18px 16px calc(var(--nav-h) + 28px);
+  }
+}
+
+/* ============================================================================
+   2. 观测大厅首页（Home）
+   ============================================================================ */
+
+.obs-view {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 40px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.obs-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--obs-hair);
+  position: relative;
+}
+
+.obs-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--obs-ink-3);
+  margin-bottom: 6px;
+}
+
+.obs-kicker-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--obs-brass);
+}
+
+.obs-kicker-sep {
+  opacity: 0.4;
+}
+
+.obs-page-h1 {
+  margin: 0;
+  font-size: 1.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: var(--obs-ink);
+}
+
+.obs-topbar-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.obs-tele-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.obs-tele-cell span {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+  letter-spacing: 0.06em;
+}
+
+.obs-tele-cell strong {
+  margin-top: 3px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--obs-ink);
+}
+
+.obs-tele-cell strong.is-warn {
+  color: var(--warn);
+}
+
+.obs-mobile-gear {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair);
+  display: grid;
+  place-items: center;
+  color: var(--obs-ink-2);
+}
+
+/* 通用精密面板（极细 1px 线框 + 四角微刻度，零廉价霓虹） */
+.obs-panel {
+  position: relative;
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+}
+
+.obs-panel::before,
+.obs-panel::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  border-color: var(--obs-brass-line);
+  border-style: solid;
+}
+
+.obs-panel::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.obs-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.obs-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.obs-panel-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--obs-ink-2);
+}
+
+.obs-panel-meta {
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+  letter-spacing: 0.08em;
+}
+
+.obs-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.obs-dot--brass {
+  background: var(--obs-brass);
+}
+
+.obs-dot--white {
+  background: var(--star-core);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--star-core) 65%, transparent);
+}
+
+.obs-dot--warn {
+  background: var(--warn);
+}
+
+/* 中断测算条 */
+.obs-banner-resume {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: var(--obs-r-lg);
+  border: 1px solid var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  text-align: left;
+  transition: border-color 150ms ease;
+}
+
+.obs-banner-resume:hover {
+  border-color: var(--obs-brass);
+}
+
+.obs-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.obs-banner-copy strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--obs-ink);
+}
+
+.obs-banner-copy span {
+  font-size: 0.74rem;
+  color: var(--obs-ink-2);
+}
+
+.obs-banner-bar {
+  flex: 1;
+  max-width: 240px;
+  margin-left: auto;
+}
+
+.obs-banner-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--obs-brass);
+  white-space: nowrap;
+}
+
+/* 顶部双栏主控台 */
+.obs-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.obs-console-body {
+  flex: 1;
+  padding: 24px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.obs-console-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--obs-hair);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  overflow: hidden;
+}
+
+.obs-metric {
+  background: var(--obs-surface-solid);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.obs-metric-label {
+  font-size: 0.74rem;
+  color: var(--obs-ink-3);
+  letter-spacing: 0.04em;
+}
+
+.obs-metric-val {
+  font-size: 2.15rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--obs-ink);
+  letter-spacing: -0.02em;
+}
+
+.obs-metric-val small {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--obs-ink-3);
+  margin-left: 4px;
+}
+
+.obs-metric-sub {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.obs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--obs-r);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--obs-hair-strong);
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.obs-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.obs-btn--primary {
+  background: var(--obs-brass);
+  border-color: var(--obs-brass);
+  color: var(--obs-brass-ink);
+  font-weight: 600;
+}
+
+.obs-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.obs-btn--primary:disabled {
+  opacity: 0.42;
+}
+
+.obs-btn-code {
+  font-size: 0.64rem;
+  padding: 2px 5px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--obs-brass-ink) 28%, transparent);
+  opacity: 0.78;
+}
+
+.obs-btn--ghost {
+  background: transparent;
+  color: var(--obs-ink);
+}
+
+.obs-btn--ghost:hover {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+}
+
+.obs-btn--ghost em {
+  font-style: normal;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+}
+
+/* 面板底栏：ZS-00「星」静默低语 */
+.obs-console-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--obs-hair-subtle);
+  background: color-mix(in srgb, var(--obs-surface-solid) 65%, transparent);
+}
+
+.obs-whisper-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--star-core);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--star-core) 60%, transparent);
+  flex-shrink: 0;
+}
+
+.obs-whisper {
+  margin: 0;
+  flex: 1;
+  font-size: 0.8rem;
+  color: var(--obs-ink-2);
+  letter-spacing: 0.04em;
+}
+
+.obs-whisper-sig {
+  font-size: 0.66rem;
+  color: var(--obs-ink-3);
+  letter-spacing: 0.12em;
+}
+
+/* 右侧：光谱合束仪 */
+.obs-prism-stage {
+  flex: 1;
+  padding: 16px 20px 18px;
+  display: grid;
+  grid-template-columns: 152px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.obs-prism-svg {
+  width: 152px;
+  height: 152px;
+  display: block;
+  margin: 0 auto;
+}
+
+.obs-prism-ring {
+  fill: none;
+  stroke: var(--obs-hair-strong);
+  stroke-width: 0.75;
+}
+
+.obs-prism-ring--dash {
+  stroke-dasharray: 2.5 3.5;
+  stroke-opacity: 0.7;
+}
+
+.obs-prism-axis {
+  stroke: var(--obs-hair);
+  stroke-width: 0.65;
+}
+
+.obs-prism-star {
+  fill: var(--star-core);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--obs-brass) 55%, transparent));
+}
+
+.obs-prism-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.obs-prism-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.obs-prism-row span {
+  color: var(--obs-ink-3);
+}
+
+.obs-prism-row strong {
+  font-weight: 500;
+  color: var(--obs-ink);
+}
+
+.obs-prism-note {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--obs-ink-3);
+}
+
+/* 学科星域矩阵 */
+.obs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.obs-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.obs-section-code {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--obs-ink-3);
+  margin-bottom: 2px;
+}
+
+.obs-section-head h2 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--obs-ink);
+}
+
+.obs-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.obs-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--obs-ink-2);
+  transition: color 140ms ease;
+}
+
+.obs-link-btn:hover {
+  color: var(--obs-brass);
+}
+
+.obs-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 10px;
+}
+
+.obs-subject-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 15px 13px;
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-hair);
+  border-left: 2px solid var(--subject, var(--obs-brass));
+  border-radius: var(--obs-r);
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+}
+
+.obs-subject-card:hover {
+  border-color: var(--obs-hair-strong);
+  border-left-color: var(--subject, var(--obs-brass));
+  background: var(--obs-surface-raise);
+  transform: translateY(-1px);
+}
+
+.obs-subject-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-subject-seat {
+  letter-spacing: 0.08em;
+  color: var(--subject, var(--obs-brass));
+}
+
+.obs-subject-mid {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.obs-subject-mid strong {
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--obs-ink);
+}
+
+.obs-subject-pct {
+  font-size: 0.84rem;
+  color: var(--obs-ink-2);
+}
+
+.obs-subject-bar {
+  height: 2px;
+  background: var(--obs-hair);
+  overflow: hidden;
+}
+
+.obs-subject-bar span {
+  display: block;
+  height: 100%;
+  background: var(--subject, var(--obs-brass));
+  transition: width 300ms ease;
+}
+
+.obs-subject-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-subject-foot .is-due {
+  color: var(--warn);
+}
+
+/* 下半双栏：薄弱修补 + 7日节律 */
+.obs-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+}
+
+.obs-empty-inline {
+  padding: 28px 20px;
+  font-size: 0.84rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-empty-inline p {
+  margin: 0;
+}
+
+.obs-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.obs-table-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.obs-table-row:last-child {
+  border-bottom: none;
+}
+
+.obs-table-row:hover {
+  background: var(--obs-hair-subtle);
+}
+
+.obs-row-stripe {
+  width: 2px;
+  height: 28px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.obs-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.obs-row-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.obs-row-title strong {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--obs-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.obs-row-subj {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+  flex-shrink: 0;
+}
+
+.obs-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.obs-row-neg {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-mini-btn {
+  padding: 6px 11px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair-strong);
+  font-size: 0.74rem;
+  color: var(--obs-ink-2);
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.obs-mini-btn:hover {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+  background: var(--obs-brass-soft);
+}
+
+/* 7日节律柱状图 */
+.obs-cadence-bars {
+  flex: 1;
+  min-height: 170px;
+  padding: 20px 22px 12px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.obs-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.obs-bar-num {
+  height: 14px;
+  font-size: 0.66rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-bar-track {
+  flex: 1;
+  width: 100%;
+  min-height: 104px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--obs-hair);
+}
+
+.obs-bar-fill {
+  width: 18px;
+  background: var(--obs-hair-strong);
+  border-radius: 2px 2px 0 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.obs-bar-fill.is-empty {
+  background: var(--obs-hair);
+}
+
+.obs-bar-ok {
+  width: 100%;
+  background: var(--obs-brass);
+}
+
+.obs-bar-day {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+}
+
+.obs-bar-col.is-today .obs-bar-day,
+.obs-bar-col.is-today .obs-bar-num {
+  color: var(--obs-brass);
+}
+
+.obs-cadence-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--obs-hair-subtle);
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+}
+
+/* ============================================================================
+   3. 沉浸做题页（SessionView）：居中宽敞读题 + PC 端极简伴随观测侧栏
+   ============================================================================ */
+
+.obs-session {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.obs-session-head {
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 32px 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--obs-hair);
+}
+
+.obs-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair);
+  background: var(--obs-surface);
+  color: var(--obs-ink-2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.obs-icon-btn:hover {
+  border-color: var(--obs-hair-strong);
+  color: var(--obs-ink);
+}
+
+.obs-icon-btn.is-fav {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+  background: var(--obs-brass-soft);
+}
+
+.obs-session-progress {
+  flex: 1;
+  min-width: 0;
+}
+
+.obs-seat-tag {
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--subject, var(--obs-brass));
+  margin-right: 8px;
+}
+
+.obs-session-head .session-bar {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--obs-hair);
+}
+
+.obs-session-head .session-bar > span {
+  background: var(--subject, var(--obs-brass));
+}
+
+.obs-session-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.obs-session-layout {
+  flex: 1;
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 26px 32px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 24px;
+  align-items: start;
+}
+
+.obs-session-main {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.obs-q-card.card {
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-hair);
+  border-top: 2px solid var(--subject, var(--obs-brass));
+  border-radius: var(--obs-r-lg);
+  box-shadow: none;
+  padding: 24px 28px 22px;
+}
+
+.obs-q-card .q-stem {
+  font-size: 1.04rem;
+  line-height: 1.78;
+}
+
+.obs-q-card .option-btn,
+.obs-q-card .judge-btn {
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair);
+  background: var(--obs-surface-solid);
+}
+
+.obs-q-card .option-btn:hover:not(:disabled),
+.obs-q-card .judge-btn:hover:not(:disabled) {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+}
+
+.obs-q-card .option-btn.is-selected,
+.obs-q-card .judge-btn.is-selected {
+  border-color: var(--obs-brass);
+  background: var(--obs-brass-soft);
+}
+
+.obs-q-card .btn--primary {
+  border-radius: var(--obs-r);
+  background: var(--obs-brass);
+  color: var(--obs-brass-ink);
+  box-shadow: none;
+}
+
+/* 右侧伴随观测栏 */
+.obs-session-aside {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.obs-aside-block {
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.obs-aside-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--obs-ink-3);
+}
+
+.obs-seq-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+}
+
+.obs-seq-dot {
+  height: 6px;
+  border-radius: 1px;
+  background: var(--obs-hair);
+}
+
+.obs-seq-dot.is-curr {
+  background: var(--obs-brass);
+  box-shadow: 0 0 8px var(--obs-brass-line);
+}
+
+.obs-seq-dot.is-ok {
+  background: var(--ok);
+}
+
+.obs-seq-dot.is-bad {
+  background: var(--bad);
+}
+
+.obs-aside-kps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.obs-aside-kp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair-subtle);
+  background: var(--obs-surface-solid);
+  text-align: left;
+  transition: border-color 140ms ease;
+}
+
+.obs-aside-kp:hover {
+  border-color: var(--obs-brass-line);
+}
+
+.obs-aside-kp-name {
+  font-size: 0.78rem;
+  color: var(--obs-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.obs-aside-kp-val {
+  font-size: 0.68rem;
+  color: var(--obs-ink-3);
+  flex-shrink: 0;
+}
+
+.obs-aside-seat {
+  border-left: 2px solid var(--crew-color, var(--subject, var(--obs-brass)));
+}
+
+.obs-aside-portrait-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 158px;
+  margin: 4px 0 8px;
+  overflow: hidden;
+  border-radius: var(--obs-r);
+  background: radial-gradient(
+    ellipse 72% 85% at 50% 80%,
+    color-mix(in srgb, var(--crew-color, var(--obs-brass)) 14%, transparent),
+    transparent 78%
+  );
+  mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+}
+
+.obs-aside-portrait {
+  display: block;
+  height: 156px;
+  width: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  transition: transform 0.25s ease;
+}
+
+.obs-aside-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crew-color, var(--subject, var(--obs-brass)));
+}
+
+.obs-aside-line {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: var(--obs-ink-2);
+}
+
+/* ============================================================================
+   4. 全局基础件收敛（让尚未单独改写的旧页面也立刻干净统一）
+   ============================================================================ */
+
+.card {
+  border-radius: var(--obs-r-lg);
+  border: 1px solid var(--obs-hair);
+  box-shadow: none;
+}
+
+.btn {
+  border-radius: var(--obs-r);
+}
+
+.btn--primary {
+  background: var(--obs-brass);
+  color: var(--obs-brass-ink);
+  box-shadow: none;
+}
+
+.btn--primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.badge,
+.chip {
+  border-radius: 3px;
+}
+
+.meter {
+  border-radius: 1px;
+}
+
+.meter-fill {
+  border-radius: 1px;
+}
+
+/* ============================================================================
+   观测大厅 · 舷窗 + 桥面三栏 + 学科娘席位
+   ============================================================================ */
+
+/* 首页只淡入：位移动画会让 fixed 舷窗重复算入导航宽度。 */
+.route-shell--home {
+  isolation: isolate;
+  animation-name: obs-home-fade-in;
+}
+
+@keyframes obs-home-fade-in {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* 大厅背景舷窗：fixed 铺满右侧视口（rail 右侧起），程序化宇宙大背景 */
+.obs-porthole-bg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--obs-rail-w);
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Canvas 尚未绘制或无 WebGL2 时露出静态星场。 */
+.observatory-canvas {
+  background:
+    radial-gradient(1.4px 1.4px at 18px 33px, #c8d7f5 35%, transparent 100%) 0 0 / 137px 167px repeat,
+    radial-gradient(1px 1px at 56px 78px, #a9bedb 40%, transparent 100%) 0 0 / 93px 123px repeat,
+    radial-gradient(1px 1px at 16px 42px, #a99580 35%, transparent 100%) 0 0 / 161px 107px repeat,
+    radial-gradient(ellipse at 75% 62%, #152441, transparent 66%),
+    #080e1a;
+}
+
+.obs-porthole-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 叠层遮罩：只在底部与极边缘轻微压暗，让中间宇宙主体清晰通透 */
+.obs-porthole-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgba(6, 9, 16, 0.35) 0%, transparent 18%, transparent 72%, rgba(6, 9, 16, 0.72) 100%),
+    radial-gradient(ellipse 80% 75% at 50% 45%, transparent 45%, rgba(6, 9, 16, 0.45) 100%);
+}
+
+[data-theme="light"] .obs-porthole-frame {
+  background:
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.55) 0%, rgba(244, 242, 236, 0.18) 28%, rgba(244, 242, 236, 0.25) 75%, rgba(244, 242, 236, 0.78) 100%);
+}
+
+/* 大厅分三层：舷窗、面板、含场景菜单的顶栏。 */
+.obs-home > :not(.obs-porthole-bg, .obs-topbar) {
+  position: relative;
+  z-index: 1;
+}
+
+.obs-home.is-ui-hidden > :not(.obs-porthole-bg, .obs-topbar) {
+  display: none;
+}
+
+.obs-home.is-ui-hidden .obs-topbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+
+.obs-home > .obs-topbar {
+  z-index: 2;
+}
+
+/* 场景切换器 */
+.obs-scene-switcher {
+  position: relative;
+}
+
+.obs-scene-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  color: var(--obs-ink-2);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.obs-scene-btn:hover {
+  color: var(--obs-brass);
+  border-color: var(--obs-brass);
+}
+
+.obs-scene-btn.is-active,
+.obs-hide-ui-btn.is-active {
+  color: var(--obs-brass);
+  border-color: var(--obs-brass);
+  background: rgba(216, 184, 132, 0.12);
+}
+
+.obs-hide-ui-btn {
+  margin-left: 2px;
+}
+
+.obs-scene-picker {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  min-width: 180px;
+  background: var(--obs-surface-solid);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  overflow: hidden;
+}
+
+.obs-scene-option {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--obs-hair);
+  color: var(--obs-ink);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.obs-scene-option:last-child {
+  border-bottom: none;
+}
+
+.obs-scene-option:hover {
+  background: var(--obs-surface);
+}
+
+.obs-scene-option.is-active {
+  color: var(--obs-brass);
+}
+
+.obs-scene-option .mono {
+  color: var(--obs-ink-3);
+  font-size: 11px;
+}
+
+/* 大厅三栏桥面：左常务测算 / 中学科娘值守舞台 / 右光谱合束 */
+.obs-bridge-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 1.02fr) minmax(300px, 1.08fr) minmax(295px, 0.96fr);
+  gap: 20px;
+  align-items: stretch;
+  min-height: 520px;
+}
+
+/* 学科娘值守舞台：透明无框，人物直接站在大舷窗前景 */
+.obs-crew-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  min-height: 500px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+/* 席位切换器（右上角） */
+.obs-crew-switcher {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.obs-crew-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  min-width: 120px;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  color: var(--obs-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.obs-crew-pick-btn:hover {
+  color: var(--obs-brass);
+  border-color: var(--obs-brass);
+}
+
+.obs-crew-switch-icon {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.obs-crew-picker {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  min-width: 160px;
+  background: var(--obs-surface-solid);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  overflow: hidden;
+}
+
+.obs-crew-pick-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--obs-hair);
+  color: var(--obs-text);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.obs-crew-pick-option:last-child {
+  border-bottom: none;
+}
+
+.obs-crew-pick-option:hover {
+  background: var(--obs-surface);
+}
+
+.obs-crew-pick-option.is-active {
+  color: var(--crew-color, var(--obs-brass));
+}
+
+.obs-crew-pick-code {
+  font-size: 10px;
+  color: var(--crew-color, var(--obs-text-dim));
+  opacity: 0.8;
+}
+
+/* 立绘主体：已做透明抠图，底部轻微渐隐融进桥面 */
+.obs-crew-portrait-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  position: relative;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+  z-index: 2;
+}
+
+/* 立绘图片：透明 PNG 直接叠在宇宙背景上，带轻微轮廓投影增强前景立体感 */
+.obs-crew-portrait {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  transition: transform 0.22s ease, filter 0.22s ease;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55));
+}
+
+[data-theme="light"] .obs-crew-portrait {
+  filter: drop-shadow(0 8px 20px rgba(20, 18, 12, 0.22));
+}
+
+.obs-crew-portrait-wrap:hover .obs-crew-portrait {
+  transform: scale(1.015) translateY(-3px);
+}
+
+/* 对话气泡 */
+.obs-crew-bubble {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 85%;
+  background: var(--obs-surface-solid);
+  border: 1px solid var(--obs-hair);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--obs-text);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  animation: bubble-in 0.25s ease;
+  pointer-events: none;
+  z-index: 20;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.obs-crew-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 6px;
+  background: var(--obs-surface-solid);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* 席位标牌（底部悬浮胶囊，不遮挡大舷窗） */
+.obs-crew-nameplate {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  margin-bottom: 4px;
+  background: color-mix(in srgb, var(--obs-surface-solid) 86%, var(--crew-color, var(--obs-brass)) 14%);
+  border: 1px solid var(--obs-hair);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: var(--obs-ink-2);
+}
+
+.obs-crew-nameplate strong {
+  color: var(--crew-color, var(--obs-brass));
+}
+
+.obs-crew-nameplate .mono {
+  color: var(--obs-ink-3);
+  font-size: 11px;
+}
+
+/* 响应式：<=959px 左侧 rail 隐藏时，大舷窗铺满全屏 */
+@media (max-width: 959px) {
+  .obs-porthole-bg {
+    left: 0;
+  }
+}
+
+/* 响应式：中小屏降为单栏，保证手机端丝滑可用 */
+@media (max-width: 1080px) {
+  .obs-hero-grid,
+  .obs-lower-grid,
+  .obs-bridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .obs-session-layout {
+    grid-template-columns: 1fr;
+    padding: 18px 20px 44px;
+  }
+  .obs-session-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .obs-view {
+    padding: 16px 16px calc(var(--nav-h) + 28px);
+    gap: 18px;
+  }
+  .obs-topbar {
+    align-items: center;
+  }
+  .obs-topbar-telemetry {
+    gap: 12px;
+  }
+  .obs-tele-cell:nth-child(3) {
+    display: none;
+  }
+  .obs-console-metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .obs-metric {
+    padding: 13px 10px;
+  }
+  .obs-metric-val {
+    font-size: 1.55rem;
+  }
+  .obs-prism-stage {
+    grid-template-columns: 1fr;
+  }
+  .obs-session-head {
+    padding: 12px 16px;
+  }
+  .obs-session-layout {
+    padding: 14px 12px 36px;
+  }
+  .obs-q-card.card {
+    padding: 18px 16px;
+  }
+}
+
+/* ============================================================================
+   Star Map 观测站覆盖（obs-starmap）
+   让 obs-view 的页面布局退让给全屏星图模式
+   ============================================================================ */
+
+/* 全屏固定布局 —— 覆盖 obs-view 的 max-width / padding */
+.obs-starmap {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(1000px 700px at 20% 0%, rgba(90, 120, 230, 0.13), transparent 62%),
+    radial-gradient(900px 700px at 90% 100%, rgba(140, 100, 230, 0.1), transparent 60%),
+    var(--obs-bg);
+}
+
+/* 顶栏：左侧 kicker + 标题行对齐 */
+.obs-starmap .obs-topbar {
+  align-items: center;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+  border-bottom: 1px solid var(--obs-hair);
+  background: color-mix(in srgb, var(--obs-bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  z-index: 7;
+}
+
+.obs-starmap .obs-topbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.obs-starmap .kmap-title {
+  margin: 0;
+}
+
+.obs-starmap .obs-page-h1 {
+  font-size: 1.28rem;
+}
+
+.obs-starmap .kmap-title p {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+}
+
+/* 板块/学科横滚条 */
+.obs-starmap .kmap-groups {
+  flex-shrink: 0;
+  z-index: 6;
+}
+
+/* 工具栏：搜索框行 */
+.obs-starmap .kmap-tools {
+  flex-shrink: 0;
+  z-index: 6;
+}
+
+/* 搜索框套用 obs-btn--ghost：覆盖 kmap-search 的 background/border */
+.obs-starmap .kmap-search.obs-btn {
+  padding: 6px 10px;
+  gap: 7px;
+  border-radius: var(--obs-r);
+  background: color-mix(in srgb, var(--obs-surface) 80%, transparent);
+  border-color: var(--obs-hair);
+}
+
+.obs-starmap .kmap-search.obs-btn input {
+  background: transparent;
+  border: none;
+  color: var(--obs-ink);
+}
+
+.obs-starmap .kmap-search.obs-btn input::placeholder {
+  color: var(--obs-ink-3);
+}
+
+/* stage-wrap 背景：obs-starmap--net / obs-starmap--tree */
+.obs-starmap--net .kmap-stage-wrap {
+  background:
+    radial-gradient(900px 700px at 50% 42%, rgba(96, 128, 220, 0.08), transparent 62%),
+    radial-gradient(700px 500px at 20% 80%, rgba(150, 100, 230, 0.06), transparent 65%);
+}
+
+.obs-starmap--tree .kmap-stage-wrap {
+  background: radial-gradient(800px 640px at 50% 35%, rgba(96, 128, 220, 0.055), transparent 66%);
+}
+
+/* KP 抽屉：obs-panel 变体，浮动固定定位 */
+.obs-kp-drawer {
+  position: fixed;
+  right: 14px;
+  top: 12px;
+  z-index: 40;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(64vh, 560px);
+  overflow-y: auto;
+  padding: 0 0 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--obs-surface-solid) 92%, transparent);
+  border: 1px solid var(--obs-hair-strong);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+/* obs-panel::before/after corner marks already apply */
+
+.obs-kp-drawer h2 {
+  margin: 10px 16px 3px;
+  font-size: 1.18rem;
+  line-height: 1.3;
+  color: var(--obs-ink);
+}
+
+.obs-kp-drawer .kp-drawer-sub {
+  padding: 0 16px;
+  color: var(--obs-ink-3);
+}
+
+.obs-kp-drawer .kp-drawer-metrics {
+  padding: 0 16px;
+  border-top: 1px solid var(--obs-hair-subtle);
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.obs-kp-drawer .kp-drawer-metrics b {
+  color: var(--obs-brass);
+}
+
+.obs-kp-drawer .kp-drawer-metrics span {
+  color: var(--obs-ink-3);
+}
+
+.obs-kp-drawer .kp-drawer-desc,
+.obs-kp-drawer .kp-drawer-links,
+.obs-kp-drawer .kp-drawer-memory {
+  padding: 0 16px;
+}
+
+.obs-kp-drawer .obs-console-actions {
+  padding: 10px 16px 0;
+}
+
+/* 拖动抓手 */
+.obs-kp-drawer .obs-panel-head {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.obs-kp-drawer .obs-panel-head:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 700px) {
+  .obs-starmap .obs-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .obs-kp-drawer {
+    position: fixed;
+    left: 12px !important;
+    right: 12px;
+    width: auto;
+  }
+}

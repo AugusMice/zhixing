@@ -1,6 +1,7 @@
 import { useEffect, useRef, type TouchEvent as ReactTouchEvent } from 'react';
 import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
+import { SideRail } from './components/SideRail';
 import { Home } from './views/Home';
 import { Subjects } from './views/Subjects';
 import { SubjectDetail } from './views/SubjectDetail';
@@ -17,6 +18,7 @@ import { PaperImport } from './views/PaperImport';
 import { TextList } from './views/TextList';
 import { TextDetail } from './views/TextDetail';
 import { BattleView } from './game/Battle';
+import { PortholeDebug } from './views/PortholeDebug';
 
 const TAB_ROUTES = new Set(['/', '/subjects', '/wrong', '/stats', '/settings']);
 const FULL_ROUTES = new Set(['/session', '/star']);
@@ -126,6 +128,7 @@ export function App() {
   else if (path === '/paper-import') page = <PaperImport />;
   else if (path === '/battle') page = <BattleView />;
   else if (path === '/texts') page = <TextList />;
+  else if (path === '/porthole-debug') page = <PortholeDebug />;
   else if (segments[0] === 'text' && segments[1])
     page = <TextDetail textId={segments[1]} />;
   else if (segments[0] === 'paper' && segments[1]) {
@@ -145,15 +148,19 @@ export function App() {
 
   const showNav = TAB_ROUTES.has(path);
   const full = FULL_ROUTES.has(path);
+  const showRail = !full;
 
   return (
     <div
-      className={`app ${full ? 'app--full' : ''} ${showNav ? 'app--tabbed' : ''}`}
+      className={`app ${full ? 'app--full' : 'app--shell'} ${showNav ? 'app--tabbed' : ''}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="route-shell" key={`${path}?${query.toString()}`}>
-        {page}
+      {showRail && <SideRail active={path} />}
+      <div className="app-stage">
+        <div className={path === '/' ? 'route-shell route-shell--home' : 'route-shell'} key={`${path}?${query.toString()}`}>
+          {page}
+        </div>
       </div>
       {showNav && <BottomNav active={path} />}
     </div>

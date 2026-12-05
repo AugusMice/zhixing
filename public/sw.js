@@ -1,5 +1,5 @@
 /* 知星 Service Worker：应用外壳缓存 + 静态资源 stale-while-revalidate */
-const CACHE = 'zhixing-v32';
+const CACHE = 'zhixing-v37';
 const CORE = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
+        Promise.all(keys.filter((key) => /^zhixing-v\d+$/.test(key) && key !== CACHE).map((key) => caches.delete(key))),
       )
       .then(() => self.clients.claim()),
   );

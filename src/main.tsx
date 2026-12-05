@@ -4,6 +4,8 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 import './styles-exam.css';
 import './styles-texts.css';
+import './styles-memory.css';
+import './styles-observatory.css';
 import { App } from './App';
 import { AppProvider } from './state/AppState';
 

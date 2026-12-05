@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../components/Icon';
-import { PageHeader } from '../components/ui';
 import { navigate } from '../lib/router';
 import {
   assetUrl,
@@ -273,27 +272,46 @@ export function PaperPreview({ paperId }: { paperId: string }) {
 
   if (!paper) {
     return (
-      <div className="view">
-        <PageHeader title="试卷" back={() => navigate('/subjects')} />
-        <div className="empty">
-          <h3>没有找到这套卷子</h3>
-          <p>它可能还没有被整理进题库。</p>
-          <button className="btn btn--primary" onClick={() => navigate('/subjects')}>
+      <div className="obs-view">
+        <div className="obs-topbar">
+          <div>
+            <span className="obs-kicker">
+              <Icon name="book" size={13} />
+              <span>试卷</span>
+            </span>
+            <h1 className="obs-page-h1">试卷</h1>
+          </div>
+        </div>
+        <section className="obs-panel" style={{ textAlign: 'center', padding: '48px 24px' }}>
+          <h3 style={{ color: 'var(--obs-ink)', marginBottom: 8 }}>没有找到这套卷子</h3>
+          <p style={{ color: 'var(--obs-ink-2)', marginBottom: 20 }}>它可能还没有被整理进题库。</p>
+          <button className="obs-btn obs-btn--primary" onClick={() => navigate('/subjects')}>
             返回科目
           </button>
-        </div>
+        </section>
       </div>
     );
   }
 
   if (!question) {
     return (
-      <div className="view">
-        <PageHeader title={paper.shortTitle} back={() => navigate('/subjects')} />
-        <div className="empty">
-          <h3>这套卷子还没有题目</h3>
-          <p>先录入至少一道题，再来预览。</p>
+      <div className="obs-view">
+        <div className="obs-topbar">
+          <div>
+            <span className="obs-kicker">
+              <Icon name="book" size={13} />
+              <span>试卷预览</span>
+            </span>
+            <h1 className="obs-page-h1">{paper.shortTitle}</h1>
+          </div>
+          <button className="obs-icon-btn" onClick={() => navigate('/subjects')} aria-label="返回科目">
+            <Icon name="arrow-left" size={16} />
+          </button>
         </div>
+        <section className="obs-panel" style={{ textAlign: 'center', padding: '48px 24px' }}>
+          <h3 style={{ color: 'var(--obs-ink)', marginBottom: 8 }}>这套卷子还没有题目</h3>
+          <p style={{ color: 'var(--obs-ink-2)' }}>先录入至少一道题，再来预览。</p>
+        </section>
       </div>
     );
   }
@@ -308,47 +326,86 @@ export function PaperPreview({ paperId }: { paperId: string }) {
   };
 
   return (
-    <div className="view paper-view">
-      <PageHeader
-        title={paper.shortTitle}
-        subtitle={`${paper.region} · ${paper.year} · 图片题干版`}
-        back={() => navigate('/subjects')}
-        right={<span className="paper-progress">{index + 1} / {questions.length}</span>}
-      />
-
-      <div className="paper-intro">
+    <div className="obs-view paper-view">
+      {/* 顶部标题栏 */}
+      <div className="obs-topbar">
         <div>
-          <span className="paper-kicker">
-            <Icon name="book" size={13} /> 真题预览
+          <span className="obs-kicker">
+            <Icon name="book" size={13} />
+            <span>真题预览</span>
+            <span className="obs-kicker-sep">/</span>
+            <span>{paper.shortTitle}</span>
           </span>
-          <h2>{paper.title}</h2>
-          <p>
-            满分 {paper.score} · 建议 {paper.durationMinutes} 分钟 · 来源：{paper.source.publisher}
-          </p>
+          <h1 className="obs-page-h1">{paper.shortTitle}</h1>
         </div>
-        <button className="btn btn--ghost btn--sm" onClick={() => navigate('/subjects')}>
-          返回科目
-        </button>
+        <div className="obs-topbar-telemetry">
+          <div className="obs-tele-cell">
+            <span>题数</span>
+            <strong>{questions.length}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>当前</span>
+            <strong>{index + 1} / {questions.length}</strong>
+          </div>
+          <button
+            className="obs-icon-btn"
+            onClick={() => navigate('/subjects')}
+            aria-label="返回科目"
+          >
+            <Icon name="arrow-left" size={16} />
+          </button>
+        </div>
       </div>
 
-      <section className="paper-exam-entry">
-        <div className="paper-exam-entry-copy">
-          <span className="paper-kicker">
-            <Icon name="target" size={13} /> 选择题模拟
-          </span>
-          <h3>1–14 题 · 42 分 · 30 分钟</h3>
-          <p>闭卷作答，交卷后自动判分；支持断点续考。</p>
+      {/* 卷子信息卡 */}
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <div className="obs-dot" />
+            <span>卷子信息</span>
+          </div>
+          <div className="obs-panel-meta">{paper.region} · {paper.year}</div>
         </div>
-        <button
-          type="button"
-          className="btn btn--primary paper-exam-entry-btn"
-          onClick={() => navigate(`/paper/${paper.id}/take`)}
-        >
-          {questions.some((item) => item.type === 'single') ? '开始答题' : '暂无选择题'}
-          <Icon name="chevron-right" size={14} />
-        </button>
+        <div className="obs-console-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--obs-ink)', fontWeight: 600 }}>{paper.title}</p>
+            <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--obs-ink-2)' }}>
+              满分 {paper.score} · 建议 {paper.durationMinutes} 分钟 · 来源：{paper.source.publisher}
+            </p>
+          </div>
+          <button className="obs-btn obs-btn--ghost" onClick={() => navigate('/subjects')}>
+            返回科目
+          </button>
+        </div>
       </section>
 
+      {/* 选择题模拟入口 */}
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <div className="obs-dot" style={{ background: 'var(--obs-brass)' }} />
+            <span>选择题模拟</span>
+          </div>
+        </div>
+        <div className="obs-console-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--obs-ink)' }}>1–14 题 · 42 分 · 30 分钟</p>
+            <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--obs-ink-2)' }}>
+              闭卷作答，交卷后自动判分；支持断点续考。
+            </p>
+          </div>
+          <button
+            type="button"
+            className="obs-btn obs-btn--primary paper-exam-entry-btn"
+            onClick={() => navigate(`/paper/${paper.id}/take`)}
+          >
+            {questions.some((item) => item.type === 'single') ? '开始答题' : '暂无选择题'}
+            <Icon name="chevron-right" size={14} />
+          </button>
+        </div>
+      </section>
+
+      {/* 题目浏览区 */}
       <div className="paper-layout">
         <QuestionNav paper={paper} current={question} onPick={pick} />
 
@@ -368,17 +425,19 @@ export function PaperPreview({ paperId }: { paperId: string }) {
           <div className="paper-pager paper-pager--top">
             <button
               type="button"
-              className="btn btn--ghost btn--sm"
+              className="obs-btn obs-btn--ghost"
               disabled={index === 0}
               onClick={() => go(-1)}
+              style={{ fontSize: '0.82rem', padding: '5px 12px' }}
             >
               <Icon name="arrow-left" size={14} /> 上一题
             </button>
             <button
               type="button"
-              className="btn btn--primary btn--sm"
+              className="obs-btn obs-btn--primary"
               disabled={index === questions.length - 1}
               onClick={() => go(1)}
+              style={{ fontSize: '0.82rem', padding: '5px 12px' }}
             >
               下一题 <Icon name="chevron-right" size={14} />
             </button>
@@ -392,15 +451,17 @@ export function PaperPreview({ paperId }: { paperId: string }) {
           <div className="paper-actions">
             <button
               type="button"
-              className={`btn btn--sm ${showAnswer ? 'btn--primary' : 'btn--ghost'}`}
+              className={`obs-btn ${showAnswer ? 'obs-btn--primary' : 'obs-btn--ghost'}`}
               onClick={() => setShowAnswer((v) => !v)}
+              style={{ fontSize: '0.82rem', padding: '5px 12px' }}
             >
               <Icon name="check" size={14} /> {showAnswer ? '收起答案' : '看答案'}
             </button>
             <button
               type="button"
-              className={`btn btn--sm ${showAnalysis ? 'btn--primary' : 'btn--ghost'}`}
+              className={`obs-btn ${showAnalysis ? 'obs-btn--primary' : 'obs-btn--ghost'}`}
               onClick={() => setShowAnalysis((v) => !v)}
+              style={{ fontSize: '0.82rem', padding: '5px 12px' }}
             >
               <Icon name="book" size={14} /> {showAnalysis ? '收起解析' : '看解析'}
             </button>

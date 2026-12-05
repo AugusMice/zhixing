@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
 import { useApp } from '../state/AppState';
 import { cardStage } from '../engine/srs';
 import { masteryBand } from '../engine/mastery';
+import { computeKpMemoryStats } from '../engine/kpMemory';
+import { KpMemoryChart } from '../components/KpMemoryChart';
 import { pct } from '../lib/format';
 import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
@@ -13,7 +16,6 @@ import {
   Meter,
   PageHeader,
   Ring,
-  SectionHead,
   StatTile,
   SubjectTag,
 } from '../components/ui';
@@ -21,6 +23,10 @@ import {
 export function KpDetail({ kpId }: { kpId: string }) {
   const { data, content, questions, kpStats, startSession, startQueue, toast } = useApp();
   const kp = content.kpsById.get(kpId);
+  const memory = useMemo(
+    () => kp ? computeKpMemoryStats([kp], questions, data.attempts).get(kp.id) : undefined,
+    [kp, questions, data.attempts],
+  );
 
   if (!kp) {
     return (
@@ -55,14 +61,14 @@ export function KpDetail({ kpId }: { kpId: string }) {
   };
 
   return (
-    <div className="view">
+    <div className="obs-view">
       <PageHeader
         title={kp.name}
         subtitle={subject ? `${subject.name} · ${related.length} 道题` : undefined}
         back={() => navigate(`/subject/${kp.subjectId}`)}
         right={
           <button
-            className="icon-btn"
+            className="obs-icon-btn"
             onClick={() => navigate(`/star?subject=${kp.subjectId}&focus=${kp.id}`)}
             aria-label="在星图中查看"
           >
@@ -71,13 +77,15 @@ export function KpDetail({ kpId }: { kpId: string }) {
         }
       />
 
-      <section className="card kp-hero">
-        <div className="kp-hero-top">
+      <section className="obs-panel kp-hero">
+        <div className="obs-panel-head">
+          <div className="kp-hero-tags">
+            <SubjectTag subject={subject} size="sm" />
+            <MasteryBadge mastery={stat?.mastery ?? null} />
+          </div>
+        </div>
+        <div className="kp-hero-body">
           <div className="kp-hero-copy">
-            <div className="kp-hero-tags">
-              <SubjectTag subject={subject} size="sm" />
-              <MasteryBadge mastery={stat?.mastery ?? null} />
-            </div>
             <h2 className="kp-hero-title">{kp.name}</h2>
             <p className="kp-hero-desc">
               {related.length === 0
@@ -87,18 +95,18 @@ export function KpDetail({ kpId }: { kpId: string }) {
                   : '还没有开始。先做一道题，星图会记录你的第一次接触。'}
             </p>
             <div className="kp-hero-actions">
-              <button className="btn btn--primary" onClick={practice}>
+              <button className="obs-btn obs-btn--primary" onClick={practice}>
                 <Icon name="play" size={16} filled /> 练习这个知识点
               </button>
               <button
-                className="btn btn--ghost"
+                className="obs-btn obs-btn--ghost"
                 onClick={() => navigate(`/star?subject=${kp.subjectId}&focus=${kp.id}`)}
               >
                 <Icon name="star" size={16} /> 星图
               </button>
             </div>
           </div>
-          <Ring value={stat?.mastery ?? null} size={92} stroke={7} color={subject?.color ?? 'var(--accent)'} label={band.label} />
+          <Ring value={stat?.mastery ?? null} size={92} stroke={7} color={subject?.color ?? 'var(--obs-brass)'} label={band.label} />
         </div>
 
         <div className="kp-hero-stats">
@@ -108,19 +116,35 @@ export function KpDetail({ kpId }: { kpId: string }) {
         </div>
       </section>
 
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">记忆曲线 · 熵增回流</div>
+          <div className="obs-panel-meta">过去 14 天回放 · 未来 42 天估算</div>
+        </div>
+        <div style={{ padding: '16px' }}>
+          <KpMemoryChart stat={memory} />
+        </div>
+      </section>
+
       {kp.description && (
-        <section className="block">
-          <SectionHead title="理论速览" hint="来自内容库的 Markdown / 公式" />
-          <div className="card prose">
+        <section className="obs-panel">
+          <div className="obs-panel-head">
+            <div className="obs-panel-tag">理论速览</div>
+            <div className="obs-panel-meta">来自内容库的 Markdown / 公式</div>
+          </div>
+          <div style={{ padding: '16px' }} className="prose">
             <Markdown source={kp.description} />
           </div>
         </section>
       )}
 
       {(parents.length > 0 || children.length > 0) && (
-        <section className="block">
-          <SectionHead title="知识航道" hint="从哪来，往哪去" />
-          <div className="card link-panel">
+        <section className="obs-panel">
+          <div className="obs-panel-head">
+            <div className="obs-panel-tag">知识航道</div>
+            <div className="obs-panel-meta">从哪来，往哪去</div>
+          </div>
+          <div style={{ padding: '16px' }} className="link-panel">
             {parents.length > 0 && (
               <div className="link-group">
                 <span className="link-label">前置</span>
@@ -149,49 +173,39 @@ export function KpDetail({ kpId }: { kpId: string }) {
         </section>
       )}
 
-      <section className="block">
-        <SectionHead
-          title="相关题目"
-          hint={`${related.length} 道 · 按掌握度与到期排序`}
-          action={
-            <button className="text-btn" onClick={practice}>
-              随机 5 题
-            </button>
-          }
-        />
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">相关题目</div>
+          <div className="obs-panel-meta">{related.length} 道 · 按掌握度与到期排序</div>
+        </div>
         {related.length === 0 ? (
-          <EmptyState
-            icon="book"
-            title="还没有配题"
-            desc="可以先去读书或补充内容库，再回来练习。"
-          />
+          <div style={{ padding: '24px' }}>
+            <EmptyState
+              icon="book"
+              title="还没有配题"
+              desc="可以先去读书或补充内容库，再回来练习。"
+            />
+          </div>
         ) : (
-          <div className="q-list">
+          <div className="obs-table">
             {related.map((q) => {
               const card = data.cards[q.id];
               const stage = cardStage(card);
               return (
-                <div key={q.id} className="q-row">
-                  <div className="q-row-main">
-                    <div className="q-row-meta">
-                      <span className="q-type">
-                        {q.type === 'short'
-                          ? '大题'
-                          : q.type === 'fill'
-                            ? '填空'
-                            : q.type === 'judge'
-                              ? '判断'
-                              : q.type === 'multiple'
-                                ? '多选'
-                                : '单选'}
-                      </span>
-                      <DifficultyDots value={q.difficulty} />
-                      <span className={`q-stage tone-${stage.tone}`}>{stage.label}</span>
+                <div key={q.id} className="obs-table-row">
+                  <div className="obs-row-stripe" style={{ background: subject?.color ?? 'var(--obs-brass)' }} />
+                  <div className="obs-row-main">
+                    <div className="obs-row-title">
+                      <strong>{plainText(q.stem, 110)}</strong>
+                      <span className="obs-row-subj">{q.type === 'short' ? '大题' : q.type === 'fill' ? '填空' : q.type === 'judge' ? '判断' : q.type === 'multiple' ? '多选' : '单选'}</span>
                     </div>
-                    <p className="q-row-stem">{plainText(q.stem, 110)}</p>
+                    <div className="obs-row-sub">
+                      <DifficultyDots value={q.difficulty} />
+                      <span className="obs-row-neg" style={{ color: `var(--${stage.tone})` }}>{stage.label}</span>
+                    </div>
                   </div>
                   <button
-                    className="btn btn--ghost btn--sm"
+                    className="obs-mini-btn"
                     onClick={() => {
                       const ok = startQueue(`单题 · ${kp.name}`, [q.id]);
                       if (!ok) toast('题目不存在');
@@ -206,9 +220,12 @@ export function KpDetail({ kpId }: { kpId: string }) {
         )}
       </section>
 
-      <section className="block">
-        <SectionHead title="掌握度" hint="最近 21 天加权，越近的作答权重越高" />
-        <div className="card">
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">掌握度</div>
+          <div className="obs-panel-meta">最近 21 天加权，越近的作答权重越高</div>
+        </div>
+        <div style={{ padding: '16px' }}>
           <Meter value={stat?.mastery ?? null} height={8} />
           <p className="quiet small" style={{ marginTop: 10 }}>
             掌握度按「题目难度 × 时间衰减」累计，并做了贝叶斯平滑；刚接触时会偏保守。

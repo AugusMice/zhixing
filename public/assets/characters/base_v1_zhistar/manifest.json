@@ -1,0 +1,58 @@
+[
+  {
+    "id": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "seat": "ZS-01",
+    "colorDesc": "crimson-rose pink (#DF8293)",
+    "localPath": "public/assets/characters/base_v1_zhistar/01_shenyan_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059781_79e98166b8d64965e9ea9ae8.png"
+  },
+  {
+    "id": "02_luwei",
+    "cn": "02 数学·陆微",
+    "seat": "ZS-02",
+    "colorDesc": "ultramarine cobalt-blue (#6C9FF2)",
+    "localPath": "public/assets/characters/base_v1_zhistar/02_luwei_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060044_9f86d069baa8a30e087b3a4e.png"
+  },
+  {
+    "id": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "seat": "ZS-07",
+    "colorDesc": "emerald jade-green (#5CB88A)",
+    "localPath": "public/assets/characters/base_v1_zhistar/03_jianglan_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059785_0379dadbe8ef2abae1bbca61.png"
+  },
+  {
+    "id": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "seat": "ZS-06",
+    "colorDesc": "terracotta-red (#D86A5B)",
+    "localPath": "public/assets/characters/base_v1_zhistar/04_zhouheng_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059780_637f85a4d82070d2d9b3f9da.png"
+  },
+  {
+    "id": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "seat": "ZS-04",
+    "colorDesc": "Cherenkov cyan-blue (#4EC9C2)",
+    "localPath": "public/assets/characters/base_v1_zhistar/05_qinxian_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059784_38422a630349625ed39ff682.png"
+  },
+  {
+    "id": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "seat": "ZS-05",
+    "colorDesc": "amethyst violet-purple (#A87CE8)",
+    "localPath": "public/assets/characters/base_v1_zhistar/06_suli_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059779_2c037d5ba5a02aef44ecb542.png"
+  },
+  {
+    "id": "07_linyu",
+    "cn": "07 英语·林语",
+    "seat": "ZS-03",
+    "colorDesc": "bright sunlit golden-yellow (#E8B949)",
+    "localPath": "public/assets/characters/base_v1_zhistar/07_linyu_base.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796059811_8d16f9001b44a0cb25d3c51f.png"
+  }
+]

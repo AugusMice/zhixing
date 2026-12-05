@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createStore, del, get, set } from 'idb-keyval';
 import { Icon } from '../components/Icon';
-import { EmptyState, PageHeader, SectionHead, Sheet, StatTile } from '../components/ui';
+import { Sheet, StatTile } from '../components/ui';
 import { pad2 } from '../lib/format';
 import { navigate } from '../lib/router';
 import { useApp } from '../state/AppState';
@@ -231,7 +231,8 @@ function ImageField({
           />
           <button
             type="button"
-            className="btn btn--ghost btn--sm"
+            className="obs-btn obs-btn--ghost"
+            style={{ fontSize: '0.82rem', padding: '2px 8px' }}
             onClick={() => onPath(suggestedPath)}
           >
             建议
@@ -248,7 +249,8 @@ function ImageField({
         {asset.mode === 'upload' && (
           <button
             type="button"
-            className="btn btn--ghost btn--sm"
+            className="obs-btn obs-btn--ghost"
+            style={{ fontSize: '0.82rem', padding: '2px 8px' }}
             onClick={() => inputRef.current?.click()}
           >
             <Icon name="upload" size={13} />
@@ -256,7 +258,7 @@ function ImageField({
           </button>
         )}
         {asset.mode !== 'none' && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={onClear}>
+          <button type="button" className="obs-btn obs-btn--ghost" style={{ fontSize: '0.82rem', padding: '2px 8px' }} onClick={onClear}>
             <Icon name="trash" size={13} />
             清除
           </button>
@@ -785,15 +787,35 @@ export function PaperImport() {
   /* ---------------- 渲染 ---------------- */
 
   return (
-    <div className="view imp-view">
-      <PageHeader
-        title="录入真题"
-        subtitle="不写代码，把一套图片真题接进题库"
-        back={() => navigate('/')}
-      />
+    <div className="obs-view imp-view">
+      <div className="obs-topbar">
+        <div>
+          <span className="obs-kicker">
+            <Icon name="book" size={13} />
+            <span>题库</span>
+            <span className="obs-kicker-sep">/</span>
+            <span>录入真题</span>
+          </span>
+          <h1 className="obs-page-h1">录入真题</h1>
+        </div>
+        <div className="obs-topbar-telemetry">
+          <div className="obs-tele-cell">
+            <span>草稿</span>
+            <strong className={saving ? 'is-saving' : ''}>{draftLabel}</strong>
+          </div>
+          <button
+            type="button"
+            className="obs-icon-btn"
+            title="返回首页"
+            onClick={() => navigate('/')}
+          >
+            <Icon name="arrow-left" size={16} />
+          </button>
+        </div>
+      </div>
 
       <div className="imp-topline">
-        <span className={`imp-draft${saving ? ' is-saving' : ''}`}>{draftLabel}</span>
+        <span />
         <button type="button" className="imp-link imp-link--danger" onClick={() => setClearOpen(true)}>
           清空草稿
         </button>
@@ -817,7 +839,13 @@ export function PaperImport() {
 
       {step === 1 && (
         <section className="imp-panel">
-          <SectionHead title="卷子信息" hint="带 * 的必填；id 会作为文件名和题库主键。" />
+          <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+            <div>
+              <span className="obs-section-code">META</span>
+              <h2>卷子信息</h2>
+            </div>
+            <p style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem', margin: 0 }}>带 * 的必填；id 会作为文件名和题库主键。</p>
+          </div>
           <div className="imp-grid imp-grid--2">
             <Field label="标题" required wide error={paperError('title')}>
               <input
@@ -932,7 +960,7 @@ export function PaperImport() {
                   }}
                   placeholder="例如 cq-2026-chemistry"
                 />
-                <button type="button" className="btn btn--ghost btn--sm" onClick={regenerateId}>
+                <button type="button" className="obs-btn obs-btn--ghost" style={{ fontSize: '0.82rem', padding: '2px 8px' }} onClick={regenerateId}>
                   <Icon name="refresh" size={14} />
                   重新生成
                 </button>
@@ -966,7 +994,7 @@ export function PaperImport() {
             <span className="imp-hint">
               共 {questions.length} 题 · {meta.score} 分 · {meta.durationMinutes} 分钟
             </span>
-            <button type="button" className="btn btn--primary" onClick={goToQuestions}>
+            <button type="button" className="obs-btn obs-btn--primary" onClick={goToQuestions}>
               下一步：逐题录入
               <Icon name="chevron-right" size={15} />
             </button>
@@ -976,29 +1004,30 @@ export function PaperImport() {
 
       {step === 2 && (
         <section className="imp-panel">
-          <SectionHead
-            title="逐题录入"
-            hint={`${questions.length} 题 · 合计 ${validation.totalScore} 分`}
-            action={
-              <button type="button" className="btn btn--ghost btn--sm" onClick={addQuestion}>
+          <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+            <div>
+              <span className="obs-section-code">QUESTIONS</span>
+              <h2>逐题录入</h2>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem' }}>{questions.length} 题 · 合计 {validation.totalScore} 分</span>
+              <button type="button" className="obs-btn obs-btn--ghost" style={{ fontSize: '0.82rem', padding: '2px 10px' }} onClick={addQuestion}>
                 <Icon name="plus" size={14} />
                 加一题
               </button>
-            }
-          />
+            </div>
+          </div>
 
           {questions.length === 0 ? (
-            <EmptyState
-              icon="book"
-              title="还没有题目"
-              desc="先加一道题，再填题干图、答案和知识点。"
-              action={
-                <button type="button" className="btn btn--primary btn--sm" onClick={addQuestion}>
-                  <Icon name="plus" size={14} />
-                  添加第 1 题
-                </button>
-              }
-            />
+            <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--obs-ink-3)' }}>
+              <div style={{ marginBottom: '0.5rem' }}><Icon name="book" size={28} /></div>
+              <h3 style={{ color: 'var(--obs-ink-2)', marginBottom: '0.25rem' }}>还没有题目</h3>
+              <p style={{ marginBottom: '1rem', fontSize: '0.9rem' }}>先加一道题，再填题干图、答案和知识点。</p>
+              <button type="button" className="obs-btn obs-btn--primary" style={{ fontSize: '0.85rem', padding: '5px 14px' }} onClick={addQuestion}>
+                <Icon name="plus" size={14} />
+                添加第 1 题
+              </button>
+            </div>
           ) : (
             <div>
               {questions.map((question) => {
@@ -1290,7 +1319,8 @@ export function PaperImport() {
                         <div className="imp-q-foot">
                           <button
                             type="button"
-                            className="btn btn--ghost btn--sm"
+                            className="obs-btn obs-btn--ghost"
+                            style={{ fontSize: '0.82rem', padding: '2px 8px' }}
                             onClick={() => removeQuestion(question)}
                           >
                             <Icon name="trash" size={13} />
@@ -1306,11 +1336,11 @@ export function PaperImport() {
           )}
 
           <div className="imp-actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setStep(1)}>
+            <button type="button" className="obs-btn obs-btn--ghost" onClick={() => setStep(1)}>
               <Icon name="arrow-left" size={15} />
               上一步
             </button>
-            <button type="button" className="btn btn--primary" onClick={() => setStep(3)}>
+            <button type="button" className="obs-btn obs-btn--primary" onClick={() => setStep(3)}>
               去校验
               <Icon name="chevron-right" size={15} />
             </button>
@@ -1321,15 +1351,16 @@ export function PaperImport() {
       {step === 3 && (
         <>
           <section className="imp-panel">
-            <SectionHead
-              title="校验结果"
-              hint="错误必须修正；警告可以带病导出。"
-              action={
-                <span className="imp-hint">
-                  {validation.errors.length} 错误 · {validation.warnings.length} 警告
-                </span>
-              }
-            />
+            <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+              <div>
+                <span className="obs-section-code">VALIDATE</span>
+                <h2>校验结果</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem' }}>错误必须修正；警告可以带病导出。</span>
+                <span className="imp-hint">{validation.errors.length} 错误 · {validation.warnings.length} 警告</span>
+              </div>
+            </div>
             <div className="overview-strip">
               <StatTile label="题目" value={questions.length} sub="题" />
               <StatTile
@@ -1365,21 +1396,25 @@ export function PaperImport() {
           </section>
 
           <section className="imp-panel">
-            <SectionHead
-              title="导出 JSON"
-              hint="内容已完整生成；先复制或下载，再放进仓库。"
-              action={
+            <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+              <div>
+                <span className="obs-section-code">EXPORT</span>
+                <h2>导出 JSON</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem' }}>内容已完整生成；先复制或下载，再放进仓库。</span>
                 <button
                   type="button"
-                  className="btn btn--primary btn--sm"
+                  className="obs-btn obs-btn--primary"
+                  style={{ fontSize: '0.82rem', padding: '4px 12px' }}
                   disabled={!canExport}
                   onClick={() => void downloadAll()}
                 >
                   <Icon name="download" size={14} />
                   全部下载
                 </button>
-              }
-            />
+              </div>
+            </div>
             {!canExport && (
               <div className="imp-note">
                 <strong>还不能导出：</strong>先修正上面的 {validation.errors.length} 个错误。
@@ -1395,7 +1430,8 @@ export function PaperImport() {
                     <div className="imp-file-actions">
                       <button
                         type="button"
-                        className="btn btn--ghost btn--sm"
+                        className="obs-btn obs-btn--ghost"
+                        style={{ fontSize: '0.82rem', padding: '2px 8px' }}
                         disabled={!canExport}
                         onClick={() => void copyFile(file)}
                       >
@@ -1403,7 +1439,8 @@ export function PaperImport() {
                       </button>
                       <button
                         type="button"
-                        className="btn btn--ghost btn--sm"
+                        className="obs-btn obs-btn--ghost"
+                        style={{ fontSize: '0.82rem', padding: '2px 8px' }}
                         disabled={!canExport}
                         onClick={() => downloadText(file)}
                       >
@@ -1422,10 +1459,13 @@ export function PaperImport() {
           </section>
 
           <section className="imp-panel">
-            <SectionHead
-              title="图片文件"
-              hint={`${bundle.imageFiles.length} 张上传图片需要另存到 public 目录`}
-            />
+            <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+              <div>
+                <span className="obs-section-code">IMAGES</span>
+                <h2>图片文件</h2>
+              </div>
+              <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem' }}>{bundle.imageFiles.length} 张上传图片需要另存到 public 目录</span>
+            </div>
             {bundle.imageFiles.length === 0 ? (
               <p className="imp-hint">
                 没有上传图片。手填路径的图片不会被打包，请按路径自行放置。
@@ -1447,7 +1487,8 @@ export function PaperImport() {
                       </div>
                       <button
                         type="button"
-                        className="btn btn--ghost btn--sm"
+                        className="obs-btn obs-btn--ghost"
+                        style={{ fontSize: '0.82rem', padding: '2px 8px' }}
                         onClick={() => void downloadImage(image)}
                       >
                         <Icon name="download" size={13} />
@@ -1461,10 +1502,13 @@ export function PaperImport() {
           </section>
 
           <section className="imp-panel">
-            <SectionHead
-              title="放到哪里"
-              hint="内容是静态打包的，导出不会自动生效。"
-            />
+            <div className="obs-section-head" style={{ marginBottom: '1.25rem' }}>
+              <div>
+                <span className="obs-section-code">DEPLOY</span>
+                <h2>放到哪里</h2>
+              </div>
+              <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.82rem' }}>内容是静态打包的，导出不会自动生效。</span>
+            </div>
             <pre className="imp-tree">{treeText}</pre>
             <ol className="imp-list">
               <li>
@@ -1490,11 +1534,11 @@ export function PaperImport() {
           </section>
 
           <div className="imp-actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setStep(2)}>
+            <button type="button" className="obs-btn obs-btn--ghost" onClick={() => setStep(2)}>
               <Icon name="arrow-left" size={15} />
               上一步
             </button>
-            <button type="button" className="btn btn--ghost" onClick={() => navigate('/')}>
+            <button type="button" className="obs-btn obs-btn--ghost" onClick={() => navigate('/')}>
               返回首页
             </button>
           </div>
@@ -1510,7 +1554,8 @@ export function PaperImport() {
             <span>已选 {kpSheetQuestion?.kpIds.length ?? 0} 个</span>
             <button
               type="button"
-              className="btn btn--primary btn--sm"
+              className="obs-btn obs-btn--primary"
+              style={{ fontSize: '0.82rem', padding: '4px 12px' }}
               onClick={() => setKpSheetKey(null)}
             >
               完成
@@ -1565,12 +1610,12 @@ export function PaperImport() {
           <div className="sheet-actions">
             <button
               type="button"
-              className="btn btn--ghost"
+              className="obs-btn obs-btn--ghost"
               onClick={() => setClearOpen(false)}
             >
               取消
             </button>
-            <button type="button" className="btn btn--danger" onClick={() => void clearDraft()}>
+            <button type="button" className="obs-btn obs-btn--ghost" style={{ color: '#c0392b', borderColor: '#c0392b' }} onClick={() => void clearDraft()}>
               清空
             </button>
           </div>

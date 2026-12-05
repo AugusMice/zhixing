@@ -10,7 +10,7 @@ import {
 import { dateKey, pct, relativeTime } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
-import { PageHeader, Ring, SectionHead, Sheet } from '../components/ui';
+import { PageHeader, Ring, Sheet } from '../components/ui';
 import type { Settings as SettingsType } from '../types';
 
 function Stepper({
@@ -31,10 +31,14 @@ function Stepper({
   onChange: (value: number) => void;
 }) {
   return (
-    <div className="setting-row">
-      <div className="setting-text">
-        <strong>{label}</strong>
-        {hint && <span>{hint}</span>}
+    <div className="obs-table-row" style={{ cursor: 'default' }}>
+      <div className="obs-row-main">
+        <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>{label}</strong>
+        {hint && (
+          <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+            {hint}
+          </span>
+        )}
       </div>
       <div className="stepper">
         <button
@@ -71,10 +75,14 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="setting-row">
-      <div className="setting-text">
-        <strong>{label}</strong>
-        {hint && <span>{hint}</span>}
+    <div className="obs-table-row" style={{ cursor: 'default' }}>
+      <div className="obs-row-main">
+        <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>{label}</strong>
+        {hint && (
+          <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+            {hint}
+          </span>
+        )}
       </div>
       <button
         className={`switch ${value ? 'is-on' : ''}`}
@@ -103,10 +111,14 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="setting-row setting-row--stack">
-      <div className="setting-text">
-        <strong>{label}</strong>
-        {hint && <span>{hint}</span>}
+    <div className="obs-table-row" style={{ cursor: 'default', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="obs-row-main" style={{ flex: '1 1 auto', minWidth: 0 }}>
+        <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>{label}</strong>
+        {hint && (
+          <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+            {hint}
+          </span>
+        )}
       </div>
       <div className="segmented">
         {options.map((option) => (
@@ -124,7 +136,18 @@ function Segmented<T extends string>({
 }
 
 export function Settings() {
-  const { data, questions, kpStats, content, update, toast, startSession, sync, syncNow, logout: doLogout } = useApp();
+  const {
+    data,
+    questions,
+    kpStats,
+    content,
+    update,
+    toast,
+    startSession,
+    sync,
+    syncNow,
+    logout: doLogout,
+  } = useApp();
   const civ = computeCivilization(data, questions, kpStats);
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -204,244 +227,355 @@ export function Settings() {
   };
 
   return (
-    <div className="view">
+    <div className="obs-view">
       <PageHeader title="我的" subtitle="文明档案与本机设置" />
 
-      <section className="card profile-card">
-        <div className="profile-top">
-          <Ring
-            value={civ.levelNeed === 0 ? 0 : civ.levelInto / civ.levelNeed}
-            size={84}
-            stroke={6}
-            label={`Lv.${civ.level}`}
-            sub={`${civ.levelInto}/${civ.levelNeed}`}
-            color="var(--accent)"
-          />
-          <div className="profile-info">
-            <h2>求知文明</h2>
-            <p>
-              累计 {civ.totalAnswered} 次作答 · 正确率 {pct(civ.accuracy)}
-            </p>
-            <div className="profile-chips">
-              <span className="mini-chip">
-                <Icon name="star" size={13} /> 点亮 {civ.litSystems}/{civ.totalSystems}
-              </span>
-              <span className="mini-chip">
-                <Icon name="sparkles" size={13} /> 舰队战力 {civ.fleetPower}
-              </span>
-              <span className="mini-chip">
-                <Icon name="target" size={13} /> 科技 T{civ.techTier}
-              </span>
+      {/* Civilization panel */}
+      <section className="obs-panel">
+        <div style={{ padding: '22px 22px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <Ring
+              value={civ.levelNeed === 0 ? 0 : civ.levelInto / civ.levelNeed}
+              size={84}
+              stroke={6}
+              label={`Lv.${civ.level}`}
+              sub={`${civ.levelInto}/${civ.levelNeed}`}
+              color="var(--obs-brass)"
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h2 style={{ margin: '0 0 4px', fontSize: '1.1rem', fontWeight: 500 }}>求知文明</h2>
+              <p style={{ margin: '0 0 10px', fontSize: '0.82rem', color: 'var(--obs-ink-2)' }}>
+                累计 {civ.totalAnswered} 次作答 · 正确率 {pct(civ.accuracy)}
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                <span className="badge tone-muted">
+                  <Icon name="star" size={12} /> 点亮 {civ.litSystems}/{civ.totalSystems}
+                </span>
+                <span className="badge tone-muted">
+                  <Icon name="sparkles" size={12} /> 舰队战力 {civ.fleetPower}
+                </span>
+                <span className="badge tone-muted">
+                  <Icon name="target" size={12} /> 科技 T{civ.techTier}
+                </span>
+              </div>
             </div>
           </div>
         </div>
-        <p className="profile-note">
-          文明等级来自学习经验；之后接入游戏系统时，这份档案会直接变成你的势力初始状态。
-        </p>
+        <div className="obs-console-foot">
+          <span className="obs-whisper-dot" />
+          <p className="obs-whisper">
+            文明等级来自学习经验；之后接入游戏系统时，这份档案会直接变成你的势力初始状态。
+          </p>
+        </div>
       </section>
 
-      <section className="block">
-        <SectionHead title="账号与同步" hint="登录后自动在多设备间合并同步学习进度与真题记录" />
-        <div className="card settings-card">
-          <div className="setting-row">
-            <div className="setting-text">
-              <strong>{!sync.authChecked ? '正在检查登录状态…' : account ? (account.name || account.login || '已登录') : '未登录'}</strong>
-              <span>{account ? `已通过 ${account.provider} 登录（${account.sub}）` : '登录 wris.me 账号以开启多设备云端自动同步。'}</span>
+      {/* Account & sync */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">SYNC</span>
+            <h2>账号与同步</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <div className="obs-table-row" style={{ cursor: 'default' }}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>
+                  {!sync.authChecked
+                    ? '正在检查登录状态…'
+                    : account
+                    ? account.name || account.login || '已登录'
+                    : '未登录'}
+                </strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  {account
+                    ? `已通过 ${account.provider} 登录（${account.sub}）`
+                    : '登录 wris.me 账号以开启多设备云端自动同步。'}
+                </span>
+              </div>
+              {account ? (
+                <button
+                  className="obs-btn obs-btn--ghost"
+                  style={{ fontSize: '0.82rem', padding: '7px 14px' }}
+                  disabled={authBusy}
+                  onClick={() => void logout()}
+                >
+                  退出登录
+                </button>
+              ) : (
+                <a
+                  className={`obs-btn obs-btn--primary${authBusy ? ' is-disabled' : ''}`}
+                  style={{ fontSize: '0.82rem', padding: '7px 14px', textDecoration: 'none' }}
+                  href={authBusy ? undefined : '/api/auth/login'}
+                  aria-disabled={authBusy}
+                >
+                  使用 wris.me 登录
+                </a>
+              )}
             </div>
-            {account ? (
-              <button className="btn btn--ghost btn--sm" disabled={authBusy} onClick={() => void logout()}>退出登录</button>
-            ) : (
-              <a className={`btn btn--primary btn--sm${authBusy ? ' is-disabled' : ''}`} href={authBusy ? undefined : '/api/auth/login'} aria-disabled={authBusy}>使用 wris.me 登录</a>
+            {account && (
+              <div className="obs-table-row" style={{ cursor: 'default' }}>
+                <div className="obs-row-main">
+                  <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>云端同步</strong>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                    {syncHint}
+                  </span>
+                </div>
+                <button
+                  className="obs-btn obs-btn--ghost"
+                  style={{ fontSize: '0.82rem', padding: '7px 14px' }}
+                  disabled={sync.status === 'syncing'}
+                  onClick={() => void handleManualSync()}
+                >
+                  {sync.status === 'syncing' ? '同步中…' : '立即同步'}
+                </button>
+              </div>
+            )}
+            {authError && (
+              <div style={{ padding: '10px 18px' }}>
+                <p
+                  className="auth-note"
+                  role="status"
+                  style={{ margin: 0, fontSize: '0.78rem', color: 'var(--bad)' }}
+                >
+                  {authError}
+                </p>
+              </div>
             )}
           </div>
-          {account && (
-            <div className="setting-row">
-              <div className="setting-text">
-                <strong>云端同步</strong>
-                <span>{syncHint}</span>
+        </div>
+      </section>
+
+      {/* Learning rhythm */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">RHYTHM</span>
+            <h2>学习节奏</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <Stepper
+              label="每日新题"
+              hint="没做过的题，最多安排这么多"
+              value={data.settings.dailyNew}
+              min={5}
+              max={50}
+              step={5}
+              onChange={(dailyNew) => patch({ dailyNew })}
+            />
+            <Stepper
+              label="每日复习"
+              hint="到期卡片的复习上限"
+              value={data.settings.dailyReview}
+              min={10}
+              max={120}
+              step={10}
+              onChange={(dailyReview) => patch({ dailyReview })}
+            />
+            <Toggle
+              label="答题计时"
+              hint="记录每题用时，影响复习评分"
+              value={data.settings.showTimer}
+              onChange={(showTimer) => patch({ showTimer })}
+            />
+            <Toggle
+              label="答对自动下一题"
+              hint="仅即时反馈模式，1 秒后自动继续"
+              value={data.settings.autoNext}
+              onChange={(autoNext) => patch({ autoNext })}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Display */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">DISPLAY</span>
+            <h2>外观</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <Segmented
+              label="主题"
+              value={data.settings.theme}
+              options={[
+                { value: 'dark', label: '空夜' },
+                { value: 'light', label: '晨曦' },
+                { value: 'auto', label: '跟随系统' },
+              ]}
+              onChange={(theme) => patch({ theme })}
+            />
+            <Segmented
+              label="字号"
+              value={data.settings.fontSize}
+              options={[
+                { value: 'sm', label: '小' },
+                { value: 'md', label: '中' },
+                { value: 'lg', label: '大' },
+              ]}
+              onChange={(fontSize) => patch({ fontSize })}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Tools */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">TOOLS</span>
+            <h2>学习工具</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <button
+              className="obs-table-row"
+              style={{ width: '100%', textAlign: 'left', opacity: data.favorites.length === 0 ? 0.5 : 1 }}
+              disabled={data.favorites.length === 0}
+              onClick={() => {
+                const ok = startSession('favorite', {
+                  label: '收藏练习',
+                  count: Math.min(10, data.favorites.length),
+                  reveal: 'immediate',
+                });
+                if (!ok) toast('还没有收藏题目');
+              }}
+            >
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>收藏练习</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  {data.favorites.length > 0
+                    ? `${data.favorites.length} 道收藏，练一组 ${Math.min(10, data.favorites.length)} 题`
+                    : '在科目题库里点星标即可收藏'}
+                </span>
               </div>
-              <button
-                className="btn btn--ghost btn--sm"
-                disabled={sync.status === 'syncing'}
-                onClick={() => void handleManualSync()}
-              >
-                {sync.status === 'syncing' ? '同步中…' : '立即同步'}
-              </button>
-            </div>
-          )}
-          {authError && <p className="auth-note" role="status">{authError}</p>}
-        </div>
-      </section>
-
-      <section className="block">
-        <SectionHead title="学习节奏" hint="决定「今日学习」给你安排多少题" />
-        <div className="card settings-card">
-          <Stepper
-            label="每日新题"
-            hint="没做过的题，最多安排这么多"
-            value={data.settings.dailyNew}
-            min={5}
-            max={50}
-            step={5}
-            onChange={(dailyNew) => patch({ dailyNew })}
-          />
-          <Stepper
-            label="每日复习"
-            hint="到期卡片的复习上限"
-            value={data.settings.dailyReview}
-            min={10}
-            max={120}
-            step={10}
-            onChange={(dailyReview) => patch({ dailyReview })}
-          />
-          <Toggle
-            label="答题计时"
-            hint="记录每题用时，影响复习评分"
-            value={data.settings.showTimer}
-            onChange={(showTimer) => patch({ showTimer })}
-          />
-          <Toggle
-            label="答对自动下一题"
-            hint="仅即时反馈模式，1 秒后自动继续"
-            value={data.settings.autoNext}
-            onChange={(autoNext) => patch({ autoNext })}
-          />
-        </div>
-      </section>
-
-      <section className="block">
-        <SectionHead title="外观" />
-        <div className="card settings-card">
-          <Segmented
-            label="主题"
-            value={data.settings.theme}
-            options={[
-              { value: 'dark', label: '深空' },
-              { value: 'light', label: '纸白' },
-              { value: 'auto', label: '跟随系统' },
-            ]}
-            onChange={(theme) => patch({ theme })}
-          />
-          <Segmented
-            label="字号"
-            value={data.settings.fontSize}
-            options={[
-              { value: 'sm', label: '小' },
-              { value: 'md', label: '中' },
-              { value: 'lg', label: '大' },
-            ]}
-            onChange={(fontSize) => patch({ fontSize })}
-          />
-        </div>
-      </section>
-
-      <section className="block">
-        <SectionHead title="学习工具" hint="把收藏的题集中过一遍" />
-        <div className="card settings-card">
-          <button
-            className="setting-row setting-action"
-            disabled={data.favorites.length === 0}
-            onClick={() => {
-              const ok = startSession('favorite', {
-                label: '收藏练习',
-                count: Math.min(10, data.favorites.length),
-                reveal: 'immediate',
-              });
-              if (!ok) toast('还没有收藏题目');
-            }}
-          >
-            <div className="setting-text">
-              <strong>收藏练习</strong>
-              <span>
-                {data.favorites.length > 0
-                  ? `${data.favorites.length} 道收藏，练一组 ${Math.min(10, data.favorites.length)} 题`
-                  : '在科目题库里点星标即可收藏'}
-              </span>
-            </div>
-            <Icon name="star" />
-          </button>
-        </div>
-      </section>
-
-      <section className="block">
-        <SectionHead title="数据" hint={account ? '已开启云端自动合并同步；也可随时导出本地备份' : '进度只保存在本机浏览器，登录后可云端同步或手动导出'} />
-        <div className="card settings-card">
-          <button className="setting-row setting-action" onClick={doExport}>
-            <div className="setting-text">
-              <strong>导出进度</strong>
-              <span>下载一个 JSON 备份文件</span>
-            </div>
-            <Icon name="download" />
-          </button>
-          <button className="setting-row setting-action" onClick={() => fileRef.current?.click()}>
-            <div className="setting-text">
-              <strong>导入进度</strong>
-              <span>会覆盖当前设备上的记录</span>
-            </div>
-            <Icon name="upload" />
-          </button>
-          <button
-            className="setting-row setting-action setting-action--danger"
-            onClick={() => setConfirmReset(true)}
-          >
-            <div className="setting-text">
-              <strong>清空学习记录</strong>
-              <span>保留自定义题目与设置</span>
-            </div>
-            <Icon name="trash" />
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(e) => {
-              void doImport(e.target.files?.[0]);
-              e.target.value = '';
-            }}
-          />
-        </div>
-      </section>
-
-      <section className="block">
-        <SectionHead title="关于" />
-        <div className="card settings-card">
-          <div className="setting-row">
-            <div className="setting-text">
-              <strong>题库内容</strong>
-              <span>
-                {content.subjects.length} 个科目 · {content.kps.length} 个知识点 ·{' '}
-                {questions.length} 道题
-              </span>
-            </div>
-            <span className="quiet small">内置</span>
-          </div>
-          <div className="setting-row">
-            <div className="setting-text">
-              <strong>内容校对</strong>
-              <span>知识体系为 AI 辅助整理，请以教材与课标为准；真题来源待逐步补齐。</span>
-            </div>
-          </div>
-          <div className="setting-row">
-            <div className="setting-text">
-              <strong>游戏系统</strong>
-              <span>尚未接入；学习数据与文明档案已按接口预留</span>
-            </div>
-            <span className="badge tone-muted">施工中</span>
-          </div>
-          <div className="setting-row">
-            <div className="setting-text">
-              <strong>知星</strong>
-              <span>离线优先 · wris.me 账号登录 · 学习进度与真题记录云端同步</span>
-            </div>
-            <span className="quiet small">v0.7</span>
+              <Icon name="star" style={{ color: 'var(--obs-brass)' }} />
+            </button>
           </div>
         </div>
       </section>
 
-      <p className="footnote">
-        把不会的题做对两次，它就会从错题本毕业；让薄弱的知识点亮起来，星图会记住你走过的路。
-      </p>
+      {/* Data management */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">DATA</span>
+            <h2>数据</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <button className="obs-table-row" style={{ width: '100%', textAlign: 'left' }} onClick={doExport}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>导出进度</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  下载一个 JSON 备份文件
+                </span>
+              </div>
+              <Icon name="download" style={{ color: 'var(--obs-ink-3)' }} />
+            </button>
+            <button
+              className="obs-table-row"
+              style={{ width: '100%', textAlign: 'left' }}
+              onClick={() => fileRef.current?.click()}
+            >
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>导入进度</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  会覆盖当前设备上的记录
+                </span>
+              </div>
+              <Icon name="upload" style={{ color: 'var(--obs-ink-3)' }} />
+            </button>
+            <button
+              className="obs-table-row"
+              style={{ width: '100%', textAlign: 'left' }}
+              onClick={() => setConfirmReset(true)}
+            >
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--bad)' }}>清空学习记录</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  保留自定义题目与设置
+                </span>
+              </div>
+              <Icon name="trash" style={{ color: 'var(--bad)' }} />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => {
+                void doImport(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">ABOUT</span>
+            <h2>关于</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <div className="obs-table-row" style={{ cursor: 'default' }}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>题库内容</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  {content.subjects.length} 个科目 · {content.kps.length} 个知识点 · {questions.length} 道题
+                </span>
+              </div>
+              <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)' }}>内置</span>
+            </div>
+            <div className="obs-table-row" style={{ cursor: 'default' }}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>内容校对</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  知识体系为 AI 辅助整理，请以教材与课标为准；真题来源待逐步补齐。
+                </span>
+              </div>
+            </div>
+            <div className="obs-table-row" style={{ cursor: 'default' }}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>游戏系统</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  尚未接入；学习数据与文明档案已按接口预留
+                </span>
+              </div>
+              <span className="badge tone-muted">施工中</span>
+            </div>
+            <div className="obs-table-row" style={{ cursor: 'default' }}>
+              <div className="obs-row-main">
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>知星</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  离线优先 · wris.me 账号登录 · 学习进度与真题记录云端同步
+                </span>
+              </div>
+              <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)' }}>v0.8</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="obs-console-foot" style={{ marginTop: '8px' }}>
+        <span className="obs-whisper-dot" />
+        <p className="obs-whisper">
+          把不会的题做对两次，它就会从错题本毕业；让薄弱的知识点亮起来，星图会记住你走过的路。
+        </p>
+      </div>
 
       <Sheet
         open={confirmReset}
@@ -449,7 +583,7 @@ export function Settings() {
         title="清空学习记录？"
         footer={
           <div className="sheet-actions">
-            <button className="btn btn--ghost" onClick={() => setConfirmReset(false)}>
+            <button className="obs-btn obs-btn--ghost" onClick={() => setConfirmReset(false)}>
               取消
             </button>
             <button

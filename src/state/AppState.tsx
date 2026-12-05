@@ -207,6 +207,7 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
     const apply = () => {
       const resolved = theme === 'auto' ? (media.matches ? 'dark' : 'light') : theme;
       document.documentElement.dataset.theme = resolved;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#F5F3EE' : '#0C101A');
     };
     apply();
     if (theme === 'auto') {

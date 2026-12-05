@@ -2,11 +2,20 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../state/AppState';
 import { TEXTS } from '../content/texts';
 import { navigate, goBack } from '../lib/router';
-import { PageHeader, EmptyState } from '../components/ui';
+import { EmptyState } from '../components/ui';
 import { Icon } from '../components/Icon';
 import type { TextGenre, TextItem } from '../types';
 
 const GENRE_ORDER: TextGenre[] = ['诗', '词', '曲', '文', '赋', '辞'];
+
+const GENRE_CODE: Record<TextGenre, string> = {
+  '诗': 'SHI',
+  '词': 'CI',
+  '曲': 'QU',
+  '文': 'WEN',
+  '赋': 'FU',
+  '辞': 'CI-CHU',
+};
 
 export function TextList() {
   const { questions, data, update, startQueue, toast } = useApp();
@@ -139,83 +148,161 @@ export function TextList() {
   }, [list]);
 
   return (
-    <div className="view text-view">
-      <PageHeader
-        title="古诗文栏目"
-        subtitle={`${texts.length} 篇 · ${totalQuestions} 题 · 启用 ${enabledCount} 篇`}
-        back={() => goBack('/subjects')}
-      />
+    <div className="obs-view">
+      <header className="obs-topbar">
+        <div>
+          <div className="obs-kicker">
+            <span className="obs-kicker-code">TXT-INDEX</span>
+            <span className="obs-kicker-sep">/</span>
+            <span>古诗文观测</span>
+          </div>
+          <h1 className="obs-page-h1">古诗文栏目</h1>
+        </div>
+        <div className="obs-topbar-telemetry">
+          <div className="obs-tele-cell">
+            <span>TEXTS</span>
+            <strong>{texts.length}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>QUESTIONS</span>
+            <strong>{totalQuestions}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>ENABLED</span>
+            <strong>{enabledCount}</strong>
+          </div>
+          <button className="obs-icon-btn" onClick={() => goBack('/subjects')} aria-label="返回">
+            <Icon name="arrow-left" />
+          </button>
+        </div>
+      </header>
 
-      <div className="text-drill">
-        <div className="text-drill-main">
-          <strong>默写专项</strong>
-          <p>
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <span className="obs-dot obs-dot--brass" />
+            DRILL / 默写专项
+          </div>
+          <span className="obs-panel-meta">{drillIds.length} 题 · 随机 20 道 / 组</span>
+        </div>
+        <div className="obs-console-body">
+          <p style={{ color: 'var(--obs-ink-2)', fontSize: '0.86rem', margin: 0 }}>
             {drillIds.length} 道从原文抽句的默写题，只在已启用的 {enabledCount} 篇里抽，随机 20 道一组。
           </p>
-          <div className="text-drill-actions">
+          <div className="obs-console-actions" style={{ justifyContent: 'flex-start' }}>
             <button
-              className="btn btn--primary btn--sm"
+              className="obs-btn obs-btn--primary"
               onClick={startDrill}
               disabled={drillIds.length === 0}
             >
               开始默写
             </button>
-            <button className="btn btn--ghost btn--sm" onClick={startEnabledPractice}>
+            <button className="obs-btn obs-btn--ghost" onClick={startEnabledPractice}>
               练启用篇目
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="text-toolbar">
-        <input
-          className="text-search"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="搜篇名、作者、名句"
-          inputMode="search"
-        />
-        <div className="text-enable-bar">
-          <span>
-            启用 <b>{enabledCount}</b> / {texts.length}
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <span className="obs-dot obs-dot--brass" />
+            FILTER / 筛选
+          </div>
+          <span className="obs-panel-meta">
+            启用 {enabledCount} / {texts.length}
           </span>
-          <div className="text-enable-actions">
+        </div>
+        <div className="obs-console-body">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              flexWrap: 'wrap',
+            }}
+          >
+            <input
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="搜篇名、作者、名句"
+              inputMode="search"
+              style={{
+                flex: '1 1 200px',
+                maxWidth: 320,
+                padding: '8px 12px',
+                borderRadius: 'var(--obs-r)',
+                border: '1px solid var(--obs-hair)',
+                background: 'var(--obs-surface-solid)',
+                color: 'var(--obs-ink)',
+                fontSize: '0.86rem',
+                outline: 'none',
+              }}
+            />
             <button
-              className={`chip ${onlyEnabled ? 'is-active' : ''}`}
+              className={`obs-mini-btn${onlyEnabled ? ' is-on' : ''}`}
               onClick={() => setOnlyEnabled((v) => !v)}
+              style={
+                onlyEnabled
+                  ? {
+                      borderColor: 'var(--obs-brass-line)',
+                      background: 'var(--obs-brass-soft)',
+                      color: 'var(--obs-brass)',
+                    }
+                  : undefined
+              }
             >
               只看启用
             </button>
-            <button className="chip" onClick={() => setAllEnabled(true)}>
+            <button className="obs-mini-btn" onClick={() => setAllEnabled(true)}>
               全启用
             </button>
-            <button className="chip" onClick={() => setAllEnabled(false)}>
+            <button className="obs-mini-btn" onClick={() => setAllEnabled(false)}>
               全停用
             </button>
           </div>
+          <div className="chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              className={`obs-mini-btn${genre === 'all' ? ' is-on' : ''}`}
+              onClick={() => setGenre('all')}
+              style={
+                genre === 'all'
+                  ? {
+                      borderColor: 'var(--obs-brass-line)',
+                      background: 'var(--obs-brass-soft)',
+                      color: 'var(--obs-brass)',
+                    }
+                  : undefined
+              }
+            >
+              全部 {texts.length}
+            </button>
+            {GENRE_ORDER.map((g) => {
+              const n = texts.filter((t) => t.genre === g).length;
+              if (!n) return null;
+              return (
+                <button
+                  key={g}
+                  className={`obs-mini-btn${genre === g ? ' is-on' : ''}`}
+                  onClick={() => setGenre(g)}
+                  style={
+                    genre === g
+                      ? {
+                          borderColor: 'var(--obs-brass-line)',
+                          background: 'var(--obs-brass-soft)',
+                          color: 'var(--obs-brass)',
+                        }
+                      : undefined
+                  }
+                >
+                  {g} {n}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="chips">
-          <button
-            className={`chip ${genre === 'all' ? 'is-active' : ''}`}
-            onClick={() => setGenre('all')}
-          >
-            全部 {texts.length}
-          </button>
-          {GENRE_ORDER.map((g) => {
-            const n = texts.filter((t) => t.genre === g).length;
-            if (!n) return null;
-            return (
-              <button
-                key={g}
-                className={`chip ${genre === g ? 'is-active' : ''}`}
-                onClick={() => setGenre(g)}
-              >
-                {g} {n}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      </section>
 
       {list.length === 0 ? (
         <EmptyState
@@ -225,62 +312,88 @@ export function TextList() {
         />
       ) : (
         GENRE_ORDER.filter((g) => grouped.has(g)).map((g) => (
-          <section key={g} className="text-group">
-            <h2 className="text-group-title">
-              {g}
-              <span>{grouped.get(g)!.length}</span>
-            </h2>
-            <div className="text-cards">
-              {grouped.get(g)!.map((t) => {
+          <section key={g} className="obs-section">
+            <div className="obs-section-head">
+              <span className="obs-section-code">{GENRE_CODE[g]}</span>
+              <h2>{g}</h2>
+              <span
+                style={{ marginLeft: 'auto', color: 'var(--obs-ink-3)', fontSize: '0.76rem' }}
+              >
+                {grouped.get(g)!.length} 篇
+              </span>
+            </div>
+            <div className="obs-table">
+              {grouped.get(g)!.map((t, idx) => {
                 const total = countByText.get(t.id) ?? 0;
                 const done = touchedByText.get(t.id) ?? 0;
                 const on = !disabled.has(t.id);
                 return (
-                  <article
+                  <div
                     key={t.id}
-                    className={`text-card ${on ? '' : 'is-off'}`}
+                    className={`obs-table-row${idx % 2 === 1 ? ' obs-row-stripe' : ''}`}
                     role="button"
                     tabIndex={0}
                     onClick={() => navigate(`/text/${t.id}`)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') navigate(`/text/${t.id}`);
                     }}
+                    style={{ cursor: 'pointer' }}
                   >
-                    <div className="text-card-head">
-                      <h3>{t.title}</h3>
-                      <div className="text-card-tags">
-                        {t.excerpt ? <span className="text-tag">节选</span> : null}
-                        <button
-                          className={`text-toggle ${on ? 'is-on' : ''}`}
-                          aria-pressed={on}
-                          aria-label={on ? '停用这篇' : '启用这篇'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEnabled(t.id, !on);
-                          }}
-                          onKeyDown={(e) => e.stopPropagation()}
-                        >
-                          <span className="text-toggle-dot" />
-                          {on ? '已启用' : '已停用'}
-                        </button>
+                    <div className="obs-row-main" style={{ flex: 1, minWidth: 0 }}>
+                      <div className="obs-row-title">
+                        <strong style={{ opacity: on ? 1 : 0.5 }}>{t.title}</strong>
+                        {t.excerpt ? (
+                          <span className="obs-row-subj" style={{ marginLeft: 6 }}>
+                            节选
+                          </span>
+                        ) : null}
                       </div>
+                      <p className="obs-row-sub">
+                        {[t.author, t.dynasty, t.source].filter(Boolean).join(' · ')}
+                      </p>
+                      {t.famousLines?.[0] ? (
+                        <p className="obs-row-sub" style={{ fontStyle: 'italic', opacity: 0.8 }}>
+                          {t.famousLines[0]}
+                        </p>
+                      ) : null}
                     </div>
-                    <p className="text-meta">
-                      {[t.author, t.dynasty, t.source].filter(Boolean).join(' · ')}
-                    </p>
-                    {t.famousLines?.[0] ? (
-                      <p className="text-quote">{t.famousLines[0]}</p>
-                    ) : null}
-                    <footer className="text-card-foot">
-                      <span>
-                        {total} 题
-                        {done > 0 ? ` · 已练 ${done}` : ''}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 14,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <span className="obs-row-subj">
+                        {total} 题{done > 0 ? ` · 已练 ${done}` : ''}
                       </span>
-                      <span className="text-go">
+                      <button
+                        className={`obs-mini-btn${on ? ' is-on' : ''}`}
+                        aria-pressed={on}
+                        aria-label={on ? '停用这篇' : '启用这篇'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEnabled(t.id, !on);
+                        }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        style={
+                          on
+                            ? {
+                                borderColor: 'var(--obs-brass-line)',
+                                background: 'var(--obs-brass-soft)',
+                                color: 'var(--obs-brass)',
+                              }
+                            : undefined
+                        }
+                      >
+                        {on ? '已启用' : '已停用'}
+                      </button>
+                      <span style={{ color: 'var(--obs-ink-3)', display: 'inline-flex' }}>
                         <Icon name="chevron-right" size={13} />
                       </span>
-                    </footer>
-                  </article>
+                    </div>
+                  </div>
                 );
               })}
             </div>

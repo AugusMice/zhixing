@@ -1,9 +1,9 @@
 {
   "name": "zhixing",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
-  "description": "知星 · 六科知识星图与学习系统（纯净学习模式，预留游戏接口）",
+  "description": "知星 · 七科学习题库、知识星图与间隔复习",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",

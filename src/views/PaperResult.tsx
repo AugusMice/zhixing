@@ -94,13 +94,14 @@ function ResultRow({
         title={`报告第 ${question.number} 题`}
         footer={
           sent ? (
-            <button type="button" className="btn btn--primary btn--block" onClick={() => setReportOpen(false)}>
+            <button type="button" className="obs-btn obs-btn--primary" style={{ width: '100%' }} onClick={() => setReportOpen(false)}>
               知道了
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn--primary btn--block"
+              className="obs-btn obs-btn--primary"
+              style={{ width: '100%' }}
               disabled={!message.trim() || sending}
               onClick={() => void submitReport()}
             >
@@ -188,7 +189,8 @@ function SelfGradeCard({
         </span>
         <button
           type="button"
-          className="btn btn--primary btn--sm"
+          className="obs-btn obs-btn--primary"
+          style={{ fontSize: '0.82rem', padding: '5px 12px' }}
           onClick={() => onSave(score)}
         >
           {saved ? '重新记入' : '记入'}
@@ -278,20 +280,28 @@ export function PaperResult({ paperId }: { paperId: string }) {
 
   if (!paper) {
     return (
-      <div className="view exam-view">
-        <div className="empty">
-          <h3>没有找到这套卷子</h3>
-          <button className="btn btn--primary" onClick={() => navigate('/subjects')}>
+      <div className="obs-view exam-view">
+        <div className="obs-topbar">
+          <div>
+            <span className="obs-kicker">
+              <Icon name="target" size={13} />
+              <span>考试结果</span>
+            </span>
+            <h1 className="obs-page-h1">没有找到这套卷子</h1>
+          </div>
+        </div>
+        <section className="obs-panel" style={{ textAlign: 'center', padding: '48px 24px' }}>
+          <button className="obs-btn obs-btn--primary" onClick={() => navigate('/subjects')}>
             返回科目
           </button>
-        </div>
+        </section>
       </div>
     );
   }
 
   if (loading || !session) {
     return (
-      <div className="view exam-view exam-loading">
+      <div className="obs-view exam-view exam-loading">
         <div className="splash-mark" />
         <p>正在整理成绩…</p>
       </div>
@@ -315,78 +325,123 @@ export function PaperResult({ paperId }: { paperId: string }) {
   ).length;
 
   return (
-    <div className="view exam-view exam-result-view">
-      <header className="exam-result-head">
-        <button type="button" className="exam-back" onClick={() => navigate(`/paper/${paper.id}`)}>
-          <Icon name="arrow-left" size={18} />
-        </button>
+    <div className="obs-view exam-view exam-result-view">
+      {/* 顶部标题栏 */}
+      <div className="obs-topbar">
         <div>
-          <span className="exam-result-kicker">选择题模拟 · 已交卷</span>
-          <h1>{paper.shortTitle}</h1>
+          <span className="obs-kicker">
+            <Icon name="target" size={13} />
+            <span>选择题模拟</span>
+            <span className="obs-kicker-sep">·</span>
+            <span>已交卷</span>
+          </span>
+          <h1 className="obs-page-h1">{paper.shortTitle}</h1>
         </div>
-      </header>
+        <button
+          className="obs-icon-btn"
+          onClick={() => navigate(`/paper/${paper.id}`)}
+          aria-label="返回试卷预览"
+        >
+          <Icon name="arrow-left" size={16} />
+        </button>
+      </div>
 
-      <section className="exam-score-card">
-        <Ring value={rate} size={124} stroke={10} label={`${score}`} sub={`/ ${maxScore}`} />
-        <div className="exam-score-copy">
-          <strong>{rate >= 0.9 ? '这一套很稳。' : rate >= 0.7 ? '基础不错，继续补洞。' : '先把错题弄懂，再刷新纪录。'}</strong>
-          <p>
-            答对 {session.correctCount ?? 0} / {session.questionCount ?? questions.length} 题 ·
-            用时 {usedText}
-          </p>
-          <p className="exam-result-synced">
-            <Icon name="check" size={13} /> 已计入学习记录（复习队列、错题本、掌握度）
-          </p>
-          <div className="exam-score-actions">
-            <button
-              type="button"
-              className="btn btn--primary btn--sm"
-              onClick={() => {
-                void clearPaperExam(paper.id).then(() => navigate(`/paper/${paper.id}/take`));
-              }}
-            >
-              再考一次
-            </button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate(`/paper/${paper.id}`)}>
-              返回预览
-            </button>
+      {/* 成绩卡 */}
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <div className="obs-dot" style={{ background: rate >= 0.7 ? 'var(--obs-brass)' : undefined }} />
+            <span>本次得分</span>
+          </div>
+          <div className="obs-panel-meta">
+            {rate >= 0.9 ? '优秀' : rate >= 0.7 ? '良好' : '待提升'}
+          </div>
+        </div>
+        <div className="obs-console-body">
+          <div className="exam-score-card">
+            <Ring value={rate} size={124} stroke={10} label={`${score}`} sub={`/ ${maxScore}`} />
+            <div className="exam-score-copy">
+              <strong>{rate >= 0.9 ? '这一套很稳。' : rate >= 0.7 ? '基础不错，继续补洞。' : '先把错题弄懂，再刷新纪录。'}</strong>
+              <p>
+                答对 {session.correctCount ?? 0} / {session.questionCount ?? questions.length} 题 ·
+                用时 {usedText}
+              </p>
+              <p className="exam-result-synced">
+                <Icon name="check" size={13} /> 已计入学习记录（复习队列、错题本、掌握度）
+              </p>
+              <div className="exam-score-actions">
+                <button
+                  type="button"
+                  className="obs-btn obs-btn--primary"
+                  style={{ fontSize: '0.82rem', padding: '6px 14px' }}
+                  onClick={() => {
+                    void clearPaperExam(paper.id).then(() => navigate(`/paper/${paper.id}/take`));
+                  }}
+                >
+                  再考一次
+                </button>
+                <button
+                  type="button"
+                  className="obs-btn obs-btn--ghost"
+                  style={{ fontSize: '0.82rem', padding: '6px 14px' }}
+                  onClick={() => navigate(`/paper/${paper.id}`)}
+                >
+                  返回预览
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="exam-result-list">
-        <div className="section-head">
-          <h2>逐题回顾</h2>
-          <span>选择题自动判分</span>
-        </div>
-        {questions.map((question) => (
-          <ResultRow
-            key={question.id}
-            paper={paper}
-            question={question}
-            picked={session.answers[question.id]}
-          />
-        ))}
-      </section>
-
-      {shortQuestions.length > 0 && (
-        <section className="exam-result-list">
-          <div className="section-head">
-            <h2>综合题自评</h2>
-            <span>
-              {selfSaved > 0 ? `已记入 ${selfSaved} 题 · ${selfTotal} 分` : '对照答案，按踩到的给分点打分'}
-            </span>
+      {/* 逐题回顾 */}
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">REVIEW</span>
+            <h2>逐题回顾</h2>
           </div>
-          {shortQuestions.map((question) => (
-            <SelfGradeCard
+          <div className="obs-section-actions">
+            <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>选择题自动判分</span>
+          </div>
+        </div>
+        <div className="exam-result-list">
+          {questions.map((question) => (
+            <ResultRow
               key={question.id}
               paper={paper}
               question={question}
-              savedScore={session.selfScores?.[question.id]}
-              onSave={(value) => saveSelfScore(question, value)}
+              picked={session.answers[question.id]}
             />
           ))}
-        </section>
+        </div>
+      </div>
+
+      {shortQuestions.length > 0 && (
+        <div className="obs-section">
+          <div className="obs-section-head">
+            <div>
+              <span className="obs-section-code">SELF GRADE</span>
+              <h2>综合题自评</h2>
+            </div>
+            <div className="obs-section-actions">
+              <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>
+                {selfSaved > 0 ? `已记入 ${selfSaved} 题 · ${selfTotal} 分` : '对照答案，按踩到的给分点打分'}
+              </span>
+            </div>
+          </div>
+          <div className="exam-result-list">
+            {shortQuestions.map((question) => (
+              <SelfGradeCard
+                key={question.id}
+                paper={paper}
+                question={question}
+                savedScore={session.selfScores?.[question.id]}
+                onSave={(value) => saveSelfScore(question, value)}
+              />
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

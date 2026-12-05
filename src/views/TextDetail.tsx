@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../state/AppState';
 import { TEXTS } from '../content/texts';
 import { navigate, goBack } from '../lib/router';
-import { PageHeader, EmptyState, DifficultyDots } from '../components/ui';
+import { EmptyState, DifficultyDots } from '../components/ui';
 import { Markdown } from '../components/Markdown';
 import { plainText, truncate } from '../lib/text';
 import { typeLabel } from '../lib/answers';
@@ -38,6 +38,12 @@ function highlightFamous(line: string, famous: string[]): ReactNode {
   return out;
 }
 
+const activeChip = {
+  borderColor: 'var(--obs-brass-line)',
+  background: 'var(--obs-brass-soft)',
+  color: 'var(--obs-brass)',
+} as const;
+
 export function TextDetail({ textId }: { textId: string }) {
   const { questions, data, update, startQueue, toast } = useApp();
   const text: TextItem | undefined = TEXTS.byId.get(textId);
@@ -68,14 +74,28 @@ export function TextDetail({ textId }: { textId: string }) {
 
   if (!text) {
     return (
-      <div className="view">
-        <PageHeader title="未找到篇目" back={() => goBack('/texts')} />
+      <div className="obs-view">
+        <header className="obs-topbar">
+          <div>
+            <div className="obs-kicker">
+              <span className="obs-kicker-code">TXT-404</span>
+              <span className="obs-kicker-sep">/</span>
+              <span>未找到篇目</span>
+            </div>
+            <h1 className="obs-page-h1">未找到篇目</h1>
+          </div>
+          <div className="obs-topbar-telemetry">
+            <button className="obs-icon-btn" onClick={() => goBack('/texts')} aria-label="返回">
+              <Icon name="arrow-left" />
+            </button>
+          </div>
+        </header>
         <EmptyState
           icon="book"
           title="这一篇不在栏目里"
           desc={`textId: ${textId}`}
           action={
-            <button className="btn btn--primary" onClick={() => navigate('/texts')}>
+            <button className="obs-btn obs-btn--primary" onClick={() => navigate('/texts')}>
               返回栏目
             </button>
           }
@@ -93,69 +113,97 @@ export function TextDetail({ textId }: { textId: string }) {
   };
 
   return (
-    <div className="view text-view">
-      <PageHeader
-        title={text.title}
-        subtitle={[text.author, text.dynasty, text.source].filter(Boolean).join(' · ')}
-        back={() => goBack('/texts')}
-        right={
-          <button className="icon-btn" onClick={practice} aria-label="练本篇题目">
+    <div className="obs-view">
+      <header className="obs-topbar">
+        <div>
+          <div className="obs-kicker">
+            <span className="obs-kicker-code">TXT-{text.id.toUpperCase().slice(0, 8)}</span>
+            <span className="obs-kicker-sep">/</span>
+            <span>古诗文观测</span>
+          </div>
+          <h1 className="obs-page-h1">{text.title}</h1>
+          <p style={{ margin: '6px 0 0', color: 'var(--obs-ink-2)', fontSize: '0.84rem' }}>
+            {[text.author, text.dynasty, text.source].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <div className="obs-topbar-telemetry">
+          <div className="obs-tele-cell">
+            <span>QUESTIONS</span>
+            <strong>{related.length}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>DONE</span>
+            <strong>{doneCount}</strong>
+          </div>
+          <button
+            className="obs-icon-btn"
+            onClick={practice}
+            aria-label="练本篇题目"
+          >
             <Icon name="play" />
           </button>
-        }
-      />
-
-      <div className="text-hero">
-        <div className="text-hero-tags">
-          <span className="text-tag text-tag--genre">{text.genre}</span>
-          {text.excerpt ? <span className="text-tag">节选</span> : null}
-          {text.themes?.map((t) => (
-            <span key={t} className="text-tag text-tag--soft">
-              {t}
-            </span>
-          ))}
-        </div>
-        <div className="text-hero-stats">
-          <span>{related.length} 道题</span>
-          <span>已练 {doneCount}</span>
-          <button
-            className={`text-toggle ${enabled ? 'is-on' : ''}`}
-            aria-pressed={enabled}
-            onClick={() => setEnabled(!enabled)}
-          >
-            <span className="text-toggle-dot" />
-            {enabled ? '已启用' : '已停用'}
+          <button className="obs-icon-btn" onClick={() => goBack('/texts')} aria-label="返回">
+            <Icon name="arrow-left" />
           </button>
         </div>
-        <button className="btn btn--primary btn--block" onClick={practice}>
-          <Icon name="play" /> 练本篇 {Math.min(related.length, 10)} 题
-        </button>
-      </div>
+      </header>
 
-      <section className="text-section">
-        <div className="text-section-head">
-          <h2>原文</h2>
-          <div className="text-section-actions">
+      <section className="obs-panel">
+        <div className="obs-panel-head">
+          <div className="obs-panel-tag">
+            <span className="obs-dot obs-dot--brass" />
+            {text.genre} / {text.excerpt ? '节选' : '全篇'}
+            {text.themes?.length ? ` · ${text.themes.join(' / ')}` : ''}
+          </div>
+          <span className="obs-panel-meta">{related.length} 道题 · 已练 {doneCount}</span>
+        </div>
+        <div className="obs-console-body">
+          <div className="obs-console-actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
             <button
-              className={`chip ${masked ? 'is-active' : ''}`}
+              className={`obs-mini-btn${enabled ? ' is-on' : ''}`}
+              aria-pressed={enabled}
+              onClick={() => setEnabled(!enabled)}
+              style={enabled ? activeChip : undefined}
+            >
+              {enabled ? '已启用' : '已停用'}
+            </button>
+            <button className="obs-btn obs-btn--primary" onClick={practice}>
+              <Icon name="play" size={14} /> 练本篇 {Math.min(related.length, 10)} 题
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <span className="obs-section-code">ORIGINAL</span>
+          <h2>原文</h2>
+          <div className="obs-section-actions">
+            <button
+              className={`obs-mini-btn${masked ? ' is-on' : ''}`}
               onClick={() => {
                 setMasked((v) => !v);
                 setRevealed(new Set());
               }}
+              style={masked ? activeChip : undefined}
             >
               {masked ? '显示全文' : '背诵遮罩'}
             </button>
             {text.translation?.length ? (
               <button
-                className={`chip ${showTranslation ? 'is-active' : ''}`}
+                className={`obs-mini-btn${showTranslation ? ' is-on' : ''}`}
                 onClick={() => setShowTranslation((v) => !v)}
+                style={showTranslation ? activeChip : undefined}
               >
                 译文
               </button>
             ) : null}
           </div>
         </div>
-        <div className={`text-body ${masked ? 'is-masked' : ''}`}>
+        <div
+          className={`obs-table${masked ? '' : ''}`}
+          style={{ background: 'var(--obs-surface)', border: '1px solid var(--obs-hair)', borderRadius: 'var(--obs-r-lg)', padding: '18px 20px' }}
+        >
           {text.paragraphs.map((line, i) => (
             <p
               key={i}
@@ -164,45 +212,96 @@ export function TextDetail({ textId }: { textId: string }) {
                 if (!masked) return;
                 setRevealed((prev) => new Set(prev).add(i));
               }}
+              style={{
+                margin: '0 0 0.6em',
+                lineHeight: 1.9,
+                letterSpacing: '0.02em',
+                fontSize: '0.98rem',
+                color: 'var(--obs-ink)',
+                cursor: masked ? 'pointer' : undefined,
+              }}
             >
               {masked ? line : highlightFamous(line, text.famousLines ?? [])}
             </p>
           ))}
         </div>
         {showTranslation && text.translation?.length ? (
-          <div className="text-translation">
+          <div
+            style={{
+              marginTop: 12,
+              background: 'var(--obs-surface)',
+              border: '1px solid var(--obs-hair-subtle)',
+              borderRadius: 'var(--obs-r)',
+              padding: '14px 18px',
+            }}
+          >
             {text.translation.map((line, i) => (
-              <p key={i}>{line}</p>
+              <p key={i} style={{ margin: '0 0 0.5em', color: 'var(--obs-ink-2)', fontSize: '0.88rem', lineHeight: 1.8 }}>
+                {line}
+              </p>
             ))}
           </div>
         ) : null}
       </section>
 
       {text.famousLines?.length ? (
-        <section className="text-section">
-          <div className="text-section-head">
+        <section className="obs-section">
+          <div className="obs-section-head">
+            <span className="obs-section-code">FAMOUS</span>
             <h2>名句</h2>
-            <span className="text-hint">{text.famousLines.length} 句</span>
+            <span style={{ marginLeft: 'auto', color: 'var(--obs-ink-3)', fontSize: '0.76rem' }}>
+              {text.famousLines.length} 句
+            </span>
           </div>
-          <ul className="text-famous-list">
-            {text.famousLines.map((line) => (
-              <li key={line}>{line}</li>
+          <ul className="obs-table" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {text.famousLines.map((line, idx) => (
+              <li
+                key={line}
+                className={`obs-table-row${idx % 2 === 1 ? ' obs-row-stripe' : ''}`}
+                style={{
+                  padding: '10px 16px',
+                  color: 'var(--obs-ink)',
+                  fontSize: '0.94rem',
+                  lineHeight: 1.8,
+                }}
+              >
+                {line}
+              </li>
             ))}
           </ul>
         </section>
       ) : null}
 
       {text.notes?.length ? (
-        <section className="text-section">
-          <div className="text-section-head">
+        <section className="obs-section">
+          <div className="obs-section-head">
+            <span className="obs-section-code">NOTES</span>
             <h2>注释</h2>
-            <span className="text-hint">{text.notes.length} 条</span>
+            <span style={{ marginLeft: 'auto', color: 'var(--obs-ink-3)', fontSize: '0.76rem' }}>
+              {text.notes.length} 条
+            </span>
           </div>
-          <dl className="text-notes">
-            {text.notes.map((n) => (
-              <div key={n.term} className="text-note">
-                <dt>{n.term}</dt>
-                <dd>{n.gloss}</dd>
+          <dl
+            style={{
+              margin: 0,
+              background: 'var(--obs-surface)',
+              border: '1px solid var(--obs-hair)',
+              borderRadius: 'var(--obs-r-lg)',
+              padding: '6px 18px',
+            }}
+          >
+            {text.notes.map((n, idx) => (
+              <div
+                key={n.term}
+                className={`obs-table-row${idx % 2 === 1 ? ' obs-row-stripe' : ''}`}
+                style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 12, padding: '10px 0' }}
+              >
+                <dt style={{ color: 'var(--obs-brass)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  {n.term}
+                </dt>
+                <dd style={{ margin: 0, color: 'var(--obs-ink-2)', fontSize: '0.88rem', lineHeight: 1.7 }}>
+                  {n.gloss}
+                </dd>
               </div>
             ))}
           </dl>
@@ -210,50 +309,89 @@ export function TextDetail({ textId }: { textId: string }) {
       ) : null}
 
       {text.hardChars?.length ? (
-        <section className="text-section">
-          <div className="text-section-head">
+        <section className="obs-section">
+          <div className="obs-section-head">
+            <span className="obs-section-code">HARD-CHARS</span>
             <h2>易错字</h2>
           </div>
-          <ul className="text-hardchars">
-            {text.hardChars.map((h) => (
-              <li key={h.text}>
-                <b>{h.text}</b>
-                <span>{h.note}</span>
+          <ul className="obs-table" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {text.hardChars.map((h, idx) => (
+              <li
+                key={h.text}
+                className={`obs-table-row${idx % 2 === 1 ? ' obs-row-stripe' : ''}`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: 14,
+                  padding: '10px 16px',
+                }}
+              >
+                <b style={{ color: 'var(--obs-brass)', fontSize: '1.1rem' }}>{h.text}</b>
+                <span style={{ color: 'var(--obs-ink-2)', fontSize: '0.88rem' }}>{h.note}</span>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="text-section">
-        <div className="text-section-head">
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <span className="obs-section-code">APPRECIATION</span>
           <h2>赏析</h2>
         </div>
-        <div className="text-appreciation">
+        <div
+          style={{
+            background: 'var(--obs-surface)',
+            border: '1px solid var(--obs-hair)',
+            borderRadius: 'var(--obs-r-lg)',
+            padding: '18px 20px',
+            color: 'var(--obs-ink-2)',
+            fontSize: '0.9rem',
+            lineHeight: 1.8,
+          }}
+        >
           <Markdown source={text.appreciation} />
         </div>
       </section>
 
       {text.examNote ? (
-        <aside className="text-exam-note">
-          <Icon name="target" />
+        <aside
+          style={{
+            display: 'flex',
+            gap: 14,
+            padding: '14px 18px',
+            borderRadius: 'var(--obs-r-lg)',
+            border: '1px solid var(--obs-brass-line)',
+            background: 'var(--obs-brass-soft)',
+          }}
+        >
+          <span style={{ color: 'var(--obs-brass)', flexShrink: 0, display: 'inline-flex', alignItems: 'center' }}>
+            <Icon name="target" />
+          </span>
           <div>
-            <strong>高考提示</strong>
-            <p>{text.examNote}</p>
+            <strong style={{ color: 'var(--obs-ink)', letterSpacing: '0.06em' }}>高考提示</strong>
+            <p style={{ margin: '4px 0 0', color: 'var(--obs-ink-2)', fontSize: '0.88rem', lineHeight: 1.7 }}>
+              {text.examNote}
+            </p>
           </div>
         </aside>
       ) : null}
 
-      <section className="text-section">
-        <div className="text-section-head">
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <span className="obs-section-code">BANK</span>
           <h2>本篇题目</h2>
-          <span className="text-hint">{related.length} 题</span>
+          <span style={{ marginLeft: 'auto', color: 'var(--obs-ink-3)', fontSize: '0.76rem' }}>
+            {related.length} 题
+          </span>
         </div>
         {related.length === 0 ? (
-          <p className="text-hint">这一篇还没有配题。</p>
+          <p style={{ color: 'var(--obs-ink-3)', fontSize: '0.86rem', padding: '12px 0' }}>
+            这一篇还没有配题。
+          </p>
         ) : (
-          <ul className="text-question-list">
-            {related.map((q) => {
+          <ul className="obs-table" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {related.map((q, idx) => {
               const touched = Boolean(data.cards[q.id]);
               const recites: Record<string, string> = {
                 direct: '直接默写',
@@ -263,19 +401,60 @@ export function TextDetail({ textId }: { textId: string }) {
                 appreciation: '鉴赏',
               };
               return (
-                <li key={q.id}>
+                <li
+                  key={q.id}
+                  className={`obs-table-row${idx % 2 === 1 ? ' obs-row-stripe' : ''}`}
+                >
                   <button
                     className="text-question"
                     onClick={() => startQueue(`${text.title} · 单题`, [q.id])}
+                    style={{
+                      width: '100%',
+                      display: 'block',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      padding: '12px 16px',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                    }}
                   >
-                    <div className="text-question-top">
-                      <span className="text-question-type">
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        marginBottom: 6,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.68rem',
+                          letterSpacing: '0.08em',
+                          color: 'var(--obs-brass)',
+                        }}
+                      >
                         {q.recite ? recites[q.recite] ?? typeLabel(q.type) : typeLabel(q.type)}
                       </span>
                       <DifficultyDots value={q.difficulty} />
-                      {touched ? <span className="text-done">已练</span> : null}
+                      {touched ? (
+                        <span
+                          style={{
+                            fontSize: '0.7rem',
+                            color: 'var(--obs-ink-3)',
+                            border: '1px solid var(--obs-hair)',
+                            borderRadius: 'var(--obs-r)',
+                            padding: '1px 6px',
+                          }}
+                        >
+                          已练
+                        </span>
+                      ) : null}
                     </div>
-                    <p className="text-question-stem">{truncate(plainText(q.stem, 100), 100)}</p>
+                    <p style={{ margin: 0, color: 'var(--obs-ink-2)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                      {truncate(plainText(q.stem, 100), 100)}
+                    </p>
                   </button>
                 </li>
               );

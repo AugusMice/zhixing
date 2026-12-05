@@ -10,6 +10,8 @@ import {
 } from '../lib/knowledgeGraph';
 import { computeKpMetrics, metricApplicable, metricValue, type KnowledgeColorMode, type KpMetric } from '../engine/knowledge';
 import { computeSubjectMastery } from '../engine/mastery';
+import { computeKpMemoryStats } from '../engine/kpMemory';
+import { KpMemoryChart } from '../components/KpMemoryChart';
 import { pct } from '../lib/format';
 import { DEFAULT_GIANT_NAMES, loadGiantNames, saveGiantNames, loadGiantPhrases, saveGiantPhrases, DEFAULT_GIANT_PHRASES, type GiantPhraseKind } from '../lib/giantNames';
 import { navigate, goBack } from '../lib/router';
@@ -415,6 +417,11 @@ export function StarMapView({
     ? (content.questionCountByKp.get(activeKp.id) ?? 0) > 0
     : false;
 
+  const memoryStats = useMemo(
+    () => computeKpMemoryStats(content.kps, planCtx.questions, data.attempts),
+    [content.kps, planCtx.questions, data.attempts],
+  );
+  const activeMemory = selectedId ? memoryStats.get(selectedId) : undefined;
   const subjectMastery = subject ? computeSubjectMastery(subject.id, content.kps, kpStats) : null;
   const subjectDue = all
     ? content.kps.reduce((sum, kp) => sum + (dueByKp.get(kp.id) ?? 0), 0)
@@ -489,29 +496,38 @@ export function StarMapView({
   };
 
   return (
-    <div className={`kmap kmap--subject kmap--${layoutMode}`}>
-      <header className="kmap-head">
-        <button className="icon-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总星图'}>
-          <Icon name="arrow-left" />
-        </button>
-        <div className="kmap-title">
-          <h1>{all ? '知识总星图' : subject?.name}</h1>
-          <p>
-            {all
-              ? `${content.subjects.length} 个学科 · ${content.kps.length} 颗星球 · 已点亮 ${scopeLit}`
-              : `${groupId ? `${shortGroup(groupId)} · ` : ''}${scopeKps.length} 颗星球 · 已点亮 ${scopeLit}${
-                  subjectMastery != null ? ` · 掌握 ${pct(subjectMastery)}` : ''
-                }${scopeDue > 0 ? ` · ${scopeDue} 道到期` : ''}`}
-          </p>
+    <div className={`obs-view obs-starmap obs-starmap--${layoutMode}`}>
+      <header className="obs-topbar">
+        <div className="obs-topbar-left">
+          <div className="obs-kicker">
+            <span className="obs-kicker-code">OBS-STARMAP // {all ? 'ALL' : subjectId.toUpperCase()}</span>
+            <span className="obs-kicker-sep">/</span>
+            <span>{all ? '全学科知识巡天' : subject?.name}</span>
+          </div>
+          <div className="kmap-title">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button className="icon-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总星图'}>
+                <Icon name="arrow-left" />
+              </button>
+              <h1 className="obs-page-h1">{all ? '知识总星图' : subject?.name}</h1>
+            </div>
+            <p>
+              {all
+                ? `${content.subjects.length} 个学科 · ${content.kps.length} 颗星球 · 已点亮 ${scopeLit}`
+                : `${groupId ? `${shortGroup(groupId)} · ` : ''}${scopeKps.length} 颗星球 · 已点亮 ${scopeLit}${
+                    subjectMastery != null ? ` · 掌握 ${pct(subjectMastery)}` : ''
+                  }${scopeDue > 0 ? ` · ${scopeDue} 道到期` : ''}`}
+            </p>
+          </div>
         </div>
-        <div className="kmap-head-actions">
+        <div className="obs-topbar-telemetry">
           <button
-            className="icon-btn"
+            className="obs-btn obs-btn--ghost"
             onClick={() => navigate(all ? '/subjects' : '/star')}
             aria-label={all ? '科目列表' : '总星图'}
             title={all ? '科目列表' : '总星图'}
           >
-            <Icon name={all ? 'grid' : 'star'} />
+            <Icon name={all ? 'grid' : 'star'} size={16} />
           </button>
         </div>
       </header>
@@ -575,7 +591,7 @@ export function StarMapView({
             </button>
           ))}
         </div>
-        <label className="kmap-search">
+        <label className="kmap-search obs-btn obs-btn--ghost">
           <Icon name="search" size={15} />
           <input
             value={query}
@@ -684,11 +700,12 @@ export function StarMapView({
 
         {activeKp && activeMetric && (
           <aside
-            className="kp-drawer kp-drawer--floating"
+            className="obs-panel obs-kp-drawer"
             style={drawerPos ? { left: drawerPos.x, top: drawerPos.y } : undefined}
           >
             <div
-              className="kp-drawer-head kp-drawer-head--drag"
+              className="obs-panel-head"
+              style={{ cursor: 'grab' }}
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest('button')) return;
                 const panel = (e.currentTarget as HTMLElement).parentElement;
@@ -740,6 +757,12 @@ export function StarMapView({
                 <span>作答次数</span>
               </div>
             </div>
+            <div className="kp-drawer-memory">
+              <button className="kp-drawer-memory-label" onClick={() => navigate(`/kp/${activeKp.id}`)}>
+                记忆状态 · 查看完整曲线
+              </button>
+              <KpMemoryChart stat={activeMemory} />
+            </div>
             {activeKp.description && (
               <div className="kp-drawer-desc">
                 <Markdown source={activeKp.description} />
@@ -784,12 +807,12 @@ export function StarMapView({
                 )}
               </div>
             )}
-            <div className="kp-drawer-actions">
-              <button className="btn btn--primary" onClick={() => practice(activeKp.id, activeKp.name)}>
+            <div className="obs-console-actions">
+              <button className="obs-btn obs-btn--primary" onClick={() => practice(activeKp.id, activeKp.name)}>
                 <Icon name="play" size={15} />
                 {canPractice ? '练 5 题' : '查看理论'}
               </button>
-              <button className="btn btn--ghost" onClick={() => navigate(`/kp/${activeKp.id}`)}>
+              <button className="obs-btn obs-btn--ghost" onClick={() => navigate(`/kp/${activeKp.id}`)}>
                 知识点详情
               </button>
             </div>

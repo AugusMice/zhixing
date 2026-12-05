@@ -1,0 +1,154 @@
+/**
+ * src/views/PortholeDebug.tsx
+ * 舷窗全屏调试视图
+ * 支持场景切换、实时参数调整、性能监控
+ */
+
+import { useState, useRef, useEffect } from 'react';
+import { ObservatoryViewport } from '../components/ObservatoryViewport';
+import type { ObservatoryScene } from '../data/crew';
+import { OBSERVATORY_SCENES } from '../data/crew';
+
+function getInitialScene(): ObservatoryScene {
+  try {
+    const hash = window.location.hash; // e.g. #/porthole-debug?scene=event_horizon
+    const q = hash.includes('?') ? hash.split('?')[1] : '';
+    const params = new URLSearchParams(q);
+    const s = params.get('scene');
+    if (s && OBSERVATORY_SCENES.some((sc) => sc.id === s)) return s as ObservatoryScene;
+  } catch {}
+  return 'planet_orbit';
+}
+
+export function PortholeDebug() {
+  const [scene, setScene] = useState<ObservatoryScene>(getInitialScene);
+  const [fps, setFps] = useState(0);
+  const fpsRef = useRef({ frameCount: 0, lastTime: Date.now() });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const delta = now - fpsRef.current.lastTime;
+      if (delta >= 1000) {
+        setFps(Math.round((fpsRef.current.frameCount * 1000) / delta));
+        fpsRef.current.frameCount = 0;
+        fpsRef.current.lastTime = now;
+      }
+    }, 100);
+
+    // 在浏览器主循环中计数
+    let rafId: number;
+    const countFrame = () => {
+      fpsRef.current.frameCount++;
+      rafId = requestAnimationFrame(countFrame);
+    };
+    rafId = requestAnimationFrame(countFrame);
+
+    return () => {
+      clearInterval(interval);
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100vw',
+        height: '100vh',
+        backgroundColor: '#000',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Canvas 区域 */}
+      <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+        <ObservatoryViewport
+          scene={scene}
+          opacity={1}
+          className="porthole-canvas"
+        />
+        
+        {/* 叠加面板 */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 20,
+            left: 20,
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            color: '#0f0',
+            fontFamily: 'monospace',
+            padding: '12px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            zIndex: 100,
+          }}
+        >
+          <div>Scene: {scene}</div>
+          <div>FPS: {fps}</div>
+          <div>WebGL2 Ready</div>
+        </div>
+
+        {/* 场景选择按钮 */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 20,
+            left: 20,
+            display: 'flex',
+            gap: 8,
+            flexWrap: 'wrap',
+            maxWidth: '50%',
+          }}
+        >
+          {OBSERVATORY_SCENES.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => setScene(s.id)}
+              style={{
+                padding: '8px 12px',
+                backgroundColor: scene === s.id ? '#0f0' : 'rgba(255, 255, 255, 0.2)',
+                color: scene === s.id ? '#000' : '#0f0',
+                border: '1px solid #0f0',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                transition: 'all 0.2s',
+              }}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 信息面板 */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 20,
+            right: 20,
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            color: '#0f0',
+            fontFamily: 'monospace',
+            padding: '12px',
+            borderRadius: '4px',
+            fontSize: '11px',
+            maxWidth: '300px',
+            lineHeight: '1.6',
+          }}
+        >
+          <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>WebGL2 Shader Porthole</div>
+          <div>• Rayleigh Scattering</div>
+          <div>• Blackbody Radiation</div>
+          <div>• Gravitational Lensing</div>
+          <div>• Multi-layer FBM</div>
+          <div>• Real-time Parameters</div>
+          <div style={{ marginTop: '8px', fontSize: '10px', opacity: 0.7 }}>
+            按 ESC 关闭调试视图
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

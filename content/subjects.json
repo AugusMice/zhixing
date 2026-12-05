@@ -1,8 +1,11 @@
 [
-  { "id": "math", "name": "数学", "color": "#6ea8fe", "order": 1 },
-  { "id": "physics", "name": "物理", "color": "#5ee0c0", "order": 2 },
-  { "id": "chemistry", "name": "化学", "color": "#ffb86b", "order": 3 },
-  { "id": "politics", "name": "政治", "color": "#f47373", "order": 4 },
-  { "id": "english", "name": "英语", "color": "#c792ea", "order": 5 },
-  { "id": "chinese", "name": "语文", "color": "#ff8fab", "order": 6 }
+  { "id": "math", "name": "数学", "color": "#6c9ff2", "order": 1 },
+  { "id": "physics", "name": "物理", "color": "#4ec9c2", "order": 2 },
+  { "id": "chemistry", "name": "化学", "color": "#a87ce8", "order": 3 },
+  { "id": "politics", "name": "政治", "color": "#d86a5b", "order": 4 },
+  { "id": "english", "name": "英语", "color": "#e8b949", "order": 5 },
+  { "id": "chinese", "name": "语文", "color": "#df8293", "order": 6 },
+  { "id": "geography", "name": "地理", "color": "#5cb88a", "order": 7 },
+  { "id": "biology", "name": "生物", "color": "#99c25b", "order": 8 },
+  { "id": "history", "name": "历史", "color": "#bfa37c", "order": 9 }
 ]

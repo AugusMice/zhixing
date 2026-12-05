@@ -162,20 +162,29 @@ export function PaperExam({ paperId }: { paperId: string }) {
 
   if (!paper) {
     return (
-      <div className="view exam-view">
-        <div className="empty">
-          <h3>没有找到这套卷子</h3>
-          <button className="btn btn--primary" onClick={() => navigate('/subjects')}>
+      <div className="obs-view exam-view">
+        <div className="obs-topbar">
+          <div>
+            <span className="obs-kicker">
+              <Icon name="target" size={13} />
+              <span>选择题模拟</span>
+            </span>
+            <h1 className="obs-page-h1">没有找到这套卷子</h1>
+          </div>
+        </div>
+        <section className="obs-panel" style={{ textAlign: 'center', padding: '48px 24px' }}>
+          <p style={{ color: 'var(--obs-ink-2)', marginBottom: 20 }}>这套卷子可能还未入库。</p>
+          <button className="obs-btn obs-btn--primary" onClick={() => navigate('/subjects')}>
             返回科目
           </button>
-        </div>
+        </section>
       </div>
     );
   }
 
   if (loading || !session || !current) {
     return (
-      <div className="view exam-view exam-loading">
+      <div className="obs-view exam-view exam-loading">
         <div className="splash-mark" />
         <p>正在准备答题卡…</p>
       </div>
@@ -186,11 +195,12 @@ export function PaperExam({ paperId }: { paperId: string }) {
   const selected = session.answers[current.id];
 
   return (
-    <div className="view exam-view">
-      <header className="exam-top">
+    <div className="obs-view exam-view">
+      {/* 顶部考试栏 */}
+      <header className="obs-topbar exam-top">
         <button
           type="button"
-          className="exam-back"
+          className="obs-icon-btn exam-back"
           onClick={() => navigate(`/paper/${paper.id}`)}
           aria-label="返回试卷预览"
         >
@@ -204,7 +214,12 @@ export function PaperExam({ paperId }: { paperId: string }) {
           <Icon name="timer" size={15} />
           {formatRemaining(remaining)}
         </div>
-        <button type="button" className="btn btn--primary btn--sm exam-submit" onClick={() => setConfirmOpen(true)}>
+        <button
+          type="button"
+          className="obs-btn obs-btn--primary exam-submit"
+          onClick={() => setConfirmOpen(true)}
+          style={{ fontSize: '0.82rem', padding: '6px 14px' }}
+        >
           交卷
         </button>
       </header>
@@ -238,7 +253,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
         <div className="exam-actions">
           <button
             type="button"
-            className="btn btn--ghost"
+            className="obs-btn obs-btn--ghost"
             disabled={index === 0}
             onClick={() => go(-1)}
           >
@@ -246,12 +261,16 @@ export function PaperExam({ paperId }: { paperId: string }) {
           </button>
           <button
             type="button"
-            className="btn btn--ghost exam-sheet-btn"
+            className="obs-btn obs-btn--ghost exam-sheet-btn"
             onClick={() => setSheetOpen(true)}
           >
             <Icon name="grid" size={14} /> 答题卡 {answeredCount}/{questions.length}
           </button>
-          <button type="button" className="btn btn--primary" onClick={() => go(1)}>
+          <button
+            type="button"
+            className="obs-btn obs-btn--primary"
+            onClick={() => go(1)}
+          >
             {index === questions.length - 1 ? '交卷' : '下一题'}
             <Icon name="chevron-right" size={14} />
           </button>
@@ -287,12 +306,16 @@ export function PaperExam({ paperId }: { paperId: string }) {
         title="确认交卷"
         footer={
           <div className="exam-confirm-actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setConfirmOpen(false)}>
+            <button
+              type="button"
+              className="obs-btn obs-btn--ghost"
+              onClick={() => setConfirmOpen(false)}
+            >
               继续答题
             </button>
             <button
               type="button"
-              className="btn btn--primary"
+              className="obs-btn obs-btn--primary"
               disabled={finishing}
               onClick={() => void finish()}
             >

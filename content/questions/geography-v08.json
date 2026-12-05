@@ -1,0 +1,6488 @@
+[
+  {
+    "id": "q-geo-earth-coordinate-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-earth-coordinate"
+    ],
+    "stem": "救援船报告船位为（18°S，150°W）。按低、中、高纬划分，该船在 ____ 纬度带（填‘低’‘中’或‘高’）。",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "船位判读",
+      "纬度分带"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "低"
+        ]
+      }
+    ],
+    "explanation": "纬度绝对值18°小于30°，属于低纬度带。"
+  },
+  {
+    "id": "q-geo-earth-coordinate-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-earth-coordinate"
+    ],
+    "stem": "两艘浮标船分别位于（25°N，170°E）和（25°N，170°W）。从第一艘船的位置沿纬线向东经过20°经度，可到达第二艘船的位置。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "跨180度经线"
+    ],
+    "answer": true,
+    "explanation": "两船同纬度。向东从170°E经过10°到180°经线，再经过10°到170°W，总经度跨度20°。"
+  },
+  {
+    "id": "q-geo-earth-coordinate-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-earth-coordinate"
+    ],
+    "stem": "巡护船从（12°N，46°W）出发，先沿经线向南跨15°纬度，再沿纬线向东跨8°经度。终点坐标是？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "经纬网定位"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "3°N，38°W"
+      },
+      {
+        "key": "B",
+        "text": "3°S，54°W"
+      },
+      {
+        "key": "C",
+        "text": "3°S，38°W"
+      },
+      {
+        "key": "D",
+        "text": "27°N，38°W"
+      }
+    ],
+    "answer": "C",
+    "explanation": "向南从12°N跨过赤道到3°S；从西经向东接近0°经线，46°W减8°到38°W。"
+  },
+  {
+    "id": "q-geo-earth-coordinate-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-earth-coordinate"
+    ],
+    "stem": "把地球看作正球体。两片海洋调查区均由经纬线围成，甲为0°—2°N、120°—122°E，乙为60°—62°N、120°—122°E。哪些比较正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "经纬线长度",
+      "区域面积"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "两区西界都在120°E"
+      },
+      {
+        "key": "B",
+        "text": "两区南界长度相同"
+      },
+      {
+        "key": "C",
+        "text": "两区西界长度相同"
+      },
+      {
+        "key": "D",
+        "text": "甲的实际面积小于乙"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "两区西界均沿120°E经线跨2°纬度，实地等长。同样的经度跨度在低纬对应更长的纬线弧，因此甲南界更长、实际面积也更大。"
+  },
+  {
+    "id": "q-geo-map-scale-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-map-scale"
+    ],
+    "stem": "比例尺为1∶25 000的湿地导览图上，监测站至栈道入口的直线距离为6.4 cm，对应实地水平距离 ____ km。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "比例尺",
+      "距离换算"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "1.6",
+          "1.60"
+        ]
+      }
+    ],
+    "explanation": "图上1 cm代表实地25 000 cm，即0.25 km；6.4×0.25 km=1.6 km。"
+  },
+  {
+    "id": "q-geo-map-scale-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-map-scale"
+    ],
+    "stem": "把一张标有数字比例尺1∶60 000的海岛图等比复印，纸面上每条线段都放大到原来的150%。新图的实际比例尺为1∶90 000。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地图缩放"
+    ],
+    "answer": false,
+    "explanation": "新图1.5 cm代表原图1 cm对应的实地60 000 cm，因此新图1 cm代表40 000 cm，新比例尺为1∶40 000。"
+  },
+  {
+    "id": "q-geo-map-scale-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-map-scale"
+    ],
+    "stem": "某码头导览图的指北针指向纸面右侧。救生站在登船点的纸面右上方，向右和向上的偏移量相等。救生站在登船点的什么方向？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "指北针",
+      "方位判读"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "西北"
+      },
+      {
+        "key": "B",
+        "text": "东北"
+      },
+      {
+        "key": "C",
+        "text": "东南"
+      },
+      {
+        "key": "D",
+        "text": "西南"
+      }
+    ],
+    "answer": "A",
+    "explanation": "纸面向右为北，则向下为东、向上为西。右向和上向等距合成西北方向。"
+  },
+  {
+    "id": "q-geo-map-scale-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-map-scale"
+    ],
+    "stem": "同一座水库的水平面积为2 km²，分别绘在比例尺1∶20 000的甲图和1∶50 000的乙图上，不计地图变形。哪些判断正确？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "线性比例",
+      "面积比例"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲图上的水库面积为10 cm²"
+      },
+      {
+        "key": "B",
+        "text": "乙图上的水库面积为8 cm²"
+      },
+      {
+        "key": "C",
+        "text": "同一坝线在乙图的长度是甲图的2.5倍"
+      },
+      {
+        "key": "D",
+        "text": "水库在甲图的面积是乙图的6.25倍"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "甲、乙图上1 cm分别对应实地0.2 km、0.5 km。甲图面积为2÷0.2²=50 cm²，乙为2÷0.5²=8 cm²。线长之比甲∶乙为2.5∶1，面积比为线长比的平方，即6.25∶1。"
+  },
+  {
+    "id": "q-geo-contour-map-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-contour-map"
+    ],
+    "stem": "某山丘地形图等高距为25 m，最内一圈等高线为375 m，圈内地势向山顶升高，山顶低于下一条等高线对应的高程。由此可知山顶海拔小于 ____ m。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "闭合等高线",
+      "高程上限"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "400"
+        ]
+      }
+    ],
+    "explanation": "往山顶方向高程递增，下一等高线对应375+25=400 m；题设说明山顶没有达到这一高程。"
+  },
+  {
+    "id": "q-geo-contour-map-2",
+    "subjectId": "geography",
+    "type": "short",
+    "kpIds": [
+      "geo-contour-map"
+    ],
+    "stem": "步道选线图比例尺为1∶10 000。甲自海拔120 m升到150 m，图上线路长3 cm，不跨沟；乙自海拔120 m升到160 m，图上线路长2 cm，跨一段近南北走向的水沟。沟底北端海拔145 m、南端135 m，中间无逆坡。两方案其余条件相同，优先考虑坡缓、避免跨沟。（1）计算两条线路的平均坡度（端点高差÷实地水平线路长度×100%）。（2）判断该段水沟的流向。（3）推荐一条线路，说明两个理由。",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "坡度计算",
+      "水流方向",
+      "步道选线"
+    ],
+    "rubric": [
+      {
+        "text": "算出甲线路水平长300 m、平均坡度10%，各1分",
+        "score": 2
+      },
+      {
+        "text": "算出乙线路水平长200 m、平均坡度20%，各1分",
+        "score": 2
+      },
+      {
+        "text": "指出沟底北高南低并判断水由北向南流，各1分",
+        "score": 2
+      },
+      {
+        "text": "推荐甲，说明甲坡更缓且不跨沟，两条理由各1分",
+        "score": 2
+      }
+    ],
+    "reference": "图上1 cm代表实地100 m。甲水平长3×100=300 m，坡度为(150−120)÷300×100%=10%；乙水平长2×100=200 m，坡度为(160−120)÷200×100%=20%。沟底北高南低，水自北向南流。推荐甲：平均坡度较小，且不跨沟，可减少沟水冲刷对通行的影响。",
+    "maxScore": 8,
+    "explanation": "比例尺换算的是水平长度，不是实际斜坡长度。水沿沟底由高处向低处流；选线要同时考虑坡度与跨沟风险。"
+  },
+  {
+    "id": "q-geo-contour-map-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-contour-map"
+    ],
+    "stem": "测绘员站在P点，向东或向西离开P点，近处地势均升高；向南或向北离开P点，近处地势均降低。P点最可能位于哪里？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "局部地形",
+      "正交地势"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "山顶"
+      },
+      {
+        "key": "B",
+        "text": "洼地底部"
+      },
+      {
+        "key": "C",
+        "text": "谷底的平直段"
+      },
+      {
+        "key": "D",
+        "text": "鞍部"
+      }
+    ],
+    "answer": "D",
+    "explanation": "P在东西方向上比两侧低，而南北方向上比两侧高，是连接两侧高地、两侧又向谷地下降的鞍部。"
+  },
+  {
+    "id": "q-geo-contour-map-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-contour-map"
+    ],
+    "stem": "同一张地形图上，甲乙两坡段均从海拔200 m上升到240 m，图上水平线路长分别为8 mm、20 mm。丙处沟谷等高线向西弯成V形，尖端指向高处。哪些判断正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "坡陡坡缓",
+      "沟谷判向"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲乙两段的端点高差相同"
+      },
+      {
+        "key": "B",
+        "text": "乙段平均坡度比甲段大"
+      },
+      {
+        "key": "C",
+        "text": "丙处沟水沿谷向西流"
+      },
+      {
+        "key": "D",
+        "text": "丙处等高线V形尖端指向沟谷上游"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "两段高差均为240−200=40 m，甲的水平距离短，平均坡度更大。沟谷等高线向高处凸，V形尖端为上游，故丙处上游在西，水向东流。"
+  },
+  {
+    "id": "q-geo-terrain-profile-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-terrain-profile"
+    ],
+    "stem": "某穿山公路剖面线上的A点海拔120 m、B点海拔460 m。剖面图上垂直方向1 cm代表100 m，A、B两点的垂直坐标差应为 ____ cm。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "高程",
+      "垂直比例尺"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "3.4",
+          "3.40"
+        ]
+      }
+    ],
+    "explanation": "实地高差为460−120=340 m，按100 m/cm换算，图上垂直坐标差为340÷100=3.4 cm。"
+  },
+  {
+    "id": "q-geo-terrain-profile-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-terrain-profile"
+    ],
+    "stem": "一张候选公路线的剖面图采用水平比例尺1∶50 000、垂直比例尺1∶10 000。直接量出图中坡段与水平线的夹角，就是实地的坡角。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "垂直夸大",
+      "坡角失真"
+    ],
+    "answer": false,
+    "explanation": "图上垂直比例尺是水平比例尺的50 000÷10 000=5倍，坡度（高差与水平距离之比）被放大5倍，图上坡角不等于实地坡角。"
+  },
+  {
+    "id": "q-geo-terrain-profile-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-terrain-profile"
+    ],
+    "stem": "某剖面从西向东的四个折点A、B、C、D海拔依次为100 m、180 m、140 m、220 m，相邻点用直线连接。剖面起伏顺序正确的是？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "剖面起伏",
+      "折点判读"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "先下降，后上升，再下降"
+      },
+      {
+        "key": "B",
+        "text": "先上升，后下降，再上升"
+      },
+      {
+        "key": "C",
+        "text": "先上升，后两段都下降"
+      },
+      {
+        "key": "D",
+        "text": "先上升，后两段也上升"
+      }
+    ],
+    "answer": "B",
+    "explanation": "由西向东，三段高程分别是100→180 m、180→140 m、140→220 m，即先升后降再升。"
+  },
+  {
+    "id": "q-geo-terrain-profile-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-terrain-profile"
+    ],
+    "stem": "一条山地剖面线长12 km（实地水平距离），两个端点分别位于海拔300 m、900 m。绘图时水平比例尺选1∶100 000，垂直方向1 cm代表200 m。哪些判断正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "剖面制图",
+      "垂直夸大"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "两端点图上水平相距12 cm"
+      },
+      {
+        "key": "B",
+        "text": "两端点的图上垂直坐标差为3 cm"
+      },
+      {
+        "key": "C",
+        "text": "两端点的实地高差为600 m"
+      },
+      {
+        "key": "D",
+        "text": "图上垂直比例尺是水平比例尺的50倍"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "explanation": "水平方向1 cm代表1 km，12 km绘为12 cm。高差900−300=600 m，按200 m/cm绘为3 cm；垂直夸大为1 000 m÷200 m=5倍。"
+  },
+  {
+    "id": "q-geo-earth-motion-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-earth-motion"
+    ],
+    "stem": "摄像机用同一地的地方太阳时记录一日天气：05:48太阳升出地平线，18:12太阳落下。当天两次记录相隔12小时 ____ 分钟。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "昼长计算",
+      "日出日落"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "24",
+          "二十四"
+        ]
+      }
+    ],
+    "explanation": "由05:48到17:48为12小时，再由17:48到18:12为24分钟，共12小时24分钟。"
+  },
+  {
+    "id": "q-geo-earth-motion-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-earth-motion"
+    ],
+    "stem": "北纬40°的无人气球开始随气流向正北运动。只看地球自转造成的地转偏向，气球的水平运动会偏向西侧。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地转偏向",
+      "北半球"
+    ],
+    "answer": false,
+    "explanation": "北半球水平运动的物体受地转偏向作用向前进方向的右侧偏；面向正北，右侧是东。"
+  },
+  {
+    "id": "q-geo-earth-motion-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-earth-motion"
+    ],
+    "stem": "一段地球模拟动画从北极正上方观察，画面中心固定在北极。要正确表现地球自转，非极地上的固定标记应怎样绕画面中心移动？",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自转方向",
+      "极地俯视"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "顺时针绕一周，周期约一天"
+      },
+      {
+        "key": "B",
+        "text": "逆时针绕一周，周期约一天"
+      },
+      {
+        "key": "C",
+        "text": "顺时针绕一周，周期约一年"
+      },
+      {
+        "key": "D",
+        "text": "逆时针绕一周，周期约一年"
+      }
+    ],
+    "answer": "B",
+    "explanation": "地球自西向东自转，从北极上空俯视为逆时针。自转一周约一天，而约一年是公转周期。"
+  },
+  {
+    "id": "q-geo-earth-motion-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-earth-motion"
+    ],
+    "stem": "用一束平行光固定照射地球仪，地轴和球心固定不动，令地球仪自西向东转。甲、乙两标记都在赤道，乙在甲的东侧，且相差30°经度。初始时乙刚由暗面进入亮面。忽略大气折射，哪些判断正确？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "晨昏线",
+      "自转模拟"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "乙位于由夜入昼的分界线上"
+      },
+      {
+        "key": "B",
+        "text": "甲此时已经进入亮面"
+      },
+      {
+        "key": "C",
+        "text": "再转过30°，甲将由暗面进入亮面"
+      },
+      {
+        "key": "D",
+        "text": "若只停止转动，球面的亮暗两区就会消失"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "由暗到明经过的是晨线。甲落后于乙30°，此刻仍在暗面，再自西向东转过30°才到达乙原先位于晨线的位置。停止自转不会消除球体照不到光的一面，只会使该模型的亮暗位置不再更替。"
+  },
+  {
+    "id": "q-geo-earth-revolution-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-earth-revolution"
+    ],
+    "stem": "某热带站观测到太阳直射纬度由5°S移到15°S。以北纬为正、南纬为负，两次直射纬度相差 ____ 度。",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "直射纬度",
+      "季节移动"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "10",
+          "十"
+        ]
+      }
+    ],
+    "explanation": "两次直射纬度分别为−5°和−15°，绝对差为|−15°−(−5°)|=10°。"
+  },
+  {
+    "id": "q-geo-earth-revolution-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-earth-revolution"
+    ],
+    "stem": "1月初地球比7月初更接近太阳，但北纬45°的观测站通常仍是1月较冷。这个例子与‘四季变化主要受地轴倾斜、公转引起的太阳高度和昼长变化影响’的判断相符。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地日距离",
+      "四季成因"
+    ],
+    "answer": true,
+    "explanation": "1月初接近近日点，北纬45°仍处在冬季，昼较短、正午太阳较低，每日得到的辐射较少。四季不能主要用地日距离解释。"
+  },
+  {
+    "id": "q-geo-earth-revolution-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-earth-revolution"
+    ],
+    "stem": "学校在30°N。把春分、夏至、秋分、冬至的太阳直射纬度分别取0°、23.5°N、0°、23.5°S。四个节气中，教学楼正南侧水平地面上的同一根竖杆何时正午影子最短？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "节气",
+      "正午杆影"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "冬至"
+      },
+      {
+        "key": "B",
+        "text": "春分"
+      },
+      {
+        "key": "C",
+        "text": "秋分"
+      },
+      {
+        "key": "D",
+        "text": "夏至"
+      }
+    ],
+    "answer": "D",
+    "explanation": "竖杆正午影越短，正午太阳越高。夏至本站与直射点仅差30°−23.5°=6.5°，小于二分日的30°和冬至的53.5°，正午太阳高度最大。"
+  },
+  {
+    "id": "q-geo-earth-revolution-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-earth-revolution"
+    ],
+    "stem": "从春分到夏至，考察队比较30°N、30°S和赤道三站的日照条件。忽略大气折射，哪些变化正确？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "直射点北移",
+      "日照比较"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "30°N站昼长增加"
+      },
+      {
+        "key": "B",
+        "text": "30°S站昼长增加"
+      },
+      {
+        "key": "C",
+        "text": "赤道站正午太阳高度增大"
+      },
+      {
+        "key": "D",
+        "text": "30°N站正午太阳高度增大"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "直射点北移，30°N昼逐渐变长，30°S昼逐渐变短。赤道站与直射点的纬差由0°增至约23.5°，正午太阳高度降低；30°N站与直射点的纬差由30°减至约6.5°，正午太阳高度升高。"
+  },
+  {
+    "id": "q-geo-time-zone-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-time-zone"
+    ],
+    "stem": "0°经线上的观测站报告地方时为星期二10:00。按经度每差15°地方时相差1小时估算，45°E港口此刻的地方时为星期二 ____（24小时制）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "经度差",
+      "地方时"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "13:00",
+          "13：00",
+          "13时"
+        ]
+      }
+    ],
+    "explanation": "45°÷15°/小时=3小时；港口在0°经线东侧，地方时比观测站快3小时，因此是星期二13:00。"
+  },
+  {
+    "id": "q-geo-time-zone-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-time-zone"
+    ],
+    "stem": "东京用UTC+9，北京用UTC+8。一通电话在东京标准时间周三00:30拨出，北京接听方应把日期登记为周三。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "区时换算",
+      "日期回退"
+    ],
+    "answer": false,
+    "explanation": "北京比东京的区时慢1小时；周三00:30减1小时是周二23:30，应登记周二。"
+  },
+  {
+    "id": "q-geo-time-zone-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-time-zone"
+    ],
+    "stem": "航班于5月1日22:00从甲城（UTC+8）起飞，直飞7小时到乙城（UTC+3）。不考虑夏令时，到达时乙城的当地日期和时间是？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "航班时间",
+      "跨时区"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "5月2日00:00"
+      },
+      {
+        "key": "B",
+        "text": "5月2日05:00"
+      },
+      {
+        "key": "C",
+        "text": "5月2日10:00"
+      },
+      {
+        "key": "D",
+        "text": "5月1日17:00"
+      }
+    ],
+    "answer": "A",
+    "explanation": "出发时乙城比甲城慢5小时，为5月1日17:00；加飞行7小时后恰好到5月2日00:00。B误用出发地时间，C把时差方向反了，D漏加航程。"
+  },
+  {
+    "id": "q-geo-time-zone-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-time-zone"
+    ],
+    "stem": "线上会议在甲城（UTC−5）周一18:00开场，预计历时2小时。乙城为UTC+2，丙城为UTC+9，均不调整时钟。哪些换算正确？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "国际会议",
+      "日期与区时"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "开场的协调世界时为周二03:00"
+      },
+      {
+        "key": "B",
+        "text": "开场时乙城为周二01:00"
+      },
+      {
+        "key": "C",
+        "text": "会议结束时丙城为周二10:00"
+      },
+      {
+        "key": "D",
+        "text": "会议结束时甲城已经进入周二"
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "explanation": "甲城周一18:00加5小时为周一23:00 UTC；乙再加2小时为周二01:00，丙再加9小时为周二08:00。会后丙为周二10:00，甲仍为周一20:00。"
+  },
+  {
+    "id": "q-geo-solar-radiation-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-solar-radiation"
+    ],
+    "stem": "晴天测量显示，甲站太阳高度为70°，乙站为40°。若两站此刻垂直于阳光方向的直接辐射强度相同，则单位水平面积上接受直接太阳辐射较强的是 ____ 站。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "入射角",
+      "水平辐照度"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "甲"
+        ]
+      }
+    ],
+    "explanation": "同一束光在太阳高度较大时投在较小的水平面积上，单位水平面积得到的直接辐射更强，因此选甲。"
+  },
+  {
+    "id": "q-geo-solar-radiation-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-solar-radiation"
+    ],
+    "stem": "高原台站与低地台站处在相近纬度。两站晴天都测得正午太阳较高，高原站的地表太阳辐射可能更强，同时近地面气温仍较低。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "高原辐射",
+      "辐射与气温"
+    ],
+    "answer": true,
+    "explanation": "高原上方的大气层较薄，对太阳辐射的削弱可能较小。气温还取决于海拔和地面、大气间的能量交换，强辐射与较低气温并不矛盾。"
+  },
+  {
+    "id": "q-geo-solar-radiation-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-solar-radiation"
+    ],
+    "stem": "两座光伏试验场纬度和海拔接近。同一天甲地云量少、实际日照9小时，乙地厚云较多、实际日照2小时。其他条件相近，当日哪块水平面更可能接收较多的太阳辐射总量？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "云量",
+      "日总辐射"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "乙，因为厚云把较多长波辐射送到地面"
+      },
+      {
+        "key": "B",
+        "text": "甲，因为晴的时段较长，短波辐射受云削弱较少"
+      },
+      {
+        "key": "C",
+        "text": "一样多，因为当天两地的天文昼长基本相同"
+      },
+      {
+        "key": "D",
+        "text": "乙，因为云把直射转成散射就会增加地面短波总量"
+      }
+    ],
+    "answer": "B",
+    "explanation": "天文昼长相近不等于实际日照时数相同。厚云反射并吸收部分短波，甲更可能得到较高的日总太阳辐射；大气向下的长波辐射不计入太阳辐射。"
+  },
+  {
+    "id": "q-geo-solar-radiation-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-solar-radiation"
+    ],
+    "stem": "高原科研站对比某日的辐射记录：水平传感器实测日太阳辐射总量，另记录云量和日照时数。若每次只比较单一因素，哪些解释合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "太阳高度",
+      "辐射削弱",
+      "日照时数"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "太阳高度升高可使直接光束能量更集中在水平面上"
+      },
+      {
+        "key": "B",
+        "text": "云层越厚，通常到达水平面的太阳短波越强"
+      },
+      {
+        "key": "C",
+        "text": "晴朗时段延长，可能提高当日获得的太阳辐射总量"
+      },
+      {
+        "key": "D",
+        "text": "海拔较高、上方大气较薄，可能使太阳辐射受削弱较少"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "太阳高度影响光束在水平面上铺开的面积；晴时多、受云遮挡少，日总辐射可增加；较薄的大气可削弱较少。厚云一般反射或吸收更多短波，而非增强地面短波。"
+  },
+  {
+    "id": "q-geo-daylength-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-daylength"
+    ],
+    "stem": "某地地方太阳时11:52的太阳高度仍在升高。假设用理想模型忽略大气折射，且当天日出为06:42、日落为17:18，则该地当天昼长比12小时少 ____ 分钟。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "昼长",
+      "时间差"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "84",
+          "八十四"
+        ]
+      }
+    ],
+    "explanation": "昼长为17:18−06:42=10小时36分钟，比12小时少1小时24分钟，即84分钟。"
+  },
+  {
+    "id": "q-geo-daylength-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-daylength"
+    ],
+    "stem": "北半球夏至，北纬75°和赤道各有一个观测站。忽略折射和地形遮挡，前站一天内太阳不落，后站仍约有12小时白昼。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "极昼",
+      "纬度差异"
+    ],
+    "answer": true,
+    "explanation": "75°N在北极圈以北，北半球夏至处于极昼；赤道上的昼弧与夜弧等长，昼约12小时。"
+  },
+  {
+    "id": "q-geo-daylength-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-daylength"
+    ],
+    "stem": "两站纬度分别为40°N和40°S。某天太阳直射15°S。忽略大气折射和地形遮挡，两站当日昼长、正午太阳高度的比较正确的是？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "昼长比较",
+      "高度角"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "40°S昼更长，正午太阳高度也更大"
+      },
+      {
+        "key": "B",
+        "text": "40°S昼更长，但正午太阳高度比40°N小"
+      },
+      {
+        "key": "C",
+        "text": "40°N昼更长，正午太阳高度也更大"
+      },
+      {
+        "key": "D",
+        "text": "两站昼等长，但40°N正午太阳高度更大"
+      }
+    ],
+    "answer": "A",
+    "explanation": "直射点在南半球，40°S昼长大于12小时，40°N小于12小时。两站与直射点的纬差分别为25°和55°，正午太阳高度分别为65°和35°。"
+  },
+  {
+    "id": "q-geo-daylength-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-daylength"
+    ],
+    "stem": "学校在20°S，以秋分（直射赤道）和北半球冬至（直射约23.5°S）为比较日。忽略折射及地形遮挡。哪些判断正确？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "太阳直射过境",
+      "昼长与杆影"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "冬至日昼长比当地秋分日更短"
+      },
+      {
+        "key": "B",
+        "text": "两日之间直射点会经过学校所在地纬线"
+      },
+      {
+        "key": "C",
+        "text": "冬至日正午太阳高度比秋分日更大"
+      },
+      {
+        "key": "D",
+        "text": "两日之间正午太阳高度一直单调增加"
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "explanation": "直射点由0°南移至约23.5°S，经过20°S，因此正午太阳高度先增至90°，随后略降。秋分正午太阳高度为70°，冬至约86.5°；直射南半球时20°S昼长大于秋分的约12小时。"
+  },
+  {
+    "id": "q-geo-atmosphere-vertical-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-atmosphere-vertical"
+    ],
+    "stem": "台站的辐射仪记录到晴夜地表仍向上放出辐射。按波长类别，这以 ____ 辐射为主（填‘短波’或‘长波’）。",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地表长波",
+      "波段判读"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "长波"
+        ]
+      }
+    ],
+    "explanation": "地表温度远低于太阳表面温度，热辐射主要在长波波段；即使夜间没有阳光，地表仍会放出长波。"
+  },
+  {
+    "id": "q-geo-atmosphere-vertical-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-atmosphere-vertical"
+    ],
+    "stem": "果园夜间无冷暖空气过境，其他条件近似。晴夜云量少，地面净失去的长波辐射能量通常比低云覆盖的夜晚多，辐射降温更明显。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "夜间冷却",
+      "云的保温"
+    ],
+    "answer": true,
+    "explanation": "低云向下发出的长波辐射通常强于晴空，能补偿一部分地面长波能量损失。晴夜地面得到的这种补偿小，净长波损失大，近地层易随地面冷却。"
+  },
+  {
+    "id": "q-geo-atmosphere-vertical-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-atmosphere-vertical"
+    ],
+    "stem": "晴天，草地辐射仪测得太阳短波先增强，随后地表升温，向上的地表长波增强。以下哪条过程与观测相符？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "短波入射",
+      "地表能量传递"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "空气吸收向下的地表长波，转化为太阳短波"
+      },
+      {
+        "key": "B",
+        "text": "地面的长波先增强，再使大气外的太阳短波增强"
+      },
+      {
+        "key": "C",
+        "text": "地表吸收太阳短波而升温，放出的长波部分被大气吸收"
+      },
+      {
+        "key": "D",
+        "text": "地表反射太阳短波，并把反射出去的短波直接变成长波"
+      }
+    ],
+    "answer": "C",
+    "explanation": "地表吸收一部分入射太阳短波，升温后增加向上的热辐射，大气吸收其中一部分。反射的太阳短波本身仍是短波。"
+  },
+  {
+    "id": "q-geo-atmosphere-vertical-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-atmosphere-vertical"
+    ],
+    "stem": "某盆地第一天昼夜晴朗，第二天昼夜都有低云，其他条件近似。相较于第一个昼夜，第二个昼夜哪些变化合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "大气削弱",
+      "大气逆辐射"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "白天到达地面的太阳短波减少"
+      },
+      {
+        "key": "B",
+        "text": "白天短波被云削弱，地面白天因日照获得的能量增多"
+      },
+      {
+        "key": "C",
+        "text": "夜间无日照，低云就不会向下发出长波"
+      },
+      {
+        "key": "D",
+        "text": "夜间低云使向下的长波辐射通常增强"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "低云白天反射、吸收部分太阳短波，使地表日照获得的能量减少；夜间云仍能向下发出长波，低云覆盖时大气逆辐射通常较强。"
+  },
+  {
+    "id": "q-geo-temperature-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-temperature"
+    ],
+    "stem": "巡山队由500 m海拔的山脚前往2 500 m海拔的山顶。若气温随海拔每升高100 m下降0.6℃，则估计山顶比山脚低 ____ ℃。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气温递减率",
+      "登山估温"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "12",
+          "12.0"
+        ]
+      }
+    ],
+    "explanation": "海拔差为2 000 m，即20个100 m。按给定递减率，气温下降20×0.6℃=12℃。"
+  },
+  {
+    "id": "q-geo-temperature-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-temperature"
+    ],
+    "stem": "沿海站白天下午记录到陆地28℃、近岸海面22℃。若背景风很弱，只考虑海陆热力环流，此时近地面应盛行从陆地吹向海洋的风。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "海陆风",
+      "近地面风向"
+    ],
+    "answer": false,
+    "explanation": "白天陆地较暖，空气较易上升，近地面气压相对较低；海面上方近地面空气流向陆地，形成海风。反向的陆风常见于夜间陆地比海面冷时。"
+  },
+  {
+    "id": "q-geo-temperature-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-temperature"
+    ],
+    "stem": "山谷清晨测得谷底海拔600 m、气温3℃，谷坡海拔800 m、气温6℃，坡上方海拔1 200 m、气温2℃。下列哪一层内观测到气温随高度升高而升高？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "逆温",
+      "山谷气温"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "800—1 200 m"
+      },
+      {
+        "key": "B",
+        "text": "600—800 m和800—1 200 m都升高"
+      },
+      {
+        "key": "C",
+        "text": "600—800 m和800—1 200 m都没有升高"
+      },
+      {
+        "key": "D",
+        "text": "600—800 m"
+      }
+    ],
+    "answer": "D",
+    "explanation": "600—800 m气温从3℃升到6℃，呈逆温；800—1 200 m气温从6℃降到2℃，并非逆温。"
+  },
+  {
+    "id": "q-geo-temperature-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-temperature"
+    ],
+    "stem": "某山谷晴朗，天气系统带来的背景风很弱。观测发现白天山坡面附近空气比同高度谷地上空暖，夜间比同高度谷地上空冷。近坡风的哪些判断正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "山谷风",
+      "坡面热力差异"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "白天近坡空气较暖，有沿坡上升的趋势"
+      },
+      {
+        "key": "B",
+        "text": "夜间坡面附近空气较冷，常沿坡流向谷底"
+      },
+      {
+        "key": "C",
+        "text": "昼夜近坡风转换可由坡面受热、冷却解释"
+      },
+      {
+        "key": "D",
+        "text": "夜间坡上空气下沉，不会给谷底带来冷空气"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "explanation": "白天坡面加热空气，形成向上的谷风；夜间坡面附近的冷空气沿坡向下流，形成山风，冷空气还可能汇聚到谷底。"
+  },
+  {
+    "id": "q-geo-wind-pressure-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-wind-pressure"
+    ],
+    "stem": "某海岸天气图上，西站气压1 016 hPa，东站1 008 hPa，南北向气压变化可忽略。两站之间的水平气压梯度力指向 ____（填方位）。",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气压梯度力",
+      "高低压"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "东",
+          "向东",
+          "东方",
+          "正东"
+        ]
+      }
+    ],
+    "explanation": "水平气压梯度力从高压一侧指向低压一侧，题中西高东低，力指向东。这不等于实际风一定向东吹。"
+  },
+  {
+    "id": "q-geo-wind-pressure-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-wind-pressure"
+    ],
+    "stem": "北半球中纬度海上，近地面等压线近似平直，观测到稳定的东向气流。只要气压梯度力不变，增大海面摩擦就会让近地面风更接近平行于等压线。",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "摩擦力",
+      "近地面风"
+    ],
+    "answer": false,
+    "explanation": "在平直等压线、近稳态的条件下，摩擦减慢风速，地转偏向力随之减小，风向更偏向低压一侧，和等压线的交角通常变大。"
+  },
+  {
+    "id": "q-geo-wind-pressure-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-wind-pressure"
+    ],
+    "stem": "北纬45°晴空探空气球显示，高空气流沿南北向的平直等压线稳定地向北运动，摩擦可忽略。按气压梯度力与地转偏向力平衡判断，低压侧在哪边？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "高空风",
+      "受力平衡"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "东侧"
+      },
+      {
+        "key": "B",
+        "text": "西侧"
+      },
+      {
+        "key": "C",
+        "text": "北侧"
+      },
+      {
+        "key": "D",
+        "text": "南侧"
+      }
+    ],
+    "answer": "B",
+    "explanation": "北半球气流向北，地转偏向力指向它的右侧，即东。气压梯度力为使受力平衡须指向西，从高压指向低压，故低压在西。"
+  },
+  {
+    "id": "q-geo-wind-pressure-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-wind-pressure"
+    ],
+    "stem": "同一时刻，北纬、南纬各35°的两个测站都记录到近地面气流正向东运动；两站西高东低，水平气压梯度力均向东。哪些判断正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "南北半球比较",
+      "风的受力"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "北站气流所受水平地转偏向力向南"
+      },
+      {
+        "key": "B",
+        "text": "南站气流所受水平地转偏向力也向南"
+      },
+      {
+        "key": "C",
+        "text": "两站都没有水平气压梯度力"
+      },
+      {
+        "key": "D",
+        "text": "若摩擦力与气流方向相反，两站该力都向西"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "向东运动的空气在北半球右偏（向南），在南半球左偏（向北）；题中气压梯度力均向东。摩擦力与运动方向相反，故两站均向西。"
+  },
+  {
+    "id": "q-geo-global-circulation-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-global-circulation"
+    ],
+    "stem": "一艘考察船自赤道附近驶到约30°N，途中从多对流云雨区进入稳定少云区。若少云区此时正受副热带高压控制，当地大尺度垂直气流以 ____ 为主。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "副热带高压",
+      "垂直运动"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "下沉",
+          "下沉运动",
+          "下降"
+        ]
+      }
+    ],
+    "explanation": "副热带高压区上空的空气大范围下沉，过程中增温，相对湿度往往降低，不易形成发展旺盛的云和降水。"
+  },
+  {
+    "id": "q-geo-global-circulation-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-global-circulation"
+    ],
+    "stem": "南纬35°的某大陆西岸站，1月常受副热带高压控制而较干，7月西风带向较低纬延伸，该站更易受来自海洋的西风和锋面雨影响。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "南半球西风",
+      "雨季机制"
+    ],
+    "answer": true,
+    "explanation": "南半球1月为夏季，副热带高压影响较强；7月为冬季，环流系统总体向较低纬移动，西岸更容易接收西风带来的水汽并经历锋面降水。"
+  },
+  {
+    "id": "q-geo-global-circulation-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-global-circulation"
+    ],
+    "stem": "南纬35°大陆西岸某水库的多年平均入库流量在当地冬季偏大、夏季偏小，流域无冰雪补给，主要靠降水。哪种年内环流转换最能解释这一特征？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "西岸冬雨",
+      "环流季节转换"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "夏季多来自海洋的西风，冬季受副热带高压下沉气流控制"
+      },
+      {
+        "key": "B",
+        "text": "夏季受赤道低压上升气流影响，冬季转为信风控制"
+      },
+      {
+        "key": "C",
+        "text": "夏季副热带高压影响较强，冬季海洋西风及锋面活动增多"
+      },
+      {
+        "key": "D",
+        "text": "夏冬都受赤道低压控制，只是冬季太阳更高"
+      }
+    ],
+    "answer": "C",
+    "explanation": "大陆西岸这一纬度常在夏季受副热带高压下沉增温影响而少雨；冬季西风带影响增强，海洋水汽与锋面活动可带来较多降水，使入库水量偏大。"
+  },
+  {
+    "id": "q-geo-global-circulation-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-global-circulation"
+    ],
+    "stem": "在理想化三圈环流模型中，一座5°N的低纬海岛在7月位于辐合带内，同时北纬30°附近的海岛受副热带高压控制。对两岛降水机制的判断哪些合理？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "低纬辐合",
+      "副热带下沉"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "5°N海岛多雨主要因为高空气流下沉"
+      },
+      {
+        "key": "B",
+        "text": "5°N附近的辐合带必须全年固定在同一纬度"
+      },
+      {
+        "key": "C",
+        "text": "5°N海岛附近暖湿气流辐合上升，较易成云致雨"
+      },
+      {
+        "key": "D",
+        "text": "30°N海岛附近下沉气流增温，较不利于气团达到饱和"
+      }
+    ],
+    "answer": [
+      "C",
+      "D"
+    ],
+    "explanation": "低纬辐合区的暖湿气流上升冷却，容易形成对流雨，其位置可随季节移动。副热带高压控制区以下沉为主，空气下沉增温时相对湿度通常下降。"
+  },
+  {
+    "id": "q-geo-monsoon-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-monsoon"
+    ],
+    "stem": "东亚某海岸站7月常有湿润偏南风，1月常有寒冷偏北风。1月偏北风上游主要是冷却较快的亚洲大陆，此时大陆近地面气压较近海 ____（填‘高’或‘低’）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "海陆热力差异",
+      "大陆冷高压"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "高",
+          "较高"
+        ]
+      }
+    ],
+    "explanation": "冬季亚洲大陆比近海降温快，大陆上易形成相对冷高压，近地面气流多从陆地吹向海洋，沿海站常见偏北风。"
+  },
+  {
+    "id": "q-geo-monsoon-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-monsoon"
+    ],
+    "stem": "某年东亚夏季风虽已登陆，但向内陆推进迟缓。沿海雨季开始不能据此断定同纬的内陆雨养农区也已进入雨季。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "夏季风推进",
+      "地区差异"
+    ],
+    "answer": true,
+    "explanation": "夏季风及伴随的雨带向内陆推进需要时间。同纬不等于雨季同步，内陆还需根据实测降水和当地水汽条件判断。"
+  },
+  {
+    "id": "q-geo-monsoon-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-monsoon"
+    ],
+    "stem": "某东亚沿海城市1月常出现持续数日的偏北风、显著降温和较低湿度。大尺度环流背景中，哪个过程最能解释这种风？",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "东亚冬季风",
+      "海陆气压配置"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "大陆受热形成低压，引导近海气流向北"
+      },
+      {
+        "key": "B",
+        "text": "近海冷却更快形成冷高压，气流从海洋吹向大陆"
+      },
+      {
+        "key": "C",
+        "text": "大陆冷却更快形成冷高压，气流从大陆吹向海洋"
+      },
+      {
+        "key": "D",
+        "text": "大陆冷高压与近海气压相同，气流只由局地日照驱动"
+      }
+    ],
+    "answer": "C",
+    "explanation": "冬季亚洲大陆比海洋降温快，形成相对高压，冷而较干的气流从大陆向近海活动；日内海陆风难以解释持续数日的偏北风。"
+  },
+  {
+    "id": "q-geo-monsoon-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-monsoon"
+    ],
+    "stem": "某雨养农区往年6月上旬进入雨季、随即播种；今年预计夏季风有效降雨要到6月下旬才到，且目前耕层偏干。在不知道整个雨季总雨量的情况下，哪些判断合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "雨季迟到",
+      "播种风险"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "按往年日期播种可能遇到土壤墒情不足"
+      },
+      {
+        "key": "B",
+        "text": "仅凭雨季推迟可以确定雨季总降水必减少同一比例"
+      },
+      {
+        "key": "C",
+        "text": "应跟踪季风强度及持续时间，更新后续水分判断"
+      },
+      {
+        "key": "D",
+        "text": "若迟到的雨季开始后出现短期强降水，局部仍可能发生涝害"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "作物播种期和有效降水错位会增加早期缺水风险。季节总雨量还取决于此后的季风强度、持续时间和水汽条件；旱后若降水集中，依然有局地涝害风险。"
+  },
+  {
+    "id": "q-geo-weather-system-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-weather-system"
+    ],
+    "stem": "一次天气观测中，锋面通过站点时为14:00，气温22℃；锋后冷气团控制时为16:00，气温15℃。这两次观测间气温下降 ____ ℃。",
+    "difficulty": 1,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "锋后降温",
+      "气温实测"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "7",
+          "7.0",
+          "七"
+        ]
+      }
+    ],
+    "explanation": "温度由22℃变为15℃，下降22−15=7℃；这一变化与锋后冷空气占据站点一致。"
+  },
+  {
+    "id": "q-geo-weather-system-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-weather-system"
+    ],
+    "stem": "北半球某海面上闭合等压线的气压由外向内升高。若它是一个地面反气旋，则近地面气流总体会呈逆时针辐散。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "反气旋",
+      "旋转方向"
+    ],
+    "answer": false,
+    "explanation": "中心为高压，近地面气流由中心向外辐散。在北半球，受右偏作用，地面反气旋总体呈顺时针辐散。"
+  },
+  {
+    "id": "q-geo-weather-system-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-weather-system"
+    ],
+    "stem": "一座平原自动站比较前后两天的同一地方时：第一天23℃、1 002 hPa，第二天13℃、1 014 hPa。夜里记录到一阵大风和短时降雨。哪一种天气过程最符合？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "冷锋过境",
+      "站点时序"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "暖锋已过，站点改受暖气团控制"
+      },
+      {
+        "key": "B",
+        "text": "冷锋尚未到达，站点一直受锋前暖气团控制"
+      },
+      {
+        "key": "C",
+        "text": "暖锋正在缓慢接近，站点只出现气温逐步升高"
+      },
+      {
+        "key": "D",
+        "text": "冷锋已过，较冷、较高压的空气进占站点"
+      }
+    ],
+    "answer": "D",
+    "explanation": "同一地方时的比较减少了日变化干扰：气温骤降10℃、气压升高12 hPa，过境附近又有短时风雨，符合冷锋过境后冷气团控制。"
+  },
+  {
+    "id": "q-geo-weather-system-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-weather-system"
+    ],
+    "stem": "北半球天气图上两个系统均由闭合等压线围成。甲中心990 hPa、外侧1 000 hPa；乙中心1 030 hPa、外侧1 020 hPa。哪些判断正确？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "闭合等压线",
+      "气旋与反气旋"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲处近地面气流顺时针辐散"
+      },
+      {
+        "key": "B",
+        "text": "甲处近地面气流总体逆时针辐合"
+      },
+      {
+        "key": "C",
+        "text": "乙中心大尺度气流以上升为主"
+      },
+      {
+        "key": "D",
+        "text": "乙处近地面气流总体顺时针辐散"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "等压线由外向内降低的甲为低压气旋，北半球近地面气流逆时针辐合；由外向内升高的乙为高压反气旋，中心下沉、近地面顺时针辐散。"
+  },
+  {
+    "id": "q-geo-rainfall-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-rainfall"
+    ],
+    "stem": "海岛山脊南北走向，持续有暖湿西风。只考虑山体对气流的抬升，长期迎风、较容易出现坡面降水的是 ____ 坡（填‘东’或‘西’）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "迎风坡",
+      "风向与降水"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "西"
+        ]
+      }
+    ],
+    "explanation": "西风从西向东，西坡是迎风坡。暖湿空气沿西坡抬升、冷却，较容易达到饱和并形成降水。"
+  },
+  {
+    "id": "q-geo-rainfall-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-rainfall"
+    ],
+    "stem": "某平原午后近地面空气含水汽较多，但干暖空气在上方下沉。仅凭近地面水汽多，就可以判定午后一定会有强对流降雨。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "降水条件",
+      "下沉抑制对流"
+    ],
+    "answer": false,
+    "explanation": "水汽充足只是条件之一。强对流降雨通常还需要有效的抬升、冷却凝结与云中降水粒子增长。下沉干暖气流还可能抑制深对流。"
+  },
+  {
+    "id": "q-geo-rainfall-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-rainfall"
+    ],
+    "stem": "两站海拔相近，分别位于南北向山脉的西侧和东侧，西侧紧邻海洋。当湿润西风翻山时，西站多年降水明显多于东站。哪个过程最能解释这一差异？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地形抬升",
+      "雨影"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "气流在西坡下沉冷却，在东坡抬升增温"
+      },
+      {
+        "key": "B",
+        "text": "气流在东坡抬升冷却，但降下的雨水移至西侧"
+      },
+      {
+        "key": "C",
+        "text": "两坡高度相近，所以气流在两坡上垂直运动相同"
+      },
+      {
+        "key": "D",
+        "text": "气流在西坡抬升冷却，在东坡下沉增温"
+      }
+    ],
+    "answer": "D",
+    "explanation": "西风在西侧遇山抬升，水汽受冷凝结；越过山脊后气流在东坡下沉增温，相对湿度趋于降低，东侧形成雨影。"
+  },
+  {
+    "id": "q-geo-rainfall-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-rainfall"
+    ],
+    "stem": "甲站在一座山的迎风坡，湿润海风增强时雨量上升；平原乙站位于暖锋冷空气一侧，锋面接近时出现大范围持续性降雨。对这两场雨的比较，哪些合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地形雨",
+      "锋面雨",
+      "抬升机制"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲处山坡可直接迫使湿空气抬升"
+      },
+      {
+        "key": "B",
+        "text": "乙处较暖空气可沿锋面滑升，冷却成云降雨"
+      },
+      {
+        "key": "C",
+        "text": "乙处若气流上升，水汽一定会因增温而蒸发"
+      },
+      {
+        "key": "D",
+        "text": "两站降水均可不需要空气中有水汽"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "甲的抬升由山体阻挡引起，乙的抬升由暖气团沿锋面爬升引起。湿空气上升时通常因压力降低而膨胀冷却，达到饱和后可能凝结并降水，水汽不可缺少。"
+  },
+  {
+    "id": "q-geo-climate-types-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-climate-types"
+    ],
+    "stem": "两座5°N近海平原站的各月均温都在25—28℃。甲站全年每月降水均不少于100 mm；乙站年雨量虽高，但连续三个月月雨量低于20 mm。若给全年不缺水的常绿密林选址，降水条件更合适的是 ____ 站。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "热带降水季节性",
+      "植被水分条件"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "甲"
+        ]
+      }
+    ],
+    "explanation": "两站全年温暖，水分季节分配是关键。甲每月都有较丰富的降水；乙连续三个月少雨，存在明显干季，因此甲更符合设问。"
+  },
+  {
+    "id": "q-geo-climate-types-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-climate-types"
+    ],
+    "stem": "甲地1971—2000年1月平均气温为−2.0℃，1991—2020年1月平均气温为−0.8℃。这说明甲地所有冬季月份的多年平均气温都升高了。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气候平均值",
+      "证据范围"
+    ],
+    "answer": false,
+    "explanation": "资料只表明选取的两段时期，1月平均气温相差1.2℃（后段较高），不足以判断12月、2月等其他月份的长期变化。"
+  },
+  {
+    "id": "q-geo-climate-types-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-climate-types"
+    ],
+    "stem": "某站位于南纬34°大陆西岸低地，多年平均1月气温24℃、降水12 mm，7月气温11℃、降水145 mm，其余月份也总体冬雨夏干。哪项气候解释与该站最相符？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气候资料判读",
+      "南半球冬雨"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "地中海型：当地夏季副热带高压影响较强，冬季西风带来雨水"
+      },
+      {
+        "key": "B",
+        "text": "热带季风型：1月为湿润夏季，季风水汽最充足"
+      },
+      {
+        "key": "C",
+        "text": "温带海洋型：气温最低的月份通常完全没有降雨"
+      },
+      {
+        "key": "D",
+        "text": "热带雨林型：赤道附近全年持续高温多雨"
+      }
+    ],
+    "answer": "A",
+    "explanation": "南半球1月是夏季，该站热而少雨；7月是冬季，温和而多雨。这与大陆副热带西岸夏受副热带高压、冬受海洋西风影响的特点相符。"
+  },
+  {
+    "id": "q-geo-climate-types-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-climate-types"
+    ],
+    "stem": "某地多年平均最冷月为−5℃、最热月为23℃，年降水量约600 mm，其中6—8月占全年约70%，尚无纬度、海拔、海陆位置或逐月气温资料。哪些结论可由已有材料支持？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气候统计",
+      "信息边界"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "可凭6—8月多雨断定该地一定在北半球"
+      },
+      {
+        "key": "B",
+        "text": "其月均温年较差为28℃"
+      },
+      {
+        "key": "C",
+        "text": "6—8月平均合计约有420 mm降水"
+      },
+      {
+        "key": "D",
+        "text": "仅凭年降水量600 mm就能唯一确定其气候类型"
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "explanation": "月均温年较差为23−(−5)=28℃；6—8月降水约600×70%=420 mm。多雨月份不一定是气温最高的月份，不能据此确定半球；同一年降水总量也可见于不同气候类型。"
+  },
+  {
+    "id": "q-geo-river-hydrology-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-river-hydrology"
+    ],
+    "stem": "某河上游山区年降水量约800毫米，雨季集中在6—9月；下游为温带季风区，冬季月均温低于0℃，春季有积雪融水。该河最可能出现的主要汛期是 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "河流水文",
+      "汛期",
+      "补给分析"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "夏汛"
+        ],
+        "hint": "写出主要汛期季节"
+      }
+    ],
+    "explanation": "降水集中在6—9月，夏季降水补给占主导，因此主要汛期为夏汛；春季融雪可能形成次要涨水，但不改变主汛期判断。"
+  },
+  {
+    "id": "q-geo-river-hydrology-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-river-hydrology"
+    ],
+    "stem": "甲、乙两河流域面积相同。多年平均流量分别为甲120立方米/秒、乙60立方米/秒。仅据此可判定甲河多年平均径流总量约为乙河的2倍。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "河流水文",
+      "流量",
+      "径流量"
+    ],
+    "answer": true,
+    "explanation": "多年平均径流量等于平均流量乘以时间。两河比较时段相同，甲平均流量为乙的2倍，故年径流总量也约为2倍；流域面积相同不改变该计算。"
+  },
+  {
+    "id": "q-geo-river-hydrology-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-river-hydrology"
+    ],
+    "stem": "某河流经干旱内陆区，流量主要来自高山冰雪融水，观测显示7月流量最大、冬季流量很小。最合理的解释是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "河流水文",
+      "补给类型",
+      "季节变化"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "夏季气温升高，冰雪融水增多"
+      },
+      {
+        "key": "B",
+        "text": "夏季海洋潮汐增强，直接补给内陆河"
+      },
+      {
+        "key": "C",
+        "text": "冬季蒸发旺盛，导致流量下降"
+      },
+      {
+        "key": "D",
+        "text": "流域夏季冻土完全不融化，地下水停止补给"
+      }
+    ],
+    "answer": "A",
+    "explanation": "题干明确河流主要由高山冰雪融水补给；夏季升温增强融化，流量随之增加。潮汐不能直接补给内陆河，且冬季蒸发通常较弱。"
+  },
+  {
+    "id": "q-geo-river-hydrology-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-river-hydrology"
+    ],
+    "stem": "某河上游植被覆盖率高、坡度较缓；下游进入季节性冻土区，冬季结冰；春季融雪与夏季暴雨均可使流量上升。下列判断合理的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "河流水文",
+      "含沙量",
+      "结冰期",
+      "汛期"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "植被覆盖和较缓坡度有助于减弱地表侵蚀，通常不利于形成很高含沙量"
+      },
+      {
+        "key": "B",
+        "text": "该河必定全年无结冰期"
+      },
+      {
+        "key": "C",
+        "text": "融雪和暴雨都可能形成季节性流量高峰"
+      },
+      {
+        "key": "D",
+        "text": "冬季河段结冰可作为其有结冰期的依据"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "植被拦截径流、缓坡减弱侵蚀，通常有利于降低产沙；春融、夏雨均可补给并形成涨水；题干明确冬季结冰。不能据此断言全河无冰期。"
+  },
+  {
+    "id": "q-geo-watershed-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-watershed"
+    ],
+    "stem": "某流域降水经地表流入河道，河水最终汇入海洋；一部分水从土壤和水面返回大气。前一段地表水汇入河道的过程称为 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "水循环",
+      "径流环节"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "地表径流"
+        ],
+        "hint": "填写水循环环节"
+      }
+    ],
+    "explanation": "降水到达地表后沿地面汇流进入河道，属于地表径流；蒸发则是水体向大气输送水汽的环节。"
+  },
+  {
+    "id": "q-geo-watershed-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-watershed"
+    ],
+    "stem": "某城市上游山地遭遇强降雨，坡面裸露且支流汇流时间短。若只在下游修筑高堤而不治理上游侵蚀、滞洪和预警，下游洪灾风险就一定消失。判断正误。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流域治理",
+      "洪涝风险"
+    ],
+    "answer": false,
+    "explanation": "高堤可能降低局地漫溢风险，但不能消除洪峰、堤防超标准或溃决等风险。流域综合治理需结合上游水土保持、滞洪调蓄、河道管理和预警避险。"
+  },
+  {
+    "id": "q-geo-watershed-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-watershed"
+    ],
+    "stem": "某小流域一年降水量为900毫米，其中蒸发蒸腾450毫米、地表径流270毫米、地下径流180毫米。三项合计与降水量相等，最符合水量平衡的推断是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "水循环",
+      "水量平衡"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "该流域没有发生降水"
+      },
+      {
+        "key": "B",
+        "text": "在给定年度收支口径下，降水去向已由三项构成"
+      },
+      {
+        "key": "C",
+        "text": "地下径流必然全部蒸发"
+      },
+      {
+        "key": "D",
+        "text": "只要有地表径流就不会有地下径流"
+      }
+    ],
+    "answer": "B",
+    "explanation": "450+270+180=900毫米，恰与降水量相等；按题给年度水量收支口径，降水由蒸发蒸腾、地表径流和地下径流分配。不能推出地下径流必然蒸发或两种径流互斥。"
+  },
+  {
+    "id": "q-geo-watershed-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-watershed"
+    ],
+    "stem": "某山区流域暴雨频发，坡耕地侵蚀明显，下游城镇临河。下列综合治理措施中合理的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流域综合治理",
+      "水土保持",
+      "防洪"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在适宜坡地恢复植被、修建梯田以减缓径流和侵蚀"
+      },
+      {
+        "key": "B",
+        "text": "填平所有支流沟谷以加快洪水汇入干流"
+      },
+      {
+        "key": "C",
+        "text": "在有条件的支流建设水库或滞洪设施，并评估生态影响"
+      },
+      {
+        "key": "D",
+        "text": "完善水文监测、预警和沿河避险安排"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "水土保持可减少侵蚀产沙，调蓄工程可削减洪峰（需兼顾生态与安全），监测预警可减少人员损失。填平沟谷会破坏排水通道并可能加剧灾害。"
+  },
+  {
+    "id": "q-geo-ocean-current-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-ocean-current"
+    ],
+    "stem": "北半球大陆西岸有一支由较高纬度流向较低纬度的洋流。与邻近同纬度海区相比，它通常使沿岸海水温度 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "洋流性质",
+      "沿岸影响"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "偏低",
+          "降低"
+        ],
+        "hint": "比较暖流与寒流的温度影响"
+      }
+    ],
+    "explanation": "由高纬流向低纬的洋流通常为寒流，输送冷水，使沿岸海温相对偏低；局地气候还会受风向、地形等因素共同影响。"
+  },
+  {
+    "id": "q-geo-ocean-current-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-ocean-current"
+    ],
+    "stem": "某海岸附近有寒流经过。由此可推断该地任何季节降水量都必然为零。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "洋流",
+      "气候影响"
+    ],
+    "answer": false,
+    "explanation": "寒流可使近岸气温偏低、稳定层结增强，部分地区有助于减弱降水，但降水仍取决于大气环流、水汽来源、地形等条件，不能推为全年无雨。"
+  },
+  {
+    "id": "q-geo-ocean-current-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-ocean-current"
+    ],
+    "stem": "某海域大陆架边缘上升流将深层富含营养盐的海水带到表层，附近浮游植物增多。最可能出现的后续变化是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "洋流",
+      "上升流",
+      "渔场"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "表层营养盐必然耗尽且不再补充"
+      },
+      {
+        "key": "B",
+        "text": "浮游植物减少，食物链完全中断"
+      },
+      {
+        "key": "C",
+        "text": "浮游植物可支持较高初级生产力，吸引鱼类聚集"
+      },
+      {
+        "key": "D",
+        "text": "海水盐度必定降为零"
+      }
+    ],
+    "answer": "C",
+    "explanation": "上升流补充表层营养盐，促进浮游植物生长，进而为浮游动物和鱼类提供食物基础，有利于形成渔场；不意味着盐度归零或食物链中断。"
+  },
+  {
+    "id": "q-geo-ocean-current-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-ocean-current"
+    ],
+    "stem": "油轮事故后，泄漏油膜位于一条沿岸洋流流经海域。评估污染扩散时，合理的判断有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "洋流",
+      "污染扩散",
+      "航运"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "洋流可将污染物输送到下游海域，需扩大监测范围"
+      },
+      {
+        "key": "B",
+        "text": "油膜只会垂直下沉，不受水平水流影响"
+      },
+      {
+        "key": "C",
+        "text": "风浪、潮汐和洋流共同影响油膜漂移，预测需结合实时资料"
+      },
+      {
+        "key": "D",
+        "text": "污染物抵达海岸的时间与洋流速度和路径有关"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "洋流会水平输送污染物，但风、潮汐、波浪及油品性质也影响漂移扩散。因此应联合监测并估计路径和时间，而非假设只垂直沉降。"
+  },
+  {
+    "id": "q-geo-plate-tectonics-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-plate-tectonics"
+    ],
+    "stem": "海洋板块向大陆板块之下俯冲，板块边界附近常形成深海沟，并伴随火山和地震。海洋板块向下插入的过程称为 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "板块构造",
+      "俯冲"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "俯冲"
+        ],
+        "hint": "填写汇聚边界的一种运动方式"
+      }
+    ],
+    "explanation": "在海洋板块与大陆板块汇聚处，密度较大的海洋板块通常向下俯冲，形成海沟，并可引发岩浆活动和地震。"
+  },
+  {
+    "id": "q-geo-plate-tectonics-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-plate-tectonics"
+    ],
+    "stem": "两块板块沿边界彼此水平错动，边界附近地震较多但没有明显大量新生洋壳。将该边界解释为典型的生长边界是合理的。判断正误。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "板块边界",
+      "地震"
+    ],
+    "answer": false,
+    "explanation": "彼此水平错动对应转换（保守）边界，地震常见，但通常既不大量生成也不大量消耗洋壳。生长边界以张裂和新洋壳形成见长。"
+  },
+  {
+    "id": "q-geo-plate-tectonics-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-plate-tectonics"
+    ],
+    "stem": "某大陆两侧地层与古生物化石带可以对应，且岸线形态相互嵌合；两大陆之间现有大洋中脊并持续产生新洋壳。最能解释这些证据的是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "板块运动",
+      "海底扩张"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "两大陆自形成以来位置从未变化"
+      },
+      {
+        "key": "B",
+        "text": "大洋中脊处洋壳不断消失，推动大陆靠拢"
+      },
+      {
+        "key": "C",
+        "text": "海岸侵蚀能够单独造成两侧相同的化石带"
+      },
+      {
+        "key": "D",
+        "text": "大陆漂移与海底扩张使两大陆曾相连后逐渐分离"
+      }
+    ],
+    "answer": "D",
+    "explanation": "对应的地层、化石与岸线形态支持大陆曾相连；中脊持续生成新洋壳并向两侧扩张，可解释两大陆分离。单纯侵蚀无法解释跨洋对应的地质证据。"
+  },
+  {
+    "id": "q-geo-plate-tectonics-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-plate-tectonics"
+    ],
+    "stem": "关于板块边界活动及地貌，下列说法正确的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "板块构造",
+      "地貌成因"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "大陆板块与大陆板块汇聚可使地壳褶皱隆起，形成高大山脉"
+      },
+      {
+        "key": "B",
+        "text": "板块内部任何地点都不可能发生地震"
+      },
+      {
+        "key": "C",
+        "text": "海洋板块与大陆板块汇聚时，常见海沟及邻近火山弧"
+      },
+      {
+        "key": "D",
+        "text": "板块张裂区可形成裂谷或洋中脊，并伴有新生地壳"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "大陆碰撞可造成强烈挤压隆升；海洋板块俯冲常形成海沟和火山弧；张裂处有岩浆上涌和新地壳形成。板块内部也可能发生地震，故B错误。"
+  },
+  {
+    "id": "q-geo-river-landform-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-river-landform"
+    ],
+    "stem": "河流流出峡谷进入地势平缓的山前地带后，流速降低，携带的砾石和砂粒在出口附近呈扇形堆积。该地貌称为 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流水沉积",
+      "冲积扇"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "冲积扇"
+        ],
+        "hint": "填写山前河流沉积地貌名称"
+      }
+    ],
+    "explanation": "河流出山口后坡降和流速骤减，搬运能力下降，砾石、砂等沉积并呈扇形展布，形成冲积扇。"
+  },
+  {
+    "id": "q-geo-river-landform-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-river-landform"
+    ],
+    "stem": "河流弯道凹岸水流较快、侵蚀较强，凸岸流速较慢、容易沉积。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "河流地貌",
+      "侵蚀沉积"
+    ],
+    "answer": true,
+    "explanation": "弯道水流受惯性影响，主流偏向凹岸，凹岸侵蚀明显；凸岸流速相对较慢，泥沙易沉积。河道具体演变还受流量、泥沙和河床条件影响。"
+  },
+  {
+    "id": "q-geo-river-landform-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-river-landform"
+    ],
+    "stem": "某河谷下游坡度小，洪水期水流漫出河槽，泥沙在两岸反复沉积，河槽两侧地面逐渐高于远离河槽的洼地。形成的地貌是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流水沉积",
+      "自然堤"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "峡谷"
+      },
+      {
+        "key": "B",
+        "text": "河流阶地"
+      },
+      {
+        "key": "C",
+        "text": "三角洲"
+      },
+      {
+        "key": "D",
+        "text": "自然堤"
+      }
+    ],
+    "answer": "D",
+    "explanation": "洪水漫溢后近河槽处较粗泥沙先沉积，逐渐构成沿河槽分布的自然堤；细泥沙可继续输送至更远处。"
+  },
+  {
+    "id": "q-geo-river-landform-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-river-landform"
+    ],
+    "stem": "关于流水地貌的形成，下列解释合理的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流水地貌",
+      "侵蚀与沉积"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "河流下切侵蚀增强后，可能形成较深的V形谷"
+      },
+      {
+        "key": "B",
+        "text": "河流入海口流速降低、泥沙沉积，可促成三角洲发育"
+      },
+      {
+        "key": "C",
+        "text": "河流搬运能力随流速下降而必然增强"
+      },
+      {
+        "key": "D",
+        "text": "出山口地势变缓、流速降低，常利于形成冲积扇"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "下切侵蚀塑造峡谷，入海口和出山口流速下降分别利于三角洲和冲积扇沉积。流速降低通常使搬运能力减弱，故C错误。"
+  },
+  {
+    "id": "q-geo-soil-formation-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-soil-formation"
+    ],
+    "stem": "某坡地表层土壤有机质含量高于深层，原因之一是地表枯枝落叶分解后形成的腐殖质较多。腐殖质是土壤 ____ 的重要组成部分。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "土壤组成",
+      "有机质"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "有机质"
+        ],
+        "hint": "填写可改善土壤肥力的物质"
+      }
+    ],
+    "explanation": "植物残体分解形成腐殖质，属于土壤有机质，可提供养分并改善团粒结构，是土壤肥力的重要来源。"
+  },
+  {
+    "id": "q-geo-soil-formation-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-soil-formation"
+    ],
+    "stem": "在其他条件相近时，温暖湿润环境通常能加快岩石风化和有机残体分解，但降水过多也可能淋失土壤中的部分养分。判断正误。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "成土因素",
+      "气候"
+    ],
+    "answer": true,
+    "explanation": "温度和水分影响风化、微生物活动及养分迁移；湿润温暖可加快成土过程，同时强淋溶可能使盐基和养分流失，具体肥力取决于多因素共同作用。"
+  },
+  {
+    "id": "q-geo-soil-formation-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-soil-formation"
+    ],
+    "stem": "同一地区两块坡地母质、气候相近：甲地坡度缓、植被完整；乙地坡度陡、长期裸地耕作。哪项最可能是甲地土层较厚的原因（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "成土因素",
+      "地形与植被"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲地坡面径流侵蚀较弱，土壤较易保存"
+      },
+      {
+        "key": "B",
+        "text": "缓坡会使土壤必然完全停止形成"
+      },
+      {
+        "key": "C",
+        "text": "乙地坡度陡因此所有风化物都会原地堆积"
+      },
+      {
+        "key": "D",
+        "text": "植被覆盖与土壤厚度无任何关系"
+      }
+    ],
+    "answer": "A",
+    "explanation": "缓坡和完整植被可减缓雨滴溅蚀、坡面径流及土壤流失，使风化产物和有机质较易积累，因而甲地土层更可能较厚。"
+  },
+  {
+    "id": "q-geo-soil-formation-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-soil-formation"
+    ],
+    "stem": "一块耕地土壤板结、有机质偏低且雨后易径流。改善土壤结构与保持肥力的做法有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "土壤改良",
+      "水土保持"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "施用腐熟有机肥并进行秸秆还田"
+      },
+      {
+        "key": "B",
+        "text": "在适宜条件下种植覆盖作物，减少裸地期"
+      },
+      {
+        "key": "C",
+        "text": "长期过量灌溉并不设排水，以免土壤变干"
+      },
+      {
+        "key": "D",
+        "text": "按土壤测试结果合理施肥，避免养分失衡"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "有机物料补充有机质，覆盖作物减蚀保水，测土施肥有利于养分平衡。长期过量灌溉且不排水可能造成渍涝、盐渍化和结构恶化。"
+  },
+  {
+    "id": "q-geo-natural-hazard-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-natural-hazard"
+    ],
+    "stem": "暴雨后山区坡体沿软弱面整体下滑，堵塞道路并掩埋房屋。这类斜坡物质在重力作用下快速移动的灾害称为 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地质灾害",
+      "滑坡"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "滑坡"
+        ],
+        "hint": "填写斜坡整体下滑的灾害名称"
+      }
+    ],
+    "explanation": "题干描述坡体沿软弱面整体下滑，属于滑坡；泥石流则是含大量固体物质的水流沿沟谷运动。"
+  },
+  {
+    "id": "q-geo-natural-hazard-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-natural-hazard"
+    ],
+    "stem": "地震发生时，室内人员若无法立即撤到开阔地，应远离窗户和易倾倒物，采取伏地、遮挡、抓牢等措施；震动停止后再按安全路线撤离。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "防灾减灾",
+      "地震避险"
+    ],
+    "answer": true,
+    "explanation": "室内震时应先就近避险，避免玻璃、柜体等坠落伤害；确认主震晃动停止后有序撤离，注意余震及楼梯、出口安全。"
+  },
+  {
+    "id": "q-geo-natural-hazard-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-natural-hazard"
+    ],
+    "stem": "某山谷连续强降雨后，沟道内水位骤涨，水体夹带大量石块、泥沙和树枝快速冲出。最符合这一现象的灾害是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自然灾害",
+      "泥石流"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "沙尘暴"
+      },
+      {
+        "key": "B",
+        "text": "泥石流"
+      },
+      {
+        "key": "C",
+        "text": "海啸"
+      },
+      {
+        "key": "D",
+        "text": "寒潮"
+      }
+    ],
+    "answer": "B",
+    "explanation": "强降雨触发沟谷中水、泥沙和块石混合物快速流动，符合泥石流特征；海啸由海水异常波动造成，其他选项也与情景不符。"
+  },
+  {
+    "id": "q-geo-natural-hazard-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-natural-hazard"
+    ],
+    "stem": "某县位于地震多发山区，部分村庄处于陡坡和沟口。下列减灾措施合理的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "灾害风险",
+      "监测预警",
+      "避险"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "绘制危险区图并避免在高风险沟口新增居民点"
+      },
+      {
+        "key": "B",
+        "text": "建立雨量、坡体变形监测和预警转移机制"
+      },
+      {
+        "key": "C",
+        "text": "为防震而封闭所有应急通道"
+      },
+      {
+        "key": "D",
+        "text": "开展抗震加固、避险演练并备齐应急物资"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "风险区划和避让减少暴露度，监测预警和转移降低伤亡，工程加固及演练提升防灾能力。封闭应急通道会妨碍疏散与救援。"
+  },
+  {
+    "id": "q-geo-vegetation-soil-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-vegetation-soil"
+    ],
+    "stem": "某山地海拔升高时，气温逐渐降低，山麓为常绿阔叶林，较高处依次出现针阔混交林和针叶林。这种植被随高度变化的地域分异属于 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自然带",
+      "垂直地带性"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "垂直地带性",
+          "垂直地域分异"
+        ],
+        "hint": "填写随海拔变化的分异规律"
+      }
+    ],
+    "explanation": "随海拔升高，热量条件变化，植被带呈垂直方向更替，属于垂直地带性；山地水分也可能共同影响植被带界线。"
+  },
+  {
+    "id": "q-geo-vegetation-soil-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-vegetation-soil"
+    ],
+    "stem": "同一纬度附近，从沿海向内陆降水逐渐减少，植被可能由森林过渡为草原、荒漠，这体现了干湿度地带性分异。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自然带",
+      "干湿度分异"
+    ],
+    "answer": true,
+    "explanation": "在热量条件相近而水分自沿海向内陆递减时，水分差异可使植被和自然带发生森林—草原—荒漠方向的变化，属干湿度地带性。"
+  },
+  {
+    "id": "q-geo-vegetation-soil-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-vegetation-soil"
+    ],
+    "stem": "北半球从赤道向北依次出现热带雨林、热带草原、亚热带常绿林和温带落叶林，主要反映了自然带（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "纬度地带性",
+      "热量差异"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "仅受海拔控制的垂直分异"
+      },
+      {
+        "key": "B",
+        "text": "完全由土壤母质决定的变化"
+      },
+      {
+        "key": "C",
+        "text": "从低纬到高纬热量条件变化所致的纬度地带性"
+      },
+      {
+        "key": "D",
+        "text": "沿海向内陆水分递减形成的干湿度地带性"
+      }
+    ],
+    "answer": "C",
+    "explanation": "题干强调纬度由低到高，太阳辐射和热量条件随之变化，导致自然带呈纬向更替，属纬度地带性；并非海拔或沿海至内陆变化。"
+  },
+  {
+    "id": "q-geo-vegetation-soil-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-vegetation-soil"
+    ],
+    "stem": "判断某区域植被和自然带时，需要考虑的条件有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "植被分异",
+      "热量水分"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "年均温和生长季热量"
+      },
+      {
+        "key": "B",
+        "text": "降水量、季节分配及土壤水分"
+      },
+      {
+        "key": "C",
+        "text": "只凭地名即可确定植被，毋须区域资料"
+      },
+      {
+        "key": "D",
+        "text": "海拔与坡向造成的局地热量、水分差异"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "植被受热量、水分控制，地形还会造成垂直和坡向差异。仅凭地名而不掌握位置及环境资料，不能可靠判定自然带。"
+  },
+  {
+    "id": "q-geo-integrity-differentiation-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-integrity-differentiation"
+    ],
+    "stem": "某地连续砍伐森林后，坡面拦截雨水能力下降，径流与侵蚀增强，河水含沙量上升。这种一个自然要素变化引起其他要素连锁变化，体现环境的 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自然环境整体性",
+      "因果链"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "整体性"
+        ],
+        "hint": "填写自然环境要素相互联系的特征"
+      }
+    ],
+    "explanation": "植被改变进一步影响水文与土壤侵蚀，体现各要素相互联系、相互作用的整体性特征。"
+  },
+  {
+    "id": "q-geo-integrity-differentiation-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-integrity-differentiation"
+    ],
+    "stem": "某高山迎风坡降水较多、植被垂直带谱较完整，背风坡较干。两坡差异说明同一山地的环境特征可随地形和水热条件改变，不必完全相同。判断正误。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地域差异",
+      "垂直分异"
+    ],
+    "answer": true,
+    "explanation": "迎风、背风坡降水差异和海拔导致的热量变化会共同塑造植被带谱，反映区域内部差异。整体性不等于所有地点环境完全一致。"
+  },
+  {
+    "id": "q-geo-integrity-differentiation-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-integrity-differentiation"
+    ],
+    "stem": "湖泊上游大规模砍伐林木后，坡面径流增加、泥沙入湖增多，湖泊水质变差且调蓄洪水能力下降。最恰当的分析是（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "整体性",
+      "因果联系"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "森林只影响野生动物，与水土过程无关"
+      },
+      {
+        "key": "B",
+        "text": "植被变化通过径流和侵蚀影响湖泊，体现要素间的因果联系"
+      },
+      {
+        "key": "C",
+        "text": "湖泊变化必然与流域条件无关"
+      },
+      {
+        "key": "D",
+        "text": "所有地区砍伐森林都会产生完全相同幅度的影响"
+      }
+    ],
+    "answer": "B",
+    "explanation": "森林减少会改变下渗、径流和土壤保持，泥沙输入又影响湖泊水质与库容，表现出自然要素的相互联系；影响大小依区域条件而异。"
+  },
+  {
+    "id": "q-geo-integrity-differentiation-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-integrity-differentiation"
+    ],
+    "stem": "同一地区修建水库后，下游流量季节变化和河流输沙可能改变。分析这一环境变化时，合理的做法有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "环境整体性",
+      "综合分析"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "同时考察径流调节、泥沙拦截及河口影响"
+      },
+      {
+        "key": "B",
+        "text": "只看水库蓄水量，认定其他要素不受影响"
+      },
+      {
+        "key": "C",
+        "text": "区分上下游，并结合地形、来水和工程运行资料"
+      },
+      {
+        "key": "D",
+        "text": "建立水文—泥沙—生态变化的因果链分析"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "水库可调节下游径流并拦截泥沙，影响可能沿河传递；需结合工程运行和上下游条件综合分析。忽略其他要素不符合环境整体性思路。"
+  },
+  {
+    "id": "q-geo-ecosystem-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-ecosystem"
+    ],
+    "stem": "某湿地中的芦苇吸收太阳能并通过食物关系传递给昆虫和鸟类。芦苇在这一生态系统中属于 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态系统",
+      "生产者"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "生产者"
+        ],
+        "hint": "填写能通过光合作用制造有机物的生物类群"
+      }
+    ],
+    "explanation": "芦苇是绿色植物，可通过光合作用将太阳能转化为有机物，属于生态系统的生产者。"
+  },
+  {
+    "id": "q-geo-ecosystem-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-ecosystem"
+    ],
+    "stem": "湿地不仅提供鸟类栖息地，还可滞蓄洪水、净化部分污染物并储存碳。因此评估湿地价值时，只计算可直接出售的水产品即可完整反映其生态服务。判断正误。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态服务",
+      "湿地保护"
+    ],
+    "answer": false,
+    "explanation": "湿地具有栖息地、调洪、净水和碳储存等调节、支持服务，市场产品价值不能代表全部生态服务；完整评估需兼顾生态与社会经济价值。"
+  },
+  {
+    "id": "q-geo-ecosystem-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-ecosystem"
+    ],
+    "stem": "某湖泊水体富营养化，岸边藻类大量繁殖。哪项治理思路更有利于从源头改善生态系统（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态修复",
+      "富营养化"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "持续向湖中投放化肥促进更多藻类生长"
+      },
+      {
+        "key": "B",
+        "text": "只清除湖面藻类，不控制营养盐输入"
+      },
+      {
+        "key": "C",
+        "text": "减少生活污水和农业面源氮磷入湖，并监测水质"
+      },
+      {
+        "key": "D",
+        "text": "封闭所有湖岸植被带以增加径流"
+      }
+    ],
+    "answer": "C",
+    "explanation": "富营养化常与氮、磷等营养盐过量输入有关。控制污水与农业面源污染并持续监测，可从源头降低负荷，单纯打捞藻类难以持续。"
+  },
+  {
+    "id": "q-geo-ecosystem-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-ecosystem"
+    ],
+    "stem": "针对干旱区草场退化，以下有助于恢复生态系统并提高韧性的措施有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态保护",
+      "草地修复"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "依据草场承载力控制放牧强度并轮牧"
+      },
+      {
+        "key": "B",
+        "text": "封育退化斑块，恢复乡土植被"
+      },
+      {
+        "key": "C",
+        "text": "在缺水区大规模种植高耗水外来树种"
+      },
+      {
+        "key": "D",
+        "text": "监测植被盖度、土壤和水源变化，适时调整管理"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "控制放牧、封育修复和动态监测有助于植被恢复并避免超载；缺水区引入高耗水树种可能加重水资源压力。"
+  },
+  {
+    "id": "q-geo-greenhouse-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-greenhouse"
+    ],
+    "stem": "某城市将公交车从燃油车逐步更换为电动公交，并通过风电供电，目标是减少能源使用相关的二氧化碳排放。这类减少温室气体排放的行动称为气候变化 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "全球变暖",
+      "减缓措施"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "减缓"
+        ],
+        "hint": "填写减少温室气体排放的一类气候行动"
+      }
+    ],
+    "explanation": "减缓是通过降低温室气体排放或增强碳汇来限制气候变化；防洪、耐旱品种等应对影响属于适应。"
+  },
+  {
+    "id": "q-geo-greenhouse-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-greenhouse"
+    ],
+    "stem": "某地区建设防潮堤以应对海平面上升造成的沿海洪涝风险。这主要属于适应气候变化，而不是直接减少温室气体排放的减缓措施。判断正误。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "气候变化",
+      "适应与减缓"
+    ],
+    "answer": true,
+    "explanation": "防潮堤降低海平面上升带来的暴露和损失，属于适应措施；减缓则主要减少排放或增加碳汇。"
+  },
+  {
+    "id": "q-geo-greenhouse-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-greenhouse"
+    ],
+    "stem": "某农场每年化石燃料排放100吨二氧化碳，同时通过土壤管理增加碳汇20吨二氧化碳当量。按给定数值，其净排放量为（　）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "碳循环",
+      "净排放计算"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "80吨二氧化碳当量（100−20）"
+      },
+      {
+        "key": "B",
+        "text": "120吨二氧化碳当量（100+20）"
+      },
+      {
+        "key": "C",
+        "text": "20吨二氧化碳当量"
+      },
+      {
+        "key": "D",
+        "text": "100吨二氧化碳当量，碳汇不参与净值计算"
+      }
+    ],
+    "answer": "A",
+    "explanation": "净排放=排放量−碳汇量=100−20=80吨二氧化碳当量。计算仅按题设数值，不代表其他未计入的温室气体排放。"
+  },
+  {
+    "id": "q-geo-greenhouse-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-greenhouse"
+    ],
+    "stem": "为减少人为温室气体净排放并应对已发生的气候影响，下列行动中合理的有（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "碳减排",
+      "气候适应"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "提高建筑能效并以可再生能源替代部分化石燃料"
+      },
+      {
+        "key": "B",
+        "text": "保护森林、湿地等碳汇并避免生态破坏"
+      },
+      {
+        "key": "C",
+        "text": "沿海城市完善风险评估、预警和避险设施"
+      },
+      {
+        "key": "D",
+        "text": "以增加煤炭消耗作为主要减排途径"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "explanation": "能效提升和能源替代可减少排放，保护生态系统有助于维持碳汇；沿海风险管理属于适应。扩大煤炭消耗通常增加而非减少二氧化碳排放。"
+  },
+  {
+    "id": "q-geo-population-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-population"
+    ],
+    "stem": "某县上年末常住人口为24万人，本年出生1920人、死亡2160人。本题以上年末人口作分母，本年人口自然增长率为 ____ ‰（只填数字，注明正负）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "自然增长",
+      "人口统计"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "-1",
+          "-1.0",
+          "－1",
+          "−1"
+        ]
+      }
+    ],
+    "explanation": "自然增长人数为1920－2160＝－240人。除以上年末24万人，再乘1000，得到－1‰，即自然减少。"
+  },
+  {
+    "id": "q-geo-population-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-population"
+    ],
+    "stem": "甲、乙两镇常住人口都是2万人，65岁及以上人口占比分别为24%和12%。若两镇该年龄段居民对上门护理的需求比例相同且不为零，则甲镇需要上门护理的人数是乙镇的两倍。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "年龄结构",
+      "公共服务"
+    ],
+    "answer": true,
+    "explanation": "两镇的该年龄段人口分别为20000×24%＝4800人和20000×12%＝2400人；再乘相同且非零的护理需求比例，两镇需求人数之比仍为2∶1。"
+  },
+  {
+    "id": "q-geo-population-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-population"
+    ],
+    "stem": "一座海岛拟增加常住人口。电力、住房、淡水的全年稳定供应量分别可保障8000人、6500人、4200人；为避免限水，不允许长期透支地下水，且短期内不能从岛外调水。假设其他条件不构成限制，哪项措施能直接提高现阶段该岛可稳定保障的常住人口上限？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "资源承载力",
+      "海岛聚落"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "提高雨水收集和储存能力，增加全年稳定可用淡水"
+      },
+      {
+        "key": "B",
+        "text": "改造闲置旅店，把住房保障能力提高到7500人"
+      },
+      {
+        "key": "C",
+        "text": "增建风电机组，把供电保障能力提高到1万人"
+      },
+      {
+        "key": "D",
+        "text": "提高码头客运频次，增加节假日游客周转量"
+      }
+    ],
+    "answer": "A",
+    "explanation": "三项保障能力中的最小值4200人由淡水决定。增加稳定可用淡水可提高这个上限，直到其他条件成为瓶颈；多建住房、多供电或提高不运水的客运周转量，都不能解除当前的淡水约束。"
+  },
+  {
+    "id": "q-geo-population-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-population"
+    ],
+    "stem": "某山地镇上年末常住人口1万人，其中0—14岁1800人，65岁及以上1600人。本年末同口径统计总人口9000人，0—14岁仍为1800人，65岁及以上为1575人。下列说法哪些有数据支持？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "人口变化",
+      "年龄构成"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "0—14岁占比提高2个百分点"
+      },
+      {
+        "key": "B",
+        "text": "65岁及以上人口变少，但占比升高"
+      },
+      {
+        "key": "C",
+        "text": "15—64岁人口只减少225人"
+      },
+      {
+        "key": "D",
+        "text": "仅凭上述数据即可断定本年净迁出1000人"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "0—14岁占比由1800÷10000＝18%升到1800÷9000＝20%；65岁及以上人口少了25人，占比却从16%升到1575÷9000＝17.5%。15—64岁人口由6600人变为5625人，减少975人。总人口变化还含自然增减，不能直接当作净迁移量。"
+  },
+  {
+    "id": "q-geo-population-migration-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-population-migration"
+    ],
+    "stem": "某矿业县年初常住人口48.0万人，年末47.6万人，本年出生4800人、死亡3200人。统计口径和县界不变，以迁入减迁出计，本年人口净迁移量为 ____ 人（只填带正负号的数字）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "净迁移",
+      "人口平衡"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "-5600",
+          "－5600",
+          "−5600",
+          "-5,600"
+        ]
+      }
+    ],
+    "explanation": "总人口变化为（47.6－48.0）×10000＝－4000人，自然增长为4800－3200＝1600人。净迁移量为－4000－1600＝－5600人。"
+  },
+  {
+    "id": "q-geo-population-migration-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-population-migration"
+    ],
+    "stem": "新桥开通后，河西县600名居民每天到河东县上班，当晚返回，常住地仍在河西县。通勤调查应把这600人计为河东县常住人口的迁入。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "日常流动",
+      "跨县通勤"
+    ],
+    "answer": false,
+    "explanation": "跨县通勤改变的是工作地和白天的活动地点，未改变常住地。可以纳入跨县通勤统计，但不能计作常住人口迁入。"
+  },
+  {
+    "id": "q-geo-population-migration-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-population-migration"
+    ],
+    "stem": "某沿海市过去已有不少在租房居住的外来职工。该市今年允许符合居住年限条件的随迁子女在居住地就近申请公办学位；当地岗位数量、工资、房租和原籍地条件同期均无明显变化。此前因子女在原籍读书而两地分居的职工家庭，最可能发生哪项变化？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "迁移拉力",
+      "家庭决策"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "职工迁回原籍，在原籍寻找岗位"
+      },
+      {
+        "key": "B",
+        "text": "职工继续独居沿海市，子女在原籍寄宿的比例上升"
+      },
+      {
+        "key": "C",
+        "text": "子女随监护人迁到该市，家庭分居减少"
+      },
+      {
+        "key": "D",
+        "text": "更多没有子女的职工因工资上涨而搬到该市"
+      }
+    ],
+    "answer": "C",
+    "explanation": "孩子可在职工居住地申请公办学位，家庭团聚的教育障碍减轻。岗位、工资、住房和原籍条件均未明显变化，材料不支持工资拉动、职工返乡或寄宿增多。"
+  },
+  {
+    "id": "q-geo-population-migration-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-population-migration"
+    ],
+    "stem": "某山区县大量18—30岁劳动力到省会连续工作并居住三年以上，其中一部分人在省会成家；山区县仍有较多老人长期居住。规划两地服务时，哪些做法更合理？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "选择性迁移",
+      "服务需求"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "按迁出人数等额削减山区县的老年上门护理名额"
+      },
+      {
+        "key": "B",
+        "text": "把在省会居住三年以上的迁入者一律按游客估算住房需求"
+      },
+      {
+        "key": "C",
+        "text": "在山区县评估独居老人的助餐和就医交通需求"
+      },
+      {
+        "key": "D",
+        "text": "在省会的就业集中区附近评估租赁住房和托育需求"
+      }
+    ],
+    "answer": [
+      "C",
+      "D"
+    ],
+    "explanation": "迁出主要是青年，山区县老人的数量和照护需求不会按总迁出人数等额减少，还可能缺少家庭照护。长期居住和成家的迁入者不是游客，所在就业集中区附近可能有租房和托育需求，应分别调查。"
+  },
+  {
+    "id": "q-geo-settlement-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-settlement"
+    ],
+    "stem": "一处山谷中，河滩常被淹没，两侧坡度陡，只有北侧一条沿河延伸的高阶地宽约80米、长约2千米，宅院均落在其上。按平面形态看，村落最可能呈 ____ 状分布。（只填一个汉字）",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "聚落形态",
+      "河谷地形"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "带"
+        ]
+      }
+    ],
+    "explanation": "可利用的高阶地狭长且沿河延伸，宅院随其长轴排列，整体呈带状，而不是向四周展开成团。"
+  },
+  {
+    "id": "q-geo-settlement-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-settlement"
+    ],
+    "stem": "某多雨丘陵村的老宅屋顶陡，屋檐伸出较远。有人据此断言：坡屋顶主要为了减慢雨水流下，好让水在屋顶上储存。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "村落景观",
+      "气候适应"
+    ],
+    "answer": false,
+    "explanation": "陡屋面有利于雨水较快排走，长屋檐使落水离墙脚更远，并能遮挡部分飘雨。减慢排水、在屋面蓄水不是这两种做法的主要作用。"
+  },
+  {
+    "id": "q-geo-settlement-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-settlement"
+    ],
+    "stem": "某水乡老街的作坊前门开向巷道、后门开向河道，小船从后门码头运料，成品在前门售卖。岸坡局部失稳，雨季还会积水。修复时哪项最有利于保留这种生产和交易空间，同时应对安全风险？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "传统聚落保护",
+      "水乡文化"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在不改变房屋外观的前提下，永久封住临水后门并拆除旧码头"
+      },
+      {
+        "key": "B",
+        "text": "分段加固险段，保留可安全使用的后门和码头，并改善巷道排水"
+      },
+      {
+        "key": "C",
+        "text": "拓宽岸线步道，把作坊和固定摊点全部迁到新区商业街"
+      },
+      {
+        "key": "D",
+        "text": "在村外仿建整条作坊街，原址只保留建筑外观供远观"
+      }
+    ],
+    "answer": "B",
+    "explanation": "水乡特色不只在房屋外观，还在巷道零售与河运装卸共同组织生产。分段加固和改善排水针对风险，保留安全设施则维持原有联系；封闭、迁离或仿建均会削弱这种联系。"
+  },
+  {
+    "id": "q-geo-settlement-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-settlement"
+    ],
+    "stem": "某山村的老宅聚在半山平台，坡下有沿等高线修筑的窄梯田，由山泉渠供水。村民仍从事耕作，改造希望延续“住居—水渠—梯田”的联系。哪些措施可以采用？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "耕作景观",
+      "聚落保护"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "只保护老宅外观，将泉渠填平并把梯田改为游客停车场"
+      },
+      {
+        "key": "B",
+        "text": "清淤修补漏水的泉渠，并保留通往耕地的分水口"
+      },
+      {
+        "key": "C",
+        "text": "优先利用空置老宅布置展室，保留村民下田的小路"
+      },
+      {
+        "key": "D",
+        "text": "鼓励继续耕种并修补坍塌田埂，避免坡面径流集中冲刷"
+      }
+    ],
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ],
+    "explanation": "保留供水、通行和耕作各环节才能延续整体景观。修渠、保存下田路径和修补田埂都维护了这些联系；填渠并占用梯田则割裂住居和耕作关系。"
+  },
+  {
+    "id": "q-geo-urbanization-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-urbanization"
+    ],
+    "stem": "某市区划和统计标准不变。2015年全市常住人口100万人，其中城镇55万人；2025年全市125万人，其中城镇80万人。十年间常住人口城镇化率上升了 ____ 个百分点（只填数字）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "城镇人口比重",
+      "百分点"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "9",
+          "9.0",
+          "9.00"
+        ]
+      }
+    ],
+    "explanation": "2015年为55÷100＝55%，2025年为80÷125＝64%。两者相减为9个百分点，不是城镇人口增长率。"
+  },
+  {
+    "id": "q-geo-urbanization-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-urbanization"
+    ],
+    "stem": "一市多年未调整行政区划，城市建成区也未向周边扩张。期间仍可能因为原先在乡村居住的居民迁入城区现有住房，使全市常住人口城镇化率提高。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "人口城市化",
+      "统计口径"
+    ],
+    "answer": true,
+    "explanation": "常住人口城镇化率是城镇常住人口占全市常住人口的比重。在全市总人口不变的情况下，乡村居民迁入原城区也会提高该比重，不以建成区向外扩张为前提。"
+  },
+  {
+    "id": "q-geo-urbanization-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-urbanization"
+    ],
+    "stem": "某市原为菜地的低洼片区建成住宅区后，暴雨时排水渠会迅速满溢。渠下游相邻老街也易积水，治理不能把新增洪峰转移给下游。哪项方案最合适？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "城市内涝",
+      "土地利用"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在住宅区沿排水渠增设抽水泵，暴雨时全速向下游排水"
+      },
+      {
+        "key": "B",
+        "text": "扩大住宅区支管，将各支管出水更快汇入排水渠"
+      },
+      {
+        "key": "C",
+        "text": "垫高住宅区停车场，将场内径流引到分隔老街的道路上"
+      },
+      {
+        "key": "D",
+        "text": "在住宅区分散设置下凹绿地和调蓄池，雨后再限流排入渠中"
+      }
+    ],
+    "answer": "D",
+    "explanation": "硬化地表使雨水下渗和暂存减少、汇流加快。下凹绿地和调蓄池可使雨水就地滞蓄并错峰排放；加快向下游抽排、汇流或引向老街均可能增加其洪峰压力。"
+  },
+  {
+    "id": "q-geo-urbanization-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-urbanization"
+    ],
+    "stem": "某市近郊建成一批住宅，入住者多在市中心就业。新区学校仍未配齐，往市中心的公交要换乘两次，早晚道路拥堵。哪些措施能直接减少居民为通勤、就学而长距离开车的需求？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "职住平衡",
+      "公共服务"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在新区增加学位，并改善社区到学校的步行连接"
+      },
+      {
+        "key": "B",
+        "text": "在市中心办公区增加低收费的长时停车位"
+      },
+      {
+        "key": "C",
+        "text": "开通衔接新区与市中心就业区的直达高峰公交"
+      },
+      {
+        "key": "D",
+        "text": "将新区未建校的用地全部改为低密度商品房"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "补足学位和改善步行条件可缩短就学出行、减少接送开车；直达公交降低通勤换乘成本，使部分通勤可转用公交。增加目的地停车位并不削减开车需求，改建住房也不解决学位缺口。"
+  },
+  {
+    "id": "q-geo-urban-structure-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-urban-structure"
+    ],
+    "stem": "某市同一条放射道路上的样本地块，距中心分别为1千米、3千米、5千米，月租金依次为180元/平方米、120元/平方米、80元/平方米。从3千米处到5千米处，单位面积月租金平均每向外1千米下降 ____ 元/平方米（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地租梯度",
+      "土地利用"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "20",
+          "20.0"
+        ]
+      }
+    ],
+    "explanation": "这一段租金差为120－80＝40元/平方米，距离差为5－3＝2千米，平均每千米下降40÷2＝20元/平方米。不应把1—3千米这一段的梯度代入。"
+  },
+  {
+    "id": "q-geo-urban-structure-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-urban-structure"
+    ],
+    "stem": "某地铁站片区工作日白天约有3.6万人，夜间约有0.8万人。据此可以确定，该片区的住宅用地面积超过一半。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "功能分区",
+      "昼夜人口"
+    ],
+    "answer": false,
+    "explanation": "昼夜在场人数差可能来自通勤、购物等流动。白天人多不等于居住用地面积大，仅凭在场人口无法求出住宅用地占比，还需用地调查。"
+  },
+  {
+    "id": "q-geo-urban-structure-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-urban-structure"
+    ],
+    "stem": "两家同样经营早餐、售价相近的门店准备在同一地铁枢纽附近选址。甲铺距站中心150米，但隔在无过街设施的快速路旁，早高峰有600名行人经过；乙铺距站中心400米，在通往写字楼的步行出口旁，早高峰有5400名行人经过。两处租金相同，路过行人的购买比例相同且大于零。对早高峰客源量的判断，哪项最有依据？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "商业布局",
+      "地铁换乘"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲铺更大，因为距站中心的直线距离短"
+      },
+      {
+        "key": "B",
+        "text": "甲铺更大，因为快速路上通过的机动车更多"
+      },
+      {
+        "key": "C",
+        "text": "乙铺更大，因为经过店门的步行客流更多"
+      },
+      {
+        "key": "D",
+        "text": "两处相等，因为都在同一个地铁站的服务范围内"
+      }
+    ],
+    "answer": "C",
+    "explanation": "购买比例相同，乙铺门前的步行客流是甲铺的5400÷600＝9倍，预期客源量也约为其9倍。直线距离、机动车流量或是否同属一个站的服务范围，不能替代能到达门店的步行客流。"
+  },
+  {
+    "id": "q-geo-urban-structure-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-urban-structure"
+    ],
+    "stem": "某市要给有货车装卸噪声、废气符合排放标准的零件厂划定用地。内城居民区边缘有一块低租金旧仓库用地，货车到高速入口须穿越两个居住街区；外环互通旁也有合规工业地块，可走专用货运道路，附近没有住宅。哪些是选择外环地块的合理依据？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "工业用地",
+      "城市空间"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "货车可少穿越居住街区，降低对生活道路的干扰"
+      },
+      {
+        "key": "B",
+        "text": "废气已达标，意味着装卸噪声不会影响附近居民"
+      },
+      {
+        "key": "C",
+        "text": "专用货运道路更少经过居民区，足以证明搬到外环后的总运输成本更低"
+      },
+      {
+        "key": "D",
+        "text": "厂区与住宅保持空间间隔，可减轻居民受到的装卸噪声影响"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "专用货运道路减少重车进入居住街区，外环地块与住宅保持间隔可降低噪声暴露。废气达标不等于噪声达标；仅凭货运路线少经过居住街区，无法推断总运输成本，还需核算里程和运价等。"
+  },
+  {
+    "id": "q-geo-site-selection-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-site-selection"
+    ],
+    "stem": "某河谷镇规划一个卫生站。甲村1200人、乙村800人，全体居民都到该站就医一次。若选东岸地块，两村居民步行到站单程分别用10分钟和30分钟；若选西岸地块，分别用20分钟和5分钟。两地块的安全、成本等条件相同，以每位居民的用时加总比较，选较优地块平均每人单程用时为 ____ 分钟（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "设施选址",
+      "服务可达性"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "14",
+          "14.0"
+        ]
+      }
+    ],
+    "explanation": "东岸总用时1200×10＋800×30＝36000人·分钟，除以2000人得18分钟；西岸总用时1200×20＋800×5＝28000人·分钟，人均14分钟。因此选西岸，不能把两个村的用时简单平均。"
+  },
+  {
+    "id": "q-geo-site-selection-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-site-selection"
+    ],
+    "stem": "山谷有一片紧邻道路、土地平坦的冲积扇扇顶。上游沟道每逢强降雨都可能发生泥石流，调查确认这片地在泥石流冲淤范围内。即使交通便利，也不宜在没有防护工程的情况下把新学校建在这里。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "山地选址",
+      "灾害风险"
+    ],
+    "answer": true,
+    "explanation": "学校人群集中、疏散需要时间。扇顶所在位置既在泥石流冲淤范围内，又没有防护工程，地形平坦、交通便利不能抵消这个安全限制。"
+  },
+  {
+    "id": "q-geo-site-selection-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-site-selection"
+    ],
+    "stem": "河谷县为迁建的村民安排新居，要求用地位于设计洪水位以上、坡度不超过8°、距可接入的供水干管不超过2千米，且不占永久基本农田。以下哪处满足全部要求？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "城镇选址",
+      "地形水源"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "河漫滩边缘：低于设计洪水位0.5米，坡度2°，距供水干管0.8千米，非永久基本农田"
+      },
+      {
+        "key": "B",
+        "text": "谷侧坡地：高于设计洪水位8米，坡度11°，距供水干管1千米，非永久基本农田"
+      },
+      {
+        "key": "C",
+        "text": "一级阶地：高于设计洪水位3米，坡度3°，距供水干管0.5千米，属永久基本农田"
+      },
+      {
+        "key": "D",
+        "text": "二级阶地：高于设计洪水位6米，坡度5°，距供水干管1.5千米，非永久基本农田"
+      }
+    ],
+    "answer": "D",
+    "explanation": "二级阶地四项均达标。河漫滩低于设计洪水位，谷侧坡地超过坡度上限，一级阶地会占用永久基本农田。"
+  },
+  {
+    "id": "q-geo-site-selection-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-site-selection"
+    ],
+    "stem": "老镇南北分居在河两岸，洪水时跨河低桥会封闭。镇里要选洪灾紧急避难点，南岸有高位学校操场、北岸有高位体育场；两处均经核查高于设计洪水位且可容纳本岸撤离人口。两岸均有老人行动较慢的社区。哪些安排更有利于紧急避难？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "公共设施",
+      "避难可达性"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "只在北岸设点，由南岸居民集中经低桥到北岸"
+      },
+      {
+        "key": "B",
+        "text": "两岸分别设点，让主要疏散路线不经低桥"
+      },
+      {
+        "key": "C",
+        "text": "实地排查各社区至本岸避难点的坡度和沿途易涝点"
+      },
+      {
+        "key": "D",
+        "text": "优先在低洼的河滨广场建避难点，因为平时路网最密"
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "explanation": "低桥在洪时会封闭，应避免依赖跨桥疏散。两处高位场地各有保障本岸人员的容量，但还需确认可到达性，尤其是坡陡或可能积水的路段；河滨广场平时交通便利不能代表洪时安全。"
+  },
+  {
+    "id": "q-geo-agriculture-location-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-agriculture-location"
+    ],
+    "stem": "在一个山地县，谷地多年平均无霜期为180天。对比同坡向地块，海拔每升高100米，平均无霜期缩短7天；在当地适用海拔范围内按线性估算。不采取任何防霜措施，若一品种要求平均无霜期至少145天，则果园相对谷地最多可抬升 ____ 米（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "农业热量条件",
+      "无霜期"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "500",
+          "500.0"
+        ]
+      }
+    ],
+    "explanation": "无霜期最多可少180－145＝35天，对应抬升35÷7×100＝500米。这是题设线性关系下的上限，不代表每年都无霜害。"
+  },
+  {
+    "id": "q-geo-agriculture-location-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-agriculture-location"
+    ],
+    "stem": "甲、乙两处蔬菜基地的产量、品质和售价相同，均向同一城市供应不耐储运的鲜切菜。在使用相同包装、运输和保险条件且路线畅通的情况下，若乙基地从采收到收货比甲基地少用两小时，乙有利于减少到货前的品质损失。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "鲜活农业",
+      "市场距离"
+    ],
+    "answer": true,
+    "explanation": "对不耐储运的产品，在其他条件相同的情况下，较短的流通时间能减少失水、萎蔫等风险。该判断不等于断言乙的总生产成本更低。"
+  },
+  {
+    "id": "q-geo-agriculture-location-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-agriculture-location"
+    ],
+    "stem": "某绿洲合作社准备扩种鲜食葡萄。当地夏季昼夜温差大，果实品质有优势；新干线公路通车后，到市场只需3小时，订单充足。但河流生态基流须保障，农业可用水量已达分配上限，且地下水禁止新增开采。若只能先做一项工作，哪项最能检验能否扩种？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "农业区位",
+      "供水约束"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "核算现有用水与拟扩种需水，核实节水措施可腾出的水量"
+      },
+      {
+        "key": "B",
+        "text": "调查外地消费者对葡萄包装的偏好"
+      },
+      {
+        "key": "C",
+        "text": "比较葡萄与本地瓜果的上市时间"
+      },
+      {
+        "key": "D",
+        "text": "测算在城郊增加一处销售点的租金"
+      }
+    ],
+    "answer": "A",
+    "explanation": "市场和交通已有有利条件，新增种植面积首先受可用水量制约。要在不增加开采、保障生态基流的前提下核算可腾出的用水；其他工作不能回答水量是否够用。"
+  },
+  {
+    "id": "q-geo-agriculture-location-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-agriculture-location"
+    ],
+    "stem": "甲片区位于大城市外缘，距批发市场15千米，地块小而零散，灌溉稳定，设施维护人工充足。乙片区距城300千米，耕地连片平坦，人工较少，有货运站和粮食仓库。哪些判断有材料支持？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "农业地域差异",
+      "区位比较"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲地更便于把不耐储运的叶菜迅速送到城市市场"
+      },
+      {
+        "key": "B",
+        "text": "乙地更利于组织大面积粮食机械化作业"
+      },
+      {
+        "key": "C",
+        "text": "只因有仓库和货运站，就可判定乙地必然更适合生产所有鲜活农产品"
+      },
+      {
+        "key": "D",
+        "text": "乙地的仓储和货运有利于商品粮集中外运"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "explanation": "甲到批发市场近，鲜菜送达时间容易缩短；乙地连片平坦，适合组织大规模机械化，仓储和货运站有利于散粮集运。一般粮仓和货站并不提供所有鲜活产品所需的保鲜能力，也不能消除远距离的约束。"
+  },
+  {
+    "id": "q-geo-agriculture-change-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-agriculture-change"
+    ],
+    "stem": "某合作社原种植露地菜40公顷，每公顷每季灌溉取水5000立方米；改用滴灌后种植面积扩大到50公顷，每公顷每季取水3600立方米。两种方式的用水统计口径相同，改造后单季总取水量比原来减少 ____ 万立方米（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "节水灌溉",
+      "规模效应"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "2",
+          "2.0",
+          "2.00"
+        ]
+      }
+    ],
+    "explanation": "原取水量40×5000＝200000立方米，新取水量50×3600＝180000立方米，差为20000立方米，即2万立方米。要同时考虑单位面积取水与种植面积的变化。"
+  },
+  {
+    "id": "q-geo-agriculture-change-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-agriculture-change"
+    ],
+    "stem": "北方某菜场给原先冬季停产的棚室加装燃气供暖，开始冬季种植番茄。仅凭冬季亩产从零增加这一事实，就能判定改造后每千克番茄的全年温室气体排放量下降。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "设施农业",
+      "能源投入"
+    ],
+    "answer": false,
+    "explanation": "亩产增加不能说明单位产品全年排放下降。应分别比较改造前后全年的番茄产量和可比口径下的排放总量；燃气供暖本身也新增了能源投入。"
+  },
+  {
+    "id": "q-geo-agriculture-change-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-agriculture-change"
+    ],
+    "stem": "丘陵茶园的裸露行间在暴雨中被冲出细沟。茶农希望减少泥沙外流，又尽量保持现有茶树。下列措施哪项最适合？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "坡耕地",
+      "水土保持"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "加深沿最大坡降方向的行间排水沟，集中把水快速排出"
+      },
+      {
+        "key": "B",
+        "text": "在茶树行间种低矮耐阴草本，并维护沿等高线的拦水带"
+      },
+      {
+        "key": "C",
+        "text": "在雨季开始前深翻全部行间土壤，使土面一直裸露"
+      },
+      {
+        "key": "D",
+        "text": "铲除坡下荒草地，把更多坡脚改种茶树以抵消减产"
+      }
+    ],
+    "answer": "B",
+    "explanation": "行间覆盖能减弱雨滴打击，沿等高线的拦水带能缩短径流的坡面汇流路径、减小流速。顺坡集中排水和裸地深翻会增加冲刷，坡脚扩种也未治理原有侵蚀。"
+  },
+  {
+    "id": "q-geo-agriculture-change-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-agriculture-change"
+    ],
+    "stem": "湖滨蔬菜区雨后田沟总磷浓度明显升高。调查发现，磷肥投入超过作物需求，沟边土面裸露，暴雨会把含磷泥沙冲进湖。哪些做法直接针对材料中的磷流失来源或路径？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "农业面源污染",
+      "养分管理"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "保留现有施肥量，再把田块出水口改直以缩短入湖路径"
+      },
+      {
+        "key": "B",
+        "text": "测土并按照作物需求调整施磷量，避免过量施肥"
+      },
+      {
+        "key": "C",
+        "text": "把过量磷肥改在暴雨来临前一次撒完，减少平时施肥次数"
+      },
+      {
+        "key": "D",
+        "text": "在田沟与湖岸之间留植被缓冲带，拦截部分径流泥沙"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "按需求施肥可减少土壤中多余的磷，植被缓冲带可拦截部分携磷泥沙。出水更快入湖并未切断污染路径，雨前撒肥还可能增加随径流流失的风险。"
+  },
+  {
+    "id": "q-geo-industry-location-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-industry-location"
+    ],
+    "stem": "某企业生产1吨干果需4吨鲜果。果园附近甲地建厂，鲜果短驳和干果送到市场的距离分别为10和120千米；在市场附近乙地建厂，两段运输距离分别为110和5千米。两类货物运价均为1元/（吨·千米），只比较运输费。在甲地生产并交付1吨干果比乙地省 ____ 元（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "工业运输成本",
+      "原料失重"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "285",
+          "285.0"
+        ]
+      }
+    ],
+    "explanation": "甲地单位成品运费为（4×10＋1×120）×1＝160元；乙地为（4×110＋1×5）×1＝445元。甲比乙低445－160＝285元，长距离运输多吨鲜果使乙的费用偏高。"
+  },
+  {
+    "id": "q-geo-industry-location-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-industry-location"
+    ],
+    "stem": "一家纺织企业把工艺已标准化的缝制车间从沿海市搬到邻省园区，但把设计师、面料实验室和采购部门留在原市。上述转移不能直接认定为企业的整条产业链搬离原市。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业转移",
+      "生产环节分工"
+    ],
+    "answer": true,
+    "explanation": "缝制只是生产链上的一个环节。设计、实验和采购仍在原市，企业形成了跨地区分工，并非整条产业链都离开原市。"
+  },
+  {
+    "id": "q-geo-industry-location-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-industry-location"
+    ],
+    "stem": "某精密仪器厂委托外部厂商加工零件。试制阶段每周平均修改三次图纸，每次修改后须在24小时内收到合格样件才能继续调试；成品通过快递销往全国，运费占总成本的比重很低。甲园区租金比乙园区高15%，但有三家能在24小时内交付合格样件的供应商；乙园区没有合格供应商，向外地供应商下单最快48小时能收到样件。哪项判断最符合试制阶段的选址要求？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "工业区位",
+      "配套协作"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "选乙园区，租金较低就意味着总生产成本更低"
+      },
+      {
+        "key": "B",
+        "text": "选乙园区，成品销往全国意味着厂址可以不考虑零件供应"
+      },
+      {
+        "key": "C",
+        "text": "两个园区都可以，因为快递能覆盖全国"
+      },
+      {
+        "key": "D",
+        "text": "选甲园区，因为当地合格供应商能满足试制时限"
+      }
+    ],
+    "answer": "D",
+    "explanation": "每次更改图纸后必须在24小时内得到样件；甲的供应商能满足要求，乙最快48小时才能收到。试制阶段的瓶颈是及时获得合格零件，并非成品外运，也不能只用租金判断总成本。"
+  },
+  {
+    "id": "q-geo-industry-location-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-industry-location"
+    ],
+    "stem": "一座内陆城市拟承接沿海转移来的家具企业。来厂前预计缺木工和设备维护人员，市内有板材厂；拟用厂区靠货运铁路，附近有饮用水源保护区，承接方案要求污染排放不得危及该水源。下列措施哪些合理？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业承接",
+      "园区治理"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在正式投产前组织职业培训，缓解技能岗位缺口"
+      },
+      {
+        "key": "B",
+        "text": "在符合质量和成本要求时，与本地板材厂建立供货关系"
+      },
+      {
+        "key": "C",
+        "text": "选址避开饮用水源保护区，按规定收集处理涂装废物"
+      },
+      {
+        "key": "D",
+        "text": "凭园区靠近铁路即可认定家具外运最便宜，无需核算装卸和两端接驳"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "explanation": "培训能缓解用工瓶颈，本地供货有助于形成配套，依法选址和处置废物有助于保护水源。是否靠近铁路不能单独决定总运费，仍需考虑运量、装卸及首末段运输。"
+  },
+  {
+    "id": "q-geo-industrial-upgrade-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-industrial-upgrade"
+    ],
+    "stem": "某食品加工园原有职工600人，年产量12万吨。技术改造后职工增至700人，年产量增加到16.8万吨。劳动生产率从每人每年 ____ 吨提高到 ____ 吨（每空只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "劳动生产率",
+      "结构优化"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "200",
+          "200.0"
+        ]
+      },
+      {
+        "accept": [
+          "240",
+          "240.0"
+        ]
+      }
+    ],
+    "explanation": "改造前劳动生产率为120000÷600＝200吨/人·年，改造后为168000÷700＝240吨/人·年。"
+  },
+  {
+    "id": "q-geo-industrial-upgrade-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-industrial-upgrade"
+    ],
+    "stem": "某水泥厂安装余热回收设备后，每吨熟料电耗从90千瓦时降到78千瓦时，但年产量由100万吨增至130万吨。仅凭单位产品电耗下降，就能断定该厂年总用电量也下降。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "技术进步",
+      "能源消耗"
+    ],
+    "answer": false,
+    "explanation": "改造前年总用电量为90×100万＝9000万千瓦时，改造后为78×130万＝10140万千瓦时，反而增加1140万千瓦时。单位能耗降低不必然带来总能耗降低。"
+  },
+  {
+    "id": "q-geo-industrial-upgrade-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-industrial-upgrade"
+    ],
+    "stem": "某港口城市传统印染厂面临订单花色更新加快和污水处理成本上升，周边职业学校可培训自动化设备维护人员。若企业要保留纺织制造并提升产品附加值，哪项方案最合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业升级",
+      "技能供给"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "更新数字化小批量印花设备，培训维护人员，同时升级废水处理"
+      },
+      {
+        "key": "B",
+        "text": "扩大同质低价的大批量产能，把污水处理外包给无资质小厂"
+      },
+      {
+        "key": "C",
+        "text": "把全部设备封存，只经营厂房出租以免受到订单变化影响"
+      },
+      {
+        "key": "D",
+        "text": "减少质检工序并延长工人班次，以低价竞争获取更多订单"
+      }
+    ],
+    "answer": "A",
+    "explanation": "数字化设备适应小批量多花色需求，技能培训满足运维，升级处理设施应对环保成本，能够在保留制造环节的同时提升附加值。其余做法分别未解决需求、环境或质量问题。"
+  },
+  {
+    "id": "q-geo-industrial-upgrade-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-industrial-upgrade"
+    ],
+    "stem": "一家县级纺织厂引入自动裁剪机后，裁剪岗位从120个减至70个，设备维护岗位从8个增至28个。工厂仍在本县生产，成品订单量暂时不变。面对岗位变化，哪些结论或措施有依据？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "技术改造",
+      "就业与转岗"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "县内就业总量必然减少50人，且变化完全由自动裁剪机导致"
+      },
+      {
+        "key": "B",
+        "text": "裁剪岗位净少50个，设备维护岗位净增20个"
+      },
+      {
+        "key": "C",
+        "text": "裁剪岗位变化说明工厂已经把整个产业链迁出本县"
+      },
+      {
+        "key": "D",
+        "text": "可与本地职业学校合作培训裁剪人员转岗维护等技能"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "两类岗位的数量变化可直接计算，但材料未给出其他岗位、离职、招聘或因果因素，不能断言总就业或迁出整条产业链。对受影响员工开展技能培训有助于转岗。"
+  },
+  {
+    "id": "q-geo-transport-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-transport"
+    ],
+    "stem": "新建山路在高差240米的两座村之间连接，设计最大纵坡为6%（高差÷水平距离），忽略弯道并按该最大坡度估算，水平距离至少为 ____ 千米（只填数字）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "公路坡度",
+      "工程量"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "4",
+          "4.0"
+        ]
+      }
+    ],
+    "explanation": "最大坡度6%＝0.06，所需水平距离至少为240÷0.06＝4000米，即4千米。真实线路还可能因弯道和其他控制条件而更长。"
+  },
+  {
+    "id": "q-geo-transport-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-transport"
+    ],
+    "stem": "两批货物分别运往1000千米外。甲是300吨水泥，最晚第5天到货，两端可接入铁路，铁路全程2天、总运费低于公路和航空；乙是20千克鲜切花，要求8小时内送达，两端机场有直飞航班，航空门到门5小时，公路或铁路最快也要12小时。若在满足时限的方案中选择低运费方式，甲可选铁路，乙应选航空。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "运输方式",
+      "货物属性"
+    ],
+    "answer": true,
+    "explanation": "甲的铁路运输能满足5天时限，且总运费低于公路和航空。乙的公路、铁路运输均超过8小时，航空门到门5小时，只有航空符合时限。"
+  },
+  {
+    "id": "q-geo-transport-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-transport"
+    ],
+    "stem": "某铁路要连接隔山相望的两座县城，甲线全长82千米，穿越完整湿地保护区并须跨越一座深峡谷；乙线全长96千米，绕开湿地，沿既有公路走廊，岩土勘察确认无滑坡风险且桥涵可在预算内建设。环境许可要求不得穿越该保护区，哪项线路方案合规？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "铁路选线",
+      "工程条件"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲线，因为线路更短，能减少旅客在途时间"
+      },
+      {
+        "key": "B",
+        "text": "乙线，因为避开禁止穿越的湿地，工程条件也已满足"
+      },
+      {
+        "key": "C",
+        "text": "甲线，因为穿越峡谷可减少对地表的施工扰动"
+      },
+      {
+        "key": "D",
+        "text": "两线任意选择，因为建设预算内已包含环境许可"
+      }
+    ],
+    "answer": "B",
+    "explanation": "甲线穿越湿地违反明确的许可要求，即使较短也不合规。乙线满足避让约束，勘察和预算也支持其可实施；预算不能替代许可。"
+  },
+  {
+    "id": "q-geo-transport-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-transport"
+    ],
+    "stem": "山区县开通一条经过县医院的公交干线，沿线大村每日有12班车，但距干线4千米的三个小村没有接驳车，老人步行到站需50分钟。哪些配套能更直接改善这些小村居民对县医院的公共交通可达性？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "交通改善",
+      "区域公平"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "设置预约式支线接驳，衔接干线班次"
+      },
+      {
+        "key": "B",
+        "text": "继续增加沿线大村的班次，不调整小村接驳"
+      },
+      {
+        "key": "C",
+        "text": "在小村原定的接驳地点中，选离老人集中居住区更近、便于上下车的地点作上客点"
+      },
+      {
+        "key": "D",
+        "text": "只在公路旁竖立路线图，保持现有步行距离"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "问题是小村到干线站点距离远、老人步行不便。预约接驳和靠近居民点的上客及候车设施能改善首末段连接；增加大村班次或只提供信息并未缩短这段距离。"
+  },
+  {
+    "id": "q-geo-logistics-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-logistics"
+    ],
+    "stem": "某配送中心每天向南方发120吨、向北方发80吨。候选枢纽甲到南方、北方收货点的货量加权平均公路距离分别为350和150千米；候选枢纽乙对应的距离分别为200和450千米。忽略空车里程，只比较出库货物的运输周转量，甲比乙每天少 ____ 吨·千米（只填整数）。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "物流枢纽",
+      "吨公里"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "6000",
+          "6,000"
+        ]
+      }
+    ],
+    "explanation": "甲每天为120×350＋80×150＝54000吨·千米，乙为120×200＋80×450＝60000吨·千米，相差6000吨·千米。"
+  },
+  {
+    "id": "q-geo-logistics-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-logistics"
+    ],
+    "stem": "某果蔬货站把周边菜农的菜集中后，每晚只有一趟冷藏货车开往240千米外的城市批发市场。新增仓库后，农户仍须先把菜送到货站、再由同一趟车运往市场；农户送货和货站到市场的运输线路均未改变。因此仅凭新增仓库就能断定每箱菜的运输距离缩短。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "中转效率",
+      "物流成本"
+    ],
+    "answer": false,
+    "explanation": "仓库可能改善集货、保鲜或装车组织，但题设没有改变农户到货站和货站到市场的路线与车辆，不能据此断言运输距离缩短。"
+  },
+  {
+    "id": "q-geo-logistics-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-logistics"
+    ],
+    "stem": "某山区8个村的快递由县城中心汇集后运往省会。县城中心的分拣班18时结束，到得最晚的村线路19时才能抵达，晚到包裹因此往往错过22时的干线车，要等第二天才发出。若不新建干线、也不减少揽收村的数量，哪项措施最直接减少晚到包裹在县城的滞留？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "物流网络",
+      "集散中心"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在省会增建另一座同规模分拨仓"
+      },
+      {
+        "key": "B",
+        "text": "把县城干线车的发车时刻提前到20时，分拣时间不变"
+      },
+      {
+        "key": "C",
+        "text": "在县城增设19至21时的分拣班，保证该班包裹能赶上22时的干线车"
+      },
+      {
+        "key": "D",
+        "text": "合并各村线路，但不改变19时末批到站和18时分拣结束的安排"
+      }
+    ],
+    "answer": "C",
+    "explanation": "问题出在末批到站晚于分拣结束。19至21时增设分拣班可以处理晚到件，且仍有1小时装车衔接时间；增建目的地仓库、提前发车或合并线路但不改变时序，都不解决分拣缺口。"
+  },
+  {
+    "id": "q-geo-logistics-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-logistics"
+    ],
+    "stem": "某河谷地区的4个草莓产区到县城加工厂均需3小时，鲜果须在采后2小时内开始预冷。4个产区到县道交会点车程都不超过35分钟，交会点可建预冷站。从候选措施中选出两个互相配合、能使4个产区的草莓达到上述时限的措施。（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "冷链物流",
+      "节点布局"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "把加工厂的非冷藏仓库扩大一倍"
+      },
+      {
+        "key": "B",
+        "text": "在县道交会点建共享预冷站，鲜果到站后20分钟内可开始预冷"
+      },
+      {
+        "key": "C",
+        "text": "在县城加工厂增设一条成品速冻线"
+      },
+      {
+        "key": "D",
+        "text": "用短途车辆把各产区的鲜果送往新预冷站，采后30分钟内完成集货和发车"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "配套后，集货发车、行车和到站等待共不超过30＋35＋20＝85分钟，低于120分钟。厂内普通仓或成品速冻线不能把到厂前的3小时行程缩短。"
+  },
+  {
+    "id": "q-geo-tourism-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-tourism"
+    ],
+    "stem": "某峡谷公园每天安全承载上限为1200人，预约系统显示当天最多允许入园1000人，实际到访950人。若只按当天入园人数计算，距安全承载上限还剩 ____ 人（只填整数）。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "旅游承载量",
+      "票务管理"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "250",
+          "250.0"
+        ]
+      }
+    ],
+    "explanation": "安全承载量与实际到访之差为1200－950＝250人。预约额度不是当天实际入园人数，不能用1000替代950。"
+  },
+  {
+    "id": "q-geo-tourism-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-tourism"
+    ],
+    "stem": "某山城现有的避暑游旺季为7—8月，山脚温泉和室内展馆拟在12月至次年2月推出联票。仅凭两个项目的营业季节与避暑旺季错开，就可认定全市冬季游客量会超过夏季。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "旅游季节性",
+      "旅游资源互补"
+    ],
+    "answer": false,
+    "explanation": "新增冬季项目可能缓解旅游淡旺季差异，但推出时间并不能决定客流规模。冬季客源、交通条件、接待能力等数据均未给出，不能推出冬季游客量超过夏季。"
+  },
+  {
+    "id": "q-geo-tourism-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-tourism"
+    ],
+    "stem": "某古村距最近高铁站45千米，仅有穿过居民巷道的窄路；日常居民车辆和旅游大巴共用巷道，巷边有保存完好的木构老宅。旺季游客排队时会堵住村民出入口，哪项规划最能兼顾游客接待和老宅保护？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "旅游规划",
+      "交通与保护"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "加宽古巷并拆除沿线老宅，建设大巴停车位"
+      },
+      {
+        "key": "B",
+        "text": "在村口已有空地设置换乘停车场，分时运营接驳车并限制巷内大巴"
+      },
+      {
+        "key": "C",
+        "text": "鼓励游客自驾进村，在老宅门前临时停车"
+      },
+      {
+        "key": "D",
+        "text": "在巷道两侧增设招牌和摊位，吸引游客沿全村步行消费"
+      }
+    ],
+    "answer": "B",
+    "explanation": "村口换乘可避免大型车辆进入狭窄老巷，分时接驳和限行可疏导客流并保护建筑；拆老宅、巷内自驾或增加摊位会加剧空间拥挤和保护压力。"
+  },
+  {
+    "id": "q-geo-tourism-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-tourism"
+    ],
+    "stem": "某高原湖区旺季游客增多，湖岸鸟类繁殖地对噪声敏感；当地村民靠民宿和渔业收入，垃圾收运能力有限。哪些措施可纳入兼顾保护栖息地和社区收益的方案？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "旅游发展",
+      "社区参与"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "按鸟类繁殖季节划定静音缓冲区，绕开核心栖息地组织游线"
+      },
+      {
+        "key": "B",
+        "text": "为提高接待量，沿湖连续新建夜间音响广场"
+      },
+      {
+        "key": "C",
+        "text": "与村民协商预约限流、垃圾分类收运和民宿服务标准"
+      },
+      {
+        "key": "D",
+        "text": "将全部住宿项目交给外部公司经营，村民只提供低薪临时劳动"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "静音缓冲区减少对敏感栖息地的干扰；村民参与限流、垃圾和服务管理，可兼顾环境承载及社区收益。连续夜间广场会增加噪声，排除村民也不能体现社区受益。"
+  },
+  {
+    "id": "q-geo-development-level-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-development-level"
+    ],
+    "stem": "同一年，海港市地区生产总值为2400亿元，常住人口为300万人；山城的对应数据是1800亿元和200万人。用各市的常住人口计算，山城人均地区生产总值比海港市高 ____ 万元/人。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "经济总量",
+      "人均产出"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "1",
+          "1.0",
+          "一"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "海港市为2400亿元÷300万人＝8万元/人，山城为1800亿元÷200万人＝9万元/人，两者相差1万元/人。经济总量的排序与人均产出的排序不同。"
+  },
+  {
+    "id": "q-geo-development-level-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-development-level"
+    ],
+    "stem": "某县总就业人数从2014年的10万人增至2024年的15万人，同期第一产业就业占比从60%降至40%。尽管就业占比下降，该县第一产业就业人数并未减少。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业结构",
+      "从业人口"
+    ],
+    "answer": true,
+    "explanation": "2014年为10万人×60%＝6万人，2024年为15万人×40%＝6万人。第一产业就业人数不变，占比下降来自总就业人数增加。"
+  },
+  {
+    "id": "q-geo-development-level-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-development-level"
+    ],
+    "stem": "一座矿城的矿井设备维修企业已有数十家，并设有机电职业学校；当地矿石产量将在未来十年持续下降，邻近区域仍有多个在产矿区。若要优先利用现有技能、降低对本地采矿量的依赖，哪项转型最合适？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "资源型城市",
+      "产业转型"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "扩大本地原矿分选能力，对外销售矿石"
+      },
+      {
+        "key": "B",
+        "text": "拓展矿山设备再制造和跨区域维修服务"
+      },
+      {
+        "key": "C",
+        "text": "引入大规模服装代工，集中培训缝纫工"
+      },
+      {
+        "key": "D",
+        "text": "面向境外市场建设全新的芯片设计园区"
+      }
+    ],
+    "answer": "B",
+    "explanation": "设备检修和再制造能直接承接现有企业与机电人才，还可服务邻区矿山。原矿分选仍依赖本地原矿，服装代工和芯片设计不能直接利用已有的维修技能。"
+  },
+  {
+    "id": "q-geo-development-level-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-development-level"
+    ],
+    "stem": "同年甲、乙两县的资料如下：人均地区生产总值分别为13万元、10万元；每千人执业（助理）医师数分别为2.0人、3.5人；第三产业就业占比分别为48%、62%；人口总数未给出。依据材料，哪些表述成立？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "区域发展差异",
+      "公共服务"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲县人均地区生产总值比乙县高30%"
+      },
+      {
+        "key": "B",
+        "text": "乙县每千人的医师数比甲县多1.5人"
+      },
+      {
+        "key": "C",
+        "text": "乙县第三产业就业人数比甲县多14%"
+      },
+      {
+        "key": "D",
+        "text": "甲县医师总数必定少于乙县"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "人均产出相对差为（13－10）÷10×100%＝30%，每千人的医师数相差3.5－2.0＝1.5人。第三产业就业占比相差14个百分点，不等于就业人数之差；医师总数还取决于人口规模。"
+  },
+  {
+    "id": "q-geo-regional-coordination-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-regional-coordination"
+    ],
+    "stem": "邻接的甲、乙两县共建装备制造园。协议约定：项目建成后每年可分配收益的40%用于园区公共服务，其余由甲、乙两县按3∶2划分。若某年可分配收益为5000万元，则乙县分得 ____ 万元。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业分工",
+      "利益共享"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "1200",
+          "1,200",
+          "１２００"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "公共服务经费为5000万元×40%＝2000万元，两县分配的余额为3000万元。乙县分得3000万元×2÷（3＋2）＝1200万元。"
+  },
+  {
+    "id": "q-geo-regional-coordination-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-regional-coordination"
+    ],
+    "stem": "轨道车程不变。实行两市公交联票前，从甲市某社区步行到站需8分钟、候车需12分钟、换乘需15分钟；实行后分别为8、8、10分钟。该社区居民按此线路跨市通勤，单程可节省9分钟。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "跨界通勤",
+      "交通一体化"
+    ],
+    "answer": true,
+    "explanation": "轨道车程和步行时间不变，候车节省12－8＝4分钟，换乘节省15－10＝5分钟，合计节省9分钟。"
+  },
+  {
+    "id": "q-geo-regional-coordination-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-regional-coordination"
+    ],
+    "stem": "一条河流经上游林区县和下游供水市。上游为保护水源关闭了易造成污染的小作坊，税收和就业受损；下游水厂处理成本下降。两地希望持续改善水质并分担保护成本，哪项合作最契合？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流域协作",
+      "生态补偿"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "上游公开水质监测结果，下游自行承担所有净水支出"
+      },
+      {
+        "key": "B",
+        "text": "下游以等额款项补贴两地水厂，但不与流域保护绩效挂钩"
+      },
+      {
+        "key": "C",
+        "text": "上游恢复小作坊，把治理投入集中到下游水厂"
+      },
+      {
+        "key": "D",
+        "text": "两地共测跨界断面水质，下游按达标情况与保护任务向上游支付补偿"
+      }
+    ],
+    "answer": "D",
+    "explanation": "上游承担保护成本，下游获益；跨界共测提供核验依据，与达标情况和保护任务挂钩的补偿能够分担成本并形成持续激励。其他方案没有兼顾源头保护、成本分担和成效核验。"
+  },
+  {
+    "id": "q-geo-regional-coordination-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-regional-coordination"
+    ],
+    "stem": "丘陵蔬菜县产量稳定但缺少分拣和预冷设施，邻市港区能办理冷藏柜出口，现有冷藏车多在返程空驶。哪些跨界协作既符合两地条件，又能针对鲜度损耗或运力闲置中的至少一个问题？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "港口腹地",
+      "区域物流协作"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "蔬菜县设产地预冷和分拣点，港区衔接冷藏运输与装柜"
+      },
+      {
+        "key": "B",
+        "text": "港区统一规定采收时间，但保留产地常温积货后再发运的做法"
+      },
+      {
+        "key": "C",
+        "text": "建立两地共用货源预约平台，为返程冷藏车匹配兼容货物"
+      },
+      {
+        "key": "D",
+        "text": "将蔬菜通关部门迁到县城，却不调整港区和产地间的运输组织"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "就近预冷后冷链运往港区，可减少采后等待和途中温度波动造成的损耗；预约配货能减少冷藏车空驶。单纯改采收时点或通关地点不能直接解决给出的冷链与返程问题。"
+  },
+  {
+    "id": "q-geo-regional-connection-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-regional-connection"
+    ],
+    "stem": "河谷水库向外流域城镇供水，输水途中损失的水量占水库放出水量的10%。若城镇在某日实际收到18万立方米，水库当日须向调水渠放水 ____ 万立方米。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "输水损失",
+      "调水规模"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "20",
+          "20.0",
+          "二十"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "到达量是放水量的100%－10%＝90%，因此放水量为18万立方米÷0.90＝20万立方米。"
+  },
+  {
+    "id": "q-geo-regional-connection-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-regional-connection"
+    ],
+    "stem": "北部光伏基地某日12时可外送260万千瓦电力，受端负荷充足，但唯一输电通道当时的可用容量为200万千瓦；没有其他外送路径和储能。忽略损耗，该时刻受端最多可接收200万千瓦。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "集中光伏",
+      "跨区输电"
+    ],
+    "answer": true,
+    "explanation": "外送功率受通道可用容量限制，受端最多接收200万千瓦，比基地可外送功率少60万千瓦。受端有需求并不能突破线路约束。"
+  },
+  {
+    "id": "q-geo-regional-connection-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-regional-connection"
+    ],
+    "stem": "调水工程优先满足两项硬约束：不得穿越湿地保护区核心区，且不得采用常态泵站提水。候选线路中，注明“可自流”的线路水头已验算合格。哪条线路可进入下一轮论证？",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "跨流域输水",
+      "选线约束"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "沿缓降台地绕行66千米，可自流，不穿核心区"
+      },
+      {
+        "key": "B",
+        "text": "沿最短直线48千米，可自流，穿过核心区"
+      },
+      {
+        "key": "C",
+        "text": "绕开核心区沿山坡走54千米，需常年泵站越过分水岭"
+      },
+      {
+        "key": "D",
+        "text": "沿原河谷走58千米，可自流，其中两千米位于核心区"
+      }
+    ],
+    "answer": "A",
+    "explanation": "只有A同时满足保护区避让和自流要求。B和D虽可自流，但进入核心区；C虽避开核心区，但依赖常态提水。线路更短不能代替硬约束。"
+  },
+  {
+    "id": "q-geo-regional-connection-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-regional-connection"
+    ],
+    "stem": "峡谷水库拟旱季调水，受水城镇计划将调入水量用于替代浅层地下水开采；输水明渠横穿两村既有田间道路；取水坝下游需维持鱼类越冬水域。哪些做法与目标相符？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "调水影响",
+      "流域生态"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "按多年平均来水量确定固定日调水量，旱年也不下调"
+      },
+      {
+        "key": "B",
+        "text": "按坝下生态流量先安排下泄，余量不足时压减调水量"
+      },
+      {
+        "key": "C",
+        "text": "按既有出行线路设置跨渠便桥，保持田间通达性"
+      },
+      {
+        "key": "D",
+        "text": "调入水投用后同步落实井群限采，监测地下水位"
+      }
+    ],
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ],
+    "explanation": "流域来水不足时优先维持生态下泄，可减轻坝下生境受损；跨渠便桥可维持沿线通行；限采与监测可检验是否实现水源替代。依据多年平均来水固定调水，不能保证旱年下游生态需水。"
+  },
+  {
+    "id": "q-geo-resource-distribution-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-resource-distribution"
+    ],
+    "stem": "一处铜矿年初有600万吨剩余可采铜矿石，矿山计划每年开采75万吨矿石。不新增可采储量，且一直按计划产量开采，这些矿石可供开采 ____ 年。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "矿产储量",
+      "矿山接续"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "8",
+          "8.0",
+          "八"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "可开采年限＝剩余可采矿石量÷年开采矿石量＝600万吨÷（75万吨/年）＝8年。计算使用相同口径的矿石量，而不是其中的铜金属量。"
+  },
+  {
+    "id": "q-geo-resource-distribution-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-resource-distribution"
+    ],
+    "stem": "甲、乙铁矿区的可采矿石量分别为2000万吨、1500万吨，平均铁品位分别为30%、50%。不计选冶损耗，虽然乙的可采矿石量较小，其可采矿石中所含的铁金属量却比甲多。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "矿石品位",
+      "矿产评价"
+    ],
+    "answer": true,
+    "explanation": "甲矿含铁量为2000万吨×30%＝600万吨，乙矿为1500万吨×50%＝750万吨。乙矿的品位优势抵消了矿石量较少的影响。"
+  },
+  {
+    "id": "q-geo-resource-distribution-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-resource-distribution"
+    ],
+    "stem": "一处磷矿生产的原矿含有大量需在选矿时剔除的岩石。规划的矿区选厂已有取水与尾矿处置配套，矿区距唯一的肥料厂300千米。销售的精矿质量等于对应原矿质量的三分之一，运费仅由运量和运距决定。要减少这段长途运输费用，应采用哪种安排？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "矿石运输",
+      "开发区位"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "将原矿全部运到肥料厂再选矿"
+      },
+      {
+        "key": "B",
+        "text": "先把原矿公路转运到矿区外的集货点，再全部长途运输"
+      },
+      {
+        "key": "C",
+        "text": "在矿区把原矿选成精矿，仅将精矿送往肥料厂"
+      },
+      {
+        "key": "D",
+        "text": "矿区先破碎原矿但不分离废石，将碎料全部运往肥料厂"
+      }
+    ],
+    "answer": "C",
+    "explanation": "在矿区剔除无用岩石后，300千米路段只需运送原质量三分之一的精矿。在相同运距下，其他方案没有减少这段长途运输的货物质量。"
+  },
+  {
+    "id": "q-geo-resource-distribution-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-resource-distribution"
+    ],
+    "stem": "露天采煤接近尾声，一座矿镇有待治理的陡坡和积水凹地；矿坑边的铁路货站仍与区域干线相连，矿山工人多具备机械检修技能。哪些安排能针对当地风险或利用现有资产？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "矿山复垦",
+      "资源型地区转型"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在未经勘察的采空区上直接建设仓库"
+      },
+      {
+        "key": "B",
+        "text": "先调查边坡稳定性和积水水质，再按地块条件修复"
+      },
+      {
+        "key": "C",
+        "text": "货站停用后，重新依靠远离干线的大型公路货场发展物流"
+      },
+      {
+        "key": "D",
+        "text": "利用仍有运力的货站发展区域货运，并开展检修岗位转岗培训"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "稳定性和水质调查是判断复垦用途与方式的依据。货站和检修技能可支持物流及设备运维转型；采空区未经勘察不能确认适建，弃用干线站另建远离干线的货场不能利用已有交通资产。"
+  },
+  {
+    "id": "q-geo-land-degradation-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-land-degradation"
+    ],
+    "stem": "同一黄土坡面设置面积相等的两块试验地。一次降雨中，裸地集沙10千克，覆盖地集沙2.5千克。以裸地集沙量为基准，覆盖地的集沙量减少了 ____ %。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "土壤侵蚀",
+      "减蚀率"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "75",
+          "75.0",
+          "７５"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "少收集泥沙10－2.5＝7.5千克，相对减少7.5千克÷10千克×100%＝75%。两块地面积相等，可直接比较本次集沙量。"
+  },
+  {
+    "id": "q-geo-land-degradation-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-land-degradation"
+    ],
+    "stem": "一片黄土坡耕地把顺坡起垄改为沿等高线起垄。若两次降雨强度相同，其他条件相当，沿等高线布设的垄沟可阻缓地表水沿坡下泄，有利于减少土壤侵蚀。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "坡耕地",
+      "水土保持"
+    ],
+    "answer": true,
+    "explanation": "顺坡垄沟容易沿坡汇水；等高垄沟横切主要下坡方向，通常可拦截、暂蓄径流，减弱径流侵蚀。题干说的是有利于减蚀，不等于任何暴雨下都无侵蚀。"
+  },
+  {
+    "id": "q-geo-land-degradation-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-land-degradation"
+    ],
+    "stem": "一块干旱绿洲耕地多年大水漫灌却无排水渠，地下水面由地下3米升至0.8米，旱季地表出现白色盐霜。哪项最能针对盐分累积的过程？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "次生盐渍化",
+      "灌排管理"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "疏通排水通道以降低水位，合理灌溉，并在具备排盐去向时适量淋洗"
+      },
+      {
+        "key": "B",
+        "text": "以增加漫灌量为主，仍不设置排水出口"
+      },
+      {
+        "key": "C",
+        "text": "改种耐盐品种，但保留原来的漫灌方式和地下水位"
+      },
+      {
+        "key": "D",
+        "text": "刮除地表盐霜，之后继续按原来的水量进行漫灌"
+      }
+    ],
+    "answer": "A",
+    "explanation": "浅层含盐地下水可经毛细作用上升，地表蒸发后盐分积聚。改善排水、抑制水位抬升并有条件淋洗排盐，能处理成因。其余方法未解决排水不畅和盐分上移。"
+  },
+  {
+    "id": "q-geo-land-degradation-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-land-degradation"
+    ],
+    "stem": "半干旱牧场监测显示：常年可承载1200只标准羊，连续干旱后当年可承载量降至800只，实际存栏1100只；通往集中饮水点的沙质地面已出现裸斑。哪些响应有助于降低当年草地退化风险？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "草地荒漠化",
+      "超载放牧"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "将草场实际放牧规模下调至当年承载范围内"
+      },
+      {
+        "key": "B",
+        "text": "维持1100只全年放牧，因未超过常年承载量"
+      },
+      {
+        "key": "C",
+        "text": "将轮牧取消，把剩余草地作为固定集中牧区"
+      },
+      {
+        "key": "D",
+        "text": "对饮水点附近裸斑暂时围封，并调整饮水通道减少踩踏"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "干旱使可承载量下降，1100只超出800只的当年限额；减牧可缓解压力，围封与疏导能减少裸斑踩踏。常年的承载量不能替代干旱年份的估计，集中持续放牧可能把压力转移到其他地块。"
+  },
+  {
+    "id": "q-geo-human-water-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-human-water"
+    ],
+    "stem": "某市制定年度供水计划：本地水源扣除生态留水量后，可稳定供应7.2亿立方米；年度总用水需求为9.0亿立方米。暂不考虑外调水和库存，现有本地供水缺口为 ____ 亿立方米。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "水资源供需",
+      "供水保障"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "1.8",
+          "1.80"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "供需缺口＝需求量－可供水量＝9.0－7.2＝1.8亿立方米。可供水量已扣除生态留水量，无须再扣。"
+  },
+  {
+    "id": "q-geo-human-water-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-human-water"
+    ],
+    "stem": "某灌区三条排水渠排入同一湖泊。湖泊出现富营养化后，仅凭这一现象就能断定污染物一定来自灌区农业，其他来源无需调查。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "水污染",
+      "污染负荷"
+    ],
+    "answer": false,
+    "explanation": "富营养化可能与农业径流有关，但城镇生活污水、工业排放等也可能输入营养盐；仅凭湖泊现象不能锁定唯一来源，应调查排放与水质证据。"
+  },
+  {
+    "id": "q-geo-human-water-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-human-water"
+    ],
+    "stem": "某滨海城市缺水11万立方米/日，拟用设计日产淡水8万立方米的淡化厂和现有储水池短期应急。启用应急方案时，水池剩余可用水量为12万立方米，期间无补水；淡化厂连续满负荷供水，不计输送损耗。两者最多可共同填补多少天的缺口？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "海水淡化",
+      "水资源供给"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "1天"
+      },
+      {
+        "key": "B",
+        "text": "3天"
+      },
+      {
+        "key": "C",
+        "text": "4天"
+      },
+      {
+        "key": "D",
+        "text": "12天"
+      }
+    ],
+    "answer": "C",
+    "explanation": "淡化厂投用后，每日仍缺11－8＝3万立方米。用储水填补这部分缺口，可维持12÷3＝4天；水池无补水，无法维持更久。"
+  },
+  {
+    "id": "q-geo-human-water-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-human-water"
+    ],
+    "stem": "某平原连续多年地下水位下降，井灌占农业用水的70%，主要灌溉作物为需水较高的水稻；工业废水处理后已有稳定再生水供给，但管网只覆盖工业园。哪些措施可能直接缓解地下水开采压力？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "水资源管理",
+      "地下水"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "把再生水管网延伸至附近农田，核验水质后用于适宜灌溉环节"
+      },
+      {
+        "key": "B",
+        "text": "增建深井以维持原抽水量，避免灌溉面积暂时下降"
+      },
+      {
+        "key": "C",
+        "text": "改进输水和田间灌溉效率，减少无效渗漏与蒸发"
+      },
+      {
+        "key": "D",
+        "text": "在水土条件允许的地块调整种植结构，降低高耗水作物比重"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "扩大合格再生水利用、提高灌溉效率、调整高耗水种植均可降低地下水需求。增打深井只是加深开采，不会缓解水位下降。"
+  },
+  {
+    "id": "q-geo-sustainable-development-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-sustainable-development"
+    ],
+    "stem": "某湖滨自然保护地日接待上限为600人。某周末计划接待上午380人、下午310人，若两时段游客均需纳入当日上限，计划比接待上限多安排 ____ 人。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态承载力",
+      "旅游管理"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "90",
+          "九十"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "计划总人数为380＋310＝690人，超出上限690－600＝90人。保护地承载上限针对当日游客总量。"
+  },
+  {
+    "id": "q-geo-sustainable-development-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-sustainable-development"
+    ],
+    "stem": "一个海湾社区划定禁捕育幼区，短期内部分渔民收入下降。只要设置禁捕区，社区的生计和社会公平问题就会自动解决，无须配套安排。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "生态保护",
+      "就业"
+    ],
+    "answer": false,
+    "explanation": "禁捕有利于保护育幼场，但短期收入损失可能不均衡。可配套转岗培训、补偿或替代就业，才能兼顾生态保护与生计公平。"
+  },
+  {
+    "id": "q-geo-sustainable-development-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-sustainable-development"
+    ],
+    "stem": "两种厂区改造方案均可达到相同年产量。甲方案需新占湿地边缘地12公顷，年用水180万立方米；乙方案在既有工业用地改造，年用水150万立方米，排放达到同一标准，投资略高但可由企业承担。兼顾土地和用水约束，优先推荐哪项？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "可持续发展",
+      "资源效率"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "选择甲，因为单位产量没有差异，新增占地无须评价"
+      },
+      {
+        "key": "B",
+        "text": "选择乙，因利用存量用地且用水较少，同时满足排放标准"
+      },
+      {
+        "key": "C",
+        "text": "两者均不可比较，因为投资金额未给出"
+      },
+      {
+        "key": "D",
+        "text": "选择甲，因为投资较低可抵消湿地和用水影响"
+      }
+    ],
+    "answer": "B",
+    "explanation": "乙方案避免占用湿地边缘新增土地，年用水减少30万立方米，并达到同一排放标准。题设说明企业可承担其略高投资，因此在给定环境约束下乙更合适。"
+  },
+  {
+    "id": "q-geo-sustainable-development-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-sustainable-development"
+    ],
+    "stem": "高原牧区拟建小型风电场，村庄冬季电力短缺，但候选山脊是候鸟迁徙通道，工程道路可能切割季节性牧道。哪些方案有助于兼顾能源供给和其他可持续目标？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "清洁能源",
+      "综合效益"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "按最大装机容量一次性铺满整个山脊，不再进行迁徙调查"
+      },
+      {
+        "key": "B",
+        "text": "开展候鸟季节调查，避开关键通道并评估迁徙期停机措施"
+      },
+      {
+        "key": "C",
+        "text": "将风机布置在牧道交叉口，减少电缆长度，不另设通行设施"
+      },
+      {
+        "key": "D",
+        "text": "先以分期建设评估实际发电与生态影响，并为牧道设置通行廊道"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "迁徙调查与避让、必要时制定停机安排有助于减轻鸟类影响；分期评估和牧道通行廊道能兼顾供电需求与生态、牧业通达性。无调查扩张或阻断牧道会忽略题设风险。"
+  },
+  {
+    "id": "q-geo-globalization-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-globalization"
+    ],
+    "stem": "某沿海市某年出口额为360亿元，地区生产总值为2400亿元。若以出口额占地区生产总值的比例衡量出口依存度，该比例为 ____ %。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "出口依存度",
+      "产业外向度"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "15",
+          "15.0"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "出口依存度＝360÷2400×100%＝15%。比例以地区生产总值为分母。"
+  },
+  {
+    "id": "q-geo-globalization-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-globalization"
+    ],
+    "stem": "一款自行车在甲国设计、乙国生产车架、丙国组装，并销往多国。只要最终组装在丙国完成，乙国车架厂就不属于这款产品的跨国生产网络。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "全球生产网络",
+      "供应链"
+    ],
+    "answer": false,
+    "explanation": "乙国提供关键零部件，是跨国生产分工链条的一环；最终组装地并不等于全部生产活动的唯一所在地。"
+  },
+  {
+    "id": "q-geo-globalization-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-globalization"
+    ],
+    "stem": "某电子企业拟在海外设组装厂。当地工资较低但零部件供应商少，港口航班少；另一候选地工资较高，却靠近零部件集群、港口班次密集，产品需按周交付。哪项判断最合理？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "产业区位",
+      "全球化"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "低工资地能减少组装工人工资，因此只需比较两地单位工资"
+      },
+      {
+        "key": "B",
+        "text": "港口班次密集的地区运输更灵活，因此不必核算其工资成本"
+      },
+      {
+        "key": "C",
+        "text": "零部件供应商少的地区可以改用集中采购，这就一定能达到每周交付要求"
+      },
+      {
+        "key": "D",
+        "text": "需比较工资节省能否弥补零部件配套不足和港口班次少带来的成本"
+      }
+    ],
+    "answer": "D",
+    "explanation": "周交付要求稳定及时地获取零部件并运出产品，工资只是成本之一。题干没有给足各项金额，不能武断判定哪地总成本最低，应综合比较供应链和运输条件。"
+  },
+  {
+    "id": "q-geo-globalization-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-globalization"
+    ],
+    "stem": "某国为国际品牌代工运动鞋，工厂集中在沿海工业园，工人接受制鞋培训；品牌方掌握设计、商标和全球渠道。哪些推断有材料依据？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "国际分工",
+      "区域影响"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "该国参与了跨国生产分工中的制造环节"
+      },
+      {
+        "key": "B",
+        "text": "该国必然获得品牌零售收入的大部分"
+      },
+      {
+        "key": "C",
+        "text": "工厂集聚可带动当地制鞋技能和相关就业"
+      },
+      {
+        "key": "D",
+        "text": "仅凭代工事实即可断定当地完全控制产品定价"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "代工生产表明其参与制造分工，培训和工厂集聚可带动技能与就业。品牌方控制设计和渠道，不支持当地获得大部分零售收益或掌控定价的判断。"
+  },
+  {
+    "id": "q-geo-statistical-chart-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-statistical-chart"
+    ],
+    "stem": "某湖流域月径流柱状图的横轴为月份，纵轴为月径流量（亿立方米）。2月、3月和4月的柱顶读数分别为0.8、1.0和1.6。4月径流量比3月增长 ____ %。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "柱状图",
+      "环比增幅"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "60",
+          "60.0",
+          "六十"
+        ],
+        "hint": "只填数值；分母取比较所用基期的读数。"
+      }
+    ],
+    "explanation": "以3月为基期，4月增量为1.6－1.0＝0.6亿立方米，增幅为0.6÷1.0×100%＝60%。"
+  },
+  {
+    "id": "q-geo-statistical-chart-2",
+    "subjectId": "geography",
+    "type": "short",
+    "kpIds": [
+      "geo-statistical-chart"
+    ],
+    "stem": "某县统计表记录：2020年常住人口48万人、城镇人口占40%；2025年常住人口54万人、城镇人口占50%。写出两年城镇人口数、五年间城镇人口增加量，并说明城镇人口占比变化与人口数变化的区别。",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "人口结构",
+      "统计表判读"
+    ],
+    "reference": "城镇人口占比由40%升至50%，上升10个百分点；城镇人口由19.2万人增至27万人，增加7.8万人。占比为人口结构比率，人口数为规模量，不能将占比增加10个百分点说成人口增加10万人。",
+    "rubric": [
+      {
+        "text": "分别算出2020、2025年城镇人口数为19.2万人、27万人，各1分。",
+        "score": 2
+      },
+      {
+        "text": "写出两年城镇人口数的减法算式并得出增加7.8万人。",
+        "score": 2
+      },
+      {
+        "text": "算出城镇人口占比上升10个百分点，并区分占比是结构指标、人口数是规模指标，各1分。",
+        "score": 2
+      }
+    ],
+    "maxScore": 6,
+    "explanation": "分别计算总人口×城镇人口占比：2020年48×40%＝19.2万人，2025年54×50%＝27万人；增量为27－19.2＝7.8万人。占比上升10个百分点描述结构变化，不是人口数增加10万人。"
+  },
+  {
+    "id": "q-geo-statistical-chart-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-statistical-chart"
+    ],
+    "stem": "某地两期土地利用扇形图：2015年统计范围面积为200平方千米，其中林地占45%；2025年将邻近山地纳入统计，范围扩大至300平方千米，其中林地占40%。仅据两图，哪项判断成立？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "扇形统计图",
+      "统计范围"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "后一期所示林地面积较大，但不能判断原范围林地增减"
+      },
+      {
+        "key": "B",
+        "text": "林地比重下降，说明两期各自范围内的林地面积减少"
+      },
+      {
+        "key": "C",
+        "text": "统计范围扩大50%，说明林地面积同样增加50%"
+      },
+      {
+        "key": "D",
+        "text": "后一期林地面积多30平方千米，新增统计区的林地一定恰好为30平方千米"
+      }
+    ],
+    "answer": "A",
+    "explanation": "2015年所示林地面积为200×45%＝90平方千米，2025年为300×40%＝120平方千米，图中后一期面积大30平方千米。但统计范围扩大，不能据此推出原统计范围内林地面积变化的方向。"
+  },
+  {
+    "id": "q-geo-statistical-chart-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-statistical-chart"
+    ],
+    "stem": "某统计表给出甲、乙两地数据：2020年接待游客分别为80万人次、100万人次；2025年分别为120万人次、130万人次。统计口径一致。哪些结论正确？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "图表比较",
+      "统计口径"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "甲地2025年游客量低于2020年"
+      },
+      {
+        "key": "B",
+        "text": "甲地增加40万人次，乙地增加30万人次"
+      },
+      {
+        "key": "C",
+        "text": "乙地五年增幅比甲地高"
+      },
+      {
+        "key": "D",
+        "text": "两地游客量差距由20万人次缩至10万人次"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "甲地增量120－80＝40万人次，乙地为130－100＝30万人次。两地差距由100－80＝20万人次变为130－120＝10万人次。乙地增幅30%，甲地增幅50%，故乙地增幅并不更高。"
+  },
+  {
+    "id": "q-geo-weather-chart-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-weather-chart"
+    ],
+    "stem": "一张地面天气图上，甲站位于1016百帕与1020百帕两条相邻等压线之间。题设规定按甲站与两条等压线的距离线性内插；甲站到1016百帕线的垂直距离为两线间距的四分之一。甲站气压估读为 ____ 百帕。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地面天气图",
+      "等压线内插"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "1017",
+          "1017.0",
+          "１０１７"
+        ],
+        "hint": "只填估读的气压数值，不重复写单位。"
+      }
+    ],
+    "explanation": "相邻等压线气压差为1020－1016＝4百帕。按题设线性内插，甲站比1016百帕高4×1/4＝1百帕，故估读为1017百帕。"
+  },
+  {
+    "id": "q-geo-weather-chart-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-weather-chart"
+    ],
+    "stem": "地面天气图标注等压线，某地南侧气压为1008百帕、北侧为1016百帕，其他条件未提供。仅凭这两个气压值就能确定该地地面风速的准确数值。",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "等压线",
+      "风速估计"
+    ],
+    "answer": false,
+    "explanation": "两个气压读数只能给出两点气压差8百帕。还需知道两点距离才能估计气压梯度；地面风速也受摩擦、地形等因素影响，不能仅由气压差定量求得。"
+  },
+  {
+    "id": "q-geo-weather-chart-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-weather-chart"
+    ],
+    "stem": "某时刻地面天气图上，一条冷锋呈东北—西南走向，锋线三角尖朝东南，表示向东南移动。甲市位于锋线东南约120千米，锋面以约40千米/小时朝甲市推进；锋前近地面空气较暖湿。若方向和速度基本不变，最合理的预报是？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "冷锋符号",
+      "过境时间"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "约3小时后过境，随暖空气补充气温明显升高"
+      },
+      {
+        "key": "B",
+        "text": "约1小时后过境，锋前空气较湿，锋后一定发生连续暴雨"
+      },
+      {
+        "key": "C",
+        "text": "约3小时后过境，附近可能降水，随后气温下降"
+      },
+      {
+        "key": "D",
+        "text": "甲市位于锋后，冷锋正远离甲市，短时不会受到过境影响"
+      }
+    ],
+    "answer": "C",
+    "explanation": "甲市在冷锋移动方向一侧，以距锋线120千米和40千米/小时估算，约3小时后过境。锋前空气较暖湿，冷空气推进可抬升暖湿空气，过境前后可能降水，随后气温下降；降水不是必然发生。"
+  },
+  {
+    "id": "q-geo-weather-chart-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-weather-chart"
+    ],
+    "stem": "某湖岸带在同一季节取得多期同传感器遥感影像。实地核查表明，在所用波段组合下，浅红色细密斑块对应密集草本植被，亮灰色光滑斑块对应裸地。图上连续三年可见：湖口浅红色细密斑块缩小，亮灰色光滑斑块主要在东岸扩大。哪些判断有依据？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "遥感影像",
+      "地表覆盖"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "湖口密集草本植被的可辨识范围缩小"
+      },
+      {
+        "key": "B",
+        "text": "东岸新增亮灰斑块证明湖水污染已加重"
+      },
+      {
+        "key": "C",
+        "text": "裸地扩大现象在东岸更突出"
+      },
+      {
+        "key": "D",
+        "text": "材料用色调和纹理的组合特征区分两种地表覆盖类型"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "实地核查建立了色调、纹理与地物的对应关系。浅红细密斑块缩小，说明湖口密集草本植被范围缩小；亮灰光滑斑块主要在东岸扩大，说明裸地扩大在东岸更突出。材料未提供水质或污染来源信息。"
+  },
+  {
+    "id": "q-geo-geographic-section-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-geographic-section"
+    ],
+    "stem": "某地形剖面自西向东经过河谷底和台地边缘，两点间水平距离为3千米，海拔分别为280米和730米。若平均坡度以高差除以水平距离表示，该河谷底至台地边缘的平均坡度为 ____ %。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "坡度",
+      "地形剖面"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "15",
+          "15.0"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "高差为730－280＝450米，水平距离3千米＝3000米。平均坡度为450÷3000×100%＝15%。"
+  },
+  {
+    "id": "q-geo-geographic-section-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-geographic-section"
+    ],
+    "stem": "某地形剖面图的水平比例尺为1∶100000，垂直比例尺为1∶10000。相同的图上长度代表的实地垂直距离小于实地水平距离，因此剖面中的坡度被夸大。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "剖面图",
+      "垂直夸大"
+    ],
+    "answer": true,
+    "explanation": "相同图上长度下，垂直方向实地距离是水平方向的十分之一。图上相同距离表示更小的实际高差距离，故垂直方向被放大，坡度视觉上夸大。"
+  },
+  {
+    "id": "q-geo-geographic-section-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-geographic-section"
+    ],
+    "stem": "一条地形剖面自西向东依次经过甲观测点（海拔100米）、山脊顶（250米）和乙观测点（120米）。两个观测点都在地表，视线视为直线，不计地球曲率及地面以上的观测高度。仅考虑剖面地形，两点能否直接通视？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地形剖面",
+      "通视判断"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "能，因两观测点海拔之差仅20米"
+      },
+      {
+        "key": "B",
+        "text": "不能，因较高处只能看到比自己更高的点"
+      },
+      {
+        "key": "C",
+        "text": "不能仅据这些条件判断，必须先算出山脊距两端的精确水平距离"
+      },
+      {
+        "key": "D",
+        "text": "不能，因山脊顶的海拔高于两点之间的视线"
+      }
+    ],
+    "answer": "D",
+    "explanation": "连接甲、乙两点的直线在其间任一位置的海拔介于100米与120米之间。剖面山脊顶高达250米，超过该处视线高度，故两点不通视。"
+  },
+  {
+    "id": "q-geo-geographic-section-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-geographic-section"
+    ],
+    "stem": "某简化地质剖面从下到上依次为未变形的砂岩层、页岩层、砂岩层，三层连续且无断层或褶皱，岩层未倒转。依据叠覆关系，哪些判断成立？（多选）",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地质剖面",
+      "地层判读"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "上层砂岩一定比下层砂岩更古老"
+      },
+      {
+        "key": "B",
+        "text": "页岩层形成时间晚于下部砂岩、早于上部砂岩"
+      },
+      {
+        "key": "C",
+        "text": "上部砂岩是三层中最年轻的一层"
+      },
+      {
+        "key": "D",
+        "text": "仅凭岩性名称就能推断三层沉积的具体年份"
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "explanation": "未变形且未倒转的连续沉积层遵循叠覆关系，下老上新。中间页岩晚于下伏砂岩、早于上覆砂岩；岩性不能提供具体年份。"
+  },
+  {
+    "id": "q-geo-fieldwork-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-fieldwork"
+    ],
+    "stem": "调查一条长1.2千米的河岸植被带，计划从起点开始每隔200米设置一个样点，并在终点也设置样点。全线共需设置 ____ 个样点。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "样点间距",
+      "样线调查"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "7",
+          "七"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "样点位置为0、200、400、600、800、1000、1200米，共有1200÷200＋1＝7个样点，起点和终点均计入。"
+  },
+  {
+    "id": "q-geo-fieldwork-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-fieldwork"
+    ],
+    "stem": "为估计全县居民到公交站的步行距离，调查者只在县城中心广场访问20名常来广场的居民，并把结果直接代表山区乡村居民。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "样本代表性",
+      "野外调查"
+    ],
+    "answer": false,
+    "explanation": "样本集中于县城中心且受访者是常来广场的人，不能代表山区乡村居民。调查对象和抽样地点与推论范围不匹配。"
+  },
+  {
+    "id": "q-geo-fieldwork-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-fieldwork"
+    ],
+    "stem": "学生小组计划在雨后调查一处河谷冲积扇，目标是记录砾石粒径和沉积位置。河道上游仍有强降雨预警，队伍尚未确定撤离路线。首先应采取哪项措施？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "野外安全",
+      "地貌调查"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "立即进入河床，以便趁水位上涨前取样"
+      },
+      {
+        "key": "B",
+        "text": "暂缓进入河谷，核对预警并制定安全路线和撤离方案"
+      },
+      {
+        "key": "C",
+        "text": "让一名同学留在河岸，其余成员独自上扇顶"
+      },
+      {
+        "key": "D",
+        "text": "为避免耽误进度，只从洪水痕迹处取样"
+      }
+    ],
+    "answer": "B",
+    "explanation": "上游强降雨可能引发突发洪水，河谷具有风险；先核实预警并建立安全和撤离方案，不满足安全条件则不进入。题目目标不能优先于人员安全。"
+  },
+  {
+    "id": "q-geo-fieldwork-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-fieldwork"
+    ],
+    "stem": "学校要比较两个村庄居民到卫生室的通行时间。甲村在平坝，乙村沿山谷分散；两村道路条件和出行时段可能不同。哪些调查设计能提高比较的可信度？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "调查设计",
+      "证据记录"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "预先定义“通行时间”的起止点，按相同出行时段记录"
+      },
+      {
+        "key": "B",
+        "text": "仅访问两村各自卫生室旁最方便到达的居民"
+      },
+      {
+        "key": "C",
+        "text": "只记录最快一次的出行时间，丢弃其余样本"
+      },
+      {
+        "key": "D",
+        "text": "按村庄不同居住片区分层抽样，记录路线、距离和交通方式"
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "explanation": "统一指标口径并分层覆盖片区可减少定义偏差和空间抽样偏差；记录路线、距离和方式有助解释差异。只抽方便到达者或只报告最快值会产生明显偏差。"
+  },
+  {
+    "id": "q-geo-experiment-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-experiment"
+    ],
+    "stem": "在四个尺寸相同的土槽内，学生铺设同一种土壤，再让表面碎石所占面积分别为槽底面积的0%、20%、40%和60%。各槽坡度和人工降雨量相同，实验后收集地表径流。该实验设置四个水平的自变量是碎石 ____。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "实验变量",
+      "控制变量"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "覆盖率",
+          "覆盖比例",
+          "覆盖度"
+        ],
+        "hint": "填写用于量化碎石分布程度的指标名称。"
+      }
+    ],
+    "explanation": "主动设为四个水平的是碎石覆盖率，即自变量。观测的地表径流量是因变量，土壤类型、槽尺寸、坡度和降雨量等条件应保持一致。"
+  },
+  {
+    "id": "q-geo-experiment-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-experiment"
+    ],
+    "stem": "两位学生用有刻度的透明水槽模拟河流搬运。第一轮用细沙和较小流量，第二轮改用粗沙并增大流量；第二轮泥沙移动得更远。据此就能把两轮搬运距离的差异归因于流量变化。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "流水搬运",
+      "混杂变量"
+    ],
+    "answer": false,
+    "explanation": "泥沙粒径和流量同时改变，无法分辨各自的作用，不能归因为流量单一因素。检验流量效应时应固定粒径、河槽坡度等条件，并在各流量下重复试验。"
+  },
+  {
+    "id": "q-geo-experiment-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-experiment"
+    ],
+    "stem": "为模拟日间海风形成前的海陆受热差异，学生把等面积的湿沙盘和水盘并排放入同一透明箱，测量盘面上方温度。要比较同等受热条件下两种下垫面的升温差异，应采用哪种设计？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "海陆热力差异",
+      "对照实验"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "两盘初温相同，在相同光照条件下等时加热，在同一高度同步测温，并交换位置重复"
+      },
+      {
+        "key": "B",
+        "text": "让水盘接受较强光照，使两盘在实验结束时达到相近温度"
+      },
+      {
+        "key": "C",
+        "text": "两盘同时间开始加热，沙盘在近盘面测温，水盘在箱顶测温"
+      },
+      {
+        "key": "D",
+        "text": "用室温水做一轮、用预热过的湿沙做另一轮，只比较加热后的最高温度"
+      }
+    ],
+    "answer": "A",
+    "explanation": "两盘的初温、接受的灯光强度、受热时长及测点高度应一致，盘面材料是要比较的变量。交换两盘位置重复试验可检查并减弱光源分布不均等箱内位置因素的影响。"
+  },
+  {
+    "id": "q-geo-experiment-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-experiment"
+    ],
+    "stem": "用透明箱模拟山谷风时，小组分别加热箱体一侧来模拟阳坡升温，观察轻质烟雾流向。哪些改进能增强实验对比的可靠性？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "模拟实验",
+      "可重复性"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "每轮实验任意改变箱体摆放和加热距离"
+      },
+      {
+        "key": "B",
+        "text": "保持箱体尺寸、烟雾量和观察时段相同，只改变加热一侧"
+      },
+      {
+        "key": "C",
+        "text": "若流向不符合预期，就删掉该次记录而不说明"
+      },
+      {
+        "key": "D",
+        "text": "设置不加热对照，并重复记录烟雾运动方向"
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "固定非研究条件并只改变加热位置，可隔离变量；无加热对照与重复记录有助判断烟雾运动是否由加热造成。删数据或任意改变条件会削弱可重复性。"
+  },
+  {
+    "id": "q-geo-risk-map-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-risk-map"
+    ],
+    "stem": "某市GIS叠加分析确定3处避难场所位于洪水淹没区之外，每处容量2000人，可能受灾人口5200人。仅按这3处计算，避难场所容量比需求多 ____ 人。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "GIS运算",
+      "避难容量"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "800",
+          "八百"
+        ],
+        "hint": "只填写空格所需的数值，不重复填写单位。"
+      }
+    ],
+    "explanation": "总容量为3×2000＝6000人，受灾人口为5200人，容量余量＝6000－5200＝800人。"
+  },
+  {
+    "id": "q-geo-risk-map-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-risk-map"
+    ],
+    "stem": "暴雨过后，调查员在核实安全的路段沿河步行，用卫星导航接收机记录各处受淹痕迹的坐标。将这些带坐标的点导入地理信息系统，可以和道路图叠加，查找受淹痕迹集中在哪些路段。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "卫星定位",
+      "空间叠加"
+    ],
+    "answer": true,
+    "explanation": "卫星导航接收机为每个调查点提供位置，地理信息系统负责管理、叠加和分析带坐标的数据。在坐标系统一时，可对照道路图识别受淹痕迹集中的路段。"
+  },
+  {
+    "id": "q-geo-risk-map-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-risk-map"
+    ],
+    "stem": "市政部门有道路网络、人口栅格和消防站点数据，需估算每个居民区沿道路到最近消防站的行驶距离。最适合的分析方法是？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "地理信息系统",
+      "服务区分析"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在卫星影像上量取居民区到每座消防站的直线距离，取最小值"
+      },
+      {
+        "key": "B",
+        "text": "只统计各消防站周围1千米圆形缓冲区内的人口数量"
+      },
+      {
+        "key": "C",
+        "text": "将居民区和站点接入路网，在满足道路连通和通行约束的路径中求最短距离"
+      },
+      {
+        "key": "D",
+        "text": "按各居民区距最近主干道的距离分组，不考虑消防站位于哪条道路"
+      }
+    ],
+    "answer": "C",
+    "explanation": "沿道路的最短行驶距离应按路网连通关系计算，而非用平面直线或缓冲区半径代替。主干道距离也不能反映居民区与具体消防站之间所需经过的路径。"
+  },
+  {
+    "id": "q-geo-risk-map-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-risk-map"
+    ],
+    "stem": "某县要制定暴雨应急预案，已有河道缓冲区、坡度、历史滑坡点、人口分布、道路网络和避难场所图层。哪些用法能为识别风险或规划疏散提供依据？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "空间风险分析",
+      "图层叠加"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "叠加高坡度区、历史滑坡点及人口分布，识别潜在高暴露地带"
+      },
+      {
+        "key": "B",
+        "text": "结合道路网络与避难所位置分析受威胁村庄的可达路线"
+      },
+      {
+        "key": "C",
+        "text": "把避难所点位数量直接当作各村可容纳人口"
+      },
+      {
+        "key": "D",
+        "text": "仅凭单次遥感影像判定历史滑坡发生频率"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "多图层叠加可识别地形危险、历史灾害与人口暴露的空间重合；路网分析可规划避险可达路线。点位数量不等于容量，单张影像也不能代表历史频率。"
+  },
+  {
+    "id": "q-geo-answer-framework-1",
+    "subjectId": "geography",
+    "type": "fill",
+    "kpIds": [
+      "geo-answer-framework"
+    ],
+    "stem": "洪水调查表列出某镇三年的受淹记录，雨季为6—9月。低位滩地每年受淹1次，月份分别为7月、8月和7月；高位台地同期没有受淹记录。概括季节特征时，可写作“低位滩地受淹集中在 ____ ，高位台地同期无受淹记录”。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "季节特征",
+      "材料表述"
+    ],
+    "blanks": [
+      {
+        "accept": [
+          "雨季",
+          "当地雨季",
+          "当地的雨季",
+          "雨季时段",
+          "雨季（6—9月）"
+        ],
+        "hint": "用材料划定的季节概括，不必逐个列出月份。"
+      }
+    ],
+    "explanation": "三次受淹出现在7月或8月，均落在6—9月雨季。材料也限定了低位滩地和高位台地的差异，不能写成该镇所有耕地全年受淹或高位台地从未受淹。"
+  },
+  {
+    "id": "q-geo-answer-framework-2",
+    "subjectId": "geography",
+    "type": "judge",
+    "kpIds": [
+      "geo-answer-framework"
+    ],
+    "stem": "某河段鱼类减少的调查报告只记录了沿岸水温升高，没有比较水质、捕捞量或栖息地变化。答题时直接断言“水温升高是鱼类减少的唯一原因”属于证据充分的因果结论。",
+    "difficulty": 2,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "因果分析",
+      "材料证据"
+    ],
+    "answer": false,
+    "explanation": "报告只给出水温变化而缺乏其他因素比较，不能据此确定唯一成因。规范回答应说明已有证据和限制，避免把相关现象绝对化。"
+  },
+  {
+    "id": "q-geo-answer-framework-3",
+    "subjectId": "geography",
+    "type": "single",
+    "kpIds": [
+      "geo-answer-framework"
+    ],
+    "stem": "一处山地村落道路雨季易被坡面径流冲毁。现场调查显示道路上方裸露坡地汇水集中，坡脚排水沟被泥沙堵塞；村中可提供劳力但预算有限。哪项建议最直接针对材料中的成因？",
+    "difficulty": 3,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "措施建议",
+      "因地制宜"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "在下游河道修建大型水库，完全取消道路维护"
+      },
+      {
+        "key": "B",
+        "text": "全村改建为高层住宅，避免所有地表径流"
+      },
+      {
+        "key": "C",
+        "text": "把全部资金用于拓宽道路，不清理现有排水沟"
+      },
+      {
+        "key": "D",
+        "text": "优先清理并维护道路排水沟，在裸坡分散截排径流并恢复植被"
+      }
+    ],
+    "answer": "D",
+    "explanation": "材料指向坡面集中汇流和排水沟堵塞，先疏通维护排水、分散截流并恢复植被，针对性强且可利用当地劳力。其他方案没有处理直接原因或与预算不匹配。"
+  },
+  {
+    "id": "q-geo-answer-framework-4",
+    "subjectId": "geography",
+    "type": "multiple",
+    "kpIds": [
+      "geo-answer-framework"
+    ],
+    "stem": "某河谷县拟在两处备选地中建设农产品冷藏集配中心。甲地靠近公路干线但位于河漫滩，乙地距干线较远但地势较高，现有资料未给出洪水频率、运输量、用地成本和居民分布。规范作答时哪些做法恰当？（多选）",
+    "difficulty": 4,
+    "source": "知星自编练习题（待教师审校）",
+    "tags": [
+      "综合题作答",
+      "规范表达"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "先说明已有材料显示的交通和地形差异，不把未知数据写成事实"
+      },
+      {
+        "key": "B",
+        "text": "仅因乙地地势较高就断言它综合成本最低"
+      },
+      {
+        "key": "C",
+        "text": "指出还需补充洪水风险、运输需求、用地成本等资料再作比较"
+      },
+      {
+        "key": "D",
+        "text": "按模板直接选甲地，并称其就业效益一定更高"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "应区分材料事实与待核实信息，并补足关键评价指标，不能从地势直接推定综合成本或就业效益。区域方案需要比较多项条件后作出有依据的结论。"
+  }
+]

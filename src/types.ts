@@ -171,11 +171,15 @@ export interface TextBundle {
 
 /* ---------------------------- 学习记录 ---------------------------- */
 
+export type ErrorCause = 'signal' | 'core' | 'compute' | 'model' | 'sampling';
+
 export interface Attempt {
   id: string;
   qid: string;
   ts: number;
   correct: boolean;
+  /** Optional self-attributed cause for an incorrect response. */
+  errorCause?: ErrorCause;
   /** 大题自评得分 */
   score?: number;
   maxScore?: number;
@@ -227,6 +231,10 @@ export interface Settings {
   autoNext: boolean;
   /** 暂时不复习的古诗文（存「未启用」的 id，缺省=全部启用） */
   disabledTexts?: string[];
+  /** 观测大厅当前值守角色 id（CREW.id 或 'star'） */
+  activeCrewId?: string;
+  /** 观测大厅舷窗天体场景 */
+  observatoryScene?: 'planet_orbit' | 'stellar_corona' | 'asteroid_belt' | 'nebula_core' | 'event_horizon';
 }
 
 export type SessionMode =
@@ -251,6 +259,7 @@ export interface SessionConfig {
 
 export interface SessionAnswer {
   correct: boolean;
+  errorCause?: ErrorCause;
   score?: number;
   maxScore?: number;
   elapsedMs: number;
@@ -299,6 +308,7 @@ export interface KpStat {
 
 export interface AnswerResult {
   correct: boolean;
+  errorCause?: ErrorCause;
   score?: number;
   maxScore?: number;
   elapsedMs: number;

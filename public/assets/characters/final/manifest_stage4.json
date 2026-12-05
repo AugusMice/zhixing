@@ -1,0 +1,317 @@
+[
+  {
+    "charId": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/01_shenyan/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "02_luwei",
+    "cn": "02 数学·陆微",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/02_luwei/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/03_jianglan/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/04_zhouheng/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/05_qinxian/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/06_suli/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "07_linyu",
+    "cn": "07 英语·林语",
+    "slot": "pose_praise",
+    "label": "T2 赞许态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/07_linyu/pose_praise.png",
+    "skipped": true
+  },
+  {
+    "charId": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/01_shenyan/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "02_luwei",
+    "cn": "02 数学·陆微",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/02_luwei/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/03_jianglan/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/04_zhouheng/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/05_qinxian/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/06_suli/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "07_linyu",
+    "cn": "07 英语·林语",
+    "slot": "pose_guide",
+    "label": "T3 纠偏态",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/07_linyu/pose_guide.png",
+    "skipped": true
+  },
+  {
+    "charId": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/01_shenyan/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "02_luwei",
+    "cn": "02 数学·陆微",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/02_luwei/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/03_jianglan/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/04_zhouheng/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/05_qinxian/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/06_suli/pose_ult.png",
+    "skipped": true
+  },
+  {
+    "charId": "07_linyu",
+    "cn": "07 英语·林语",
+    "slot": "pose_ult",
+    "label": "T4 高能Cut-in",
+    "size": "1536x1024",
+    "localPath": "public/assets/characters/final/07_linyu/pose_ult.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062223_0423d3b6a17f07fd4ccd4083.png"
+  },
+  {
+    "charId": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/01_shenyan/chibi_idle.png",
+    "skipped": true
+  },
+  {
+    "charId": "02_luwei",
+    "cn": "02 数学·陆微",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/02_luwei/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062217_000c223faa1f1ac9f1514613.png"
+  },
+  {
+    "charId": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/03_jianglan/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062224_475bbd8727a6dfa4428ca19d.png"
+  },
+  {
+    "charId": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/04_zhouheng/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062217_8868bb289ca31301061a9051.png"
+  },
+  {
+    "charId": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/05_qinxian/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062218_001f7072f9affc06845efff9.png"
+  },
+  {
+    "charId": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/06_suli/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062219_0395ba65ef5709eb81036339.png"
+  },
+  {
+    "charId": "07_linyu",
+    "cn": "07 英语·林语",
+    "slot": "chibi_idle",
+    "label": "T5 Q版小人",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/07_linyu/chibi_idle.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062220_2872001a88a33001bda52bf1.png"
+  },
+  {
+    "charId": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/01_shenyan/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062217_c4e006fe2d5bf0b1da889567.png"
+  },
+  {
+    "charId": "02_luwei",
+    "cn": "02 数学·陆微",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/02_luwei/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062214_1d3cd07cfafe79c617d805f1.png"
+  },
+  {
+    "charId": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/03_jianglan/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062224_9f5fb3eff19809de92ecfd3c.png"
+  },
+  {
+    "charId": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/04_zhouheng/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062261_5cfc6a15885b4255ee5444b3.png"
+  },
+  {
+    "charId": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/05_qinxian/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062264_049dc14a02b6b48a84094ab3.png"
+  },
+  {
+    "charId": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/06_suli/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062263_e743f565d0982121c991d755.png"
+  },
+  {
+    "charId": "07_linyu",
+    "cn": "07 英语·林语",
+    "slot": "expr_grid",
+    "label": "T6 表情四格",
+    "size": "1024x1024",
+    "localPath": "public/assets/characters/final/07_linyu/expr_grid.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796062265_3079133c89f38714ef6766c3.png"
+  }
+]

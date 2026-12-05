@@ -1,0 +1,44 @@
+[
+  {
+    "id": "01_shenyan",
+    "cn": "01 语文·沈砚",
+    "localPath": "public/assets/characters/stage3_sheets/01_shenyan_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060497_c0af204ebe12377b5b29af98.png"
+  },
+  {
+    "id": "02_luwei",
+    "cn": "02 数学·陆微",
+    "localPath": "public/assets/characters/stage3_sheets/02_luwei_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060502_6f669e9a3860987442312d9c.png"
+  },
+  {
+    "id": "03_jianglan",
+    "cn": "03 地理·江岚",
+    "localPath": "public/assets/characters/stage3_sheets/03_jianglan_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060503_292fc1dd897924e50214f0e5.png"
+  },
+  {
+    "id": "04_zhouheng",
+    "cn": "04 政治·周衡",
+    "localPath": "public/assets/characters/stage3_sheets/04_zhouheng_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060496_7d2bc487a80eca3965a18142.png"
+  },
+  {
+    "id": "05_qinxian",
+    "cn": "05 物理·秦弦(双子姐)",
+    "localPath": "public/assets/characters/stage3_sheets/05_qinxian_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060500_416d793072751e81f70a44b4.png"
+  },
+  {
+    "id": "06_suli",
+    "cn": "06 化学·苏璃(双子妹)",
+    "localPath": "public/assets/characters/stage3_sheets/06_suli_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060503_261e5cd84866c116563ca33d.png"
+  },
+  {
+    "id": "07_linyu",
+    "cn": "07 英语·林语",
+    "localPath": "public/assets/characters/stage3_sheets/07_linyu_sheet.png",
+    "url": "https://img.iooiooi.us/images/go-a/2026/12/01/1796060500_0f238dbc5145c0d0bd737021.png"
+  }
+]

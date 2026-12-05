@@ -11,6 +11,7 @@ import type { Subject } from '../types';
 export function Subjects() {
   const { content, data, questions, kpStats, startSession, toast } = useApp();
   const firstPaper = PAPERS[0];
+  const activeSubjects = content.subjects.filter(s => content.kpsBySubject.get(s.id)?.length);
   const accuracy = subjectAccuracy(data.attempts, questions);
   const dueBySubject = new Map<string, number>();
   for (const card of Object.values(data.cards)) {
@@ -34,181 +35,370 @@ export function Subjects() {
   };
 
   return (
-    <div className="view">
-      <PageHeader
-        title="科目"
-        subtitle="题库、知识点与星图"
-        right={<span className="quiet">{content.questions.length} 题</span>}
-      />
-
-      <div className="overview-strip">
-        <StatTile label="知识点" value={content.kps.length} sub={`覆盖 ${content.subjects.length} 个科目`} />
-        <StatTile label="待复习" value={totalDue} sub="跨科目到期卡片" tone={totalDue > 0 ? 'warn' : undefined} />
-        <StatTile
-          label="题库"
-          value={content.questions.length}
-          sub={`${data.favorites.length} 道收藏`}
-        />
+    <div className="obs-view">
+      <div className="obs-topbar">
+        <div>
+          <span className="obs-kicker">
+            <Icon name="book" size={13} />
+            <span>题库系统</span>
+          </span>
+          <h1 className="obs-page-h1">科目与知识总览</h1>
+        </div>
+        <div className="obs-topbar-telemetry">
+          <div className="obs-tele-cell">
+            <span>题库规模</span>
+            <strong>{content.questions.length}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>知识覆盖</span>
+            <strong>{activeSubjects.length}</strong>
+          </div>
+          <div className="obs-tele-cell">
+            <span>待复习</span>
+            <strong className={totalDue > 0 ? 'is-warn' : ''}>{totalDue}</strong>
+          </div>
+        </div>
       </div>
 
-      <section className="card total-map-card" onClick={() => navigate('/star')}>
-        <div className="total-map-visual" aria-hidden="true">
-          <span className="total-map-core" />
-          {content.subjects.map((s, i) => (
-            <i
-              key={s.id}
-              style={{
-                background: s.color,
-                transform: `rotate(${(i / content.subjects.length) * 360}deg) translateX(34px)`,
-              }}
-            />
-          ))}
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">OVERVIEW</span>
+            <h2>总体统计</h2>
+          </div>
+          <div className="obs-section-actions" />
         </div>
-        <div className="total-map-copy">
-          <span className="exam-eyebrow">
-            <Icon name="star" size={13} /> 知识总星图
-          </span>
-          <h2>{content.kps.length} 颗星球，一张总图</h2>
-          <p>六科知识总览：固定树状看结构，原子图看实时引力下的联系。</p>
+        
+        <div className="obs-panel obs-console-body">
+          <div className="obs-console-metrics">
+            <div className="obs-metric">
+              <span className="obs-metric-label">知识点总数</span>
+              <div className="obs-metric-val">
+                {content.kps.length}
+                <small>颗</small>
+              </div>
+              <span className="obs-metric-sub">覆盖 {activeSubjects.length} 个科目</span>
+            </div>
+            <div className="obs-metric">
+              <span className="obs-metric-label">待复习卡片</span>
+              <div className="obs-metric-val">
+                {totalDue}
+                <small>张</small>
+              </div>
+              <span className="obs-metric-sub">跨科目到期</span>
+            </div>
+            <div className="obs-metric">
+              <span className="obs-metric-label">题库规模</span>
+              <div className="obs-metric-val">
+                {content.questions.length}
+                <small>道</small>
+              </div>
+              <span className="obs-metric-sub">{data.favorites.length} 道收藏</span>
+            </div>
+          </div>
         </div>
-        <button className="btn btn--ghost btn--sm" onClick={() => navigate('/star')}>
-          进入总图 <Icon name="chevron-right" size={14} />
-        </button>
-      </section>
+      </div>
 
-      {firstPaper && (
-        <section className="card paper-entry-card">
-          <div className="paper-entry-visual" aria-hidden="true">
-            <span>2026</span>
-            <em>CH</em>
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">DISCOVERY</span>
+            <h2>知识发现</h2>
           </div>
-          <div className="paper-entry-copy">
-            <span className="exam-eyebrow">
-              <Icon name="book" size={13} /> 真题库 · 试验卷
-            </span>
-            <h2>{firstPaper.shortTitle}</h2>
-            <p>
-              {paperQuestions(firstPaper).length} 道题，图片题干版。可看卷面、限时做选择题，成绩会计入复习队列。
-            </p>
+          <div className="obs-section-actions">
+            <a className="obs-link-btn" onClick={() => navigate('/texts')}>
+              <Icon name="book" size={13} />
+              古诗文栏目
+            </a>
           </div>
-          <button
-            className="btn btn--ghost btn--sm"
-            onClick={() => navigate(`/paper/${firstPaper.id}`)}
-          >
-            打开预览 <Icon name="chevron-right" size={14} />
+        </div>
+
+        <div className="obs-panel" style={{ cursor: 'pointer' }} onClick={() => navigate('/star')}>
+          <div className="obs-panel-head">
+            <div className="obs-panel-tag">
+              <div className="obs-dot obs-dot--white" />
+              <span>知识总星图</span>
+            </div>
+          </div>
+          <div className="obs-console-body" style={{ gap: 16 }}>
+            <div className="obs-prism-stage">
+              <div className="obs-prism-visual" aria-hidden="true">
+                <svg className="obs-prism-svg" viewBox="0 0 152 152">
+                  <circle className="obs-prism-ring" cx="76" cy="76" r="72" />
+                  <circle className="obs-prism-ring obs-prism-ring--dash" cx="76" cy="76" r="48" />
+                  <line className="obs-prism-axis" x1="76" y1="10" x2="76" y2="142" />
+                  <line className="obs-prism-axis" x1="10" y1="76" x2="142" y2="76" />
+                  <circle className="obs-prism-star" cx="76" cy="76" r="4" />
+                  {content.subjects.map((s, i) => {
+                    const angle = (i / content.subjects.length) * 360;
+                    const rad = (angle * Math.PI) / 180;
+                    const x = 76 + 42 * Math.cos(rad);
+                    const y = 76 + 42 * Math.sin(rad);
+                    return (
+                      <circle key={s.id} cx={x} cy={y} r="3" fill={s.color} />
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="obs-prism-readout">
+                <div className="obs-prism-row">
+                  <span>星球总数</span>
+                  <strong>{content.kps.length}</strong>
+                </div>
+                <div className="obs-prism-row">
+                  <span>学科覆盖</span>
+                  <strong>{content.subjects.length}</strong>
+                </div>
+                <div className="obs-prism-row">
+                  <span>总体精通</span>
+                  <strong>
+                    {(() => {
+                      const allAccuracies = Array.from(accuracy.values()).map(a => a.accuracy).filter((a): a is number => a != null);
+                      return pct(allAccuracies.length > 0 ? allAccuracies.reduce((s, a) => s + a, 0) / allAccuracies.length : null);
+                    })()}
+                  </strong>
+                </div>
+                <p className="obs-prism-note">
+                  跨科知识总览：固定树状看结构，原子图看实时引力下的联系。
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="obs-console-actions" style={{ padding: '0 22px 22px' }}>
+            <button className="obs-btn obs-btn--primary" onClick={() => navigate('/star')}>
+              <Icon name="chevron-right" size={14} />
+              进入总图
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">PRACTICE</span>
+            <h2>练习与测验</h2>
+          </div>
+          <div className="obs-section-actions" />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+          {firstPaper && (
+            <div className="obs-panel" style={{ cursor: 'pointer' }} onClick={() => navigate(`/paper/${firstPaper.id}`)}>
+              <div className="obs-panel-head">
+                <div className="obs-panel-tag">
+                  <div className="obs-dot obs-dot--brass" />
+                  <span>真题库</span>
+                </div>
+              </div>
+              <div className="obs-console-body" style={{ gap: 16 }}>
+                <div>
+                  <h3 style={{ margin: '0 0 4px', fontSize: '1.04rem', fontWeight: 500, color: 'var(--obs-ink)' }}>
+                    {firstPaper.shortTitle}
+                  </h3>
+                  <p style={{ margin: '0 0 8px', fontSize: '0.86rem', color: 'var(--obs-ink-2)', lineHeight: 1.5 }}>
+                    {paperQuestions(firstPaper).length} 道题，图片题干版。可看卷面、限时做选择题，成绩会计入复习队列。
+                  </p>
+                </div>
+              </div>
+              <div className="obs-console-actions" style={{ padding: '0 22px 22px' }}>
+                <button className="obs-btn obs-btn--ghost" onClick={() => navigate(`/paper/${firstPaper.id}`)}>
+                  打开预览
+                  <Icon name="chevron-right" size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="obs-panel">
+            <div className="obs-panel-head">
+              <div className="obs-panel-tag">
+                <div className="obs-dot obs-dot--brass" />
+                <span>模拟组卷</span>
+              </div>
+            </div>
+            <div className="obs-console-body" style={{ gap: 16 }}>
+              <div>
+                <h3 style={{ margin: '0 0 4px', fontSize: '1.04rem', fontWeight: 500, color: 'var(--obs-ink)' }}>
+                  综合测验
+                </h3>
+                <p style={{ margin: '0 0 8px', fontSize: '0.86rem', color: 'var(--obs-ink-2)', lineHeight: 1.5 }}>
+                  跨科目轮流抽题，交卷后统一看答案，用来检验整张卷子的节奏。
+                </p>
+              </div>
+            </div>
+            <div className="obs-console-actions" style={{ padding: '0 22px 22px' }}>
+              <button
+                className="obs-btn obs-btn--primary"
+                onClick={() => {
+                  const ok = startSession('exam', {
+                    label: '综合测验',
+                    subjectIds: content.subjects.map((s) => s.id),
+                    count: Math.min(20, content.questions.length),
+                    reveal: 'end',
+                    timeLimitMin: 30,
+                  });
+                  if (!ok) toast('题库还是空的');
+                }}
+              >
+                <Icon name="play" size={14} />
+                开始组卷
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">GATEWAY</span>
+            <h2>功能入口</h2>
+          </div>
+          <div className="obs-section-actions" />
+        </div>
+
+        <div className="obs-subject-grid">
+          <button type="button" className="obs-subject-card" onClick={() => navigate('/texts')}>
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">古诗文</span>
+              <Icon name="book" size={14} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>古诗文栏目</strong>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-2)' }}>必背篇目、注释、译文与赏析</span>
+            </div>
           </button>
-        </section>
-      )}
 
-      <section className="card exam-card">
-        <div className="exam-copy">
-          <span className="exam-eyebrow">
-            <Icon name="timer" size={13} /> 模拟组卷
-          </span>
-          <h2>综合测验</h2>
-          <p>跨科目轮流抽题，交卷后统一看答案，用来检验整张卷子的节奏。</p>
-        </div>
-        <button
-          className="btn btn--primary btn--sm"
-          onClick={() => {
-            const ok = startSession('exam', {
-              label: '综合测验',
-              subjectIds: content.subjects.map((s) => s.id),
-              count: Math.min(20, content.questions.length),
-              reveal: 'end',
-              timeLimitMin: 30,
-            });
-            if (!ok) toast('题库还是空的');
-          }}
-        >
-          <Icon name="play" size={14} filled /> 开始组卷
-        </button>
-        <div className="exam-meta">
-          <span>{Math.min(20, content.questions.length)} 题</span>
-          <span>建议 30 分钟</span>
-          <span>交卷前不显示答案</span>
-        </div>
-      </section>
+          <button type="button" className="obs-subject-card" onClick={() => navigate('/paper-import')}>
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">录入</span>
+              <Icon name="upload" size={14} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>录入真题</strong>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-2)' }}>按题号裁图，填答案与知识点</span>
+            </div>
+          </button>
 
-      <div className="hub-grid">
-        <button type="button" className="card hub-card" onClick={() => navigate('/texts')}>
-          <span className="hub-icon">
-            <Icon name="book" size={18} />
-          </span>
-          <span className="hub-title">古诗文栏目</span>
-          <span className="hub-desc">必背篇目的原文、注释、译文与赏析，默写题从原文抽句考</span>
-        </button>
-        <button type="button" className="card hub-card" onClick={() => navigate('/paper-import')}>
-          <span className="hub-icon">
-            <Icon name="upload" size={18} />
-          </span>
-          <span className="hub-title">录入真题</span>
-          <span className="hub-desc">按题号裁好图片，向导里填答案与知识点，导出即可入库</span>
-        </button>
-        <button type="button" className="card hub-card" onClick={() => navigate('/battle')}>
-          <span className="hub-icon">
-            <Icon name="target" size={18} />
-          </span>
-          <span className="hub-title">星域战斗</span>
-          <span className="hub-desc">答对即命中，用薄弱知识点打穿敌方舰队</span>
-        </button>
+          <button type="button" className="obs-subject-card" onClick={() => navigate('/battle')}>
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">战斗</span>
+              <Icon name="target" size={14} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>星域战斗</strong>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-2)' }}>用薄弱知识点打穿敌方舰队</span>
+            </div>
+          </button>
+        </div>
       </div>
 
-      <div className="subject-list">
-        {content.subjects.map((subject) => {
-          const mastery = computeSubjectMastery(subject.id, content.kps, kpStats);
-          const kps = content.kpsBySubject.get(subject.id) ?? [];
-          const qs = content.questionsBySubject.get(subject.id) ?? [];
-          const due = dueBySubject.get(subject.id) ?? 0;
-          const acc = accuracy.get(subject.id);
-          return (
-            <section
-              key={subject.id}
-              className="card subject-block"
-              style={{ ['--subject' as string]: subject.color }}
-            >
-              <div className="subject-block-head">
-                <div className="subject-block-title">
-                  <span className="subject-orb" />
-                  <div>
-                    <h2>{subject.name}</h2>
-                    <p>
-                      {kps.length} 个知识点 · {qs.length} 道题
-                    </p>
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">SUBJECTS</span>
+            <h2>学科知识矩阵</h2>
+          </div>
+          <div className="obs-section-actions" />
+        </div>
+
+        <div className="obs-subject-grid">
+          {content.subjects.map((subject) => {
+            const mastery = computeSubjectMastery(subject.id, content.kps, kpStats) ?? 0;
+            const kps = content.kpsBySubject.get(subject.id) ?? [];
+            const qs = content.questionsBySubject.get(subject.id) ?? [];
+            const due = dueBySubject.get(subject.id) ?? 0;
+            const acc = accuracy.get(subject.id);
+            return (
+              <div
+                key={subject.id}
+                className="obs-subject-card"
+                style={{ ['--subject' as string]: subject.color, cursor: 'default' } as any}
+              >
+                <div className="obs-subject-top">
+                  <span className="obs-subject-seat">{subject.name}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontSize: '0.68rem', color: 'var(--obs-ink-3)' }}>{Math.round(mastery * 100)}%</span>
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: '50%',
+                        border: `2px solid ${subject.color}`,
+                        display: 'grid',
+                        placeItems: 'center',
+                        position: 'relative',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          borderRadius: '50%',
+                          background: `conic-gradient(${subject.color} 0deg ${mastery * 360}deg, var(--obs-hair) ${mastery * 360}deg 360deg)`,
+                          opacity: 0.5,
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
-                <Ring value={mastery} size={54} color={subject.color} />
-              </div>
 
-              <div className="subject-block-meta">
-                <span className={due > 0 ? 'is-due' : ''}>
-                  <Icon name="timer" size={14} /> {due > 0 ? `${due} 张到期` : '暂无到期'}
-                </span>
-                <span>
-                  <Icon name="target" size={14} /> 正确率 {pct(acc?.accuracy ?? null)}
-                </span>
-              </div>
+                <div className="obs-subject-mid">
+                  <strong style={{ color: subject.color }}>
+                    {!kps.length && !qs.length ? '预留' : `${qs.length}/${kps.length}`}
+                  </strong>
+                  <span className="obs-subject-pct">
+                    {!kps.length && !qs.length ? '暂无内容' : `${pct(acc?.accuracy ?? null)}`}
+                  </span>
+                </div>
 
-              <div className="subject-block-actions">
-                <button className="btn btn--primary btn--sm" onClick={() => startSubject(subject)}>
-                  <Icon name="play" size={14} filled /> 练习 {Math.min(10, qs.length)} 题
-                </button>
-                <button
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => navigate(`/subject/${subject.id}`)}
-                >
-                  进入科目
-                </button>
-                <button
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => navigate(`/star?subject=${subject.id}`)}
-                >
-                  <Icon name="star" size={14} /> 星图
-                </button>
+                <div className="obs-subject-bar">
+                  <span style={{ width: `${mastery * 100}%` }} />
+                </div>
+
+                <div className="obs-subject-foot">
+                  <span className={due > 0 ? 'is-due' : ''}>
+                    {due > 0 ? `${due} 张到期` : '暂无到期'}
+                  </span>
+                </div>
+
+                {(kps.length > 0 || qs.length > 0) && (
+                  <div className="obs-console-actions" style={{ gap: 6, padding: '8px 0 0', marginTop: 4 }}>
+                    <button
+                      className="obs-btn obs-btn--primary"
+                      style={{ flex: 1, fontSize: '0.8rem', padding: '8px 12px' }}
+                      onClick={() => startSubject(subject)}
+                    >
+                      <Icon name="play" size={12} />
+                      练习
+                    </button>
+                    <button
+                      className="obs-btn obs-btn--ghost"
+                      style={{ flex: 1, fontSize: '0.8rem', padding: '8px 12px' }}
+                      onClick={() => navigate(`/subject/${subject.id}`)}
+                    >
+                      详情
+                    </button>
+                    <button
+                      className="obs-btn obs-btn--ghost"
+                      style={{ flex: 1, fontSize: '0.8rem', padding: '8px 12px' }}
+                      onClick={() => navigate(`/star?subject=${subject.id}`)}
+                    >
+                      <Icon name="star" size={12} />
+                    </button>
+                  </div>
+                )}
               </div>
-            </section>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

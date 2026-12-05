@@ -20,7 +20,6 @@ import {
   Meter,
   PageHeader,
   SectionHead,
-  StatTile,
 } from '../components/ui';
 
 const BAND_TONES: Record<string, string> = {
@@ -60,42 +59,61 @@ export function Stats() {
   const recent = data.attempts.slice(-8).reverse();
 
   return (
-    <div className="view">
+    <div className="obs-view">
       <PageHeader title="统计" subtitle="数据只存在这台设备" />
 
-      <div className="overview-strip overview-strip--four">
-        <StatTile label="累计答题" value={totals.count} sub={`${totals.correct} 道正确`} />
-        <StatTile label="正确率" value={pct(totals.accuracy)} sub="全部作答" />
-        <StatTile label="连续学习" value={`${streak} 天`} sub="今天没学不算断" tone={streak > 0 ? 'ok' : undefined} />
-        <StatTile label="覆盖知识点" value={`${explored}/${content.kps.length}`} sub="做过至少一道题" />
+      <div className="obs-console-metrics">
+        <div className="obs-metric">
+          <span className="obs-metric-label">累计答题</span>
+          <div className="obs-metric-val">{totals.count}</div>
+          <span className="obs-metric-sub">{totals.correct} 道正确</span>
+        </div>
+        <div className="obs-metric">
+          <span className="obs-metric-label">正确率</span>
+          <div className="obs-metric-val">{pct(totals.accuracy)}</div>
+          <span className="obs-metric-sub">全部作答</span>
+        </div>
+        <div className="obs-metric">
+          <span className="obs-metric-label">连续学习</span>
+          <div className="obs-metric-val">{streak}</div>
+          <span className="obs-metric-sub">天 · 今天没学不算断</span>
+        </div>
+        <div className="obs-metric">
+          <span className="obs-metric-label">覆盖知识点</span>
+          <div className="obs-metric-val">
+            {explored}<small>/{content.kps.length}</small>
+          </div>
+          <span className="obs-metric-sub">做过至少一道题</span>
+        </div>
       </div>
 
-      <section className="card chart-card">
-        <div className="chart-head">
+      <section className="obs-panel">
+        <div className="obs-panel-head">
           <div>
-            <h2>近 14 天</h2>
-            <p>柱高是该日答题量，浅色部分为正确率</p>
+            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 500 }}>近 14 天学习节律</h2>
+            <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>柱高是该日答题量，金色部分为正确率</p>
           </div>
-          <span className="chart-total">{total14} 题</span>
+          <span style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--obs-brass)' }}>{total14} 题</span>
         </div>
-        <div className="day-bars">
+        <div className="obs-cadence-bars">
           {days.map((day, i) => {
             const entry = day.entry;
             const count = entry?.count ?? 0;
-            const h = count === 0 ? 2 : Math.max(8, (count / maxDay) * 100);
             const acc = count > 0 ? (entry?.correct ?? 0) / count : 0;
             return (
-              <div className="day-col" key={day.key}>
-                <div className="day-bar-wrap" title={`${day.key} · ${count} 题 · 正确率 ${percent(acc)}`}>
-                  <span
-                    className={`day-bar ${count === 0 ? 'is-empty' : ''}`}
-                    style={{ height: `${h}%` }}
-                  />
-                  {count > 0 && (
-                    <span className="day-bar-acc" style={{ height: `${h * acc}%` }} />
-                  )}
+              <div key={day.key} className={`obs-bar-col ${new Date(`${day.key}T00:00:00`).toDateString() === new Date().toDateString() ? 'is-today' : ''}`}>
+                <div className="obs-bar-track" title={`${day.key} · ${count} 题 · 正确率 ${percent(acc)}`}>
+                  <div className={`obs-bar-fill ${count === 0 ? 'is-empty' : ''}`}>
+                    {count > 0 && (
+                      <div
+                        className="obs-bar-ok"
+                        style={{ height: `${acc * 100}%` }}
+                      />
+                    )}
+                  </div>
                 </div>
-                <span className="day-label">
+                <span className="obs-bar-num">{count > 0 ? count : '—'}</span>
+                <span className="obs-bar-day">
                   {i % 2 === 0 ? weekdayCN(new Date(`${day.key}T00:00:00`).getTime()) : ''}
                 </span>
               </div>
@@ -104,136 +122,176 @@ export function Stats() {
         </div>
       </section>
 
-      <section className="block">
-        <SectionHead title="科目正确率" hint="按全部作答统计，不等同于掌握度" />
-        <div className="card accuracy-list">
-          {content.subjects.map((subject) => {
-            const acc = accuracyBySubject.get(subject.id);
-            return (
-              <div key={subject.id} className="accuracy-row">
-                <span className="accuracy-name">
-                  <i className="subject-dot" style={{ ['--subject' as string]: subject.color }} />
-                  {subject.name}
-                </span>
-                <Meter
-                  value={acc?.accuracy ?? null}
-                  tone="accent"
-                  height={5}
-                  className="accuracy-meter"
-                />
-                <span className="accuracy-value">
-                  {acc ? `${pct(acc.accuracy)} · ${acc.count} 题` : '未开始'}
-                </span>
-              </div>
-            );
-          })}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">ACCURACY</span>
+            <h2>科目正确率</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            {content.subjects.map((subject) => {
+              const acc = accuracyBySubject.get(subject.id);
+              return (
+                <div key={subject.id} className="obs-table-row">
+                  <div
+                    className="obs-row-stripe"
+                    style={{ background: subject.color }}
+                  />
+                  <div className="obs-row-main">
+                    <div className="obs-row-title">
+                      <strong>{subject.name}</strong>
+                      <span className="obs-row-subj">
+                        {acc ? `${pct(acc.accuracy)} · ${acc.count} 题` : '未开始'}
+                      </span>
+                    </div>
+                    <Meter
+                      value={acc?.accuracy ?? null}
+                      tone="accent"
+                      height={2}
+                      className="accuracy-meter"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="block">
-        <SectionHead title="掌握度分布" hint="掌握度 ≥ 60% 的星球会被点亮" />
-        <div className="card">
-          <div className="stack-bar" role="img" aria-label="掌握度分布">
-            {bands.map((b) =>
-              b.count > 0 ? (
-                <span
-                  key={b.label}
-                  className={`stack-seg tone-${b.tone}`}
-                  style={{ flex: b.count }}
-                  title={`${b.label} ${b.count}`}
-                />
-              ) : null,
-            )}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">MASTERY</span>
+            <h2>掌握度分布</h2>
           </div>
-          <div className="legend-grid">
-            {bands.map((b) => (
-              <div key={b.label} className="legend-item">
-                <i className={`legend-swatch tone-${b.tone}`} />
-                <span>{b.label}</span>
-                <strong>{b.count}</strong>
-              </div>
-            ))}
+        </div>
+        <div className="obs-panel">
+          <div style={{ padding: '20px 22px' }}>
+            <div className="stack-bar" role="img" aria-label="掌握度分布">
+              {bands.map((b) =>
+                b.count > 0 ? (
+                  <span
+                    key={b.label}
+                    className={`stack-seg tone-${b.tone}`}
+                    style={{ flex: b.count }}
+                    title={`${b.label} ${b.count}`}
+                  />
+                ) : null,
+              )}
+            </div>
+            <div className="legend-grid" style={{ marginTop: '14px' }}>
+              {bands.map((b) => (
+                <div key={b.label} className="legend-item">
+                  <i className={`legend-swatch tone-${b.tone}`} />
+                  <span>{b.label}</span>
+                  <strong>{b.count}</strong>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {weak.length > 0 && (
-        <section className="block">
-          <SectionHead
-            title="最该补的洞"
-            hint="掌握度最低的知识点"
-            action={
-              <button className="text-btn" onClick={() => navigate('/star')}>
+        <section className="obs-section">
+          <div className="obs-section-head">
+            <div>
+              <span className="obs-section-code">WEAK</span>
+              <h2>最该补的洞</h2>
+            </div>
+            <div className="obs-section-actions">
+              <button className="obs-link-btn" onClick={() => navigate('/star')}>
                 星图 <Icon name="chevron-right" size={14} />
               </button>
-            }
-          />
-          <div className="list">
-            {weak.map((kp) => {
-              const stat = kpStats.get(kp.id);
-              return (
-                <div
-                  key={kp.id}
-                  className="row kp-row"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => navigate(`/kp/${kp.id}`)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') navigate(`/kp/${kp.id}`);
-                  }}
-                >
-                  <div className="kp-row-main">
-                    <div className="kp-row-title">
-                      <span
-                        className="subject-dot"
-                        style={{
-                          ['--subject' as string]:
-                            content.subjectsById.get(kp.subjectId)?.color ?? 'var(--accent)',
-                        }}
-                      />
-                      <strong>{kp.name}</strong>
-                      <MasteryBadge mastery={stat?.mastery ?? null} />
+            </div>
+          </div>
+          <div className="obs-panel">
+            <div className="obs-table">
+              {weak.map((kp) => {
+                const stat = kpStats.get(kp.id);
+                return (
+                  <div
+                    key={kp.id}
+                    className="obs-table-row"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate(`/kp/${kp.id}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') navigate(`/kp/${kp.id}`);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div
+                      className="obs-row-stripe"
+                      style={{
+                        background: content.subjectsById.get(kp.subjectId)?.color ?? 'var(--obs-brass)',
+                      }}
+                    />
+                    <div className="obs-row-main">
+                      <div className="obs-row-title">
+                        <strong>{kp.name}</strong>
+                        <MasteryBadge mastery={stat?.mastery ?? null} />
+                      </div>
+                      <Meter value={stat?.mastery ?? null} tone="weak" height={2} />
                     </div>
-                    <Meter value={stat?.mastery ?? null} tone="weak" height={4} />
+                    <Icon name="chevron-right" size={16} style={{ color: 'var(--obs-ink-2)' }} />
                   </div>
-                  <Icon name="chevron-right" size={16} />
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      <section className="block">
-        <SectionHead title="最近作答" hint="最新的 8 次" />
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">RECENT</span>
+            <h2>最近作答</h2>
+          </div>
+        </div>
         {recent.length === 0 ? (
-          <p className="quiet">还没有作答记录。</p>
+          <div className="obs-empty-inline">
+            <p>还没有作答记录。</p>
+          </div>
         ) : (
-          <div className="q-list">
-            {recent.map((a) => {
-              const q = questions.find((item) => item.id === a.qid);
-              if (!q) return null;
-              return (
-                <div key={a.id} className="q-row">
-                  <span className={`review-index tone-${a.correct ? 'ok' : 'bad'}`}>
-                    <Icon name={a.correct ? 'check' : 'x'} size={13} />
-                  </span>
-                  <div className="q-row-main">
-                    <div className="q-row-meta">
-                      <span className="q-type">{typeLabel(q.type)}</span>
-                      <span className="quiet small">{relativeTime(a.ts)}</span>
+          <div className="obs-panel">
+            <div className="obs-table">
+              {recent.map((a) => {
+                const q = questions.find((item) => item.id === a.qid);
+                if (!q) return null;
+                return (
+                  <div key={a.id} className="obs-table-row">
+                    <div
+                      className="obs-row-stripe"
+                      style={{ background: a.correct ? 'var(--ok)' : 'var(--bad)' }}
+                    />
+                    <div className="obs-row-main">
+                      <div className="obs-row-title">
+                        <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-3)' }}>
+                          {typeLabel(q.type)}
+                        </span>
+                        <span style={{ fontSize: '0.68rem', color: 'var(--obs-ink-3)', marginLeft: 'auto' }}>
+                          {relativeTime(a.ts)}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--obs-ink)', lineHeight: 1.4 }}>
+                        {plainText(q.stem, 90)}
+                      </p>
                     </div>
-                    <p className="q-row-stem">{plainText(q.stem, 90)}</p>
+                    <button
+                      className="obs-btn obs-btn--ghost"
+                      style={{ fontSize: '0.78rem', padding: '7px 12px', marginLeft: 'auto', flexShrink: 0 }}
+                      onClick={() => q.kpIds[0] && navigate(`/kp/${q.kpIds[0]}`)}
+                    >
+                      理论
+                    </button>
                   </div>
-                  <button
-                    className="btn btn--ghost btn--sm"
-                    onClick={() => q.kpIds[0] && navigate(`/kp/${q.kpIds[0]}`)}
-                  >
-                    理论
-                  </button>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </section>

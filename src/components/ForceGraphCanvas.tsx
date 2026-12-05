@@ -536,7 +536,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         const rootStagger = mustShow ? (rootIndex++ % 2) * 18 : 0;
         const bx = Math.min(width - boxW - 6, Math.max(6, p.x - boxW / 2));
         const by = Math.min(height - boxH - 6, Math.max(6, p.y + radius + 7 + rootStagger));
-        if (!hit && !mustShow && occupied.some((r) => bx < r.x + r.w && bx + boxW > r.x && by < r.y + r.h && by + boxH > r.y)) {
+        if (!hit && occupied.some((r) => bx < r.x + r.w && bx + boxW > r.x && by < r.y + r.h && by + boxH > r.y)) {
           continue;
         }
         occupied.push({ x: bx, y: by, w: boxW, h: boxH });

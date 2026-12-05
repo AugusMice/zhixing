@@ -10,9 +10,7 @@ import { Icon } from '../components/Icon';
 import {
   EmptyState,
   PageHeader,
-  SectionHead,
   StatTile,
-  SubjectTag,
 } from '../components/ui';
 
 export function WrongBook() {
@@ -45,13 +43,13 @@ export function WrongBook() {
   };
 
   return (
-    <div className="view">
+    <div className="obs-view">
       <PageHeader
         title="错题本"
         subtitle="连续答对两次，自动移出"
         right={
           entries.length > 0 ? (
-            <button className="icon-btn" onClick={practiceAll} aria-label="重练错题">
+            <button className="obs-icon-btn" onClick={practiceAll} aria-label="重练错题">
               <Icon name="play" />
             </button>
           ) : undefined
@@ -70,7 +68,7 @@ export function WrongBook() {
           title="错题本是空的"
           desc="答错的题会自动进来；连续答对两次就毕业。"
           action={
-            <button className="btn btn--primary" onClick={() => navigate('/subjects')}>
+            <button className="obs-btn obs-btn--primary" onClick={() => navigate('/subjects')}>
               去练习
             </button>
           }
@@ -100,59 +98,58 @@ export function WrongBook() {
             })}
           </div>
 
-          <section className="block">
-            <SectionHead
-              title={filter === 'all' ? '全部错题' : '本科错题'}
-              hint="点「重做」单练，答对两次后自动移除"
-              action={
-                <button className="text-btn" onClick={practiceAll}>
-                  重练 10 题
-                </button>
-              }
-            />
-            <div className="wrong-list">
+          <section className="obs-panel">
+            <div className="obs-panel-head">
+              <div className="obs-panel-tag">{filter === 'all' ? '全部错题' : '本科错题'}</div>
+              <div className="obs-panel-meta">点「重做」单练，答对两次后自动移除</div>
+            </div>
+            <div className="obs-table">
               {visible.map(({ entry, question }) => {
                 const subject = content.subjectsById.get(question.subjectId);
                 return (
-                  <div key={entry.qid} className="wrong-card card">
-                    <div className="wrong-card-head">
-                      <div className="wrong-card-tags">
-                        <SubjectTag subject={subject} size="sm" />
-                        <span className="q-type">{typeLabel(question.type)}</span>
+                  <div key={entry.qid} className="obs-table-row">
+                    <div className="obs-row-stripe" style={{ background: subject?.color ?? 'var(--obs-brass)' }} />
+                    <div className="obs-row-main">
+                      <div className="obs-row-title">
+                        <strong>{plainText(question.stem, 120)}</strong>
+                        <span className="obs-row-subj">{typeLabel(question.type)}</span>
                       </div>
-                      <button
-                        className="icon-btn icon-btn--sm"
-                        aria-label="移出错题本"
-                        onClick={() => update((d) => removeWrong(d, entry.qid))}
-                      >
-                        <Icon name="trash" size={16} />
-                      </button>
+                      <div className="obs-row-sub">
+                        <span className="obs-row-neg">错 {entry.count} 次</span>
+                        <span className="obs-row-neg" style={{ marginLeft: '12px' }}>
+                          连对
+                          <i style={{ display: 'inline-block', width: '5px', height: '5px', borderRadius: '50%', background: entry.streak >= 1 ? 'var(--ok)' : 'var(--obs-hair)', margin: '0 3px' }} />
+                          <i style={{ display: 'inline-block', width: '5px', height: '5px', borderRadius: '50%', background: entry.streak >= 2 ? 'var(--ok)' : 'var(--obs-hair)', margin: '0 3px' }} />
+                        </span>
+                        <span className="obs-row-neg" style={{ marginLeft: 'auto' }}>{relativeTime(entry.lastAt)}</span>
+                      </div>
                     </div>
-                    <p className="wrong-card-stem">{plainText(question.stem, 120)}</p>
-                    <div className="wrong-card-meta">
-                      <span className="wrong-count">错 {entry.count} 次</span>
-                      <span className="wrong-streak">
-                        连对
-                        <i className={entry.streak >= 1 ? 'on' : ''} />
-                        <i className={entry.streak >= 2 ? 'on' : ''} />
-                      </span>
-                      <span className="quiet small">{relativeTime(entry.lastAt)}</span>
-                      <button
-                        className="btn btn--ghost btn--sm"
-                        onClick={() => {
-                          const ok = startQueue(`错题 · ${subject?.name ?? ''}`, [entry.qid]);
-                          if (!ok) toast('题目已不存在');
-                        }}
-                      >
-                        重做
-                      </button>
-                    </div>
+                    <button
+                      className="obs-mini-btn"
+                      onClick={() => {
+                        const ok = startQueue(`错题 · ${subject?.name ?? ''}`, [entry.qid]);
+                        if (!ok) toast('题目已不存在');
+                      }}
+                      style={{ marginRight: '8px' }}
+                    >
+                      重做
+                    </button>
+                    <button
+                      className="obs-icon-btn"
+                      style={{ width: '32px', height: '32px' }}
+                      aria-label="移出错题本"
+                      onClick={() => update((d) => removeWrong(d, entry.qid))}
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
                   </div>
                 );
               })}
             </div>
             {visible.length === 0 && (
-              <EmptyState title="这个科目没有错题" desc="换一个筛选看看。" />
+              <div style={{ padding: '24px' }}>
+                <EmptyState title="这个科目没有错题" desc="换一个筛选看看。" />
+              </div>
             )}
           </section>
         </>

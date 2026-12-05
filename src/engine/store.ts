@@ -120,6 +120,7 @@ export function applyAnswer(
       qid: question.id,
       ts: now,
       correct: result.correct,
+      errorCause: result.errorCause,
       score: result.score,
       maxScore: result.maxScore,
       grade,

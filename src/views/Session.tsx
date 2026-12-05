@@ -25,6 +25,7 @@ import { Markdown } from '../components/Markdown';
 import { PaperImage } from './PaperPreview';
 import { AnswerInput } from '../components/AnswerInput';
 import { Icon } from '../components/Icon';
+import { crewForSubject, crewAsset, type PoseKey } from '../data/crew';
 import {
   DifficultyDots,
   EmptyState,
@@ -62,6 +63,7 @@ export function SessionView() {
   const [payload, setPayload] = useState<AnswerPayload | null>(null);
   const [feedback, setFeedback] = useState<SessionAnswer | null>(null);
   const [theoryKpId, setTheoryKpId] = useState<string | null>(null);
+  const [errorCause, setErrorCause] = useState<SessionAnswer['errorCause']>();
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [tick, setTick] = useState(() => Date.now());
   const startedAtRef = useRef(Date.now());
@@ -79,6 +81,7 @@ export function SessionView() {
       if (answered) {
         setPayload((answered.answer as AnswerPayload | undefined) ?? null);
         setFeedback(answered);
+        setErrorCause(answered.errorCause);
         startedAtRef.current = Date.now() - answered.elapsedMs;
         return;
       }
@@ -90,6 +93,7 @@ export function SessionView() {
     setPayload(null);
     setFeedback(null);
     setTheoryKpId(null);
+    setErrorCause(undefined);
     startedAtRef.current = Date.now();
   }, [qid, session, session?.id]);
 
@@ -272,207 +276,398 @@ export function SessionView() {
     .filter((kp): kp is NonNullable<typeof kp> => kp != null);
   const theoryKp = theoryKpId ? content.kpsById.get(theoryKpId) : undefined;
   const subject = content.subjectsById.get(question.subjectId);
+  const seatMap: Record<string, { code: string; name: string }> = {
+    chinese: { code: 'ZS-01', name: '沈砚' },
+    math: { code: 'ZS-02', name: '陆微' },
+    english: { code: 'ZS-03', name: '林语' },
+    physics: { code: 'ZS-04', name: '秦弦' },
+    chemistry: { code: 'ZS-05', name: '苏璃' },
+    politics: { code: 'ZS-06', name: '周衡' },
+    geography: { code: 'ZS-07', name: '江岚' },
+    biology: { code: 'ZS-08', name: '生物席' },
+    history: { code: 'ZS-09', name: '历史席' },
+  };
+  const seat = subject ? seatMap[subject.id] : undefined;
+  const crewMember = subject ? crewForSubject(subject.id) : undefined;
+  const asidePose: PoseKey = feedback
+    ? feedback.correct
+      ? 'pose_praise'
+      : 'pose_focus'
+    : 'pose_guide';
+  const asideLine = useMemo(() => {
+    if (!crewMember) {
+      return feedback
+        ? feedback.correct
+          ? '频率稳定，记录已写入星图。'
+          : '偏差已锚定。看清缘由，比匆忙跳题更重要。'
+        : '静心读题。每一道独立演算，终将汇向同一束光。';
+    }
+    const pool = feedback
+      ? feedback.correct
+        ? crewMember.praiseLines
+        : crewMember.warningLines
+      : crewMember.guideLines;
+    const idx = Math.abs(
+      question.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), session.index),
+    ) % pool.length;
+    return pool[idx];
+  }, [crewMember, feedback, question.id, session.index]);
+  const isFav = data.favorites.includes(question.id);
+  const toggleFav = () => {
+    update((d) => {
+      const has = d.favorites.includes(question.id);
+      const favorites = has
+        ? d.favorites.filter((id) => id !== question.id)
+        : [...d.favorites, question.id];
+      return { ...d, favorites };
+    });
+  };
   const score =
     feedback?.score != null && feedback.maxScore != null
       ? `${feedback.score} / ${feedback.maxScore}`
       : null;
 
   return (
-    <div className="session-view">
-      <header className="session-head">
-        <button className="icon-btn" onClick={() => navigate('/')} aria-label="退出学习">
-          <Icon name="close" />
+    <div
+      className="session-view obs-session"
+      style={{ ['--subject' as string]: subject?.color ?? 'var(--accent)' }}
+    >
+      <header className="session-head obs-session-head">
+        <button className="obs-icon-btn" onClick={() => navigate('/')} aria-label="返回观测大厅">
+          <Icon name="arrow-left" size={16} />
         </button>
-        <div className="session-progress">
+
+        <div className="session-progress obs-session-progress">
           <div className="session-progress-top">
-            <span className="session-label">{session.config.label}</span>
-            <span className="quiet small">
-              {position} / {total}
+            <span className="session-label">
+              {seat && <em className="mono obs-seat-tag">{seat.code}</em>}
+              {session.config.label}
+            </span>
+            <span className="quiet small mono">
+              {String(position).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
           </div>
           <div className="session-bar">
             <span style={{ width: `${(session.index / Math.max(1, total)) * 100}%` }} />
           </div>
         </div>
-        <div className={`session-clock ${remaining != null && remaining < 60_000 ? 'is-urgent' : ''}`}>
-          <Icon name="timer" size={15} />
-          {remaining != null ? formatClock(remaining) : formatClock(elapsed)}
+
+        <div className="obs-session-right">
+          <div className={`session-clock mono ${remaining != null && remaining < 60_000 ? 'is-urgent' : ''}`}>
+            <Icon name="timer" size={14} />
+            {remaining != null ? formatClock(remaining) : formatClock(elapsed)}
+          </div>
+          <button
+            type="button"
+            className={`obs-icon-btn ${isFav ? 'is-fav' : ''}`}
+            onClick={toggleFav}
+            aria-label={isFav ? '取消收藏' : '收藏本题'}
+            title={isFav ? '已收藏' : '收藏本题'}
+          >
+            <Icon name="star" size={15} filled={isFav} />
+          </button>
         </div>
       </header>
 
-      <main className="session-main">
-        <form
-          className="q-card card"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (feedback) goNext();
-            else commit();
-          }}
-        >
-          <div className="q-card-head">
-            <div className="q-card-tags">
-              <SubjectTag subject={subject} size="sm" />
-              <span className="q-type">{typeLabel(question.type)}</span>
-              <DifficultyDots value={question.difficulty} />
-              {question.source && <span className="q-source">{question.source}</span>}
+      <div className="obs-session-layout">
+        <main className="session-main obs-session-main">
+          <form
+            className="q-card card obs-q-card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (feedback) goNext();
+              else commit();
+            }}
+          >
+            <div className="q-card-head">
+              <div className="q-card-tags">
+                <SubjectTag subject={subject} size="sm" />
+                <span className="q-type">{typeLabel(question.type)}</span>
+                <DifficultyDots value={question.difficulty} />
+                {question.source && <span className="q-source">{question.source}</span>}
+              </div>
+              <span className="q-index mono">
+                NO.{String(position).padStart(2, '0')}
+              </span>
             </div>
-            <span className="q-index">第 {position} 题</span>
+
+            {kpList.length > 0 && (
+              <div className="kp-chip-row">
+                <span className="kp-chip-label mono">KP</span>
+                {kpList.map((kp) => (
+                  <button
+                    type="button"
+                    key={kp.id}
+                    className="chip chip--kp"
+                    style={{ ['--subject' as string]: subject?.color }}
+                    onClick={() => setTheoryKpId(kp.id)}
+                  >
+                    <Icon name="book" size={12} /> {kp.name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div
+              className="q-stem"
+              onClick={(event) => {
+                const target = event.target as HTMLElement;
+                if (target.tagName === 'IMG') {
+                  setZoomSrc((target as HTMLImageElement).src);
+                }
+              }}
+            >
+              <Markdown source={question.stem} />
+            </div>
+
+            <AnswerInput
+              question={question}
+              payload={payload}
+              onChange={setPayload}
+              revealed={feedback != null}
+            />
+
+            {feedback && (
+              <div className={`feedback ${feedback.correct ? 'is-ok' : 'is-bad'}`}>
+                {!feedback.correct && (
+                  <section className="error-cause" aria-label="错因归因">
+                    <div className="error-cause-title">
+                      <b>战损归因 · 这次主要卡在哪里？</b>
+                      <span>可选 · 用于精确调整遗忘回流与处方</span>
+                    </div>
+                    <div className="error-cause-options">
+                      {([
+                        ['signal', '信号漏读', '看漏条件 / 关键词'],
+                        ['core', '核心缺损', '概念或公式不牢'],
+                        ['compute', '算力错载', '计算 / 推演出错'],
+                        ['model', '建模滑移', '思路方向或模型选错'],
+                        ['sampling', '采样失真', '记混、误判或偶然失误'],
+                      ] as const).map(([key, title, hint]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`error-cause-option ${errorCause === key ? 'is-on' : ''}`}
+                          onClick={() => {
+                            setErrorCause(key);
+                            update((d) => {
+                              const attempt = [...d.attempts].reverse().find((a) => a.qid === question.id && a.sessionId === session.id);
+                              if (!attempt || attempt.correct) return d;
+                              const attempts = d.attempts.map((a) => a.id === attempt.id ? { ...a, errorCause: key } : a);
+                              const updatedSession = d.session?.id === session.id
+                                ? { ...d.session, answers: { ...d.session.answers, [question.id]: { ...d.session.answers[question.id], errorCause: key } } }
+                                : d.session;
+                              return { ...d, attempts, session: updatedSession };
+                            });
+                          }}
+                        >
+                          <b>{title}</b><small>{hint}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                <div className="feedback-head">
+                  <span className="feedback-icon">
+                    <Icon name={feedback.correct ? 'check' : 'x'} size={18} />
+                  </span>
+                  <div>
+                    <strong>{feedback.correct ? '测算命中' : '偏差已记录'}</strong>
+                    <p>
+                      {question.type === 'short' && score
+                        ? `自评 ${score} 分 · ${feedback.correct ? '达到及格线' : '未达到 60%'}`
+                        : feedback.correct
+                          ? `用时 ${formatDuration(feedback.elapsedMs)}`
+                          : immediate
+                            ? '稍后将再次回流检验；连对两次移出偏差档案。'
+                            : `用时 ${formatDuration(feedback.elapsedMs)}`}
+                    </p>
+                  </div>
+                </div>
+
+                {question.type !== 'short' && (
+                  <div className="feedback-block">
+                    <span className="feedback-label">标准答案</span>
+                    <div className="feedback-answer">
+                      <Markdown source={correctAnswerMarkdown(question)} />
+                    </div>
+                  </div>
+                )}
+
+                {question.type === 'short' && (
+                  <div className="feedback-block">
+                    <span className="feedback-label">采分点</span>
+                    <ul className="rubric-review">
+                      {question.rubric.map((r, i) => (
+                        <li key={i} className={payload?.type === 'short' && payload.checked.includes(i) ? 'is-on' : ''}>
+                          <Markdown source={r.text} inline />
+                          <em>{r.score} 分</em>
+                        </li>
+                      ))}
+                    </ul>
+                    {question.reference && (
+                      <details className="reference">
+                        <summary>参考答案</summary>
+                        <Markdown source={question.reference} />
+                      </details>
+                    )}
+                  </div>
+                )}
+
+                {question.explanation && (
+                  <details className="explain" open={!feedback.correct}>
+                    <summary>解析</summary>
+                    <Markdown source={question.explanation} />
+                  </details>
+                )}
+
+                {kpList.length > 0 && (
+                  <div className="feedback-kps">
+                    <span className="feedback-label">回到理论</span>
+                    {kpList.map((kp) => (
+                      <button
+                        type="button"
+                        key={kp.id}
+                        className="chip"
+                        onClick={() => setTheoryKpId(kp.id)}
+                      >
+                        {kp.name} <Icon name="chevron-right" size={12} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {question.textId && (
+                  <div className="feedback-kps">
+                    <span className="feedback-label">古诗文</span>
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() => navigate(`/text/${question.textId}`)}
+                    >
+                      查看原文与赏析 <Icon name="chevron-right" size={12} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="q-card-foot">
+              <span className="q-foot-hint mono">
+                {feedback
+                  ? feedback.correct
+                    ? 'ENTER // 下一题'
+                    : '校准解析后继续'
+                  : canSubmit
+                    ? 'ENTER // 提交测算'
+                    : '作答后提交'}
+              </span>
+              <div className="q-foot-actions">
+                {!feedback && immediate && (
+                  <button type="button" className="text-btn quiet" onClick={giveUp}>
+                    不会，看答案
+                  </button>
+                )}
+                {feedback ? (
+                  <button type="submit" className="btn btn--primary">
+                    {session.index + 1 >= total ? '查看测算结论' : '下一题'}
+                    <Icon name="chevron-right" size={16} />
+                  </button>
+                ) : (
+                  <button type="submit" className="btn btn--primary" disabled={!canSubmit}>
+                    提交
+                    <Icon name="check" size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </form>
+        </main>
+
+        {/* PC 端极简伴随观测侧栏：队列刻度 + 关联理论 + 席位/「星」通讯预留槽 */}
+        <aside className="obs-session-aside" aria-label="测算辅栏">
+          <div className="obs-aside-block">
+            <div className="obs-aside-head">
+              <span className="mono">SEQUENCE</span>
+              <span className="mono">
+                {Object.keys(session.answers).length}/{total}
+              </span>
+            </div>
+            <div className="obs-seq-dots">
+              {session.queue.map((id, idx) => {
+                const ans = session.answers[id];
+                const isCurr = idx === session.index;
+                const cls = isCurr
+                  ? 'is-curr'
+                  : ans
+                    ? ans.correct
+                      ? 'is-ok'
+                      : 'is-bad'
+                    : '';
+                return (
+                  <span
+                    key={`${id}-${idx}`}
+                    className={`obs-seq-dot ${cls}`}
+                    title={`第 ${idx + 1} 题`}
+                  />
+                );
+              })}
+            </div>
           </div>
 
           {kpList.length > 0 && (
-            <div className="kp-chip-row">
-              <span className="kp-chip-label">关联知识点</span>
-              {kpList.map((kp) => (
-                <button
-                  type="button"
-                  key={kp.id}
-                  className="chip chip--kp"
-                  style={{ ['--subject' as string]: subject?.color }}
-                  onClick={() => setTheoryKpId(kp.id)}
-                >
-                  <Icon name="book" size={12} /> {kp.name}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div
-            className="q-stem"
-            onClick={(event) => {
-              const target = event.target as HTMLElement;
-              if (target.tagName === 'IMG') {
-                setZoomSrc((target as HTMLImageElement).src);
-              }
-            }}
-          >
-            <Markdown source={question.stem} />
-          </div>
-
-          <AnswerInput
-            question={question}
-            payload={payload}
-            onChange={setPayload}
-            revealed={feedback != null}
-          />
-
-          {feedback && (
-            <div className={`feedback ${feedback.correct ? 'is-ok' : 'is-bad'}`}>
-              <div className="feedback-head">
-                <span className="feedback-icon">
-                  <Icon name={feedback.correct ? 'check' : 'x'} size={20} />
-                </span>
-                <div>
-                  <strong>{feedback.correct ? '回答正确' : '这题没答对'}</strong>
-                  <p>
-                    {question.type === 'short' && score
-                      ? `自评 ${score} 分 · ${feedback.correct ? '达到及格线' : '未达到 60%'}`
-                      : feedback.correct
-                        ? `用时 ${formatDuration(feedback.elapsedMs)}`
-                        : immediate
-                          ? '稍后会再出现一次；错题连对两次会自动移出错题本。'
-                          : `用时 ${formatDuration(feedback.elapsedMs)}`}
-                  </p>
-                </div>
+            <div className="obs-aside-block">
+              <div className="obs-aside-head">
+                <span className="mono">COORDINATES</span>
+                <span>理论定位</span>
               </div>
-
-              {question.type !== 'short' && (
-                <div className="feedback-block">
-                  <span className="feedback-label">正确答案</span>
-                  <div className="feedback-answer">
-                    <Markdown source={correctAnswerMarkdown(question)} />
-                  </div>
-                </div>
-              )}
-
-              {question.type === 'short' && (
-                <div className="feedback-block">
-                  <span className="feedback-label">采分点</span>
-                  <ul className="rubric-review">
-                    {question.rubric.map((r, i) => (
-                      <li key={i} className={payload?.type === 'short' && payload.checked.includes(i) ? 'is-on' : ''}>
-                        <Markdown source={r.text} inline />
-                        <em>{r.score} 分</em>
-                      </li>
-                    ))}
-                  </ul>
-                  {question.reference && (
-                    <details className="reference">
-                      <summary>参考答案</summary>
-                      <Markdown source={question.reference} />
-                    </details>
-                  )}
-                </div>
-              )}
-
-              {question.explanation && (
-                <details className="explain" open={!feedback.correct}>
-                  <summary>解析</summary>
-                  <Markdown source={question.explanation} />
-                </details>
-              )}
-
-              {kpList.length > 0 && (
-                <div className="feedback-kps">
-                  <span className="feedback-label">回到理论</span>
-                  {kpList.map((kp) => (
+              <div className="obs-aside-kps">
+                {kpList.map((kp) => {
+                  const st = planCtx.kpStats.get(kp.id);
+                  return (
                     <button
                       type="button"
                       key={kp.id}
-                      className="chip"
+                      className="obs-aside-kp"
                       onClick={() => setTheoryKpId(kp.id)}
                     >
-                      {kp.name} <Icon name="chevron-right" size={12} />
+                      <span className="obs-aside-kp-name">{kp.name}</span>
+                      <span className="mono obs-aside-kp-val">
+                        {st?.mastery != null ? pct(st.mastery) : 'NEW'}
+                      </span>
                     </button>
-                  ))}
-                </div>
-              )}
-
-              {question.textId && (
-                <div className="feedback-kps">
-                  <span className="feedback-label">古诗文</span>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => navigate(`/text/${question.textId}`)}
-                  >
-                    查看原文与赏析 <Icon name="chevron-right" size={12} />
-                  </button>
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </div>
           )}
 
-          <div className="q-card-foot">
-            <span className="q-foot-hint">
-              {feedback
-                ? feedback.correct
-                  ? '保持节奏'
-                  : '看一眼解析再继续'
-                : canSubmit
-                  ? '按 Enter 提交'
-                  : '选好答案后提交'}
-            </span>
-            <div className="q-foot-actions">
-              {!feedback && immediate && (
-                <button type="button" className="text-btn quiet" onClick={giveUp}>
-                  不会，看答案
-                </button>
-              )}
-              {feedback ? (
-                <button type="submit" className="btn btn--primary">
-                  {session.index + 1 >= total ? '查看结果' : '下一题'}
-                  <Icon name="chevron-right" size={16} />
-                </button>
-              ) : (
-                <button type="submit" className="btn btn--primary" disabled={!canSubmit}>
-                  提交
-                  <Icon name="check" size={16} />
-                </button>
-              )}
+          {/* 学科娘伴随观测通讯位：答题中/答对/答错自动切换立绘姿态与台词 */}
+          <div
+            className="obs-aside-block obs-aside-seat"
+            style={
+              crewMember
+                ? ({ ['--crew-color' as string]: crewMember.color } as React.CSSProperties)
+                : undefined
+            }
+          >
+            <div className="obs-aside-head">
+              <span className="mono">{seat ? `${seat.code} // ${seat.name}` : 'ZS-00 // 星'}</span>
+              <span className="obs-aside-pulse" />
             </div>
+            {crewMember && (
+              <div className="obs-aside-portrait-wrap">
+                <img
+                  src={crewAsset(crewMember, asidePose)}
+                  alt={`${crewMember.name} · ${asidePose}`}
+                  className="obs-aside-portrait"
+                  draggable={false}
+                />
+              </div>
+            )}
+            <p className="obs-aside-line">{asideLine}</p>
           </div>
-        </form>
-      </main>
+        </aside>
+      </div>
 
       <Sheet
         open={theoryKp != null}
@@ -540,6 +735,22 @@ function SessionSummary({ session }: { session: SessionState }) {
   const answered = uniqueIds.filter((id) => session.answers[id]).length;
   const accuracy = answered === 0 ? 0 : sum.correct / answered;
   const wrongCount = uniqueIds.filter((id) => session.answers[id] && !session.answers[id].correct).length;
+  const causeLabels: Record<string, string> = {
+    signal: '信号漏读', core: '核心缺损', compute: '算力错载', model: '建模滑移', sampling: '采样失真',
+  };
+  const causeCounts = uniqueIds.reduce<Record<string, number>>((acc, id) => {
+    const cause = session.answers[id]?.errorCause;
+    if (cause) acc[cause] = (acc[cause] ?? 0) + 1;
+    return acc;
+  }, {});
+  const topCause = Object.entries(causeCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const causeAdvice: Record<string, string> = {
+    signal: '先圈出题干的限制词、转折词和单位，再开始运算。',
+    core: '回到对应理论卡片，用自己的话复述定义后再做一道变式题。',
+    compute: '把中间步骤写全，逐步核对符号、单位与数量级。',
+    model: '先写“已知—求什么—适用模型”，确认方向后再代入。',
+    sampling: '放慢最后一次检查：重读设问，并用选项/结果反向验证。',
+  };
 
   const [reviewId, setReviewId] = useState<string | null>(null);
   const reviewQ = reviewId ? questionsById.get(reviewId) : undefined;
@@ -595,6 +806,20 @@ function SessionSummary({ session }: { session: SessionState }) {
           </div>
         </div>
       </section>
+
+      {topCause && (
+        <section className="card cause-summary">
+          <div><span className="cause-summary-kicker">复习处方 · {causeLabels[topCause]}</span><h3>下一步这样练</h3><p>{causeAdvice[topCause]}</p></div>
+          <button className="btn btn--ghost btn--sm" onClick={() => {
+            const qid = session.queue.find((id) => session.answers[id]?.errorCause === topCause);
+            const kpId = qid ? questionsById.get(qid)?.kpIds[0] : undefined;
+            if (kpId) navigate(`/kp/${kpId}`);
+          }}>查看相关知识点</button>
+        </section>
+      )}
+      {wrongCount > 0 && Object.keys(causeCounts).length === 0 && (
+        <p className="quiet small cause-nudge">错题尚未归因；下次即时反馈时可选填错因，帮助生成针对性复习处方。</p>
+      )}
 
       <div className="overview-strip">
         <StatTile label="作答" value={answered} sub={`共 ${uniqueIds.length} 题`} />
