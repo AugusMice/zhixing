@@ -136,7 +136,7 @@ export function StarMapView({
   initialSubjectId?: string;
   focusId?: string;
 }) {
-  const { content, data, kpStats, planCtx, startSession, toast } = useApp();
+  const { content, data, resolvedTheme, kpStats, planCtx, startSession, toast } = useApp();
   const [subjectId, setSubjectId] = useState<string>(
     initialSubjectId && content.subjectsById.has(initialSubjectId) ? initialSubjectId : 'all',
   );
@@ -319,16 +319,17 @@ export function StarMapView({
       const p = graphRef.current?.getScreenPoint(selectedId);
       if (p) {
         const canvasRect = document.querySelector('.kmap-canvas')?.getBoundingClientRect();
+        const minX = (canvasRect?.left ?? 0) + 12;
         const screenX = (canvasRect?.left ?? 0) + p.x;
         const screenY = (canvasRect?.top ?? 0) + p.y;
         const width = window.innerWidth;
-        const panelW = Math.min(340, width - 24);
+        const panelW = Math.min(340, width - minX - 12);
         const mobile = width < 700;
         const x = screenX + 28 + panelW > width - 12 ? screenX - panelW - 28 : screenX + 28;
         const panelH = Math.min(window.innerHeight * 0.44, 430);
         const below = screenY + 40;
         setDrawerPos({
-          x: mobile ? 12 : Math.max(12, Math.min(width - panelW - 12, x)),
+          x: mobile ? 12 : Math.max(minX, Math.min(width - panelW - 12, x)),
           y: mobile
             ? below + panelH < window.innerHeight - 12
               ? below
@@ -646,6 +647,7 @@ export function StarMapView({
           forces={forces}
           motes={motes}
           giantNames={giantNames}
+          theme={resolvedTheme}
           onGiantEvent={pushFeed}
           onSelect={(id) => {
             if (id) selectNode(id);
@@ -715,8 +717,10 @@ export function StarMapView({
                 const dy = e.clientY - rect.top;
                 const move = (ev: PointerEvent) => {
                   const width = window.innerWidth;
+                  const canvasLeft = document.querySelector('.kmap-canvas')?.getBoundingClientRect().left ?? 0;
+                  const minX = width < 700 ? 12 : canvasLeft + 12;
                   setDrawerPos({
-                    x: Math.max(12, Math.min(width - 340, ev.clientX - dx)),
+                    x: Math.max(minX, Math.min(width - 340, ev.clientX - dx)),
                     y: Math.max(72, Math.min(window.innerHeight - 120, ev.clientY - dy)),
                   });
                 };

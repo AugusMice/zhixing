@@ -69,6 +69,7 @@ interface Props {
   forces?: ForceSettings;
   motes?: MoteSettings;
   giantNames?: string[];
+  theme?: 'dark' | 'light';
   onSelect: (id: string | null) => void;
   onGiantEvent?: (event: GiantEvent) => void;
   onCollapseView?: (view: Box) => void;
@@ -169,6 +170,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     forces = DEFAULT_FORCES,
     motes = DEFAULT_MOTES,
     giantNames = [],
+    theme = 'dark',
     onSelect,
     onGiantEvent,
     onCollapseView,
@@ -193,6 +195,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
   const blocksRef = useRef(blocks);
   const anchorsRef = useRef(anchors);
   const collapseViewRef = useRef(onCollapseView);
+  const themeRef = useRef(theme);
 
   colorRef.current = colors;
   opacityRef.current = opacities;
@@ -205,6 +208,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
   blocksRef.current = blocks;
   anchorsRef.current = anchors;
   collapseViewRef.current = onCollapseView;
+  themeRef.current = theme;
 
   useImperativeHandle(
     ref,
@@ -544,8 +548,15 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         ctx.textAlign = 'center';
         ctx.lineJoin = 'round';
         ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(5, 9, 18, 0.86)';
-        ctx.fillStyle = hit ? '#ffffff' : 'rgba(203, 216, 238, 0.78)';
+        const light = themeRef.current === 'light';
+        ctx.strokeStyle = light ? 'rgba(246, 244, 238, 0.92)' : 'rgba(5, 9, 18, 0.86)';
+        ctx.fillStyle = light
+          ? hit
+            ? '#141c2c'
+            : 'rgba(27, 36, 54, 0.82)'
+          : hit
+            ? '#ffffff'
+            : 'rgba(203, 216, 238, 0.78)';
         lines.forEach((line, i) => {
           const ty = by + i * 14;
           ctx.strokeText(line, tx, ty);
@@ -772,13 +783,14 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         const labelX = Math.min(width - textWidth / 2 - 10, Math.max(textWidth / 2 + 10, p.x));
         const y = p.y - 20;
         ctx.globalAlpha = fade;
-        ctx.fillStyle = 'rgba(7, 11, 22, 0.62)';
+        const light = themeRef.current === 'light';
+        ctx.fillStyle = light ? 'rgba(255, 254, 250, 0.88)' : 'rgba(7, 11, 22, 0.62)';
         ctx.beginPath();
         ctx.roundRect(labelX - textWidth / 2 - 9, y - 19, textWidth + 18, 22, 11);
         ctx.fill();
-        ctx.shadowColor = 'rgba(167, 139, 250, 0.75)';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = '#eef3ff';
+        ctx.shadowColor = light ? 'rgba(154, 110, 47, 0.35)' : 'rgba(167, 139, 250, 0.75)';
+        ctx.shadowBlur = light ? 4 : 10;
+        ctx.fillStyle = light ? '#1b2433' : '#eef3ff';
         ctx.fillText(label, labelX, y - 2);
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
@@ -788,6 +800,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
 
     const drawMotes = () => {
       if (graphMode !== 'net') return;
+      const light = themeRef.current === 'light';
       const pts = motes.map((m) => ({ m, p: toScreen(m.x, m.y) }));
       for (let i = 0; i < pts.length; i++) {
         for (let j = i + 1; j < pts.length; j++) {
@@ -798,9 +811,11 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
           if (d > 230 && !bonded) continue;
           ctx.beginPath();
           ctx.setLineDash(bonded ? [] : a.m.dashed ? [2, 6] : []);
+          const lBond = light ? 46 : 78;
+          const lFree = light ? 48 : 72;
           ctx.strokeStyle = bonded
-            ? `hsla(${a.m.hue}, 82%, 78%, ${0.42 * a.m.fade * b.m.fade})`
-            : `hsla(${a.m.hue}, 70%, 72%, ${0.14 * a.m.fade * b.m.fade})`;
+            ? `hsla(${a.m.hue}, 72%, ${lBond}%, ${(light ? 0.36 : 0.42) * a.m.fade * b.m.fade})`
+            : `hsla(${a.m.hue}, 60%, ${lFree}%, ${(light ? 0.16 : 0.14) * a.m.fade * b.m.fade})`;
           ctx.lineWidth = bonded ? 1.4 : 0.7;
           ctx.moveTo(a.p.x, a.p.y);
           ctx.lineTo(b.p.x, b.p.y);
@@ -811,12 +826,13 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       for (const { m, p } of pts) {
         const overshoot = m.age < 480 ? Math.min(1.18, (m.age / 480) * 1.35) : 1;
         const r = Math.max(2.1, m.r * scale() * 5.2) * overshoot;
-        const alpha = m.fade * 0.55;
+        const alpha = m.fade * (light ? 0.44 : 0.55);
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.6);
-        grad.addColorStop(0, `hsla(${m.hue}, 70%, 76%, ${alpha})`);
-        grad.addColorStop(0.35, `hsla(${m.hue}, 70%, 70%, ${alpha * 0.38})`);
-        grad.addColorStop(0.72, `hsla(${m.hue}, 70%, 65%, ${alpha * 0.1})`);
-        grad.addColorStop(1, `hsla(${m.hue}, 70%, 60%, 0)`);
+        const lum = light ? 48 : 76;
+        grad.addColorStop(0, `hsla(${m.hue}, 66%, ${lum}%, ${alpha})`);
+        grad.addColorStop(0.35, `hsla(${m.hue}, 64%, ${lum - 4}%, ${alpha * 0.38})`);
+        grad.addColorStop(0.72, `hsla(${m.hue}, 60%, ${lum - 8}%, ${alpha * 0.1})`);
+        grad.addColorStop(1, `hsla(${m.hue}, 60%, ${lum - 12}%, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
@@ -853,22 +869,27 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
           : null;
         let stroke: string;
         let width = 1;
+        const light = themeRef.current === 'light';
+        const relRgb = light ? '122, 88, 198' : '167, 139, 250';
+        const relActRgb = light ? '110, 74, 192' : '190, 160, 255';
+        const baseRgb = light ? '64, 96, 158' : '126, 160, 220';
+        const actRgb = light ? '48, 86, 164' : '126, 170, 255';
         if (edge.kind === 'related') {
           ctx.setLineDash([3, 5]);
-          stroke = active ? 'rgba(190, 160, 255, 0.7)' : 'rgba(167, 139, 250, 0.18)';
+          stroke = active ? `rgba(${relActRgb}, 0.72)` : `rgba(${relRgb}, ${light ? 0.24 : 0.18})`;
         } else {
           ctx.setLineDash([]);
-          stroke = active ? 'rgba(126, 170, 255, 0.72)' : 'rgba(126, 160, 220, 0.16)';
+          stroke = active ? `rgba(${actRgb}, 0.74)` : `rgba(${baseRgb}, ${light ? 0.24 : 0.16})`;
         }
         if (level != null) {
           if (level <= 1) {
-            stroke = edge.kind === 'related' ? 'rgba(190, 160, 255, 0.75)' : 'rgba(126, 170, 255, 0.7)';
+            stroke = edge.kind === 'related' ? `rgba(${relActRgb}, 0.78)` : `rgba(${actRgb}, 0.74)`;
             width = 1.8;
           } else if (level === 2) {
-            stroke = edge.kind === 'related' ? 'rgba(167, 139, 250, 0.3)' : 'rgba(126, 160, 220, 0.3)';
+            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.34)` : `rgba(${baseRgb}, 0.34)`;
             width = 1.25;
           } else {
-            stroke = edge.kind === 'related' ? 'rgba(167, 139, 250, 0.08)' : 'rgba(126, 160, 220, 0.07)';
+            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.1)` : `rgba(${baseRgb}, 0.09)`;
             width = 0.85;
           }
         } else if (active) {
@@ -945,7 +966,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         if (strong) {
           ctx.globalAlpha = 0.8;
           ctx.lineWidth = 1.2;
-          ctx.strokeStyle = '#dce9ff';
+          ctx.strokeStyle = themeRef.current === 'light' ? '#1c2638' : '#dce9ff';
           ctx.beginPath();
           ctx.arc(p.x, p.y, r * 0.95, 0, Math.PI * 2);
           ctx.stroke();
@@ -968,7 +989,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
 
       if (sim.length === 0) {
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(170, 190, 220, 0.65)';
+        ctx.fillStyle = themeRef.current === 'light' ? 'rgba(75, 88, 110, 0.72)' : 'rgba(170, 190, 220, 0.65)';
         ctx.font = '13px system-ui';
         ctx.fillText('这个范围还没有知识点', width / 2, height / 2);
       }
@@ -1441,7 +1462,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     // 触发一次轻量重绘：模拟静止时修改 selected 不会自动跑 RAF。
     const ev = new Event('kmap-redraw');
     canvas.dispatchEvent(ev);
-  }, [selectedId, highlightIds]);
+  }, [selectedId, highlightIds, theme]);
 
   return (
     <div className="kmap-canvas-wrap" ref={wrapRef}>

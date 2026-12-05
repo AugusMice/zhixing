@@ -21,7 +21,7 @@ import { BattleView } from './game/Battle';
 import { PortholeDebug } from './views/PortholeDebug';
 
 const TAB_ROUTES = new Set(['/', '/subjects', '/wrong', '/stats', '/settings']);
-const FULL_ROUTES = new Set(['/session', '/star']);
+const FULL_ROUTES = new Set(['/session']);
 const TAB_ORDER = ['/', '/subjects', '/wrong', '/stats', '/settings'];
 
 function NotFound() {

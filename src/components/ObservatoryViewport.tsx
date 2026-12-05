@@ -10,6 +10,8 @@ import type { ObservatoryScene } from '../data/crew';
 
 interface Props {
   scene: ObservatoryScene;
+  /** 主题模式：dark 夜间深空 / light 白天高空晴昼 */
+  theme?: 'dark' | 'light';
   /** 0–1 叠加不透明度，默认 1 */
   opacity?: number;
   className?: string;
@@ -230,6 +232,7 @@ uniform float uTime;
 uniform int uScenario;
 uniform vec2 uResolution;
 uniform sampler2D uStarTexture;
+uniform float uDaylight;
 
 // 场景参数
 uniform float uPlanetRadius;
@@ -251,17 +254,44 @@ float hash(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+float hash3(vec3 p) {
+  return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123);
+}
+
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
-  
+
   float a = hash(i);
   float b = hash(i + vec2(1.0, 0.0));
   float c = hash(i + vec2(0.0, 1.0));
   float d = hash(i + vec2(1.0, 1.0));
-  
+
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float noise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+
+  float n000 = hash3(i + vec3(0.0, 0.0, 0.0));
+  float n100 = hash3(i + vec3(1.0, 0.0, 0.0));
+  float n010 = hash3(i + vec3(0.0, 1.0, 0.0));
+  float n110 = hash3(i + vec3(1.0, 1.0, 0.0));
+  float n001 = hash3(i + vec3(0.0, 0.0, 1.0));
+  float n101 = hash3(i + vec3(1.0, 0.0, 1.0));
+  float n011 = hash3(i + vec3(0.0, 1.0, 1.0));
+  float n111 = hash3(i + vec3(1.0, 1.0, 1.0));
+
+  float nx00 = mix(n000, n100, f.x);
+  float nx10 = mix(n010, n110, f.x);
+  float nx01 = mix(n001, n101, f.x);
+  float nx11 = mix(n011, n111, f.x);
+  float nxy0 = mix(nx00, nx10, f.y);
+  float nxy1 = mix(nx01, nx11, f.y);
+  return mix(nxy0, nxy1, f.z);
 }
 
 // Fractal Brownian Motion 用于云和星云
@@ -269,9 +299,22 @@ float fbm(vec2 p, int octaves) {
   float value = 0.0;
   float amplitude = 0.5;
   float frequency = 1.0;
-  
+
   for (int i = 0; i < octaves; i++) {
     value += amplitude * noise(p * frequency);
+    amplitude *= 0.5;
+    frequency *= 2.0;
+  }
+  return value;
+}
+
+float fbm3(vec3 p, int octaves) {
+  float value = 0.0;
+  float amplitude = 0.5;
+  float frequency = 1.0;
+
+  for (int i = 0; i < octaves; i++) {
+    value += amplitude * noise3(p * frequency);
     amplitude *= 0.5;
     frequency *= 2.0;
   }
@@ -391,49 +434,78 @@ vec4 renderPlanetOrbit(vec2 uv) {
     
     // 行星本体
     if (dist < pr) {
-      // 本地球坐标
+      // 本地球坐标（3D 球面法线，避免 2D 极坐标中心奇点与接缝）
       vec2 local = offset / pr;
       float sphereZ = sqrt(max(0.0, 1.0 - dot(local, local)));
       vec3 normal = normalize(vec3(local, sphereZ));
-      
-      // 多色层云：赤道暖色、中纬蓝紫、极地冷白
-      float latBand = local.y;
-      vec3 tropColor = mix(vec3(1.0, 0.8, 0.5), vec3(0.3, 0.7, 1.0), latBand * 0.5 + 0.5);
-      
-      // 经度条纹：赤道快、极地慢（风速梯度）
-      float windLatitude = 0.4 + abs(latBand) * 0.6;
-      float zoneFlow = fbm(vec2(atan(local.x, local.y) * 2.0 + uTime * uCloudSpeed * windLatitude, latBand * 3.0), 4);
-      
-      // 云层细节（涡旋结构）
-      float cloudDetail = fbm(vec2(local.x * 4.0 + uTime * 0.3, local.y * 2.0 + uTime * 0.2), 3);
-      vec3 cloudColor = tropColor * (0.6 + zoneFlow * 0.4 + cloudDetail * 0.3);
-      
+
+      // 行星自转轴微倾（约 16°），使纬向云带更自然
+      float tilt = 0.28;
+      float ct = cos(tilt);
+      float st = sin(tilt);
+      vec3 pNormal = vec3(
+        normal.x * ct - normal.y * st,
+        normal.x * st + normal.y * ct,
+        normal.z
+      );
+
+      float latBand = pNormal.y;
+
+      // 绕行星 Y 轴做纬向差分自转（赤道快、极地慢），全 3D 采样无奇点无接缝
+      float windSpeed = 0.55 + 0.45 * (1.0 - abs(latBand));
+      float rotAngle = uTime * 0.055 * uCloudSpeed * windSpeed;
+      float cr = cos(rotAngle);
+      float sr = sin(rotAngle);
+      vec3 rotP = vec3(
+        pNormal.x * cr + pNormal.z * sr,
+        pNormal.y,
+        -pNormal.x * sr + pNormal.z * cr
+      );
+
+      // 纬向气态巨行星条带 + 涡旋扰动
+      float swirl = fbm3(rotP * 3.4 + vec3(0.0, uTime * 0.015, 0.0), 3) - 0.5;
+      float bandCoord = latBand * 5.2 + swirl * 0.85;
+      float bandWave = 0.5 + 0.5 * sin(bandCoord * 3.14159);
+      float zoneFlow = fbm3(vec3(rotP.x * 1.6, bandCoord * 0.9, rotP.z * 1.6), 4);
+      float cloudDetail = fbm3(rotP * 5.6 + vec3(swirl * 1.1, -swirl * 0.6, 0.0), 3);
+
+      // 多色层云：赤道暖金、中纬蓝灰、极地冷白
+      vec3 equatorCol = vec3(0.92, 0.78, 0.58);
+      vec3 midCol = vec3(0.42, 0.62, 0.86);
+      vec3 poleCol = vec3(0.76, 0.84, 0.94);
+      vec3 baseBand = mix(equatorCol, midCol, smoothstep(0.05, 0.72, abs(latBand)));
+      baseBand = mix(baseBand, poleCol, smoothstep(0.68, 0.98, abs(latBand)));
+      vec3 cloudColor = baseBand * (0.68 + bandWave * 0.16 + zoneFlow * 0.24 + cloudDetail * 0.18);
+
       // 光照：左上主光 + 环境光 + 晨昏线
-      vec3 sunDir = normalize(vec3(-0.6, -0.5, 0.3));
-      float diffuse = max(dot(normal, sunDir), 0.0);
-      float ambient = 0.15;
-      
-      // 晨昏线渐变：用 smoothstep 平滑过渡，并加 FBM 扰动让断面消散进云带
+      vec3 sunDir = normalize(vec3(-0.6, -0.5, 0.35));
       float sunAmount = dot(normal, sunDir);
-      
-      // 高频噪声扰动，让晨昏线模糊而非线性
-      float cloudNoise = fbm(local * 6.0 + vec2(uTime * 0.1, 0.0), 3) * 0.2;
-      float terminatorNoiseWidth = 0.3 + cloudNoise * 0.15;
-      float terminator = smoothstep(-terminatorNoiseWidth, terminatorNoiseWidth, sunAmount);
-      
-      // 体光：内部热辐射（气态行星核心发光）
-      float innerGlow = 0.25 * (1.0 - terminator);
-      vec3 innerColor = mix(vec3(0.3, 0.2, 0.1), vec3(0.5, 0.3, 0.1), abs(latBand));
-      
-      // 晨昏线过渡区的色彩混合更平滑（避免对比度跳跃）
-      vec3 dayColor = cloudColor * (ambient + diffuse * 0.8);
-      vec3 nightColor = cloudColor * ambient * 0.6 + innerColor * innerGlow * 0.5;
+      float diffuse = max(sunAmount, 0.0);
+      float ambient = 0.14;
+
+      // 晨昏线渐变：用 3D FBM 扰动让明暗边界自然融入云带
+      float cloudNoise = (cloudDetail - 0.5) * 0.18;
+      float terminatorNoiseWidth = 0.28 + abs(cloudNoise) * 0.12;
+      float terminator = smoothstep(-terminatorNoiseWidth, terminatorNoiseWidth, sunAmount + cloudNoise);
+
+      // 边缘微暗与瑞利散射边缘高光
+      float limb = pow(max(sphereZ, 0.0001), 0.35);
+      float rimFactor = max(1.0 - clamp(sphereZ, 0.0, 1.0), 0.0);
+      float rimLight = rimFactor * rimFactor * rimFactor * smoothstep(-0.2, 0.6, sunAmount);
+
+      // 内部热辐射（夜面微弱深暖底光）
+      float innerGlow = 0.22 * (1.0 - terminator);
+      vec3 innerColor = mix(vec3(0.24, 0.17, 0.11), vec3(0.36, 0.24, 0.14), abs(latBand));
+
+      vec3 dayColor = cloudColor * (ambient + diffuse * 0.85) * (0.65 + 0.35 * limb);
+      vec3 nightColor = cloudColor * ambient * 0.55 + innerColor * innerGlow * 0.42;
       vec3 litColor = mix(nightColor, dayColor, terminator);
-      
-      // 在晨昏线附近加一层柔和云光
-      float terminatorSoftness = abs(sunAmount) < (terminatorNoiseWidth + 0.1) ? 1.0 : 0.0;
-      litColor += vec3(0.1, 0.08, 0.06) * terminatorSoftness * (1.0 - abs(terminator - 0.5) * 2.0);
-      
+
+      // 晨昏线柔光 + 大气散射蓝边
+      float duskBand = smoothstep(terminatorNoiseWidth + 0.12, 0.0, abs(sunAmount));
+      litColor += vec3(0.11, 0.08, 0.05) * duskBand * 0.7;
+      litColor += vec3(0.38, 0.66, 1.0) * rimLight * 0.32;
+
       color = litColor;
     }
   }
@@ -484,7 +556,7 @@ vec4 renderStellarCorona(vec2 uv) {
       float arcLen = sr * (0.4 + 0.3 * sin(angle * 3.0 + uTime * 0.25));
       
       // 点积距离：测量像素到弧线的夹角距离
-      float angularDist = acos(clamp(dot(normalize(offset), vec2(cos(angle), sin(angle))), -1.0, 1.0));
+      float angularDist = acos(clamp(dot(offset / max(dist, 0.0001), vec2(cos(angle), sin(angle))), -1.0, 1.0));
       float radialDist = abs(dist - (sr + arcLen));
       
       // 收窄日珥宽度，提升纤细感
@@ -564,7 +636,7 @@ vec4 renderAsteroidBelt(vec2 uv) {
         vec3 asteroidColor = vec3(gray * 0.9, gray * 0.85, gray * 0.8) * (0.92 + roughness);
         
         // 闪烁：自旋反射（更锐利的高光）
-        float spin = atan(delta.y, delta.x) + uTime * (h - 0.5) * 2.0;
+        float spin = (dot(delta, delta) > 1e-8 ? atan(delta.y, delta.x) : 0.0) + uTime * (h - 0.5) * 2.0;
         float shine = abs(sin(spin * 4.0)) * 0.5; // 更细腻的反射纹理
         asteroidColor += vec3(0.25, 0.23, 0.2) * shine;
         
@@ -753,11 +825,109 @@ vec4 renderEventHorizon(vec2 uv) {
 }
 
 // ============================================================
+// 白天模式：高空晴昼观测站穹顶舷窗（瑞利散射晴空 + 卷云 + 白昼天象）
+// ============================================================
+
+vec3 renderDaylightSky(vec2 uv) {
+  // uv.y: 0 为顶部天顶，1 为底部地平线
+  float y = clamp(uv.y, 0.0, 1.0);
+  vec3 zenith = vec3(0.46, 0.67, 0.89);
+  vec3 midSky = vec3(0.75, 0.85, 0.94);
+  vec3 horizon = vec3(0.96, 0.94, 0.89);
+
+  vec3 sky = mix(zenith, midSky, smoothstep(0.0, 0.56, y));
+  sky = mix(sky, horizon, smoothstep(0.44, 1.0, y));
+
+  // 右上方向温和的日光散射暖晕
+  vec2 sunOff = aspectOffset(uv, vec2(0.78, 0.16));
+  float sunDist = length(sunOff);
+  float sunGlow = exp(-sunDist * 2.2) * 0.28 + exp(-sunDist * 6.5) * 0.24;
+  sky += vec3(1.0, 0.95, 0.84) * sunGlow;
+
+  // 高空柔缓卷云（无奇点 2D 域扭曲 FBM）
+  vec2 cloudUV = vec2(uv.x * 2.4 + uTime * 0.008, uv.y * 3.8);
+  float warp = fbm(cloudUV * 0.7 + vec2(uTime * 0.004, 0.0), 3);
+  float clouds = fbm(cloudUV + vec2(warp * 0.45, warp * 0.18), 4);
+  float cloudMask = smoothstep(0.47, 0.78, clouds) * smoothstep(0.02, 0.28, y) * smoothstep(0.98, 0.62, y);
+  vec3 cloudCol = mix(vec3(0.95, 0.96, 0.98), vec3(1.0, 0.97, 0.91), smoothstep(0.35, 0.85, uv.x));
+  sky = mix(sky, cloudCol, cloudMask * 0.56);
+
+  // 按场景叠加克制的白昼天象轮廓
+  if (uScenario == 1) {
+    // 昼间悬星：清昼苍穹中的半月相远行星（暗面自然融入蓝天）
+    vec2 pPos = vec2(0.74, 0.62);
+    vec2 off = aspectOffset(uv, pPos);
+    float d = length(off);
+    float pr = uPlanetRadius * 0.92;
+    if (d < pr) {
+      vec2 local = off / pr;
+      float sz = sqrt(max(0.0, 1.0 - dot(local, local)));
+      vec3 normal = normalize(vec3(local, sz));
+      float tilt = 0.28;
+      vec3 pN = vec3(normal.x * cos(tilt) - normal.y * sin(tilt), normal.x * sin(tilt) + normal.y * cos(tilt), normal.z);
+      float rot = uTime * 0.04;
+      vec3 rotP = vec3(pN.x * cos(rot) + pN.z * sin(rot), pN.y, -pN.x * sin(rot) + pN.z * cos(rot));
+      float band = fbm3(vec3(rotP.x * 1.5, rotP.y * 4.8, rotP.z * 1.5), 3);
+      vec3 sunDir = normalize(vec3(0.55, -0.58, 0.48));
+      float lit = smoothstep(-0.18, 0.52, dot(normal, sunDir));
+      float edgeSoft = smoothstep(pr, pr * 0.965, d);
+      vec3 dayPlanet = mix(vec3(0.84, 0.88, 0.94), vec3(0.99, 0.96, 0.90), band);
+      sky = mix(sky, dayPlanet, lit * edgeSoft * 0.52);
+    }
+  } else if (uScenario == 2) {
+    // 晴昼日晕 / 冰晶光环（22° Halo）
+    vec2 off = aspectOffset(uv, vec2(0.5, 0.42));
+    float d = length(off);
+    float h1 = (d - 0.28) / 0.028;
+    float h2 = (d - 0.44) / 0.042;
+    float halo1 = exp(-(h1 * h1));
+    float halo2 = exp(-(h2 * h2)) * 0.55;
+    float core = exp(-d * d / 0.022);
+    sky += vec3(1.0, 0.95, 0.82) * (core * 0.34 + halo1 * 0.22);
+    sky += vec3(0.95, 0.88, 0.78) * halo2 * 0.16;
+  } else if (uScenario == 3) {
+    // 高空尘光卷带
+    float bd = (uv.y - 0.52) / 0.14;
+    float band = exp(-(bd * bd));
+    float shimmer = fbm(vec2(uv.x * 5.0 + uTime * 0.02, uv.y * 8.0), 3);
+    sky = mix(sky, vec3(0.98, 0.95, 0.88), band * smoothstep(0.45, 0.8, shimmer) * 0.32);
+  } else if (uScenario == 4) {
+    // 珠母彩云（极地平流层彩虹微光）
+    vec2 w = uv + domainWarp(uv * 1.6, 2) * 0.05;
+    float n1 = fbm(w * 2.4 + uTime * 0.01, 4);
+    float n2 = fbm(w * 2.0 - uTime * 0.008 + 0.5, 4);
+    vec3 pearl = mix(vec3(0.96, 0.89, 0.92), vec3(0.84, 0.93, 0.97), n2);
+    sky = mix(sky, pearl, smoothstep(0.42, 0.76, n1) * 0.45);
+  } else if (uScenario == 5) {
+    // 白昼日食日冕环
+    vec2 off = aspectOffset(uv, vec2(0.5, 0.46));
+    float d = length(off);
+    float r = 0.13;
+    float rd = (d - r) / 0.016;
+    float ring = exp(-(rd * rd));
+    float outer = exp(-max(0.0, d - r) * 6.5) * 0.35;
+    sky = mix(sky, vec3(0.54, 0.68, 0.86), 0.28);
+    sky += vec3(1.0, 0.94, 0.80) * (ring * 0.46 + outer * 0.32);
+    if (d < r) {
+      float inner = smoothstep(r, r * 0.88, d);
+      sky = mix(sky, vec3(0.32, 0.44, 0.62), inner * 0.55);
+    }
+  }
+
+  return clamp(sky, 0.0, 1.0);
+}
+
+// ============================================================
 // 主入口
 // ============================================================
 
 void main() {
   vec2 uv = vTexCoord;
+  if (uDaylight > 0.5) {
+    vec3 dayCol = renderDaylightSky(uv);
+    outColor = vec4(dayCol, 1.0);
+    return;
+  }
   vec4 rawColor;
   if (uScenario == 1) {
     rawColor = renderPlanetOrbit(uv);
@@ -782,9 +952,16 @@ void main() {
 /**
  * React 组件
  */
-export function ObservatoryViewport({ scene, opacity = 1, className }: Props) {
+export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startTimeRef = useRef<number | null>(null);
+  const themeRef = useRef<'dark' | 'light'>(theme);
+  const redrawRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    redrawRef.current?.();
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -866,6 +1043,7 @@ export function ObservatoryViewport({ scene, opacity = 1, className }: Props) {
         scenario: gl.getUniformLocation(program, 'uScenario'),
         resolution: gl.getUniformLocation(program, 'uResolution'),
         starTexture: gl.getUniformLocation(program, 'uStarTexture'),
+        daylight: gl.getUniformLocation(program, 'uDaylight'),
         planetRadius: gl.getUniformLocation(program, 'uPlanetRadius'),
         atmosphereScale: gl.getUniformLocation(program, 'uAtmosphereScale'),
         cloudSpeed: gl.getUniformLocation(program, 'uCloudSpeed'),
@@ -907,6 +1085,7 @@ export function ObservatoryViewport({ scene, opacity = 1, className }: Props) {
         gl.uniform1f(uniLocs.time, params.time);
         gl.uniform1i(uniLocs.scenario, params.scenarioType);
         gl.uniform2f(uniLocs.resolution, params.resolution[0], params.resolution[1]);
+        gl.uniform1f(uniLocs.daylight, themeRef.current === 'light' ? 1.0 : 0.0);
         gl.uniform1f(uniLocs.planetRadius, params.planetRadius);
         gl.uniform1f(uniLocs.atmosphereScale, params.atmosphereScale);
         gl.uniform1f(uniLocs.cloudSpeed, params.cloudSpeed);
@@ -927,6 +1106,10 @@ export function ObservatoryViewport({ scene, opacity = 1, className }: Props) {
         if (!reduced) frame = requestAnimationFrame(render);
       };
 
+      redrawRef.current = () => {
+        if (reduced) render(performance.now());
+      };
+
       resize();
       if (reduced) render(performance.now());
       else frame = requestAnimationFrame(render);
@@ -938,6 +1121,7 @@ export function ObservatoryViewport({ scene, opacity = 1, className }: Props) {
       ro.observe(canvas);
 
       return () => {
+        redrawRef.current = null;
         cancelAnimationFrame(frame);
         ro.disconnect();
         gl.deleteVertexArray(vao);

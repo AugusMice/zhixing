@@ -22,7 +22,7 @@ const store = createStore(DB_NAME, STORE_NAME);
 export const DEFAULT_SETTINGS: Settings = {
   dailyNew: 10,
   dailyReview: 40,
-  theme: 'dark',
+  theme: 'auto',
   fontSize: 'md',
   showTimer: true,
   autoNext: false,

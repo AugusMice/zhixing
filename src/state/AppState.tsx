@@ -31,10 +31,12 @@ import type {
   SessionMode,
 } from '../types';
 import { navigate } from '../lib/router';
+import { msUntilNextThemeSwitch, resolveTheme, type ResolvedTheme } from '../lib/theme';
 import { PAPER_QUESTIONS } from '../papers/adapt';
 
 interface AppContextValue {
   data: AppData;
+  resolvedTheme: ResolvedTheme;
   content: typeof CONTENT;
   questions: Question[];
   questionsById: Map<string, Question>;
@@ -92,6 +94,9 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
   const dataRef = useRef<AppData>(data);
   dataRef.current = data;
   const [sync, setSync] = useState<SyncState>(() => getSyncState());
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    resolveTheme(initial.settings.theme),
+  );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -203,17 +208,44 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
 
   useEffect(() => {
     const theme = data.settings.theme;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    let timer: number | undefined;
+
     const apply = () => {
-      const resolved = theme === 'auto' ? (media.matches ? 'dark' : 'light') : theme;
+      const resolved = resolveTheme(theme);
+      setResolvedTheme(resolved);
       document.documentElement.dataset.theme = resolved;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#F5F3EE' : '#0C101A');
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', resolved === 'light' ? '#F6F4EE' : '#0A0D14');
     };
+
+    const scheduleNext = () => {
+      window.clearTimeout(timer);
+      if (theme !== 'auto') return;
+      timer = window.setTimeout(() => {
+        apply();
+        scheduleNext();
+      }, msUntilNextThemeSwitch());
+    };
+
     apply();
+    scheduleNext();
+
     if (theme === 'auto') {
-      media.addEventListener('change', apply);
-      return () => media.removeEventListener('change', apply);
+      const onResume = () => {
+        if (document.visibilityState === 'hidden') return;
+        apply();
+        scheduleNext();
+      };
+      document.addEventListener('visibilitychange', onResume);
+      window.addEventListener('focus', onResume);
+      return () => {
+        window.clearTimeout(timer);
+        document.removeEventListener('visibilitychange', onResume);
+        window.removeEventListener('focus', onResume);
+      };
     }
+    return () => window.clearTimeout(timer);
   }, [data.settings.theme]);
 
   useEffect(() => {
@@ -222,6 +254,7 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
 
   const value: AppContextValue = {
     data,
+    resolvedTheme,
     content: CONTENT,
     questions,
     questionsById,

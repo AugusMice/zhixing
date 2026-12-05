@@ -77,7 +77,7 @@ function useSpeech(member: CrewMember | null) {
 }
 
 export function Home() {
-  const { data, content, questions, kpStats, planCtx, startSession, toast, update } = useApp();
+  const { data, resolvedTheme, content, questions, kpStats, planCtx, startSession, toast, update } = useApp();
   const now = Date.now();
   const plan = planDaily(planCtx);
   const today = data.dailyLog[dateKey(now)];
@@ -217,9 +217,28 @@ export function Home() {
     <div className={`obs-view obs-home ${uiHidden ? 'is-ui-hidden' : ''}`}>
       {/* ═══ 全屏落地舷窗背景（程序化宇宙动效） ═══ */}
       <div className="obs-porthole-bg" aria-hidden="true">
-        <ObservatoryViewport scene={scene} opacity={uiHidden ? 1 : 0.94} className="obs-porthole-canvas" />
+        <ObservatoryViewport
+          scene={scene}
+          theme={resolvedTheme}
+          opacity={uiHidden ? 1 : 0.94}
+          className="obs-porthole-canvas"
+        />
         <div className="obs-porthole-frame" />
       </div>
+
+      {/* 隐藏界面后的轻提示与退出按钮 */}
+      {uiHidden && (
+        <div className="obs-ui-hidden-bar" role="region" aria-label="纯享舷窗模式控制栏">
+          <span className="obs-ui-hidden-hint mono">纯享舷窗 · 按 ESC 键返回</span>
+          <button
+            type="button"
+            className="obs-ui-hidden-exit"
+            onClick={() => setUiHidden(false)}
+          >
+            退出隐藏
+          </button>
+        </div>
+      )}
 
       {/* ═══ 顶部观测站仪眉 ═══ */}
       <header className="obs-topbar">
@@ -287,14 +306,6 @@ export function Home() {
             title={uiHidden ? '恢复观测台界面 (ESC)' : '隐藏前端界面以纯享/检视舷窗背景'}
           >
             {uiHidden ? '显示界面' : '隐藏界面'}
-          </button>
-          <button
-            type="button"
-            className="obs-mobile-gear"
-            onClick={() => navigate('/settings')}
-            aria-label="系统校准"
-          >
-            <Icon name="sliders" size={17} />
           </button>
         </div>
       </header>

@@ -3,6 +3,7 @@ import { navigate } from '../lib/router';
 import { useApp } from '../state/AppState';
 import { updateSettings } from '../engine/store';
 import { planDaily } from '../engine/planner';
+import { isDaytime } from '../lib/theme';
 
 interface NavEntry {
   to: string;
@@ -81,19 +82,18 @@ const SECONDARY_NAV: NavEntry[] = [
 ];
 
 export function SideRail({ active }: { active: string }) {
-  const { data, planCtx, update, sync } = useApp();
+  const { data, resolvedTheme, planCtx, update, sync } = useApp();
   const plan = planDaily(planCtx);
   const wrongCount = Object.keys(data.wrong).length;
   const activeSession = data.session && !data.session.finishedAt ? data.session : null;
 
-  const isLight =
-    data.settings.theme === 'light' ||
-    (data.settings.theme === 'auto' &&
-      typeof window !== 'undefined' &&
-      !window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const isLight = resolvedTheme === 'light';
+  const isAuto = data.settings.theme === 'auto';
 
   const toggleTheme = () => {
-    const next = isLight ? 'dark' : 'light';
+    const nextResolved = isLight ? 'dark' : 'light';
+    const natural = isDaytime() ? 'light' : 'dark';
+    const next = nextResolved === natural ? 'auto' : nextResolved;
     update((d) => updateSettings(d, { theme: next }));
   };
 
@@ -217,10 +217,13 @@ export function SideRail({ active }: { active: string }) {
           type="button"
           className="obs-theme-toggle"
           onClick={toggleTheme}
-          title="切换空夜 / 晨曦"
+          title={isAuto ? '当前按时间自动切换昼夜主题，点击手动切换' : '点击切换主题（切回当前时段将恢复自动）'}
         >
           <span className="obs-theme-indicator" />
-          <span className="obs-theme-name">{isLight ? '晨曦 · DAWN' : '空夜 · VOID'}</span>
+          <span className="obs-theme-name">
+            {isLight ? '晨曦 · DAWN' : '空夜 · VOID'}
+            {isAuto ? ' (自动)' : ''}
+          </span>
           <span className="obs-theme-act">切换</span>
         </button>
 

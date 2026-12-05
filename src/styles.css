@@ -5244,6 +5244,22 @@ details.reference > p {
   }
 }
 
+:root[data-theme='light'] .giant-feed-item {
+  background: rgba(255, 254, 250, 0.9);
+  border-color: rgba(26, 36, 54, 0.14);
+  box-shadow: 0 8px 22px rgba(24, 34, 56, 0.12);
+}
+:root[data-theme='light'] .paper-entry-card {
+  border-color: rgba(26, 36, 54, 0.14);
+  background: linear-gradient(135deg, rgba(255, 254, 250, 0.95), rgba(242, 239, 230, 0.92));
+}
+:root[data-theme='light'] .paper-entry-visual {
+  border-color: rgba(154, 110, 47, 0.28);
+  background: radial-gradient(circle at 30% 20%, rgba(154, 110, 47, 0.14), transparent 62%),
+    linear-gradient(160deg, #faf7f0, #ece6d8);
+  color: #5a421e;
+}
+
 .q-list + .btn--block {
   margin-top: 12px;
 }

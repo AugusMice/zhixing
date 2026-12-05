@@ -14,6 +14,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>知星 · 题库与学习系统</title>
+    <script>
+      (function () {
+        var h = new Date().getHours();
+        var t = h >= 6 && h < 18 ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#F6F4EE' : '#0A0D14');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

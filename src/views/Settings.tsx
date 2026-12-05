@@ -290,7 +290,7 @@ export function Settings() {
                 </strong>
                 <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
                   {account
-                    ? `已通过 ${account.provider} 登录（${account.sub}）`
+                    ? '已通过 wris.me 账号登录'
                     : '登录 wris.me 账号以开启多设备云端自动同步。'}
                 </span>
               </div>
@@ -403,11 +403,12 @@ export function Settings() {
           <div className="obs-table">
             <Segmented
               label="主题"
+              hint="自动模式按时间切换：06:00–18:00 为白天晨曦，18:00–06:00 为夜间空夜"
               value={data.settings.theme}
               options={[
-                { value: 'dark', label: '空夜' },
+                { value: 'auto', label: '自动' },
                 { value: 'light', label: '晨曦' },
-                { value: 'auto', label: '跟随系统' },
+                { value: 'dark', label: '空夜' },
               ]}
               onChange={(theme) => patch({ theme })}
             />
