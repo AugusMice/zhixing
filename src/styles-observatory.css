@@ -1915,45 +1915,46 @@ body.obs-ui-hidden .obs-porthole-bg {
   transform: scale(1.015) translateY(-3px);
 }
 
-/* 对话气泡 */
+/* 对话气泡：悬浮于立绘下方、席位标牌之上，不遮挡人物头脸且适配窄屏 */
 .obs-crew-bubble {
   position: absolute;
-  top: 10%;
-  left: calc(50% + 140px);
-  max-width: 220px;
-  background: var(--obs-surface-solid);
-  border: 1px solid var(--obs-hair);
-  border-radius: 12px;
-  padding: 10px 16px;
-  font-size: 12px;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  background: color-mix(in srgb, var(--obs-surface-solid) 92%, transparent);
+  border: 1px solid var(--obs-hair-strong);
+  border-radius: 10px;
+  padding: 9px 15px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--obs-ink);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  animation: bubble-in 0.25s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  animation: bubble-in 0.22s ease;
   pointer-events: none;
   z-index: 20;
-  text-align: left;
+  text-align: center;
   white-space: pre-wrap;
 }
 
 .obs-crew-bubble::after {
   content: '';
   position: absolute;
-  bottom: auto;
-  top: 50%;
-  left: -6px;
-  transform: translateY(-50%);
-  width: 6px;
-  height: 10px;
-  background: var(--obs-surface-solid);
-  clip-path: polygon(100% 0, 0 50%, 100% 100%);
-  border-left: 1px solid var(--obs-hair);
-  border-top: 1px solid var(--obs-hair);
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 6px;
+  background: color-mix(in srgb, var(--obs-surface-solid) 92%, transparent);
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
 }
 
 @keyframes bubble-in {
-  from { opacity: 0; transform: translateX(10px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 /* 席位标牌（底部悬浮胶囊，不遮挡大舷窗） */

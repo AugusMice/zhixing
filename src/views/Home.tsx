@@ -460,13 +460,14 @@ export function Home() {
                 className="obs-crew-portrait"
                 draggable={false}
               />
-              {/* 对话气泡 */}
-              {speechLine && (
-                <div className="obs-crew-bubble" key={speechLine}>
-                  <span>{speechLine}</span>
-                </div>
-              )}
             </button>
+          )}
+
+          {/* 对话气泡：悬浮在底部席位标牌上方，避免遮挡人物头部与右上切换器 */}
+          {activeCrew && speechLine && (
+            <div className="obs-crew-bubble" key={speechLine}>
+              <span>{speechLine}</span>
+            </div>
           )}
 
           {/* 底部席位标牌 */}
