@@ -491,6 +491,31 @@ body {
   gap: 24px;
 }
 
+/* 大厅页面作为舷窗的定位参照（背景与主界面同源） */
+.obs-home {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 大厅内容区重新内收到 1180px 中轴 */
+.obs-home > .obs-topbar,
+.obs-home > section,
+.obs-home > .obs-banner-resume {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: 40px;
+  padding-right: 40px;
+  box-sizing: border-box;
+}
+
 .obs-topbar {
   display: flex;
   align-items: flex-end;
@@ -1551,7 +1576,7 @@ body {
 
 /* 大厅背景舷窗：fixed 铺满右侧视口（rail 右侧起），程序化宇宙大背景 */
 .obs-porthole-bg {
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
@@ -1559,6 +1584,47 @@ body {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+}
+
+/* 首帧加载遮罩：深色半透明，居中旋转/loader + 文字 */
+.obs-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070d;
+  opacity: 1;
+  transition: opacity 0.7s ease;
+}
+.obs-loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.obs-loading-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.obs-loading-orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(216, 184, 132, 0.25);
+  border-top-color: #d8b884;
+  box-shadow: 0 0 12px rgba(216, 184, 132, 0.4);
+  animation: obs-spin 1s linear infinite;
+}
+.obs-loading-text {
+  font-size: 13px;
+  color: #d8b884;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+@keyframes obs-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Canvas 尚未绘制或无 WebGL2 时露出静态背景。 */
@@ -1577,12 +1643,88 @@ body {
     linear-gradient(to bottom, #82b2e0 0%, #bfd6ec 52%, #f4f1e8 100%);
 }
 
+/* Static fallback star background: sits BEHIND the canvas.
+   Visible when WebGL is transparent (alpha:true) during load or on failure. */
+.obs-porthole-static {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(1.4px 1.4px at 18px 33px, #c8d7f5 35%, transparent 100%) 0 0 / 137px 167px repeat,
+    radial-gradient(1px 1px at 56px 78px, #a9bedb 40%, transparent 100%) 0 0 / 93px 123px repeat,
+    radial-gradient(1px 1px at 16px 42px, #a99580 35%, transparent 100%) 0 0 / 161px 107px repeat,
+    radial-gradient(ellipse at 75% 62%, #152441, transparent 66%),
+    #080e1a;
+}
+
+:root[data-theme='light'] .obs-porthole-static {
+  background:
+    radial-gradient(ellipse 65% 45% at 78% 16%, rgba(255, 246, 224, 0.72), transparent 70%),
+    linear-gradient(to bottom, #82b2e0 0%, #bfd6ec 52%, #f4f1e8 100%);
+}
+
 .obs-porthole-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: 1;
+}
+
+/* 场景切换穿越效果：遮罩层 + 振动动画 */
+/* 注意：遮罩只在穿越时激活（transitioning=true），默认 opacity=0，不会遮挡 */
+.obs-porthole-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.obs-porthole-overlay.transit {
+  animation: obs-transit 2.8s ease-in-out forwards;
+}
+
+/* 场景切换震动动画：作用于 obs-porthole-bg，地板灯光条可见 */
+.obs-porthole-bg.is-shaking {
+  animation: obs-porthole-shake 0.4s ease-in-out;
+}
+
+@keyframes obs-porthole-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(3px, 2px); }
+  30% { transform: translate(-2px, -3px); }
+  45% { transform: translate(2px, -2px); }
+  60% { transform: translate(-3px, 2px); }
+  75% { transform: translate(2px, 3px); }
+}
+
+/* 穿越动画：透明度从 0→1→0，时间轴如下：
+   0%   -> 10%:  透明→完全黑（1s）
+   15%  -> 20%: 保持黑（0.15s）
+   25%  -> 60%: 震动阶段（1.25s）
+   65%  -> 70%: 保持黑（0.2s）
+   100%:      淡出回透明（0.8s）
+   总时长 2.8s
+*/
+@keyframes obs-transit {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  15% { opacity: 1; transform: translate(0, 0); }
+  25% { transform: translate(-2px, -3px); }
+  30% { transform: translate(2px, 2px); }
+  35% { transform: translate(-3px, -2px); }
+  40% { transform: translate(2px, 3px); }
+  45% { transform: translate(-2px, -2px); }
+  50% { transform: translate(3px, 2px); }
+  55% { transform: translate(-2px, 3px); }
+  60% { transform: translate(2px, -2px); }
+  65% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* 叠层遮罩：保持极轻柔四周暗角，完整保留底部磨砂地板的实时反射与漫反射 */

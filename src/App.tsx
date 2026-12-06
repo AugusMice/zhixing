@@ -1,8 +1,9 @@
-import { useEffect, useRef, type TouchEvent as ReactTouchEvent } from 'react';
+import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
 import { SideRail } from './components/SideRail';
 import { Home } from './views/Home';
+import { LoadingScreen } from './components/LoadingScreen';
 import { Subjects } from './views/Subjects';
 import { SubjectDetail } from './views/SubjectDetail';
 import { KpDetail } from './views/KpDetail';
@@ -41,6 +42,24 @@ function NotFound() {
 export function App() {
   const { path, query, segments } = useHashRoute();
   const touchRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
+  const [loadingComplete, setLoadingComplete] = useState(false);
+
+  // Listen for canvas ready event to start fade out
+  useEffect(() => {
+    const handleCanvasReady = () => {
+      setLoadingComplete(true);
+    };
+    window.addEventListener('obs:canvas-ready', handleCanvasReady);
+    return () => {
+      window.removeEventListener('obs:canvas-ready', handleCanvasReady);
+    };
+  }, []);
+
+  // 兜底：WebGL 初始化失败、深链进入非首页等情况下 5s 后强制收起加载遮罩
+  useEffect(() => {
+    const t = window.setTimeout(() => setLoadingComplete(true), 5000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -158,6 +177,7 @@ export function App() {
     >
       {showRail && <SideRail active={path} />}
       <div className="app-stage">
+        <LoadingScreen visible={!loadingComplete} />
         <div className={path === '/' ? 'route-shell route-shell--home' : 'route-shell'} key={`${path}?${query.toString()}`}>
           {page}
         </div>

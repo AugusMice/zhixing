@@ -22,9 +22,13 @@ interface Props {
   scene: ObservatoryScene;
   /** 主题模式：dark 夜间深空 / light 白天高空晴昼 */
   theme?: 'dark' | 'light';
-  /** 0–1 叠加不透明度，默认 1 */
+  /** 0–1 叠加不透明度，默认 0.94 */
   opacity?: number;
+  /** 渲染首次启动完成回调 */
+  onReady?: () => void;
   className?: string;
+  /** 场景穿越效果强度：0=无光条，1=满强度光条 */
+  transitIntensity?: number;
 }
 
 const VERTEX_SHADER = `#version 300 es
@@ -270,6 +274,8 @@ const SHADER_PLANET_ORBIT = `${GLSL_COMMON}
 
 void main() {
   vec2 uv = vTexCoord;
+  // 行星场景：最快星空移动速度（模拟快速公转）
+  vec2 starOffset = vec2(sin(uTime * 0.15) * 0.08, cos(uTime * 0.12) * 0.08);
   if (uDaylight > 0.5) {
     vec3 sky = baseDaylightSky(uv);
     vec2 off = aspectOffset(uv, vec2(0.74, 0.50));
@@ -293,7 +299,7 @@ void main() {
     return;
   }
 
-  vec3 color = renderStarfield(uv, 0.82, 0.50);
+  vec3 color = renderStarfield(uv + starOffset, 0.82, 0.50);
   if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 planetPos = vec2(0.74, 0.52);
   vec2 offset = aspectOffset(uv, planetPos);
@@ -381,6 +387,8 @@ const SHADER_STELLAR_CORONA = `${GLSL_COMMON}
 
 void main() {
   vec2 uv = vTexCoord;
+  // 恒星场景：最慢星空移动速度（几乎静态但能感觉到缓慢移动）
+  vec2 starOffset = vec2(sin(uTime * 0.04) * 0.08, cos(uTime * 0.03) * 0.08);
   if (uDaylight > 0.5) {
     vec3 sky = baseDaylightSky(uv);
     vec2 off = aspectOffset(uv, vec2(0.50, 0.40));
@@ -398,7 +406,7 @@ void main() {
     return;
   }
 
-  vec3 color = renderStarfield(uv, 0.48, 0.16);
+  vec3 color = renderStarfield(uv + starOffset, 0.48, 0.16);
   if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 starPos = vec2(0.50, 0.41);
   vec2 offset = aspectOffset(uv, starPos);
@@ -425,8 +433,9 @@ void main() {
     vec3 innerCol = blackbody(0.84 - min(outR * 0.34, 0.42));
     vec3 outerCol = mix(vec3(1.0, 0.54, 0.20), vec3(0.44, 0.62, 0.92), smoothstep(0.6, 2.8, outR));
 
-    color += innerCol * (innerHalo + rays * radialDecay * 1.58);
-    color += outerCol * outerVeil * (0.65 + 0.55 * s1);
+    float outerFade = smoothstep(4.8, 3.5, rNorm);
+    color += innerCol * (innerHalo + rays * radialDecay * 1.58) * outerFade;
+    color += outerCol * outerVeil * (0.65 + 0.55 * s1) * outerFade;
   }
 
   if (dist > sr * 0.92 && dist < sr * 2.0) {
@@ -595,31 +604,45 @@ void asteroidFieldLayer(
   float spin = h2.x * TAU + uTime * (h2.y - 0.5) * 0.72;
   vec2 rd = rot2(spin) * d;
 
-  // 自然不规则凹凸碎岩轮廓（低阶非对称谐波，避免三叶草尖凹与切片感）
+  // 自然不规则凹凸碎岩轮廓（高阶FBM噪声扰动，棱角分明无规则形状）
   float aspect = mix(0.68, 1.38, h2.z);
   vec2 shaped = vec2(rd.x / aspect, rd.y);
   float a = safeAtan(shaped.y, shaped.x);
+  // 使用高阶FBM噪声扰动uv坐标，添加角点细节
+  float fbmUv = fbm2(shaped * 3.2 + h1.z * 10.0);
+  float fbmUv2 = fbm2(shaped * 7.8 - h1.y * 6.0);
   float rockShape = 1.0
-    + 0.14 * sin(a * 2.0 + h1.x * TAU)
-    + 0.10 * cos(a * 3.0 - h2.x * TAU)
-    + 0.055 * sin(a * 4.0 + h3.x * TAU)
-    + 0.035 * cos(a * 5.0 + h1.y * TAU);
+    + 0.18 * sin(a * 2.0 + h1.x * TAU)
+    + 0.12 * cos(a * 3.0 - h2.x * TAU)
+    + 0.075 * sin(a * 4.0 + h3.x * TAU)
+    + 0.055 * cos(a * 5.0 + h1.y * TAU)
+    + 0.05 * fbmUv * sign(sin(a * 8.0))
+    + 0.03 * fbmUv2 * sign(cos(a * 12.0));
   float r = maxRad * mix(0.36, 0.96, pow(max(h3.y, 1e-4), 1.5)) * rockShape;
   float dist = length(shaped);
   float pxAA = 1.35 / max(1.0, uResolution.y) * scale;
 
-  float mask = smoothstep(r + pxAA, r - pxAA, dist);
+  float edgeSoft = smoothstep(r + pxAA * 2.5, r - pxAA * 2.5, dist);
+  float mask = edgeSoft;
   if (mask > 0.001) {
     vec2 n2 = shaped / max(r, 1e-4);
     float rNorm = length(n2);
     float nz = sqrt(max(0.0, 1.0 - min(rNorm * rNorm, 0.999)));
 
+    // 修复2：对纹理坐标加高频扰动，模糊中心贴图暴露
+    float noiseUvX = fbm2(shaped * 15.0 + vec2(h1.z * 8.0, -h2.y * 5.0));
+    float noiseUvY = fbm2(shaped * 15.0 + vec2(-h2.y * 5.0, h1.z * 8.0));
+    vec2 rockTexPerturb = vec2(
+      rockTex.x + (noiseUvX - 0.5) * 0.18,
+      rockTex.y + (noiseUvY - 0.5) * 0.18
+    );
+
     // 连续 3D 岩体凹凸法线（结合多尺度陨石坑与脊线肌理，无径向拼接缝）
-    float ridgeBump = (rockTex.x - 0.5) * 0.95 + (rockTex.y - 0.5) * 0.55;
-    float craterPit = smoothstep(0.64, 0.86, rockTex.y) * 0.42;
+    float ridgeBump = (rockTexPerturb.x - 0.5) * 0.95 + (rockTexPerturb.y - 0.5) * 0.55;
+    float craterPit = smoothstep(0.64, 0.86, rockTexPerturb.y) * 0.42;
     vec2 slopeGrad = vec2(
-      (rockTex.x - 0.5) * 0.65 + cos(a * 3.0 - h2.x * TAU) * 0.16,
-      (rockTex.y - 0.5) * 0.65 - sin(a * 2.0 + h1.x * TAU) * 0.16
+      (rockTexPerturb.x - 0.5) * 0.65 + cos(a * 3.0 - h2.x * TAU) * 0.16,
+      (rockTexPerturb.y - 0.5) * 0.65 - sin(a * 2.0 + h1.x * TAU) * 0.16
     );
     vec3 localN = normalize(vec3(n2 + slopeGrad * 0.52, max(nz * 0.92 - craterPit * 0.26, 0.10)));
     vec3 worldN = normalize(vec3(rot2(-spin) * localN.xy, localN.z));
@@ -630,11 +653,11 @@ void asteroidFieldLayer(
     vec3 cIce = vec3(0.38, 0.43, 0.49);
     vec3 albedo = mix(cDark, cWarm, h1.x);
     albedo = mix(albedo, cIce, step(0.82, h2.z) * 0.55);
-    albedo *= clamp(0.62 + 0.55 * rockTex.x + ridgeBump * 0.18 - craterPit * 0.42, 0.22, 1.25);
+    albedo *= clamp(0.62 + 0.55 * rockTexPerturb.x + ridgeBump * 0.18 - craterPit * 0.42, 0.22, 1.25);
 
     // 锐利太空硬光照 + 柔和土星漫反射暖金背光补光
     float ndl = max(dot(worldN, sunDir), 0.0);
-    float sharpLit = smoothstep(0.02, 0.18, ndl) * pow(max(ndl, 1e-4), 0.90);
+    float sharpLit = smoothstep(0.005, 0.10, ndl) * pow(max(ndl, 1e-4), 0.90);
     float saturnBounce = max(dot(worldN, bounceDir), 0.0) * 0.18;
 
     vec3 halfV = normalize(sunDir + vec3(0.0, 0.0, 1.0));
@@ -652,6 +675,8 @@ void asteroidFieldLayer(
 
 void main() {
   vec2 uv = vTexCoord;
+  // 小行星场景：中等星空移动速度（介于行星与恒星之间）
+  vec2 starOffset = vec2(sin(uTime * 0.09) * 0.08, cos(uTime * 0.07) * 0.08);
   if (uDaylight > 0.5) {
     vec3 sky = baseDaylightSky(uv);
     vec2 bp = rot2(0.28) * aspectOffset(uv, vec2(0.50, 0.44));
@@ -690,23 +715,25 @@ void main() {
     return;
   }
 
-  vec3 color = renderStarfield(uv, 0.86, 0.32);
+  vec3 color = renderStarfield(uv + starOffset, 0.86, 0.32);
   if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 p = aspectOffset(uv, vec2(0.50, 0.44));
   vec2 bandP = rot2(0.28) * p;
+  // 星空/尘带使用带偏移的坐标，行星/环形保持原 p 坐标
+  vec2 starBandP = rot2(0.28) * aspectOffset(uv + starOffset, vec2(0.50, 0.44));
   vec3 sunDir = normalize(vec3(-0.74, -0.34, 0.58));
 
   // 全视口平滑渐变黄道尘带与微岩层（无任何硬边斜切截断）
-  float beltFade = smoothstep(0.92, 0.18, abs(bandP.y));
+  float beltFade = smoothstep(0.92, 0.18, abs(starBandP.y));
   vec2 rockTex = vec2(
-    fbm2(bandP * 34.0 + vec2(uTime * 0.35, 1.7)),
-    ridged3(vec3(bandP * 22.0 + vec2(uTime * 0.25, -2.1), 0.7))
+    fbm2(starBandP * 34.0 + vec2(uTime * 0.35, 1.7)),
+    ridged3(vec3(starBandP * 22.0 + vec2(uTime * 0.25, -2.1), 0.7))
   );
   if (beltFade > 0.002) {
-    float beltCore = exp(-bandP.y * bandP.y * 16.0);
-    float beltWide = exp(-bandP.y * bandP.y * 2.8);
-    float dust1 = fbm2(vec2(bandP.x * 2.5 + uTime * 0.010, bandP.y * 7.5));
-    float dust2 = fbm2(vec2(bandP.x * 6.0 + uTime * 0.018, bandP.y * 14.0 + 3.1));
+    float beltCore = exp(-starBandP.y * starBandP.y * 16.0);
+    float beltWide = exp(-starBandP.y * starBandP.y * 2.8);
+    float dust1 = fbm2(vec2(starBandP.x * 2.5 + uTime * 0.010, starBandP.y * 7.5));
+    float dust2 = fbm2(vec2(starBandP.x * 6.0 + uTime * 0.018, starBandP.y * 14.0 + 3.1));
     vec3 dustCol = mix(vec3(0.08, 0.12, 0.20), vec3(0.28, 0.22, 0.15), smoothstep(0.34, 0.78, dust1));
     color += dustCol * (beltWide * 0.34 + beltCore * (0.44 + 0.64 * dust2)) * (0.45 + 0.65 * dust1) * beltFade;
   }
@@ -714,11 +741,6 @@ void main() {
   vec2 saturnCenter = vec2(0.65, 0.43);
   vec2 dOff = aspectOffset(uv, saturnCenter);
   vec3 bounceDir = normalize(vec3(-dOff.x, -dOff.y, 0.35));
-
-  if (beltFade > 0.002) {
-    asteroidFieldLayer(color, bandP, 24.0, 0.010, 0.34, 0.22, 0.50, 13.0, rockTex, sunDir, bounceDir);
-    asteroidFieldLayer(color, bandP, 14.5, 0.018, 0.29, 0.24, 0.68, 53.0, rockTex, sunDir, bounceDir);
-  }
 
   // 2. 主视觉核心：土星状扁球丝绸云带巨行星 + 多缝双投影光环
   float axialTilt = 0.33; // ~19° 经典土星倾角
@@ -823,16 +845,26 @@ void main() {
     color = mix(color, saturnCol, saturnMask);
   }
 
+  // 2c-1. 前置碎岩层重绘（确保碎岩在土星本体前方，不被行星覆盖）
+  if (beltFade > 0.002) {
+    asteroidFieldLayer(color, starBandP, 24.0, 0.010, 0.34, 0.22, 0.50, 13.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 14.5, 0.018, 0.29, 0.24, 0.68, 53.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 11.2, 0.026, 0.24, 0.22, 0.86, 107.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 6.2,  0.044, 0.18, 0.22, 1.00, 223.0, rockTex, sunDir, bounceDir);
+  }
+
   // 2d. 前半土星环（dTilted.y >= 0，横跨在土星赤道前方）
   if (dTilted.y >= 0.0) {
     vec4 frontRing = evalSaturnRing(dTilted, pr, sunTilted);
     color = mix(color, frontRing.rgb, frontRing.a);
   }
 
-  // 3. 中景与前景 3D 翻滚碎岩（土星正前方略微让道，突出土星主体与光环）
-  if (beltFade > 0.002 && length(dOff) > pr * 1.15) {
-    asteroidFieldLayer(color, bandP, 11.2, 0.026, 0.24, 0.22, 0.86, 107.0, rockTex, sunDir, bounceDir);
-    asteroidFieldLayer(color, bandP, 6.2,  0.044, 0.18, 0.22, 1.00, 223.0, rockTex, sunDir, bounceDir);
+  // 3. 中景与前景 3D 翻滚碎岩（叠画在远景行星与光环之上，z 序在最前层）
+  if (beltFade > 0.002) {
+    asteroidFieldLayer(color, starBandP, 24.0, 0.010, 0.34, 0.22, 0.50, 13.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 14.5, 0.018, 0.29, 0.24, 0.68, 53.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 11.2, 0.026, 0.24, 0.22, 0.86, 107.0, rockTex, sunDir, bounceDir);
+    asteroidFieldLayer(color, starBandP, 6.2,  0.044, 0.18, 0.22, 1.00, 223.0, rockTex, sunDir, bounceDir);
   }
 
   // 4. 4 枚远距测绘航标脉冲微光
@@ -899,7 +931,9 @@ void main() {
     return;
   }
 
-  vec3 color = renderStarfield(uv, 0.86, 0.16);
+  // 星云场景：Z轴旋转星空移动（模拟星云缓慢自转）
+  vec2 starOffset = vec2(cos(uTime * 0.030) * 0.06, sin(uTime * 0.030) * 0.06);
+  vec3 color = renderStarfield(uv + starOffset, 0.86, 0.16);
   if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 corePos = vec2(0.50, 0.41);
   // 适度缩小星云主体，使整团星云与暗尘柱舒展在中央落地窗内、四周留有深空星场呼吸感
@@ -958,15 +992,47 @@ void main() {
       float lum = mix(0.28, 0.72, pow(max(1.0 - h.x, 1e-4), 1.5)) * dustAtten * twinkle;
 
       float core = exp(-d * d / 0.000012) * 1.45;
-      float halo = exp(-d * d / 0.00018) * 0.28;
+      float halo = exp(-d * d / 0.00006) * 0.28;
       float spikes = 0.0;
       if (i < 4) {
         vec2 rp = rot2(0.18) * dp;
-        spikes = (exp(-abs(rp.y) * 340.0) * exp(-abs(rp.x) * 24.0)
-                + exp(-abs(rp.x) * 340.0) * exp(-abs(rp.y) * 24.0)) * 0.62;
+        spikes = (exp(-abs(rp.y) * 340.0) * exp(-abs(rp.x) * 60.0)
+                + exp(-abs(rp.x) * 340.0) * exp(-abs(rp.y) * 60.0)) * 0.62;
       }
       color += sCol * (core + halo + spikes) * lum;
     }
+  }
+
+  // 修复3：低频恒星闪光（偶发30%概率，亮度20-50倍，白蓝色调，四尖星芒形状）
+  // 用 floor(uTime / 12.0) 控制生成周期，每12秒才有一次30%概率出现
+  float flashSlot = floor(uTime / 12.0);
+  vec3 flashHash = hash32(vec2(flashSlot * 17.3 + 5.1, flashSlot * 31.7 + 2.9));
+  if (flashHash.x > 0.70) { // 30% 概率出现闪光
+    float flashPosA = flashHash.z * TAU;
+    float flashRad = 0.05 + flashHash.y * 0.30;
+    vec2 flashPos = p - vec2(cos(flashPosA), sin(flashPosA)) * flashRad;
+    float flashDist = length(flashPos);
+
+    // 白蓝色调：vec3(0.80, 0.90, 1.00) 到 vec3(1.00, 1.00, 1.00)
+    vec3 flashCol = mix(vec3(0.80, 0.90, 1.00), vec3(1.00, 1.00, 1.00), flashHash.y);
+
+    // 亮度峰值：普通恒星的 20-50 倍
+    float flashLum = mix(20.0, 50.0, pow(max(flashHash.z, 1e-4), 1.4)) * dustAtten;
+
+    // 四尖星芒形状（参考 L982-989 的 spikes 实现）
+    float flashSize = (0.00004 + flashHash.y * 0.00009);
+    float core = exp(-flashDist * flashDist / flashSize);
+    float spikes = (exp(-abs(flashPos.y) * 90.0) * exp(-abs(flashPos.x) * 14.0)
+                  + exp(-abs(flashPos.x) * 90.0) * exp(-abs(flashPos.y) * 14.0)) * 0.32;
+
+    // 闪光衰减：0.5秒内升到峰值，然后 pow 曲线平滑归零（T_MAX=10秒时恰好=0）
+    float t_in_slot = fract(uTime / 12.0) * 12.0;
+    float T_MAX = 10.0;
+    float rise = min(t_in_slot * 2.0, 1.0);
+    float fade = pow(max(1.0 - t_in_slot / T_MAX, 0.0), 1.5);
+    float envelope = rise * fade;
+
+    color += flashCol * (core + spikes) * flashLum * envelope;
   }
 
   finishOutput(color);
@@ -1023,8 +1089,11 @@ vec4 shadeAccretionDisk(vec3 hitPos, vec3 rayDir, float diskInner, float diskOut
 
   // 最外层动态波纹边界：外缘本身随旋流起伏丝裂，而非死板光滑椭圆
   float outerUndulate = (filament - 0.5) * 0.24 + (clump - 0.5) * 0.16;
-  float outerEdge = smoothstep(1.02, 0.72, u + outerUndulate);
-  float radialFade = smoothstep(0.0, 0.05, u) * outerEdge * pow(max(1.0 - u * 0.62, 1e-4), 0.52);
+
+  // 修复4：吸积盘边缘与背景自然融合 - 加宽过渡区间，增加外层渐隐遮罩
+  float edgeOuter = smoothstep(1.05, 0.90, u + outerUndulate);
+  float outerMask = smoothstep(diskOuter, diskOuter * 0.88, r);
+  float radialFade = smoothstep(0.0, 0.05, u) * edgeOuter * outerMask * pow(max(1.0 - u * 0.62, 1e-4), 0.52);
 
   // 高对比螺旋流带与暗剪切槽：让最外层一根根旋转流动的等离子流丝清晰可辨
   float shearWaves = 0.50 + 0.50 * sin(r * 9.0 + filament * 6.8 - uTime * 0.75);
@@ -1088,6 +1157,10 @@ void main() {
   if (uv.y > 0.855 || b2 > 11.8 * 11.8) {
     vec2 defl = -p * (0.036 / max(pLen * pLen, 0.025));
     vec3 fastDir = normalize(rd + right * defl.x + up * (-defl.y));
+    // 慢速星空漂移（与主路径保持一致，速度加快）
+    float driftXf = sin(uTime * 0.028) * 0.06;
+    float driftYf = cos(uTime * 0.028) * 0.06;
+    fastDir = normalize(fastDir + vec3(driftXf, driftYf, 0.0));
     vec3 bgFast = sampleSky3D(fastDir) + vec3(0.88, 0.56, 0.28) * exp(-pLen * 3.8) * 0.048;
     finishOutput(bgFast);
     return;
@@ -1166,14 +1239,20 @@ void main() {
   }
 
   if (!captured && minR < 2.30) {
-    float photonRing = exp(-pow((minR - 1.53) / 0.15, 2.0)) * smoothstep(0.65, 2.2, totalBend);
+    float photonRing = exp(-pow((minR - 1.53) / 0.18, 2.0)) * smoothstep(0.65, 2.2, totalBend);
     float asym = 0.76 + 0.48 * smoothstep(0.35, -0.35, p.x);
-    accumLight += transmittance * vec3(1.00, 0.90, 0.72) * photonRing * asym * 1.25;
+    float outerFade = smoothstep(2.3, 1.8, minR);
+    accumLight += transmittance * vec3(1.00, 0.90, 0.72) * photonRing * asym * 1.25 * outerFade;
   }
 
-  vec3 bg = captured ? vec3(0.0) : sampleSky3D(vel);
+  // 黑洞场景：慢速横向星空漂移（模拟观测站在黑洞附近的运动视差）
+  float driftX = sin(uTime * 0.018) * 0.04;
+  float driftY = cos(uTime * 0.018) * 0.04;
+  vec3 driftedVel = normalize(vel + vec3(driftX, driftY, 0.0));
+  vec3 bg = captured ? vec3(0.0) : sampleSky3D(driftedVel);
   vec3 color = accumLight + transmittance * bg;
-  color += vec3(0.88, 0.56, 0.28) * exp(-length(p) * 3.4) * 0.055 * (captured ? 0.0 : 1.0);
+  float outerGlowFade = smoothstep(3.0, 2.0, length(p));
+  color += vec3(0.88, 0.56, 0.28) * exp(-length(p) * 3.4) * 0.055 * (captured ? 0.0 : 1.0) * outerGlowFade;
 
   finishOutput(color);
 }
@@ -1192,6 +1271,7 @@ uniform sampler2D uSceneTex;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uDaylight;
+uniform float uTransit;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -1232,17 +1312,14 @@ void main() {
   float px = 1.0 / max(1.0, uResolution.y);
   float isDay = step(0.5, uDaylight);
 
-  // 三段式全景观测站玻璃幕墙几何：
-  // 中央宽幅主视窗 [0.175, 0.825] + 左右微向前折转的侧翼观景窗，形成立体环抱空间感
-  const float PIER_L = 0.175;
-  const float PIER_R = 0.825;
-  float wing = max(0.0, max(PIER_L - uv.x, uv.x - PIER_R));
+  // 单片整面落地窗几何（无侧翼折角，全幅无中断玻璃）
+  float wing = 0.0;
 
-  // 随侧翼折角自然向前透视倾斜的窗台底线与顶梁下沿
-  float floorY = 0.780 + wing * 0.36;
+  // 水平窗台底线与顶梁下沿（全幅恒定）
+  float floorY = 0.780;
   float sillTop = floorY - 0.014;
   float sillBot = floorY + 0.006;
-  float ceilY = 0.036 - wing * 0.14;
+  float ceilY = 0.036;
 
   // 全局与当前列向实时宇宙环境照度（硬件 Mipmap 单次读取）
   vec3 globalEnv = sampleSceneLin(vec2(0.50, 0.42), 7.5);
@@ -1290,56 +1367,6 @@ void main() {
     float glassEdgeTint = exp(-edgeDistY / 0.008);
     sceneLin += (sillEnv * 0.45 + vec3(0.03, 0.06, 0.07)) * glassEdgeTint * 0.35;
 
-    // 2. 两根 3D 转角承重立柱（左 0.175 / 右 0.825）+ 屏幕左右最外侧收边柱
-    float pierHalfW = 0.0105 / max(aspect * 0.56, 0.5);
-    float dxL = uv.x - PIER_L;
-    float dxR = uv.x - PIER_R;
-    float dx = (abs(dxL) < abs(dxR)) ? dxL : dxR;
-    float adx = abs(dx);
-    float uPier = dx / pierHalfW; // [-1, 1] 柱身内部坐标
-
-    // 紧贴立柱边缘的厚玻璃封胶压暗与玻璃内折射亮线
-    if (adx > pierHalfW && adx < pierHalfW * 2.8) {
-      float tOut = (adx - pierHalfW) / pierHalfW;
-      float gasketShadow = exp(-tOut * 5.5) * 0.45;
-      float edgeRefract = exp(-pow((tOut - 0.32) / 0.22, 2.0));
-      vec3 nearLight = sampleSceneLin(vec2(uv.x, uv.y), 3.5);
-      sceneLin *= (1.0 - gasketShadow);
-      sceneLin += (nearLight * 0.65 + vec3(0.04, 0.07, 0.09)) * edgeRefract * 0.30;
-    }
-
-    float pierMask = smoothstep(pierHalfW + px * 1.2, pierHalfW - px * 0.8, adx);
-    if (pierMask > 0.001) {
-      vec3 localLight = sampleSceneLin(vec2(uv.x, uv.y), 4.2);
-      float au = abs(uPier);
-      // 正面哑光拉丝钛钢面 (|u| < 0.58) + 两侧向玻璃内倾的 45° 倒角斜面 (|u| ∈ [0.58, 1.0])
-      float isBevel = smoothstep(0.54, 0.66, au);
-      float brushed = 0.90 + 0.10 * noise2(vec2(uPier * 14.0, uv.y * 160.0));
-      float centerGroove = exp(-uPier * uPier * 110.0);
-      // 倒角边缘承接窗外实时直射天体边缘光
-      float bevelSpec = exp(-pow((au - 0.78) / 0.16, 2.0));
-
-      vec3 frontCol = metalBase * brushed * (1.0 - centerGroove * 0.42)
-                    + globalEnv * (isDay > 0.5 ? 0.16 : 0.30);
-      vec3 bevelCol = metalBase * 1.25 + localLight * (isDay > 0.5 ? 0.42 : 0.85) * (0.45 + 0.85 * bevelSpec);
-      // 柱面极克制细黄铜装饰刻度线
-      float brassPin = centerGroove * 0.25;
-      vec3 pierCol = mix(frontCol, bevelCol, isBevel) + brassAccent * brassPin * (0.4 + 0.8 * max(localLight.r, localLight.b));
-
-      // 立柱上端接顶梁处与下端接窗台处的柔和接触阴影
-      float vAO = smoothstep(0.0, 0.035, uv.y - ceilY) * smoothstep(0.0, 0.035, sillTop - uv.y);
-      pierCol *= mix(0.52, 1.0, vAO);
-
-      sceneLin = mix(sceneLin, pierCol, pierMask);
-    }
-
-    // 屏幕最左右边缘的观测站侧墙微收边
-    float sideWall = smoothstep(0.015, 0.003, min(uv.x, 1.0 - uv.x));
-    if (sideWall > 0.001) {
-      vec3 wallCol = metalBase * 0.75 + globalEnv * 0.20;
-      sceneLin = mix(sceneLin, wallCol, sideWall);
-    }
-
     outColor = vec4(pow(clamp(sceneLin, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
     return;
   }
@@ -1354,13 +1381,9 @@ void main() {
     float midSlot = exp(-pow((tSill - 0.52) / 0.14, 2.0));
     float brassStrip = exp(-pow((tSill - 0.78) / 0.09, 2.0));
 
-    float dPier = min(abs(uv.x - PIER_L), abs(uv.x - PIER_R));
-    float pierBaseAO = mix(0.38, 1.0, smoothstep(0.008, 0.032, dPier));
-
     vec3 sillCol = metalBase * mix(1.05, 0.75, tSill) * (1.0 - midSlot * 0.45);
     sillCol += sillEnv * (isDay > 0.5 ? 0.35 : 0.78) * topLedge;
     sillCol += (brassAccent * 0.48 + sillEnv * 0.45) * brassStrip;
-    sillCol *= pierBaseAO;
 
     outColor = vec4(pow(clamp(sillCol, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
     return;
@@ -1416,17 +1439,10 @@ void main() {
                  + sampleSceneLin(refUV + vec2(0.0,  stretch * 0.85), lodTight + 0.90) * 0.40;
   vec3 refl = mix(reflTight, reflBroad, 0.48 + roughness * 0.30);
 
-  // 3D 转角立柱在磨砂地板上的真实投影与倒影暗带（随远离窗台微向外发散透视）
-  float pierFloorL = PIER_L - distFromSill * 0.032;
-  float pierFloorR = PIER_R + distFromSill * 0.032;
-  float dPierFloor = min(abs(uv.x - pierFloorL), abs(uv.x - pierFloorR));
-  float pierReflMask = mix(0.34, 1.0, smoothstep(0.006, 0.026 + distFromSill * 0.045, dPierFloor));
-  refl *= pierReflMask;
-
   // 2. 窗外景色驱动的实时动态全局漫反射（Radiosity）
   //    将当前竖向天光切片、窗台近景光与整窗均值融合成真实落到地板上的漫射照度
   vec3 diffuseLight = colEnv * 0.48 + sillEnv * 0.34 + globalEnv * 0.18;
-  float windowReach = mix(1.22, 0.34, pow(distFromSill, 0.68)) * mix(0.74, 1.0, pierReflMask);
+  float windowReach = mix(1.22, 0.34, pow(distFromSill, 0.68));
 
   // 3. 地板材质本色（夜间深邃哑光黑曜石板；白昼温润哑光浅石灰岩）
   vec3 darkSlab = mix(vec3(0.044, 0.052, 0.068), vec3(0.078, 0.086, 0.104), stoneMacro * 0.65 + slabRnd * 0.35);
@@ -1449,6 +1465,12 @@ void main() {
 
   vec3 floorLin = (diffusePart + specularPart + bevelPart) * grooveAO * mix(0.38, 1.0, contactAO);
   floorLin *= mix(1.0, 0.72, smoothstep(0.56, 1.0, distFromSill));
+
+  // 场景穿越时地板拼缝发光（uTransit 控制强度）
+  if (uTransit > 0.0) {
+    float seamGlow = seamMask * uTransit * 1.8;
+    floorLin += vec3(0.7, 0.9, 1.2) * seamGlow;
+  }
 
   outColor = vec4(pow(clamp(floorLin, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }
@@ -1475,6 +1497,7 @@ interface CompiledComposite {
   resolution: WebGLUniformLocation | null;
   time: WebGLUniformLocation | null;
   daylight: WebGLUniformLocation | null;
+  transit: WebGLUniformLocation | null;
 }
 
 function compileShader(gl: WebGL2RenderingContext, source: string, type: number): WebGLShader {
@@ -1529,15 +1552,18 @@ function buildCompositeProgram(gl: WebGL2RenderingContext, vs: WebGLShader): Com
     resolution: gl.getUniformLocation(program, 'uResolution'),
     time: gl.getUniformLocation(program, 'uTime'),
     daylight: gl.getUniformLocation(program, 'uDaylight'),
+    transit: gl.getUniformLocation(program, 'uTransit'),
   };
 }
 
-export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, className }: Props) {
+export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onReady, className, transitIntensity = 0 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startTimeRef = useRef<number | null>(null);
   const sceneRef = useRef<ObservatoryScene>(scene);
   const themeRef = useRef<'dark' | 'light'>(theme);
+  const transitRef = useRef<number>(transitIntensity);
   const redrawRef = useRef<(() => void) | null>(null);
+  const readySentRef = useRef(false);
 
   useEffect(() => {
     sceneRef.current = scene;
@@ -1550,6 +1576,11 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
   }, [theme]);
 
   useEffect(() => {
+    transitRef.current = transitIntensity ?? 0;
+    redrawRef.current?.();
+  }, [transitIntensity]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -1557,11 +1588,29 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
 
     const gl = canvas.getContext('webgl2', {
       antialias: false,
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: false,
       powerPreference: 'high-performance',
     });
 
-    if (!gl) return;
+    let timeoutId: number | null = null;
+
+    // WebGL2 不可用或着色器预编译失败时，超时后释放 loading overlay（静默降级）
+    const fireFallback = () => {
+      if (!readySentRef.current && onReady) {
+        readySentRef.current = true;
+        onReady();
+      }
+    };
+
+    if (!gl) {
+      // WebGL2 不可用：立即释放 loading overlay，让静态背景接管
+      fireFallback();
+      console.warn('[ObservatoryViewport] WebGL2 not available; static background shown');
+      return;
+    }
+
+    timeoutId = window.setTimeout(fireFallback, 3000);
 
     let vs: WebGLShader | null = null;
     const cache = new Map<ObservatoryScene, CompiledScene>();
@@ -1570,6 +1619,17 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
     try {
       vs = compileShader(gl, VERTEX_SHADER, gl.VERTEX_SHADER);
       const composite = buildCompositeProgram(gl, vs);
+
+      // 预编译所有场景着色器，避免场景切换时的延迟卡顿
+      const allScenes: ObservatoryScene[] = ['planet_orbit', 'stellar_corona', 'asteroid_belt', 'nebula_core', 'event_horizon'];
+      for (const scene of allScenes) {
+        try {
+          cache.set(scene, buildSceneProgram(gl, vs, SCENE_SHADERS[scene]));
+        } catch (err) {
+          failed.add(scene);
+          console.error(`Failed to precompile observatory scene "${scene}":`, err);
+        }
+      }
 
       const positionBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
@@ -1657,6 +1717,12 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
 
         if (canvas.width === 0 || canvas.height === 0 || fboW === 0) resize();
 
+        // Clear to transparent each frame; static CSS background shows through
+        // when no scene program is active (shader compile failure, etc.)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
         const active = getSceneProgram(sceneRef.current);
         if (active && fboW > 0 && fboH > 0) {
           const daylight = themeRef.current === 'light' ? 1.0 : 0.0;
@@ -1686,7 +1752,13 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
           gl.uniform2f(composite.resolution, canvas.width, canvas.height);
           gl.uniform1f(composite.time, time);
           gl.uniform1f(composite.daylight, daylight);
+          gl.uniform1f(composite.transit, transitRef.current);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        if (!readySentRef.current && onReady) {
+          readySentRef.current = true;
+          onReady();
         }
 
         if (!reduced) frame = requestAnimationFrame(render);
@@ -1725,6 +1797,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
       ro.observe(canvas);
 
       return () => {
+        if (timeoutId) window.clearTimeout(timeoutId);
         redrawRef.current = null;
         document.removeEventListener('visibilitychange', onVisibilityChange);
         if (frame) cancelAnimationFrame(frame);
@@ -1742,6 +1815,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 1, classN
         gl.deleteBuffer(texCoordBuffer);
       };
     } catch (error) {
+      if (timeoutId) window.clearTimeout(timeoutId);
       if (vs) gl.deleteShader(vs);
       console.error('WebGL initialization error:', error);
     }

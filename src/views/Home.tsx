@@ -153,7 +153,17 @@ export function Home() {
   const [showScenePicker, setShowScenePicker] = useState(false);
   const [showCrewPicker, setShowCrewPicker] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
-
+  // 场景切换穿越动画状态
+  const [transitioning, setTransitioning] = useState(false);
+  const [transitIntensity, setTransitIntensity] = useState(0);
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 确保初始状态遮罩完全透明，不会遮挡
+  useEffect(() => {
+    // 离开穿越状态时立即重置，防止黑幕残留
+    if (!transitioning) {
+      setTransitIntensity(0);
+    }
+  }, [transitioning]);
   useEffect(() => {
     document.body.classList.toggle('obs-ui-hidden', uiHidden);
     if (!uiHidden) return;
@@ -166,8 +176,18 @@ export function Home() {
       document.body.classList.remove('obs-ui-hidden');
     };
   }, [uiHidden]);
+  // Cleanup timer on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
 
   const { line: speechLine, pose: speechPose, speak } = useSpeech(activeCrew);
+
+  const handleCanvasReady = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('obs:canvas-ready'));
+  }, []);
 
   const handleCrewClick = () => {
     if (!activeCrew) return;
@@ -175,8 +195,27 @@ export function Home() {
   };
 
   const changeScene = (s: ObservatoryScene) => {
-    update((d) => updateSettings(d, { observatoryScene: s }));
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    // 1. 地板灯光条亮起
+    setTransitIntensity(1);
+    setTransitioning(true);
     setShowScenePicker(false);
+    // 2. 500ms 后落地窗开始变暗（canvas opacity 通过 CSS 控制）
+    // 3. 1s 后（最暗时刻）切换场景 + 触发震动
+    transitionTimerRef.current = setTimeout(() => {
+      update((d) => updateSettings(d, { observatoryScene: s }));
+      // 给 porthole-bg 加震动类
+      const bg = document.querySelector('.obs-porthole-bg');
+      if (bg) {
+        bg.classList.add('is-shaking');
+        setTimeout(() => bg.classList.remove('is-shaking'), 450);
+      }
+      // 4. 再等动画剩余时间后清除动画状态
+      transitionTimerRef.current = setTimeout(() => {
+        setTransitioning(false);
+        setTransitIntensity(0);
+      }, 1800);
+    }, 1000);
   };
 
   const changeCrew = (id: string) => {
@@ -217,12 +256,17 @@ export function Home() {
     <div className={`obs-view obs-home ${uiHidden ? 'is-ui-hidden' : ''}`}>
       {/* ═══ 全屏落地舷窗背景（程序化宇宙动效） ═══ */}
       <div className="obs-porthole-bg" aria-hidden="true">
+        {/* Static star fallback: visible when WebGL hasn't rendered yet */}
+        <div className="obs-porthole-static" aria-hidden="true" />
         <ObservatoryViewport
           scene={scene}
           theme={resolvedTheme}
-          opacity={uiHidden ? 1 : 0.94}
+          opacity={0.94}
           className="obs-porthole-canvas"
+          onReady={handleCanvasReady}
+          transitIntensity={transitIntensity}
         />
+        <div className={`obs-porthole-overlay${transitioning ? ' transit' : ''}`} aria-hidden="true" />
         <div className="obs-porthole-frame" />
       </div>
 

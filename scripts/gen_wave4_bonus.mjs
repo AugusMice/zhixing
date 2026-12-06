@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readEnv } from './_env.mjs';
 
-const API_KEY = 'sk-u7lRYLYZLai1HJCBlcaDuCzA4vS99YyOX31URxl06On3xZSS';
-const BASE_URL = 'http://newapi.wr.wstudio.work/v1';
+const { API_KEY, BASE_URL } = readEnv();
 
 const FINAL_DIR = path.resolve('public/assets/characters/final');
 const EXTRA_DIR = path.resolve('public/assets/characters/extra');
