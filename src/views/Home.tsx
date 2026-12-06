@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../state/AppState';
 import { computeSubjectMastery, weakKps } from '../engine/mastery';
 import { computeKpMemoryStats } from '../engine/kpMemory';
@@ -153,33 +153,35 @@ export function Home() {
   const [showScenePicker, setShowScenePicker] = useState(false);
   const [showCrewPicker, setShowCrewPicker] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
-  // 场景切换穿越动画状态
-  const [transitioning, setTransitioning] = useState(false);
-  const [transitIntensity, setTransitIntensity] = useState(0);
+  const [transitSeq, setTransitSeq] = useState(0);
+  const [shaking, setShaking] = useState(false);
+  const [isSceneTransitioning, setIsSceneTransitioning] = useState(false);
+  const isSceneTransitioningRef = useRef(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // 确保初始状态遮罩完全透明，不会遮挡
-  useEffect(() => {
-    // 离开穿越状态时立即重置，防止黑幕残留
-    if (!transitioning) {
-      setTransitIntensity(0);
-    }
-  }, [transitioning]);
-  useEffect(() => {
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useLayoutEffect(() => {
     document.body.classList.toggle('obs-ui-hidden', uiHidden);
+    window.dispatchEvent(new Event('obs:porthole-resize'));
     if (!uiHidden) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setUiHidden(false);
+      if (e.key === 'Escape' && !isSceneTransitioningRef.current) setUiHidden(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.body.classList.remove('obs-ui-hidden');
+      window.dispatchEvent(new Event('obs:porthole-resize'));
     };
   }, [uiHidden]);
-  // Cleanup timer on unmount to prevent memory leaks
+
+  // Cleanup timers on unmount to prevent memory leaks
   useEffect(() => {
     return () => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
     };
   }, []);
 
@@ -194,28 +196,44 @@ export function Home() {
     speak(activeCrew.clickLines, 'pose_guide');
   };
 
-  const changeScene = (s: ObservatoryScene) => {
-    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-    // 1. 地板灯光条亮起
-    setTransitIntensity(1);
-    setTransitioning(true);
+  const toggleUiHidden = () => {
+    if (isSceneTransitioningRef.current) return;
     setShowScenePicker(false);
-    // 2. 500ms 后落地窗开始变暗（canvas opacity 通过 CSS 控制）
-    // 3. 1s 后（最暗时刻）切换场景 + 触发震动
+    setShowCrewPicker(false);
+    setUiHidden((prev) => !prev);
+  };
+
+  const changeScene = (s: ObservatoryScene) => {
+    setShowScenePicker(false);
+    if (isSceneTransitioningRef.current || s === scene) return;
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update((d) => updateSettings(d, { observatoryScene: s }));
+      return;
+    }
+
+    // 动画播放期间锁定切换与退出控件，防止连点打断过场
+    isSceneTransitioningRef.current = true;
+    setIsSceneTransitioning(true);
+
+    // 1. 落地窗整体磨砂变黑 -> 2. 地板缝隙氛围灯亮起 -> 3. 同步复明消失
+    setTransitSeq((n) => n + 1);
+
+    // 玻璃变黑后（~450ms）切换天体场景并附带微幅震动
     transitionTimerRef.current = setTimeout(() => {
       update((d) => updateSettings(d, { observatoryScene: s }));
-      // 给 porthole-bg 加震动类
-      const bg = document.querySelector('.obs-porthole-bg');
-      if (bg) {
-        bg.classList.add('is-shaking');
-        setTimeout(() => bg.classList.remove('is-shaking'), 450);
-      }
-      // 4. 再等动画剩余时间后清除动画状态
-      transitionTimerRef.current = setTimeout(() => {
-        setTransitioning(false);
-        setTransitIntensity(0);
-      }, 1800);
-    }, 1000);
+      setShaking(true);
+      shakeTimerRef.current = setTimeout(() => setShaking(false), 420);
+    }, 450);
+
+    // 1.70s 动画完成后解锁交互
+    unlockTimerRef.current = setTimeout(() => {
+      isSceneTransitioningRef.current = false;
+      setIsSceneTransitioning(false);
+    }, 1720);
   };
 
   const changeCrew = (id: string) => {
@@ -255,30 +273,34 @@ export function Home() {
   return (
     <div className={`obs-view obs-home ${uiHidden ? 'is-ui-hidden' : ''}`}>
       {/* ═══ 全屏落地舷窗背景（程序化宇宙动效） ═══ */}
-      <div className="obs-porthole-bg" aria-hidden="true">
+      <div className={`obs-porthole-bg${shaking ? ' is-shaking' : ''}`} aria-hidden="true">
         {/* Static star fallback: visible when WebGL hasn't rendered yet */}
         <div className="obs-porthole-static" aria-hidden="true" />
         <ObservatoryViewport
           scene={scene}
           theme={resolvedTheme}
-          opacity={0.94}
+          opacity={uiHidden ? 1 : 0.94}
           className="obs-porthole-canvas"
           onReady={handleCanvasReady}
-          transitIntensity={transitIntensity}
+          transitSeq={transitSeq}
         />
-        <div className={`obs-porthole-overlay${transitioning ? ' transit' : ''}`} aria-hidden="true" />
         <div className="obs-porthole-frame" />
       </div>
 
       {/* 隐藏界面后的轻提示、场景快捷切换与退出按钮 */}
       {uiHidden && (
-        <div className="obs-ui-hidden-bar" role="region" aria-label="纯享舷窗模式控制栏">
+        <div
+          className={`obs-ui-hidden-bar${isSceneTransitioning ? ' is-locked' : ''}`}
+          role="region"
+          aria-label="纯享舷窗模式控制栏"
+        >
           <div className="obs-ui-hidden-scenes">
             {OBSERVATORY_SCENES.map((s) => (
               <button
                 type="button"
                 key={s.id}
                 className={`obs-ui-hidden-scene ${s.id === scene ? 'is-active' : ''}`}
+                disabled={isSceneTransitioning}
                 onClick={() => changeScene(s.id)}
               >
                 {s.label}
@@ -289,7 +311,10 @@ export function Home() {
           <button
             type="button"
             className="obs-ui-hidden-exit"
-            onClick={() => setUiHidden(false)}
+            disabled={isSceneTransitioning}
+            onClick={() => {
+              if (!isSceneTransitioning) setUiHidden(false);
+            }}
           >
             退出隐藏
           </button>
@@ -330,7 +355,10 @@ export function Home() {
               type="button"
               className="obs-scene-btn mono"
               aria-expanded={showScenePicker}
-              onClick={() => setShowScenePicker((v) => !v)}
+              disabled={isSceneTransitioning}
+              onClick={() => {
+                if (!isSceneTransitioning) setShowScenePicker((v) => !v);
+              }}
               title="切换观测站天体场景"
             >
               {OBSERVATORY_SCENES.find((s) => s.id === scene)?.label ?? '场景'}
@@ -342,6 +370,7 @@ export function Home() {
                     type="button"
                     key={s.id}
                     className={`obs-scene-option ${s.id === scene ? 'is-active' : ''}`}
+                    disabled={isSceneTransitioning}
                     onClick={() => changeScene(s.id)}
                   >
                     <strong>{s.label}</strong>
@@ -355,10 +384,8 @@ export function Home() {
             type="button"
             className={`obs-scene-btn obs-hide-ui-btn mono ${uiHidden ? 'is-active' : ''}`}
             aria-pressed={uiHidden}
-            onClick={() => {
-              setShowScenePicker(false);
-              setUiHidden((v) => !v);
-            }}
+            disabled={isSceneTransitioning}
+            onClick={toggleUiHidden}
             title={uiHidden ? '恢复观测台界面 (ESC)' : '隐藏前端界面以纯享/检视舷窗背景'}
           >
             {uiHidden ? '显示界面' : '隐藏界面'}

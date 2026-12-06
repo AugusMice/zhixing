@@ -7,15 +7,18 @@
 :root {
   --obs-bg: #0a0d14;
   --obs-bg-2: #0e131d;
-  --obs-surface: rgba(16, 21, 32, 0.84);
+  --obs-surface: rgba(11, 16, 28, 0.56);
+  --obs-surface-rail: rgba(9, 13, 23, 0.34);
+  --obs-surface-card: rgba(11, 16, 28, 0.50);
+  --obs-surface-cell: rgba(9, 14, 24, 0.40);
   --obs-surface-solid: #111722;
-  --obs-surface-raise: #171f2e;
-  --obs-hair: rgba(214, 224, 240, 0.11);
-  --obs-hair-strong: rgba(214, 224, 240, 0.22);
-  --obs-hair-subtle: rgba(214, 224, 240, 0.06);
-  --obs-ink: #e8ecf2;
-  --obs-ink-2: #9aa5b8;
-  --obs-ink-3: #68748a;
+  --obs-surface-raise: rgba(23, 31, 46, 0.66);
+  --obs-hair: rgba(214, 224, 240, 0.15);
+  --obs-hair-strong: rgba(214, 224, 240, 0.28);
+  --obs-hair-subtle: rgba(214, 224, 240, 0.08);
+  --obs-ink: #f0f4fa;
+  --obs-ink-2: #c5d0e2;
+  --obs-ink-3: #95a4bd;
   --obs-brass: #d8b884;
   --obs-brass-soft: rgba(216, 184, 132, 0.12);
   --obs-brass-line: rgba(216, 184, 132, 0.34);
@@ -50,15 +53,18 @@
 :root[data-theme='light'] {
   --obs-bg: #f6f4ee;
   --obs-bg-2: #edeae0;
-  --obs-surface: rgba(255, 254, 250, 0.86);
+  --obs-surface: rgba(255, 253, 248, 0.58);
+  --obs-surface-rail: rgba(255, 253, 248, 0.34);
+  --obs-surface-card: rgba(255, 253, 248, 0.52);
+  --obs-surface-cell: rgba(255, 254, 250, 0.42);
   --obs-surface-solid: #fffefa;
-  --obs-surface-raise: #f2efe6;
-  --obs-hair: rgba(26, 36, 54, 0.11);
-  --obs-hair-strong: rgba(26, 36, 54, 0.22);
-  --obs-hair-subtle: rgba(26, 36, 54, 0.055);
-  --obs-ink: #182233;
-  --obs-ink-2: #4b586e;
-  --obs-ink-3: #768399;
+  --obs-surface-raise: rgba(242, 239, 230, 0.72);
+  --obs-hair: rgba(26, 36, 54, 0.12);
+  --obs-hair-strong: rgba(26, 36, 54, 0.24);
+  --obs-hair-subtle: rgba(26, 36, 54, 0.065);
+  --obs-ink: #161f30;
+  --obs-ink-2: #364359;
+  --obs-ink-3: #55637a;
   --obs-brass: #9a6e2f;
   --obs-brass-soft: rgba(154, 110, 47, 0.11);
   --obs-brass-line: rgba(154, 110, 47, 0.36);
@@ -145,7 +151,7 @@ body {
   width: 100%;
 }
 
-/* 左侧固定窄轨（桌面端） */
+/* 左侧固定窄轨（桌面端：高透明毛玻璃穿透观测站大背景） */
 .obs-rail {
   width: var(--obs-rail-w);
   flex: 0 0 var(--obs-rail-w);
@@ -154,13 +160,18 @@ body {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--obs-surface);
+  background: var(--obs-surface-rail);
   border-right: 1px solid var(--obs-hair);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   z-index: 30;
   padding: 20px 14px 16px;
   gap: 20px;
+}
+
+:root[data-theme='light'] .obs-rail {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 
 .obs-rail-brand {
@@ -491,34 +502,23 @@ body {
   gap: 24px;
 }
 
-/* 大厅页面作为舷窗的定位参照（背景与主界面同源） */
-.obs-home {
-  position: relative;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+.obs-home .obs-topbar {
+  padding: 16px 22px;
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r-lg);
+  background: var(--obs-surface);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* 大厅内容区重新内收到 1180px 中轴 */
-.obs-home > .obs-topbar,
-.obs-home > section,
-.obs-home > .obs-banner-resume {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding-left: 40px;
-  padding-right: 40px;
-  box-sizing: border-box;
+:root[data-theme='light'] .obs-home .obs-topbar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .obs-topbar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 18px;
@@ -584,16 +584,23 @@ body {
   color: var(--warn);
 }
 
-/* 通用精密面板（极细 1px 线框 + 四角微刻度，零廉价霓虹） */
+/* 通用精密面板（极细 1px 线框 + 四角微刻度 + 半透毛玻璃穿透背景） */
 .obs-panel {
   position: relative;
   background: var(--obs-surface);
   border: 1px solid var(--obs-hair);
   border-radius: var(--obs-r-lg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 18px 42px -26px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
+}
+
+:root[data-theme='light'] .obs-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 18px 40px -28px rgba(24, 34, 56, 0.16);
+  text-shadow: none;
 }
 
 .obs-panel::before,
@@ -743,21 +750,22 @@ body {
 }
 
 .obs-metric {
-  background: var(--obs-surface-solid);
-  padding: 18px 18px 16px;
+  background: var(--obs-surface-cell);
+  padding: 16px 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .obs-metric-label {
-  font-size: 0.74rem;
-  color: var(--obs-ink-3);
+  font-size: 0.72rem;
+  color: var(--obs-ink-2);
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .obs-metric-val {
-  font-size: 2.15rem;
+  font-size: 2.10rem;
   font-weight: 500;
   line-height: 1.1;
   color: var(--obs-ink);
@@ -772,8 +780,9 @@ body {
 }
 
 .obs-metric-sub {
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   color: var(--obs-ink-3);
+  white-space: nowrap;
 }
 
 .obs-console-actions {
@@ -849,7 +858,7 @@ body {
   gap: 10px;
   padding: 12px 22px;
   border-top: 1px solid var(--obs-hair-subtle);
-  background: color-mix(in srgb, var(--obs-surface-solid) 65%, transparent);
+  background: var(--obs-surface-cell);
 }
 
 .obs-whisper-dot {
@@ -878,16 +887,16 @@ body {
 /* 右侧：光谱合束仪 */
 .obs-prism-stage {
   flex: 1;
-  padding: 16px 20px 18px;
+  padding: 16px 18px 18px;
   display: grid;
-  grid-template-columns: 152px 1fr;
+  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .obs-prism-svg {
-  width: 152px;
-  height: 152px;
+  width: 132px;
+  height: 132px;
   display: block;
   margin: 0 auto;
 }
@@ -930,11 +939,13 @@ body {
 
 .obs-prism-row span {
   color: var(--obs-ink-3);
+  white-space: nowrap;
 }
 
 .obs-prism-row strong {
   font-weight: 500;
   color: var(--obs-ink);
+  white-space: nowrap;
 }
 
 .obs-prism-note {
@@ -980,23 +991,40 @@ body {
   gap: 16px;
 }
 
+.obs-home .obs-section-head {
+  padding: 2px 2px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme='light'] .obs-home .obs-section-head {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.72);
+}
+
 .obs-link-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: var(--obs-r);
+  border: 1px solid var(--obs-hair);
+  background: var(--obs-surface-cell);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.76rem;
   color: var(--obs-ink-2);
-  transition: color 140ms ease;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
 }
 
 .obs-link-btn:hover {
   color: var(--obs-brass);
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
 }
 
 .obs-subject-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
 }
 
 .obs-subject-card {
@@ -1005,10 +1033,12 @@ body {
   flex-direction: column;
   gap: 10px;
   padding: 14px 15px 13px;
-  background: var(--obs-surface);
+  background: var(--obs-surface-card);
   border: 1px solid var(--obs-hair);
   border-left: 2px solid var(--subject, var(--obs-brass));
   border-radius: var(--obs-r);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
   text-align: left;
   transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
 }
@@ -1567,6 +1597,7 @@ body {
 .route-shell--home {
   isolation: isolate;
   animation-name: obs-home-fade-in;
+  transform: none;
 }
 
 @keyframes obs-home-fade-in {
@@ -1574,13 +1605,10 @@ body {
   to { opacity: 1; }
 }
 
-/* 大厅背景舷窗：fixed 铺满右侧视口（rail 右侧起），程序化宇宙大背景 */
+/* 大厅背景舷窗：fixed 铺满全视口（穿透左侧高透明导航栏），程序化宇宙大背景 */
 .obs-porthole-bg {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: var(--obs-rail-w);
+  position: fixed;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
@@ -1670,61 +1698,21 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: 1;
-}
-
-/* 场景切换穿越效果：遮罩层 + 振动动画 */
-/* 注意：遮罩只在穿越时激活（transitioning=true），默认 opacity=0，不会遮挡 */
-.obs-porthole-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
-  background: #000;
-  opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.obs-porthole-overlay.transit {
-  animation: obs-transit 2.8s ease-in-out forwards;
-}
-
-/* 场景切换震动动画：作用于 obs-porthole-bg，地板灯光条可见 */
+/* 场景切换震动动画：微放大 1.012 防止位移时四周露出黑边 */
 .obs-porthole-bg.is-shaking {
   animation: obs-porthole-shake 0.4s ease-in-out;
 }
 
 @keyframes obs-porthole-shake {
-  0%, 100% { transform: translate(0, 0); }
-  15% { transform: translate(3px, 2px); }
-  30% { transform: translate(-2px, -3px); }
-  45% { transform: translate(2px, -2px); }
-  60% { transform: translate(-3px, 2px); }
-  75% { transform: translate(2px, 3px); }
-}
-
-/* 穿越动画：透明度从 0→1→0，时间轴如下：
-   0%   -> 10%:  透明→完全黑（1s）
-   15%  -> 20%: 保持黑（0.15s）
-   25%  -> 60%: 震动阶段（1.25s）
-   65%  -> 70%: 保持黑（0.2s）
-   100%:      淡出回透明（0.8s）
-   总时长 2.8s
-*/
-@keyframes obs-transit {
-  0% { opacity: 0; }
-  10% { opacity: 1; }
-  15% { opacity: 1; transform: translate(0, 0); }
-  25% { transform: translate(-2px, -3px); }
-  30% { transform: translate(2px, 2px); }
-  35% { transform: translate(-3px, -2px); }
-  40% { transform: translate(2px, 3px); }
-  45% { transform: translate(-2px, -2px); }
-  50% { transform: translate(3px, 2px); }
-  55% { transform: translate(-2px, 3px); }
-  60% { transform: translate(2px, -2px); }
-  65% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { opacity: 0; }
+  0%, 100% { transform: scale(1.012) translate(0, 0); }
+  15% { transform: scale(1.012) translate(3px, 2px); }
+  30% { transform: scale(1.012) translate(-2px, -3px); }
+  45% { transform: scale(1.012) translate(2px, -2px); }
+  60% { transform: scale(1.012) translate(-3px, 2px); }
+  75% { transform: scale(1.012) translate(2px, 3px); }
 }
 
 /* 叠层遮罩：保持极轻柔四周暗角，完整保留底部磨砂地板的实时反射与漫反射 */
@@ -1755,14 +1743,8 @@ body {
   z-index: 1;
 }
 
-.obs-home.is-ui-hidden > :not(.obs-porthole-bg, .obs-topbar, .obs-ui-hidden-bar) {
+.obs-home.is-ui-hidden > :not(.obs-porthole-bg, .obs-ui-hidden-bar) {
   display: none;
-}
-
-.obs-home.is-ui-hidden .obs-topbar {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease-out;
 }
 
 body.obs-ui-hidden .obs-rail,
@@ -1820,15 +1802,21 @@ body.obs-ui-hidden .obs-porthole-bg {
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.obs-ui-hidden-scene:hover {
+.obs-ui-hidden-scene:hover:not(:disabled) {
   color: var(--obs-ink);
   background: var(--obs-hair-subtle);
+}
+
+.obs-ui-hidden-scene:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .obs-ui-hidden-scene.is-active {
   border-color: var(--obs-brass-line);
   background: var(--obs-brass-soft);
   color: var(--obs-brass);
+  opacity: 1;
 }
 
 .obs-ui-hidden-hint {
@@ -1852,10 +1840,15 @@ body.obs-ui-hidden .obs-porthole-bg {
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.obs-ui-hidden-exit:hover {
+.obs-ui-hidden-exit:hover:not(:disabled) {
   background: var(--obs-brass);
   border-color: var(--obs-brass);
   color: var(--obs-brass-ink);
+}
+
+.obs-ui-hidden-exit:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 @keyframes obs-hidden-bar-in {
@@ -1870,25 +1863,35 @@ body.obs-ui-hidden .obs-porthole-bg {
 /* 场景切换器 */
 .obs-scene-switcher {
   position: relative;
+  margin-left: 4px;
+  padding-left: 18px;
+  border-left: 1px solid var(--obs-hair);
 }
 
 .obs-scene-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  background: var(--obs-surface);
+  padding: 6px 12px;
+  background: var(--obs-surface-cell);
   border: 1px solid var(--obs-hair);
   border-radius: var(--obs-r);
   color: var(--obs-ink-2);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.obs-scene-btn:hover {
+.obs-scene-btn:hover:not(:disabled) {
   color: var(--obs-brass);
   border-color: var(--obs-brass);
+}
+
+.obs-scene-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .obs-scene-btn.is-active,
@@ -1908,10 +1911,12 @@ body.obs-ui-hidden .obs-porthole-bg {
   right: 0;
   z-index: 200;
   min-width: 180px;
-  background: var(--obs-surface-solid);
-  border: 1px solid var(--obs-hair);
+  background: color-mix(in srgb, var(--obs-surface-solid) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid var(--obs-hair-strong);
   border-radius: var(--obs-r);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
   overflow: hidden;
 }
 
@@ -1951,10 +1956,10 @@ body.obs-ui-hidden .obs-porthole-bg {
 /* 大厅三栏桥面：左常务测算 / 中学科娘值守舞台 / 右光谱合束 */
 .obs-bridge-grid {
   display: grid;
-  grid-template-columns: minmax(290px, 1.02fr) minmax(300px, 1.08fr) minmax(295px, 0.96fr);
-  gap: 20px;
+  grid-template-columns: minmax(318px, 1.06fr) minmax(256px, 0.88fr) minmax(318px, 1.06fr);
+  gap: 18px;
   align-items: stretch;
-  min-height: 520px;
+  min-height: 492px;
 }
 
 /* 学科娘值守舞台：透明无框，人物直接站在大舷窗前景 */
@@ -1965,7 +1970,7 @@ body.obs-ui-hidden .obs-porthole-bg {
   align-items: center;
   justify-content: flex-end;
   overflow: visible;
-  min-height: 500px;
+  min-height: 492px;
   background: transparent;
   border: none;
   border-radius: 0;
@@ -2142,11 +2147,11 @@ body.obs-ui-hidden .obs-porthole-bg {
   gap: 8px;
   padding: 6px 14px;
   margin-bottom: 4px;
-  background: color-mix(in srgb, var(--obs-surface-solid) 86%, var(--crew-color, var(--obs-brass)) 14%);
+  background: color-mix(in srgb, var(--obs-surface-card) 86%, var(--crew-color, var(--obs-brass)) 14%);
   border: 1px solid var(--obs-hair);
   border-radius: 999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
   font-size: 12px;
   color: var(--obs-ink-2);
 }
@@ -2174,6 +2179,9 @@ body.obs-ui-hidden .obs-porthole-bg {
   .obs-bridge-grid {
     grid-template-columns: 1fr;
   }
+  .obs-subject-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
   .obs-session-layout {
     grid-template-columns: 1fr;
     padding: 18px 20px 44px;
@@ -2190,9 +2198,19 @@ body.obs-ui-hidden .obs-porthole-bg {
   }
   .obs-topbar {
     align-items: center;
+    flex-wrap: wrap;
+  }
+  .obs-home .obs-topbar {
+    padding: 14px 16px;
+  }
+  .obs-scene-switcher {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
   }
   .obs-topbar-telemetry {
     gap: 12px;
+    flex-wrap: wrap;
   }
   .obs-tele-cell:nth-child(3) {
     display: none;
