@@ -239,25 +239,85 @@ vec3 renderStarfield(vec2 uv, float starGain, float milkyWayGain) {
   return bg + stars * starGain;
 }
 
-vec3 baseDaylightSky(vec2 uv) {
+// 柔和肩部高光压缩（避免白昼叠加日晕/吸积盘/亮云带时硬截断成死白，同时保留色彩饱和度）
+vec3 softRollDaylight(vec3 col) {
+  vec3 c = max(col, 0.0);
+  // 0.78 以下几乎完全线性保真，0.78 以上平滑渐近至 0.985，绝不硬截断失真
+  vec3 excess = max(c - 0.78, 0.0);
+  return min(c, 0.78) + excess / (1.0 + excess * 4.2) * 0.88;
+}
+
+// 白昼高空平流层底色（高对比度蔚蓝天穹 + 克制暖金日晕 + 高空立体丝状卷云）
+// sunGlow: 太阳前向散射强度（恒星/黑洞场景自绘主光时可调低避免叠加过曝）
+vec3 evalDaylightSky(
+  vec2 uv,
+  vec2 sunPos,
+  vec3 zenithCol,
+  vec3 midCol,
+  vec3 horizonCol,
+  float cloudGain,
+  float sunGlow
+) {
   float y = clamp(uv.y / 0.80, 0.0, 1.0);
-  vec3 zenith = vec3(0.42, 0.66, 0.90);
-  vec3 midSky = vec3(0.74, 0.85, 0.95);
-  vec3 horizon = vec3(0.96, 0.94, 0.89);
+  // 瑞利散射深空蓝天穹 -> 清透天青 -> 温润淡金地平雾带（保留充足动态余量不发白）
+  vec3 sky = mix(zenithCol, midCol, smoothstep(0.0, 0.56, y));
+  sky = mix(sky, horizonCol, smoothstep(0.48, 1.0, y));
 
-  vec3 sky = mix(zenith, midSky, smoothstep(0.0, 0.55, y));
-  sky = mix(sky, horizon, smoothstep(0.42, 1.0, y));
+  // 地平线近处微弱暖金高空大气层散射带
+  float horizonGlow = exp(-pow((y - 0.94) / 0.18, 2.0));
+  sky += vec3(0.045, 0.035, 0.015) * horizonGlow;
 
-  vec2 sunOff = aspectOffset(uv, vec2(0.78, 0.15));
+  // 太阳方向大气米氏前向散射光晕
+  vec2 sunOff = aspectOffset(uv, sunPos);
   float sunDist = length(sunOff);
-  sky += vec3(1.0, 0.95, 0.85) * (exp(-sunDist * 2.1) * 0.25 + exp(-sunDist * 6.2) * 0.22);
+  if (sunGlow > 0.001) {
+    sky += vec3(1.00, 0.93, 0.80) * (exp(-sunDist * 2.1) * 0.16 + exp(-sunDist * 6.0) * 0.12) * sunGlow;
+  }
 
-  vec2 cloudUV = vec2(uv.x * 2.4 + uTime * 0.008, uv.y * 4.2);
-  float warp = fbm2(cloudUV * 0.72 + vec2(uTime * 0.004, 0.0));
-  float clouds = fbm2(cloudUV + vec2(warp * 0.45, warp * 0.18));
-  float cloudMask = smoothstep(0.48, 0.78, clouds) * smoothstep(0.02, 0.28, y) * smoothstep(0.98, 0.60, y);
-  vec3 cloudCol = mix(vec3(0.95, 0.97, 0.99), vec3(1.0, 0.97, 0.91), smoothstep(0.35, 0.85, uv.x));
-  return mix(sky, cloudCol, cloudMask * 0.50);
+  // 高空薄透丝状卷云（双层斜风扭曲 + 受光面金白/背阴淡青蓝立体着色）
+  if (cloudGain > 0.01) {
+    vec2 cloudUV = vec2(uv.x * 2.3 + uTime * 0.007, uv.y * 4.4);
+    float warp = fbm2(cloudUV * 0.78 + vec2(uTime * 0.004, 0.0));
+    float c1 = fbm2(cloudUV + vec2(warp * 0.52, warp * 0.16));
+    float c2 = fbm2(cloudUV * 2.1 - vec2(uTime * 0.005, warp * 0.30) + vec2(4.2, 1.7));
+    float cloudField = c1 * 0.68 + c2 * 0.32;
+    float cloudMask = smoothstep(0.50, 0.80, cloudField)
+                    * smoothstep(0.04, 0.28, y)
+                    * smoothstep(0.95, 0.56, y);
+
+    vec2 toSun = normalize(sunPos - uv + vec2(1e-4));
+    float cSun = fbm2(cloudUV + toSun * 0.08 + vec2(warp * 0.52, warp * 0.16));
+    float cloudLit = clamp(0.54 + (c1 - cSun) * 2.4 + exp(-sunDist * 2.4) * 0.38, 0.0, 1.0);
+
+    vec3 cloudShadow = mix(midCol * 0.80, vec3(0.60, 0.72, 0.86), 0.5);
+    vec3 cloudBright = mix(vec3(0.91, 0.94, 0.97), vec3(0.97, 0.92, 0.82), exp(-sunDist * 1.8));
+    vec3 cloudCol = mix(cloudShadow, cloudBright, cloudLit);
+    sky = mix(sky, cloudCol, cloudMask * cloudGain);
+  }
+
+  return sky;
+}
+
+vec3 baseDaylightSky(vec2 uv) {
+  return evalDaylightSky(
+    uv,
+    vec2(0.80, 0.16),
+    vec3(0.15, 0.38, 0.74),
+    vec3(0.44, 0.66, 0.88),
+    vec3(0.84, 0.85, 0.83),
+    0.40,
+    1.0
+  );
+}
+
+// 白昼微弱高空亮星（模拟平流层晴空偶见的金星/一等亮星针点）
+vec3 daylightBrightStars(vec2 uv, float gain) {
+  float y = clamp(uv.y / 0.80, 0.0, 1.0);
+  float topMask = smoothstep(0.68, 0.06, y);
+  if (topMask <= 0.001 || gain <= 0.001) return vec3(0.0);
+  vec2 p = aspectOffset(uv, vec2(0.5, 0.45));
+  vec3 s = starLayer(p, 22.0, 0.08, 19.0, 0.5);
+  return s * topMask * gain;
 }
 
 void finishOutput(vec3 hdr) {
@@ -277,25 +337,99 @@ void main() {
   // 行星场景：最快星空移动速度（模拟快速公转）
   vec2 starOffset = vec2(sin(uTime * 0.15) * 0.08, cos(uTime * 0.12) * 0.08);
   if (uDaylight > 0.5) {
-    vec3 sky = baseDaylightSky(uv);
-    vec2 off = aspectOffset(uv, vec2(0.74, 0.50));
+    // 晴昼平流层蔚蓝天穹 + 左上方偏暖日光散射
+    vec3 sky = evalDaylightSky(
+      uv,
+      vec2(0.18, 0.14),
+      vec3(0.13, 0.36, 0.72),
+      vec3(0.41, 0.64, 0.87),
+      vec3(0.83, 0.85, 0.84),
+      0.36,
+      0.90
+    );
+    sky += daylightBrightStars(uv + starOffset * 0.25, 0.20);
+    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
+
+    vec2 planetPos = vec2(0.74, 0.51);
+    vec2 off = aspectOffset(uv, planetPos);
     float d = length(off);
-    float pr = 0.31;
-    if (d < pr) {
+    float pr = 0.325;
+    float pxAA = 1.5 / max(1.0, uResolution.y);
+    // 与夜间保持一致的左上偏前太阳光向，让行星呈现清晰立体的白昼月相/弯月明暗面
+    vec3 sunDir = normalize(vec3(-0.62, -0.48, 0.42));
+
+    // 行星外层天青大气散射薄晕（向阳边呈现洁白冰蓝弧光）
+    if (d < pr + 0.14) {
+      float atmDist = max(0.0, d - pr);
+      float atmFade = exp(-atmDist / 0.032) * smoothstep(0.14, 0.0, atmDist);
+      vec2 dir2 = off / max(d, 1e-4);
+      float sunSide = smoothstep(-0.35, 0.78, dot(dir2, normalize(sunDir.xy)));
+      vec3 atmGlow = mix(vec3(0.48, 0.72, 0.96), vec3(0.92, 0.96, 1.00), sunSide);
+      sky += atmGlow * atmFade * (0.06 + 0.30 * sunSide);
+    }
+
+    float mask = smoothstep(pr + pxAA, pr - pxAA, d);
+    if (mask > 0.0001) {
       vec2 local = off / pr;
       float sz = sqrt(max(0.0, 1.0 - min(dot(local, local), 0.9999)));
       vec3 normal = normalize(vec3(local, sz));
-      vec3 pN = vec3(normal.x * 0.961 - normal.y * 0.276, normal.x * 0.276 + normal.y * 0.961, normal.z);
-      float rot = uTime * 0.04;
-      vec3 rotP = vec3(pN.x * cos(rot) + pN.z * sin(rot), pN.y, -pN.x * sin(rot) + pN.z * cos(rot));
-      float swirl = fbm3(rotP * 3.2) - 0.5;
-      float band = fbm3(vec3(rotP.x * 1.6, rotP.y * 5.0 + swirl * 0.7, rotP.z * 1.6));
-      float lit = smoothstep(-0.16, 0.56, dot(normal, normalize(vec3(0.56, -0.56, 0.48))));
-      float edgeSoft = smoothstep(pr, pr * 0.965, d);
-      vec3 dayPlanet = mix(vec3(0.84, 0.89, 0.95), vec3(1.00, 0.96, 0.89), band);
-      sky = mix(sky, dayPlanet, lit * edgeSoft * 0.56);
+
+      float ct = cos(0.28), st = sin(0.28);
+      vec3 pN = vec3(normal.x * ct - normal.y * st, normal.x * st + normal.y * ct, normal.z);
+      float latBand = pN.y;
+
+      float windSpeed = 0.55 + 0.45 * (1.0 - abs(latBand));
+      float rot = uTime * 0.042 * windSpeed;
+      float cr = cos(rot), sr = sin(rot);
+      vec3 rotP = vec3(pN.x * cr + pN.z * sr, pN.y, -pN.x * sr + pN.z * cr);
+
+      float swirl = fbm3(rotP * 3.4 + vec3(0.0, uTime * 0.012, 0.0)) - 0.5;
+      float bandCoord = latBand * 5.3 + swirl * 0.85;
+      float bandWave = 0.5 + 0.5 * sin(bandCoord * PI);
+      float zoneFlow = fbm3(vec3(rotP.x * 1.6, bandCoord * 0.9, rotP.z * 1.6));
+      float cloudDetail = fbm3(rotP * 5.8 + vec3(swirl * 1.1, -swirl * 0.6, 0.0));
+
+      vec3 stormCenter = normalize(vec3(0.42, -0.25, 0.87));
+      float stormD = length((rotP - stormCenter) * vec3(0.85, 1.85, 0.85));
+      float storm = exp(-stormD * stormD * 28.0);
+
+      // 白昼高空下的高雅气态巨行星配色：暖琥珀香槟赤道 + 群青钢蓝中纬 + 银蓝极冠 + 杏铜风暴眼
+      vec3 eqCol = vec3(0.92, 0.77, 0.56);
+      vec3 midCol = vec3(0.32, 0.54, 0.82);
+      vec3 poleCol = vec3(0.64, 0.78, 0.92);
+      vec3 baseBand = mix(eqCol, midCol, smoothstep(0.06, 0.72, abs(latBand)));
+      baseBand = mix(baseBand, poleCol, smoothstep(0.66, 0.98, abs(latBand)));
+      baseBand = mix(baseBand, vec3(0.92, 0.62, 0.40), storm * 0.58);
+      vec3 cloudColor = baseBand * (0.68 + bandWave * 0.16 + zoneFlow * 0.16 + cloudDetail * 0.12);
+
+      float sunAmount = dot(normal, sunDir);
+      float diffuse = max(sunAmount, 0.0);
+      float cloudNoise = (cloudDetail - 0.5) * 0.14;
+      float terminator = smoothstep(-0.22, 0.32, sunAmount + cloudNoise);
+
+      // 物理白昼光学：行星暗面被地球前向天光自然“填蓝”（类似白天看月亮暗面融入蓝天），
+      // 亮面以清晰饱和的云带纹理突出于天穹之前，晨昏线带有微妙的暖金大气过渡
+      float limb = pow(max(sz, 1e-4), 0.30);
+      float rimFactor = max(1.0 - clamp(sz, 0.0, 1.0), 0.0);
+      float rimLight = rimFactor * rimFactor * rimFactor * smoothstep(-0.18, 0.65, sunAmount);
+      float duskBand = smoothstep(0.28, 0.0, abs(sunAmount));
+
+      vec3 shadowTint = mix(sky * 0.90, sky * 0.76 + vec3(0.03, 0.07, 0.14), 0.60);
+      vec3 dayLit = cloudColor * (0.34 + diffuse * 0.72) * (0.76 + 0.24 * limb);
+      dayLit += vec3(0.14, 0.08, 0.03) * duskBand * 0.42;
+      dayLit += vec3(0.62, 0.84, 1.00) * rimLight * 0.44;
+      vec3 planetAtm = mix(shadowTint, mix(dayLit, sky, 0.10), terminator);
+
+      float visMask = mask * mix(0.38, 0.97, smoothstep(-0.26, 0.22, sunAmount));
+      sky = mix(sky, planetAtm, visMask);
     }
-    outColor = vec4(clamp(sky, 0.0, 1.0), 1.0);
+
+    // 几缕前景高空薄卷云轻轻掠过行星下方，增强远景巨行星的宏大尺度感
+    float fgCloud = fbm2(vec2(uv.x * 3.1 + uTime * 0.011, uv.y * 6.5 + 1.8));
+    float fgMask = smoothstep(0.60, 0.86, fgCloud) * smoothstep(0.45, 0.78, uv.y) * smoothstep(0.84, 0.72, uv.y);
+    sky = mix(sky, vec3(0.92, 0.94, 0.97), fgMask * 0.32);
+
+    outColor = vec4(softRollDaylight(sky), 1.0);
     return;
   }
 
@@ -390,19 +524,121 @@ void main() {
   // 恒星场景：最慢星空移动速度（几乎静态但能感觉到缓慢移动）
   vec2 starOffset = vec2(sin(uTime * 0.04) * 0.08, cos(uTime * 0.03) * 0.08);
   if (uDaylight > 0.5) {
-    vec3 sky = baseDaylightSky(uv);
-    vec2 off = aspectOffset(uv, vec2(0.50, 0.40));
+    // 白昼恒星观测模式（太阳观测站高空光学滤镜 + 冰晶 22° 彩虹日晕 + 真实恒星沸腾光球）
+    vec2 starPos = vec2(0.50, 0.41);
+    vec3 sky = evalDaylightSky(
+      uv,
+      starPos,
+      vec3(0.11, 0.30, 0.64),
+      vec3(0.35, 0.57, 0.82),
+      vec3(0.84, 0.81, 0.74),
+      0.30,
+      0.22
+    );
+    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
+
+    vec2 off = aspectOffset(uv, starPos);
     float d = length(off);
-    float core = exp(-d * d / 0.012);
-    float innerGlow = exp(-d * 4.2) * 0.28;
-    float rRing = exp(-pow((d - 0.258) / 0.016, 2.0));
-    float gRing = exp(-pow((d - 0.268) / 0.018, 2.0));
-    float bRing = exp(-pow((d - 0.280) / 0.022, 2.0));
-    vec3 prismHalo = vec3(rRing, gRing * 0.94, bRing * 0.90) * 0.28;
-    float dogL = exp(-length((off - vec2(-0.268, 0.0)) * vec2(1.0, 2.1)) * 18.0);
-    float dogR = exp(-length((off - vec2(0.268, 0.0)) * vec2(1.0, 2.1)) * 18.0);
-    sky += vec3(1.0, 0.96, 0.86) * (core * 0.42 + innerGlow + (dogL + dogR) * 0.32) + prismHalo;
-    outColor = vec4(clamp(sky, 0.0, 1.0), 1.0);
+    float sr = 0.165;
+    float pxAA = 1.5 / max(1.0, uResolution.y);
+    float rNorm = d / sr;
+    float ang = safeAtan(off.y, off.x);
+
+    // 1. 高空卷云冰晶折射 22° 彩虹日晕 + 幻日（Sundog）+ 水平光柱
+    float rRing = exp(-pow((d - 0.318) / 0.013, 2.0));
+    float gRing = exp(-pow((d - 0.330) / 0.015, 2.0));
+    float bRing = exp(-pow((d - 0.344) / 0.019, 2.0));
+    vec3 prismHalo = vec3(rRing * 1.08, gRing * 0.92, bRing * 0.86) * 0.28;
+    // 22° 内侧暗区（真实冰晶最小偏向角物理效应：晕圈内侧略微沉静，让彩虹圈更清晰）
+    float alexanderDark = smoothstep(0.19, 0.285, d) * smoothstep(0.322, 0.295, d);
+    sky *= (1.0 - alexanderDark * 0.14);
+    // 左右对称幻日与上切弧
+    float dogL = exp(-length((off - vec2(-0.328, 0.0)) * vec2(1.0, 2.3)) * 16.0);
+    float dogR = exp(-length((off - vec2(0.328, 0.0)) * vec2(1.0, 2.3)) * 16.0);
+    float upperArc = exp(-pow((d - 0.332) / 0.017, 2.0)) * smoothstep(-0.55, -0.96, off.y / max(d, 1e-4));
+    vec3 sundogs = vec3(1.00, 0.90, 0.72) * (dogL + dogR) * 0.34
+                 + vec3(1.00, 0.93, 0.80) * upperArc * 0.24;
+    // 轻微水平幻日环与十字镜头眩光
+    float parhelic = exp(-abs(off.y) * 48.0) * exp(-d * 2.4) * 0.11;
+    float sunCross = (exp(-abs(off.y) * 36.0) * exp(-abs(off.x) * 3.6)
+                    + exp(-abs(off.x) * 36.0) * exp(-abs(off.y) * 4.0)) * 0.14;
+
+    // 2. 柔金白昼日冕流线与大气散射内晕
+    if (d > sr * 0.88 && d < sr * 4.4) {
+      float outR = max(0.0, rNorm - 1.0);
+      vec2 dir2 = off / max(d, 1e-4);
+      float logR = log(max(rNorm, 0.95));
+      float s1 = ridged3(vec3(dir2 * 2.8, logR * 0.85 - uTime * 0.065));
+      float rays = pow(max(s1, 1e-4), 1.55);
+      float eqWeight = pow(max(abs(dir2.x), 1e-4), 1.25);
+      float radialDecay = exp(-outR * mix(2.2, 1.35, eqWeight)) / (1.0 + outR * 1.8);
+      float innerHalo = exp(-outR * 5.0) * 0.44;
+      float outerFade = smoothstep(4.4, 3.2, rNorm);
+      vec3 coronaCol = mix(vec3(1.00, 0.90, 0.68), vec3(0.98, 0.64, 0.28), clamp(outR * 0.45, 0.0, 1.0));
+      sky += coronaCol * (innerHalo + rays * radialDecay * 0.56) * outerFade;
+    }
+
+    // 3. 3 条清晰可见的白昼磁拱日珥（金橙色氢阿尔法滤镜透视感）
+    if (d > sr * 0.92 && d < sr * 1.75) {
+      float archTwist = fbm2(off * 11.0 + vec2(uTime * 0.10, -uTime * 0.07)) - 0.5;
+      for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float baseAng = fi * 2.094 + 0.52 + uTime * 0.010 * (i == 1 ? -1.0 : 1.0);
+        float halfSpan = 0.22 + 0.06 * fract(sin(fi * 19.1) * 37.3);
+        float archH = sr * (0.20 + 0.18 * fract(sin(fi * 29.7) * 17.3));
+        float da = safeAtan(sin(ang - baseAng), cos(ang - baseAng));
+        if (abs(da) < halfSpan * 1.25) {
+          float u = da / halfSpan;
+          float archProfile = max(0.0, 1.0 - u * u);
+          float targetR = sr * 0.99 + archH * pow(max(archProfile, 1e-4), 0.72) + archTwist * 0.03 * archProfile;
+          float dArc = abs(d - targetR);
+          float strand = exp(-(dArc * dArc) / (0.0085 * 0.0085));
+          float endFade = smoothstep(1.20, 0.78, abs(u));
+          sky = mix(sky, vec3(1.00, 0.60, 0.20), clamp(strand * endFade * 0.72, 0.0, 0.78));
+        }
+      }
+    }
+
+    sky += prismHalo + sundogs + vec3(1.00, 0.95, 0.85) * (parhelic + sunCross);
+
+    // 4. 恒星沸腾光球本体（透过白昼减光观测窗清晰可见临边昏暗、米粒对流与黑子）
+    float starMask = smoothstep(sr + pxAA, sr - pxAA, d);
+    if (starMask > 0.0001) {
+      vec2 local = off / sr;
+      float mu = sqrt(max(0.0, 1.0 - min(dot(local, local), 0.9999)));
+      vec3 normal = normalize(vec3(local, mu));
+      vec3 pN = vec3(normal.x * 0.985 - normal.y * 0.174, normal.x * 0.174 + normal.y * 0.985, normal.z);
+      float rot = uTime * 0.045;
+      vec3 rotP = vec3(pN.x * cos(rot) + pN.z * sin(rot), pN.y, -pN.x * sin(rot) + pN.z * cos(rot));
+
+      vec3 boil = vec3(0.0, uTime * 0.05, -uTime * 0.036);
+      float gran1 = ridged3(rotP * 11.0 + boil);
+      float gran2 = fbm3(rotP * 20.0 - boil * 1.2);
+      float granulation = gran1 * 0.65 + gran2 * 0.35;
+
+      float activeBelt = exp(-pow((abs(rotP.y) - 0.24) * 4.2, 2.0));
+      float spotField = fbm3(rotP * 6.8 + vec3(2.3, 0.7, 5.1));
+      float umbra = smoothstep(0.70, 0.80, spotField) * activeBelt;
+      float penumbra = smoothstep(0.62, 0.72, spotField) * activeBelt * (1.0 - umbra);
+
+      float limbDark = pow(max(mu, 1e-4), 0.50);
+      // 暖象牙金核 -> 耀金中盘 -> 琥珀橙红临边，确保表面沸腾纹理与黑子在白昼下依旧纤毫毕现
+      vec3 rimAmber = vec3(0.92, 0.44, 0.12);
+      vec3 midGold = vec3(0.99, 0.78, 0.36);
+      vec3 coreWhite = vec3(1.00, 0.96, 0.84);
+      vec3 photoCol = mix(rimAmber, midGold, smoothstep(0.05, 0.64, limbDark));
+      photoCol = mix(photoCol, coreWhite, smoothstep(0.58, 0.99, limbDark));
+      photoCol *= (0.78 + 0.28 * granulation);
+      photoCol *= (1.0 - penumbra * 0.36 - umbra * 0.70);
+
+      // 细微色球红金亮边
+      float chromoRim = pow(max(1.0 - mu, 0.0), 3.8);
+      photoCol = mix(photoCol, vec3(0.98, 0.38, 0.12), chromoRim * 0.55);
+
+      sky = mix(sky, photoCol, starMask);
+    }
+
+    outColor = vec4(softRollDaylight(sky), 1.0);
     return;
   }
 
@@ -661,8 +897,9 @@ void asteroidFieldLayer(
     float rimBevel = smoothstep(0.78, 0.99, polyDist);
     macroN = normalize(mix(macroN, normalize(vec3(edgeNormal * 1.15, 0.42)), rimBevel * 0.65));
 
-    // 3. 简洁自然的坑洼撞击凹坑（3 处大小错落、边缘略微不规则的凹坑，有明确受光面与背阴阴影）
-    vec2 craterGrad = vec2(0.0);
+  // 3. 简洁自然的坑洼撞击凹坑（3 处大小错落、边缘略微不规则的凹坑，有明确受光面与背阴阴影）
+  //    (已抽取为单函数共用，避免昼夜分支重复展开导致 FXC 编译缓慢)
+  vec2 craterGrad = vec2(0.0);
     float craterDepth = 0.0;
     for (int c = 0; c < 3; c++) {
       float fc = float(c);
@@ -705,63 +942,55 @@ void asteroidFieldLayer(
     float surfaceVar = 0.72 + 0.52 * hC;
     albedo *= clamp(surfaceVar * (1.0 - craterDepth * 0.46), 0.18, 1.25);
 
-    // 6. 太空硬朗明暗交界线光照
+    // 6. 太空硬朗明暗交界线光照（昼夜共用同一函数体：白昼自动融合天光冷蓝环境补光与高对比暖日光）
     float ndl = max(dot(worldN, sunDir), 0.0);
     float terminator = smoothstep(0.0, 0.07, ndl) * pow(max(ndl, 1e-4), 0.85);
     float saturnBounce = max(dot(worldN, bounceDir), 0.0) * 0.08;
 
-    vec3 lit = albedo * (0.018 + terminator * 1.15)
-             + albedo * vec3(0.95, 0.84, 0.68) * saturnBounce;
-
-    lit = mix(vec3(0.03, 0.04, 0.06), lit, depthFade);
+    vec3 lit;
+    if (uDaylight > 0.5) {
+      vec3 skyAmb = vec3(0.46, 0.62, 0.82);
+      vec3 sunWarm = vec3(1.06, 0.99, 0.88);
+      vec3 dayAlbedo = mix(vec3(0.26, 0.28, 0.32), vec3(0.56, 0.55, 0.53), h1.x);
+      dayAlbedo = mix(dayAlbedo, vec3(0.54, 0.49, 0.43), h2.z * 0.35);
+      dayAlbedo *= clamp(surfaceVar * (1.0 - craterDepth * 0.44), 0.24, 1.25);
+      lit = dayAlbedo * (skyAmb * 0.48 + sunWarm * terminator * 1.18)
+          + dayAlbedo * vec3(0.98, 0.88, 0.72) * saturnBounce * 1.4;
+      // 远景碎岩自然受高空大气空气透视，近景碎岩棱角锐利立体
+      lit = mix(vec3(0.52, 0.70, 0.88), clamp(lit, 0.0, 1.0), mix(0.42, 0.96, depthFade));
+    } else {
+      lit = albedo * (0.018 + terminator * 1.15)
+          + albedo * vec3(0.95, 0.84, 0.68) * saturnBounce;
+      lit = mix(vec3(0.03, 0.04, 0.06), lit, depthFade);
+    }
     color = mix(color, lit, mask);
   }
 }
 
 void main() {
   vec2 uv = vTexCoord;
+  bool isDay = uDaylight > 0.5;
   // 小行星场景：中等星空移动速度（介于行星与恒星之间）
   vec2 starOffset = vec2(sin(uTime * 0.09) * 0.08, cos(uTime * 0.07) * 0.08);
-  if (uDaylight > 0.5) {
-    vec3 sky = baseDaylightSky(uv);
-    vec2 bp = rot2(0.28) * aspectOffset(uv, vec2(0.50, 0.44));
-    float band = exp(-bp.y * bp.y * 16.0);
-    float shimmer = fbm2(vec2(bp.x * 4.8 + uTime * 0.024, bp.y * 10.0));
-    sky = mix(sky, vec3(0.99, 0.96, 0.90), band * smoothstep(0.36, 0.78, shimmer) * 0.34);
 
-    // 白昼模式下的土星状淡雅悬星与冰环
-    vec2 dOff = aspectOffset(uv, vec2(0.65, 0.42));
-    vec2 dTilted = rot2(0.33) * dOff;
-    float pr = 0.19;
-    vec3 sunDay = normalize(vec3(0.58, -0.52, 0.48));
-    vec3 sunDayT = normalize(vec3(rot2(0.33) * sunDay.xy, sunDay.z));
-
-    if (dTilted.y < 0.0) {
-      vec4 br = evalSaturnRing(dTilted, pr, sunDayT);
-      sky = mix(sky, mix(vec3(0.90, 0.91, 0.93), vec3(1.0, 0.97, 0.90), 0.6), br.a * 0.42);
-    }
-    vec2 ell = vec2(dTilted.x, dTilted.y / SATURN_OBLATE) / pr;
-    float r2 = dot(ell, ell);
-    if (r2 < 1.0) {
-      float sz = sqrt(max(0.0, 1.0 - r2));
-      vec3 n = normalize(vec3(ell.x, ell.y / SATURN_OBLATE, sz));
-      float lat = n.y;
-      float bandPat = 0.5 + 0.5 * sin(lat * 20.0 + fbm3(n * 4.0) * 1.4);
-      float lit = smoothstep(-0.12, 0.55, dot(n, sunDayT));
-      float edge = smoothstep(1.0, 0.94, sqrt(r2));
-      vec3 daySaturn = mix(vec3(0.86, 0.88, 0.92), vec3(0.99, 0.95, 0.87), bandPat);
-      sky = mix(sky, daySaturn, lit * edge * 0.54);
-    }
-    if (dTilted.y >= 0.0) {
-      vec4 fr = evalSaturnRing(dTilted, pr, sunDayT);
-      sky = mix(sky, mix(vec3(0.90, 0.91, 0.93), vec3(1.0, 0.97, 0.90), 0.6), fr.a * 0.46);
-    }
-    outColor = vec4(clamp(sky, 0.0, 1.0), 1.0);
-    return;
+  vec3 color;
+  if (isDay) {
+    color = evalDaylightSky(
+      uv,
+      vec2(0.14, 0.16),
+      vec3(0.13, 0.36, 0.72),
+      vec3(0.41, 0.64, 0.86),
+      vec3(0.84, 0.83, 0.80),
+      0.28,
+      0.82
+    );
+    color += daylightBrightStars(uv + starOffset * 0.25, 0.18);
+    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(color), 1.0); return; }
+  } else {
+    color = renderStarfield(uv + starOffset, 0.86, 0.32);
+    if (uv.y > 0.855) { finishOutput(color); return; }
   }
 
-  vec3 color = renderStarfield(uv + starOffset, 0.86, 0.32);
-  if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 p = aspectOffset(uv, vec2(0.50, 0.44));
   vec2 bandP = rot2(0.28) * p;
   // 星空/尘带使用带偏移的坐标，行星/环形保持原 p 坐标
@@ -770,24 +999,27 @@ void main() {
 
   // 全视口平滑渐变黄道尘带与微岩层（无任何硬边斜切截断）
   float beltFade = smoothstep(0.92, 0.18, abs(starBandP.y));
-  vec2 rockTex = vec2(
-    fbm2(starBandP * 34.0 + vec2(uTime * 0.35, 1.7)),
-    ridged3(vec3(starBandP * 22.0 + vec2(uTime * 0.25, -2.1), 0.7))
-  );
+  vec2 rockTex = vec2(0.5);
   if (beltFade > 0.002) {
     float beltCore = exp(-starBandP.y * starBandP.y * 16.0);
     float beltWide = exp(-starBandP.y * starBandP.y * 2.8);
     float dust1 = fbm2(vec2(starBandP.x * 2.5 + uTime * 0.010, starBandP.y * 7.5));
     float dust2 = fbm2(vec2(starBandP.x * 6.0 + uTime * 0.018, starBandP.y * 14.0 + 3.1));
-    vec3 dustCol = mix(vec3(0.08, 0.12, 0.20), vec3(0.28, 0.22, 0.15), smoothstep(0.34, 0.78, dust1));
-    color += dustCol * (beltWide * 0.34 + beltCore * (0.44 + 0.64 * dust2)) * (0.45 + 0.65 * dust1) * beltFade;
+    if (isDay) {
+      vec3 iceDust = mix(vec3(0.84, 0.92, 0.99), vec3(1.00, 0.95, 0.85), smoothstep(0.32, 0.76, dust1));
+      float dustMask = (beltWide * 0.15 + beltCore * (0.24 + 0.34 * dust2)) * smoothstep(0.26, 0.76, dust1) * beltFade;
+      color = mix(color, iceDust, clamp(dustMask, 0.0, 0.46));
+    } else {
+      vec3 dustCol = mix(vec3(0.08, 0.12, 0.20), vec3(0.28, 0.22, 0.15), smoothstep(0.34, 0.78, dust1));
+      color += dustCol * (beltWide * 0.34 + beltCore * (0.44 + 0.64 * dust2)) * (0.45 + 0.65 * dust1) * beltFade;
+    }
   }
 
   vec2 saturnCenter = vec2(0.65, 0.43);
   vec2 dOff = aspectOffset(uv, saturnCenter);
   vec3 bounceDir = normalize(vec3(-dOff.x, -dOff.y, 0.35));
 
-  // 2. 主视觉核心：土星状扁球丝绸云带巨行星 + 多缝双投影光环
+  // 2. 主视觉核心：土星状扁球丝绸云带巨行星 + 多缝双投影光环（昼夜共用 3D 几何与精确双投影）
   float axialTilt = 0.33; // ~19° 经典土星倾角
   vec2 dTilted = rot2(axialTilt) * dOff;
   float pr = 0.195;
@@ -799,7 +1031,14 @@ void main() {
   // 2a. 后半土星环（dTilted.y < 0，穿过行星后方，承接行星本影）
   if (dTilted.y < 0.0) {
     vec4 backRing = evalSaturnRing(dTilted, pr, sunTilted);
-    color = mix(color, backRing.rgb, backRing.a);
+    if (backRing.a > 0.001) {
+      if (isDay) {
+        vec3 dayRingCol = mix(color * 0.84, clamp(backRing.rgb * 1.08 + vec3(0.06, 0.08, 0.10), 0.0, 1.0), 0.88);
+        color = mix(color, dayRingCol, backRing.a * 0.88);
+      } else {
+        color = mix(color, backRing.rgb, backRing.a);
+      }
+    }
   }
 
   // 2b. 土星微弱暖金大气外晕
@@ -808,7 +1047,7 @@ void main() {
   if (ellDist < 1.16) {
     float atm = exp(-max(0.0, ellDist - 1.0) * 24.0);
     float sunSide = smoothstep(-0.35, 0.78, dot(ell / max(ellDist, 1e-4), normalize(sunTilted.xy)));
-    color += vec3(0.88, 0.78, 0.58) * atm * sunSide * 0.22;
+    color += (isDay ? vec3(0.98, 0.94, 0.84) : vec3(0.88, 0.78, 0.58)) * atm * sunSide * 0.22;
   }
 
   // 2c. 土星扁球本体（丝绸奶油金与暖褐纬向条带 + 卡西尼极冠青灰 + 光环投影！）
@@ -870,7 +1109,7 @@ void main() {
         vec3 hitRing = surfP + sunTilted * tRing;
         float rHit = length(hitRing) / pr;
         vec4 shProf = saturnRingProfile(rHit);
-        ringShadow = 1.0 - shProf.a * 0.80;
+        ringShadow = 1.0 - shProf.a * (isDay ? 0.64 : 0.80);
       }
     }
 
@@ -881,30 +1120,38 @@ void main() {
     float limb = pow(max(sz, 1e-4), 0.30);
     float rim = pow(max(1.0 - sz, 0.0), 3.0) * smoothstep(-0.15, 0.65, ndl);
 
-    // 环反射回行星暗面的极淡暖金“环照光（Ringshine）”
-    vec3 nightCol = albedo * vec3(0.055, 0.058, 0.072) + albedo * vec3(0.09, 0.075, 0.055) * smoothstep(0.0, -0.5, lat);
-    vec3 dayCol = albedo * vec3(1.04, 0.98, 0.90) * (0.08 + diffuse * 0.94 * ringShadow) * (0.68 + 0.32 * limb);
-    vec3 saturnCol = mix(nightCol, dayCol, term);
-    saturnCol += vec3(0.95, 0.84, 0.64) * rim * 0.34;
-
-    color = mix(color, saturnCol, saturnMask);
-  }
-
-  // 2c-1. 前置碎岩层重绘（确保碎岩在土星本体前方，不被行星覆盖）
-  if (beltFade > 0.002) {
-    asteroidFieldLayer(color, starBandP, 24.0, 0.010, 0.34, 0.22, 0.50, 13.0, rockTex, sunDir, bounceDir);
-    asteroidFieldLayer(color, starBandP, 14.5, 0.018, 0.29, 0.24, 0.68, 53.0, rockTex, sunDir, bounceDir);
-    asteroidFieldLayer(color, starBandP, 11.2, 0.026, 0.24, 0.22, 0.86, 107.0, rockTex, sunDir, bounceDir);
-    asteroidFieldLayer(color, starBandP, 6.2,  0.044, 0.18, 0.22, 1.00, 223.0, rockTex, sunDir, bounceDir);
+    if (isDay) {
+      // 白昼：暗面自然融入蓝天并保留轻微剪影，亮面保留清晰条带、环影与天青空气透视
+      vec3 dayNightCol = mix(color * 0.90, color * 0.78 + vec3(0.05, 0.07, 0.12), 0.55);
+      vec3 dayLitCol = albedo * (0.34 + diffuse * 0.82 * ringShadow) * (0.76 + 0.24 * limb)
+                     + vec3(0.98, 0.91, 0.76) * rim * 0.34;
+      vec3 saturnDay = mix(dayNightCol, mix(dayLitCol, color, 0.10), term);
+      float vis = saturnMask * mix(0.36, 0.97, smoothstep(-0.24, 0.22, ndl));
+      color = mix(color, saturnDay, vis);
+    } else {
+      // 夜间：环反射回行星暗面的极淡暖金“环照光（Ringshine）”
+      vec3 nightCol = albedo * vec3(0.055, 0.058, 0.072) + albedo * vec3(0.09, 0.075, 0.055) * smoothstep(0.0, -0.5, lat);
+      vec3 dayCol = albedo * vec3(1.04, 0.98, 0.90) * (0.08 + diffuse * 0.94 * ringShadow) * (0.68 + 0.32 * limb);
+      vec3 saturnCol = mix(nightCol, dayCol, term);
+      saturnCol += vec3(0.95, 0.84, 0.64) * rim * 0.34;
+      color = mix(color, saturnCol, saturnMask);
+    }
   }
 
   // 2d. 前半土星环（dTilted.y >= 0，横跨在土星赤道前方）
   if (dTilted.y >= 0.0) {
     vec4 frontRing = evalSaturnRing(dTilted, pr, sunTilted);
-    color = mix(color, frontRing.rgb, frontRing.a);
+    if (frontRing.a > 0.001) {
+      if (isDay) {
+        vec3 dayRingCol = mix(color * 0.84, clamp(frontRing.rgb * 1.10 + vec3(0.06, 0.08, 0.10), 0.0, 1.0), 0.90);
+        color = mix(color, dayRingCol, frontRing.a * 0.92);
+      } else {
+        color = mix(color, frontRing.rgb, frontRing.a);
+      }
+    }
   }
 
-  // 3. 中景与前景 3D 翻滚碎岩（叠画在远景行星与光环之上，z 序在最前层）
+  // 3. 中景与前景 3D 翻滚碎岩（叠画在远景行星与光环之上，z 序在最前层，仅调用一次 4 层避免冗余编译开销）
   if (beltFade > 0.002) {
     asteroidFieldLayer(color, starBandP, 24.0, 0.010, 0.34, 0.22, 0.50, 13.0, rockTex, sunDir, bounceDir);
     asteroidFieldLayer(color, starBandP, 14.5, 0.018, 0.29, 0.24, 0.68, 53.0, rockTex, sunDir, bounceDir);
@@ -920,12 +1167,18 @@ void main() {
     if (d < 0.05) {
       float cyc = fract(uTime * 0.38 + fi * 0.27);
       float pulse = exp(-pow((cyc - 0.08) * 32.0, 2.0)) + exp(-pow((cyc - 0.19) * 36.0, 2.0)) * 0.7;
-      vec3 bCol = (i == 0 || i == 2) ? vec3(0.96, 0.74, 0.34) : vec3(0.44, 0.84, 1.00);
-      color += bCol * (exp(-d * d / 0.000016) + exp(-d * d / 0.00024) * 0.42) * (0.16 + 1.10 * pulse);
+      vec3 bCol = (i == 0 || i == 2)
+        ? (isDay ? vec3(1.00, 0.84, 0.42) : vec3(0.96, 0.74, 0.34))
+        : (isDay ? vec3(0.78, 0.95, 1.00) : vec3(0.44, 0.84, 1.00));
+      color += bCol * (exp(-d * d / 0.000016) + exp(-d * d / 0.00024) * 0.42) * (0.14 + (isDay ? 0.68 : 1.10) * pulse);
     }
   }
 
-  finishOutput(color);
+  if (isDay) {
+    outColor = vec4(softRollDaylight(color), 1.0);
+  } else {
+    finishOutput(color);
+  }
 }
 `;
 
@@ -963,16 +1216,76 @@ float pillarDensity(vec2 p, vec2 warp, float rCore) {
 void main() {
   vec2 uv = vTexCoord;
   if (uDaylight > 0.5) {
-    vec3 sky = baseDaylightSky(uv);
-    vec2 p = aspectOffset(uv, vec2(0.52, 0.40));
-    vec2 w = nebWarp(p * 1.45);
-    float n1 = fbm2((p + w * 0.25) * 2.4 + uTime * 0.008);
-    float n2 = fbm2((p - w * 0.22) * 3.1 - uTime * 0.006 + 1.4);
-    float env = exp(-dot(p, p) * 1.1);
-    vec3 irid = mix(vec3(0.98, 0.87, 0.91), vec3(0.82, 0.93, 0.98), smoothstep(0.30, 0.72, n2));
-    irid = mix(irid, vec3(0.99, 0.95, 0.84), smoothstep(0.55, 0.82, n1));
-    sky = mix(sky, irid, smoothstep(0.36, 0.74, n1) * (0.35 + 0.65 * env) * 0.55);
-    outColor = vec4(clamp(sky, 0.0, 1.0), 1.0);
+    // 白昼星云空腔：平流层深蓝与晨曦微紫交界 + 清晰高饱和电离空腔 + 立体背光暗尘柱与金色电离亮边 + 钻石级星团
+    vec3 sky = evalDaylightSky(
+      uv,
+      vec2(0.50, 0.40),
+      vec3(0.12, 0.27, 0.58),
+      vec3(0.36, 0.54, 0.80),
+      vec3(0.84, 0.79, 0.78),
+      0.20,
+      0.32
+    );
+    sky += daylightBrightStars(uv, 0.26);
+    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
+
+    vec2 corePos = vec2(0.50, 0.41);
+    vec2 p = aspectOffset(uv, corePos) * 1.50;
+    float rCore = length(p);
+
+    vec2 w = nebWarp(p * 1.35);
+    vec2 wp = p + w * 0.26;
+    float gasBase = fbm2(wp * 2.4 + vec2(uTime * 0.005, -uTime * 0.004));
+    float gasFila = fbm2(wp * 5.6 - vec2(uTime * 0.007, uTime * 0.004));
+    float gasRidge = ridged3(vec3(wp * 3.8, uTime * 0.012));
+
+    float outerEnv = exp(-rCore * rCore * 1.50);
+    float cavityCore = exp(-rCore * rCore * 4.8);
+    float shellRing = exp(-pow(rCore - 0.37, 2.0) * 6.4);
+
+    // 1. 晴昼霓虹虹彩气体层次：清澈海蓝青电离泻湖 + 暖珊瑚琥珀壳层 + 深鸢尾紫云幕
+    vec3 lagCol = mix(vec3(0.18, 0.64, 0.84), vec3(0.76, 0.95, 0.99), gasFila);
+    vec3 shellCol = mix(vec3(0.88, 0.38, 0.48), vec3(0.98, 0.68, 0.34), smoothstep(0.28, 0.78, gasRidge));
+    vec3 veilCol = vec3(0.38, 0.30, 0.66);
+
+    sky = mix(sky, veilCol, smoothstep(0.26, 0.78, gasBase) * outerEnv * 0.50);
+    sky = mix(sky, lagCol, cavityCore * (0.38 + 0.52 * gasBase) * 0.72);
+    sky = mix(sky, shellCol, shellRing * (0.32 + 0.68 * gasRidge) * 0.74);
+
+    // 2. 立体背光暗尘云柱（在晴昼天光下呈现清晰深靛蓝紫剪影 + 明亮香槟金电离亮边）
+    float dust = pillarDensity(p, w, rCore) * smoothstep(1.08, 0.16, rCore);
+    vec2 toCore = -p / max(rCore, 1e-3);
+    float dustInward = pillarDensity(p + toCore * 0.032, w, max(0.0, rCore - 0.032)) * smoothstep(1.08, 0.16, rCore);
+    float ionRim = clamp((dust - dustInward) * 3.2, 0.0, 1.0) * exp(-rCore * 1.45);
+
+    vec3 pillarShadow = mix(vec3(0.14, 0.20, 0.38), vec3(0.28, 0.22, 0.42), gasBase);
+    sky = mix(sky, pillarShadow, pow(max(dust, 1e-4), 1.05) * 0.78);
+    vec3 rimCol = mix(vec3(1.00, 0.68, 0.30), vec3(1.00, 0.94, 0.76), ionRim);
+    sky += rimCol * ionRim * (0.56 + 0.44 * gasRidge);
+
+    // 3. 中心年轻 O/B 型超亮星团（白昼仍可见的钻石级锐利星点与十字星芒）
+    float dustAtten = mix(1.0, 0.28, dust);
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      vec3 h = hash32(vec2(fi * 3.7 + 1.1, fi * 7.3 + 2.9));
+      float rad = 0.05 + pow(max(h.x, 1e-4), 1.25) * 0.34;
+      float a = h.y * TAU;
+      vec2 dp = p - vec2(cos(a), sin(a)) * rad;
+      float d = length(dp);
+      if (d < 0.12) {
+        float twinkle = 0.88 + 0.12 * sin(uTime * (0.6 + h.z * 0.8) + fi * 2.1);
+        float lum = mix(0.42, 0.92, pow(max(1.0 - h.x, 1e-4), 1.4)) * dustAtten * twinkle;
+        float core = exp(-d * d / 0.000018) * 1.2;
+        float halo = exp(-d * d / 0.00012) * 0.28;
+        vec2 rp = rot2(0.18) * dp;
+        float spikes = (exp(-abs(rp.y) * 280.0) * exp(-abs(rp.x) * 48.0)
+                      + exp(-abs(rp.x) * 280.0) * exp(-abs(rp.y) * 48.0)) * (i < 4 ? 0.58 : 0.22);
+        vec3 sCol = mix(vec3(0.90, 0.96, 1.00), vec3(1.00, 0.96, 0.84), h.z);
+        sky += sCol * (core + halo + spikes) * lum;
+      }
+    }
+
+    outColor = vec4(softRollDaylight(sky), 1.0);
     return;
   }
 
@@ -1166,27 +1479,6 @@ vec4 shadeAccretionDisk(vec3 hitPos, vec3 rayDir, float diskInner, float diskOut
 
 void main() {
   vec2 uv = vTexCoord;
-  if (uDaylight > 0.5) {
-    vec3 sky = baseDaylightSky(uv);
-    float y = clamp(uv.y / 0.80, 0.0, 1.0);
-    vec2 off = aspectOffset(uv, vec2(0.50, 0.41));
-    float d = length(off);
-    float r = 0.135;
-    sky = mix(sky, vec3(0.28, 0.44, 0.66), 0.46 * (1.0 - y * 0.55));
-    float outR = max(0.0, d / r - 1.0);
-    vec2 dir2 = off / max(d, 1e-4);
-    float rays = ridged3(vec3(dir2 * 3.4, log(max(d / r, 0.95)) - uTime * 0.05));
-    float corona = exp(-outR * 2.8) * (0.38 + 0.52 * rays);
-    float ring = exp(-pow((d - r) / 0.011, 2.0));
-    float bead = exp(-length(off - vec2(-0.72, -0.69) * r) * 28.0) * 0.58;
-    sky += vec3(1.0, 0.96, 0.88) * (ring * 0.55 + corona * 0.42 + bead);
-    if (d < r) {
-      sky = mix(sky, vec3(0.18, 0.28, 0.44), smoothstep(r, r * 0.92, d) * 0.84);
-    }
-    outColor = vec4(clamp(sky, 0.0, 1.0), 1.0);
-    return;
-  }
-
   vec2 p = rot2(-0.19) * aspectOffset(uv, vec2(0.50, 0.41));
 
   // 近景黑洞视距：既贴近视界又能完整展现外层高速旋转的等离子流丝与色阶层次
@@ -1198,12 +1490,31 @@ void main() {
   vec3 up = cross(right, forward);
   vec3 rd = normalize(forward * 1.24 + right * p.x + up * (-p.y));
 
-  // 精确 3D 瞄准距判定：外围空域与地板遮挡区直接走解析弱场透镜
+  // 白昼黑洞视界：真 3D 史瓦西光线弯曲 + 晴昼全食式深钴天穹透镜扭曲 + 高亮白金琥珀吸积盘
+  bool isDay = uDaylight > 0.5;
   float tMid = dot(-ro, rd);
   float b2 = max(0.0, dot(ro, ro) - tMid * tMid);
   float pLen = length(p);
+
   if (uv.y > 0.855 || b2 > 11.8 * 11.8) {
     vec2 defl = -p * (0.036 / max(pLen * pLen, 0.025));
+    if (isDay) {
+      // 白昼弱场引力透镜：让远方高空云层与天穹渐变随黑洞引力轻微弧向弯曲
+      vec2 lensedUv = clamp(uv + rot2(0.19) * defl * 0.48, vec2(0.001), vec2(0.999));
+      vec3 dayBg = evalDaylightSky(
+        lensedUv,
+        vec2(0.50, 0.41),
+        vec3(0.10, 0.24, 0.52),
+        vec3(0.32, 0.50, 0.74),
+        vec3(0.84, 0.79, 0.70),
+        0.34,
+        0.26
+      );
+      dayBg += daylightBrightStars(lensedUv, 0.28);
+      dayBg += vec3(0.98, 0.82, 0.58) * exp(-pLen * 3.4) * 0.10;
+      outColor = vec4(softRollDaylight(dayBg), 1.0);
+      return;
+    }
     vec3 fastDir = normalize(rd + right * defl.x + up * (-defl.y));
     float driftXf = sin(uTime * 0.018) * 0.04;
     float driftYf = cos(uTime * 0.018) * 0.04;
@@ -1213,7 +1524,7 @@ void main() {
     return;
   }
 
-  // 解析推进至包围球入口后再做 48 步纯向量测地线积分
+  // 解析推进至包围球入口后再做 56 步纯向量测地线积分（昼夜共用真物理光线弯曲与相对论吸积盘）
   float tEnter = max(0.0, tMid - sqrt(max(0.0, 13.0 * 13.0 - b2)));
   vec3 pos = ro + rd * tEnter;
   vec3 vel = rd;
@@ -1290,6 +1601,36 @@ void main() {
     float asym = 0.76 + 0.48 * smoothstep(0.35, -0.35, p.x);
     float outerFade = smoothstep(2.3, 1.8, minR);
     accumLight += transmittance * vec3(1.00, 0.90, 0.72) * photonRing * asym * 1.25 * outerFade;
+  }
+
+  if (isDay) {
+    // 将光线偏折量映射回白昼天穹坐标，真实呈现黑洞周围天空与卷云的爱因斯坦环弯曲畸变
+    vec3 deltaVel = vel - rd;
+    vec2 bendOffset = vec2(dot(deltaVel, right), -dot(deltaVel, up)) * 0.24;
+    vec2 lensedUv = clamp(uv + rot2(0.19) * bendOffset, vec2(0.001), vec2(0.999));
+
+    vec3 daySky = evalDaylightSky(
+      lensedUv,
+      vec2(0.50, 0.41),
+      vec3(0.10, 0.24, 0.52),
+      vec3(0.32, 0.50, 0.74),
+      vec3(0.84, 0.79, 0.70),
+      0.34,
+      0.26
+    );
+    daySky += daylightBrightStars(lensedUv, 0.28);
+
+    // 统一在物理线性 HDR 空间合成：背景天穹/事件视界深渊 + 相对论多普勒吸积盘 + 光子环，
+    // 再通过 ACES Filmic 色调映射保留熔金/琥珀/流丝细节，彻底杜绝多普勒增亮侧过曝成死白
+    vec3 shadowVoidLin = vec3(0.004, 0.010, 0.028);
+    vec3 bgDayLin = captured ? shadowVoidLin : pow(clamp(daySky, 0.0, 1.0), vec3(2.2));
+
+    // 吸积盘按真实光学透射率与背景线性融合，保持外层暗铜流丝在蓝天前的立体存在感与内盘白金灼亮感
+    float diskAlpha = clamp(1.0 - transmittance, 0.0, 1.0);
+    vec3 hdrDay = bgDayLin * mix(1.0, 0.22, diskAlpha) + accumLight * 0.92;
+    hdrDay += vec3(0.88, 0.62, 0.34) * exp(-pLen * 3.4) * 0.08 * (captured ? 0.15 : 1.0);
+    finishOutput(hdrDay);
+    return;
   }
 
   // 黑洞场景：慢速横向星空漂移（模拟观测站在黑洞附近的运动视差）
@@ -1422,10 +1763,11 @@ void main() {
       sceneLin = sampleSceneLin(uv, 0.0);
 
       // 1. 真实多层厚钢化玻璃光学特性：
-      //    - 强光源（恒星、吸积盘、土星亮环）在玻璃夹层内产生的微妙光学散射微晕
+      //    - 强光源（恒星、吸积盘、土星亮环）在玻璃夹层内产生的微妙光学散射微晕（白昼克制，避免蓝天发灰洗白）
       vec3 glassScatter = sampleSceneLin(uv, 3.6);
       float brightBloom = smoothstep(0.32, 0.95, max(glassScatter.r, max(glassScatter.g, glassScatter.b)));
-      sceneLin += glassScatter * (0.045 + brightBloom * 0.09);
+      float scatterScale = mix(1.0, 0.42, isDay);
+      sceneLin += glassScatter * (0.045 + brightBloom * 0.09) * scatterScale;
     }
 
     float openFactor = 1.0 - opaqueMix;
@@ -1521,24 +1863,24 @@ void main() {
   vec3 diffuseLight = colEnv * 0.48 + sillEnv * 0.34 + globalEnv * 0.18;
   float windowReach = mix(1.22, 0.34, pow(distFromSill, 0.68));
 
-  // 3. 地板材质本色（夜间深邃哑光黑曜石板；白昼温润哑光浅石灰岩）
+  // 3. 地板材质本色（夜间深邃哑光黑曜石板；白昼温润哑光暖灰石灰岩，保留天体倒影对比度）
   vec3 darkSlab = mix(vec3(0.044, 0.052, 0.068), vec3(0.078, 0.086, 0.104), stoneMacro * 0.65 + slabRnd * 0.35);
-  vec3 lightSlab = mix(vec3(0.45, 0.44, 0.41), vec3(0.56, 0.54, 0.50), stoneMacro * 0.65 + slabRnd * 0.35);
+  vec3 lightSlab = mix(vec3(0.31, 0.32, 0.33), vec3(0.41, 0.40, 0.39), stoneMacro * 0.65 + slabRnd * 0.35);
   vec3 floorAlbedo = mix(darkSlab, lightSlab, isDay);
   floorAlbedo = mix(floorAlbedo, metalBase * 1.15 * ventSlats, thresholdStrip * 0.72);
 
   // 4. 物理菲涅尔项 + 磨砂粗糙度衰减
   float grazing = pow(1.0 - distFromSill, 2.2);
   float fresnel = mix(0.15, 0.74, grazing) * (1.16 - roughness * 0.74);
-  float reflGain = mix(0.92, 0.56, isDay) * mix(1.0, 1.18, thresholdStrip);
+  float reflGain = mix(0.92, 0.68, isDay) * mix(1.0, 1.18, thresholdStrip);
 
   float contactAO = smoothstep(0.0, 0.045, distFromSill);
   float grooveAO = mix(0.34, 1.0, seamMask);
-  vec3 roomFill = mix(vec3(0.0035, 0.0055, 0.010), vec3(0.11, 0.115, 0.125), isDay);
+  vec3 roomFill = mix(vec3(0.0035, 0.0055, 0.010), vec3(0.09, 0.095, 0.105), isDay);
 
   float windowOpen = 1.0 - smoothstep(0.12, 0.92, clamp(uShutter, 0.0, 1.0));
 
-  vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * windowOpen * mix(1.75, 1.08, isDay));
+  vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * windowOpen * mix(1.75, 0.86, isDay));
   vec3 specularPart = refl * fresnel * reflGain * windowOpen * mix(seamMask, 1.0, thresholdStrip);
   vec3 bevelPart = diffuseLight * seamBevel * 0.20 * windowReach * windowOpen * (1.0 - thresholdStrip);
 

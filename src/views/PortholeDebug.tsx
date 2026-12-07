@@ -20,9 +20,19 @@ function getInitialScene(): ObservatoryScene {
   return 'planet_orbit';
 }
 
+function getInitialTheme(): 'dark' | 'light' {
+  try {
+    const hash = window.location.hash;
+    const q = hash.includes('?') ? hash.split('?')[1] : '';
+    const params = new URLSearchParams(q);
+    if (params.get('theme') === 'light') return 'light';
+  } catch {}
+  return 'dark';
+}
+
 export function PortholeDebug() {
   const [scene, setScene] = useState<ObservatoryScene>(getInitialScene);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
   const [fps, setFps] = useState(0);
   const fpsRef = useRef({ frameCount: 0, lastTime: Date.now() });
 
