@@ -1718,24 +1718,137 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
     timeoutId = window.setTimeout(fireFallback, 3000);
 
     let vs: WebGLShader | null = null;
+    let composite: CompiledComposite | null = null;
     const cache = new Map<ObservatoryScene, CompiledScene>();
     const failed = new Set<ObservatoryScene>();
+    let lastActive: CompiledScene | null = null;
+    let disposed = false;
+    let rafStart = 0;
+    let idleHandle: number | null = null;
 
-    try {
-      vs = compileShader(gl, VERTEX_SHADER, gl.VERTEX_SHADER);
-      const composite = buildCompositeProgram(gl, vs);
+    const ALL_SCENES: ObservatoryScene[] = [
+      'planet_orbit',
+      'stellar_corona',
+      'asteroid_belt',
+      'nebula_core',
+      'event_horizon',
+    ];
 
-      // 预编译所有场景着色器，避免场景切换时的延迟卡顿
-      const allScenes: ObservatoryScene[] = ['planet_orbit', 'stellar_corona', 'asteroid_belt', 'nebula_core', 'event_horizon'];
-      for (const scene of allScenes) {
-        try {
-          cache.set(scene, buildSceneProgram(gl, vs, SCENE_SHADERS[scene]));
-        } catch (err) {
-          failed.add(scene);
-          console.error(`Failed to precompile observatory scene "${scene}":`, err);
+    // KHR_parallel_shader_compile：驱动在后台线程编译着色器，主线程不再被巨型 FXC 编译阻塞
+    const parallelExt = gl.getExtension('KHR_parallel_shader_compile') as
+      | { COMPLETION_STATUS_KHR: number }
+      | null;
+    const COMPLETION_STATUS = parallelExt ? parallelExt.COMPLETION_STATUS_KHR : null;
+    const pending: { program: WebGLProgram; scene?: ObservatoryScene }[] = [];
+
+    const finalizeProgram = (entry: { program: WebGLProgram; scene?: ObservatoryScene }) => {
+      if (!gl.getProgramParameter(entry.program, gl.LINK_STATUS)) {
+        const log = gl.getProgramInfoLog(entry.program) || 'Unknown error';
+        gl.deleteProgram(entry.program);
+        if (entry.scene) {
+          failed.add(entry.scene);
+          console.error(`Failed to compile observatory scene "${entry.scene}":\n${log}`);
+        } else {
+          console.error(`Failed to compile observatory composite:\n${log}`);
         }
+        return;
+      }
+      if (entry.scene) {
+        cache.set(entry.scene, {
+          program: entry.program,
+          time: gl.getUniformLocation(entry.program, 'uTime'),
+          resolution: gl.getUniformLocation(entry.program, 'uResolution'),
+          daylight: gl.getUniformLocation(entry.program, 'uDaylight'),
+        });
+      } else {
+        composite = {
+          program: entry.program,
+          sceneTex: gl.getUniformLocation(entry.program, 'uSceneTex'),
+          resolution: gl.getUniformLocation(entry.program, 'uResolution'),
+          time: gl.getUniformLocation(entry.program, 'uTime'),
+          daylight: gl.getUniformLocation(entry.program, 'uDaylight'),
+          shutter: gl.getUniformLocation(entry.program, 'uShutter'),
+          floorGlow: gl.getUniformLocation(entry.program, 'uFloorGlow'),
+        };
+      }
+    };
+
+    // 只查询非阻塞的完成状态；程序就绪后才读取 LINK_STATUS 与 uniform 位置
+    const pollPending = () => {
+      if (COMPLETION_STATUS === null || pending.length === 0) return;
+      for (let i = pending.length - 1; i >= 0; i--) {
+        const entry = pending[i];
+        if (!gl.getProgramParameter(entry.program, COMPLETION_STATUS)) continue;
+        pending.splice(i, 1);
+        finalizeProgram(entry);
+      }
+    };
+
+    const enqueueProgram = (fsSource: string, scene?: ObservatoryScene) => {
+      if (!vs) return;
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      const program = gl.createProgram();
+      if (!fs || !program) {
+        if (fs) gl.deleteShader(fs);
+        if (program) gl.deleteProgram(program);
+        if (scene) failed.add(scene);
+        return;
+      }
+      gl.shaderSource(fs, fsSource);
+      gl.compileShader(fs);
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.deleteShader(fs);
+      pending.push({ program, scene });
+    };
+
+    const startCompilation = () => {
+      if (disposed) return;
+      try {
+        vs = compileShader(gl, VERTEX_SHADER, gl.VERTEX_SHADER);
+      } catch (err) {
+        console.error('WebGL initialization error:', err);
+        return;
       }
 
+      if (COMPLETION_STATUS !== null) {
+        // 六个程序全部交给驱动并行编译，挂载阶段主线程零阻塞
+        for (const scene of ALL_SCENES) enqueueProgram(SCENE_SHADERS[scene], scene);
+        enqueueProgram(SHADER_OBSERVATORY_COMPOSITE);
+        return;
+      }
+
+      // 无并行编译扩展：只同步编译合成 Pass 与当前场景，其余场景空闲时逐个补编
+      try {
+        composite = buildCompositeProgram(gl, vs);
+      } catch (err) {
+        console.error('Failed to compile observatory composite:', err);
+      }
+      const first = sceneRef.current;
+      try {
+        cache.set(first, buildSceneProgram(gl, vs, SCENE_SHADERS[first]));
+      } catch (err) {
+        failed.add(first);
+        console.error(`Failed to compile observatory scene "${first}":`, err);
+      }
+      const rest = ALL_SCENES.filter((s) => s !== first);
+      const compileNext = () => {
+        idleHandle = null;
+        if (disposed || !vs || rest.length === 0) return;
+        const next = rest.shift() as ObservatoryScene;
+        try {
+          cache.set(next, buildSceneProgram(gl, vs, SCENE_SHADERS[next]));
+        } catch (err) {
+          failed.add(next);
+          console.error(`Failed to compile observatory scene "${next}":`, err);
+        }
+        idleHandle = window.setTimeout(compileNext, 120);
+      };
+      idleHandle = window.setTimeout(compileNext, 120);
+    };
+
+    try {
       const positionBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -1783,10 +1896,11 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       };
 
+      // 同步编译：只在驱动不支持并行编译、且场景尚未进入异步队列时作为兜底
       const getSceneProgram = (target: ObservatoryScene): CompiledScene | null => {
         const hit = cache.get(target);
         if (hit) return hit;
-        if (failed.has(target) || !vs) return null;
+        if (failed.has(target) || !vs || COMPLETION_STATUS !== null) return null;
         try {
           const compiled = buildSceneProgram(gl, vs, SCENE_SHADERS[target]);
           cache.set(target, compiled);
@@ -1852,8 +1966,11 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
+        pollPending();
         const active = getSceneProgram(sceneRef.current);
-        if (active && fboW > 0 && fboH > 0) {
+        const comp = composite;
+        const drewScene = !!(active && comp && fboW > 0 && fboH > 0);
+        if (drewScene && active && comp) {
           const daylight = themeRef.current === 'light' ? 1.0 : 0.0;
 
           // Pass 1: 将宇宙天体场景渲染至离屏 FBO
@@ -1873,20 +1990,21 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           // Pass 2: 合成全景落地窗框架、遮光黑幕、窗台压条与磨砂反光甲板地板至主屏幕
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.viewport(0, 0, canvas.width, canvas.height);
-          gl.useProgram(composite.program);
+          gl.useProgram(comp.program);
           gl.bindVertexArray(vao);
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-          gl.uniform1i(composite.sceneTex, 0);
-          gl.uniform2f(composite.resolution, canvas.width, canvas.height);
-          gl.uniform1f(composite.time, time);
-          gl.uniform1f(composite.daylight, daylight);
-          gl.uniform1f(composite.shutter, shutter);
-          gl.uniform1f(composite.floorGlow, floorGlow);
+          gl.uniform1i(comp.sceneTex, 0);
+          gl.uniform2f(comp.resolution, canvas.width, canvas.height);
+          gl.uniform1f(comp.time, time);
+          gl.uniform1f(comp.daylight, daylight);
+          gl.uniform1f(comp.shutter, shutter);
+          gl.uniform1f(comp.floorGlow, floorGlow);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 
-        if (!readySentRef.current && onReady) {
+        // 首帧真正绘制出宇宙场景后才释放加载遮罩，避免用户看到空画布
+        if (drewScene && !readySentRef.current && onReady) {
           readySentRef.current = true;
           onReady();
         }
@@ -1930,8 +2048,15 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       };
 
       resize();
-      if (reduced) drawFrame(performance.now());
-      else schedule();
+
+      // 首帧绘制后再启动着色器编译：优先让静态星空兜底层与空帧先上屏，避免初始化阻塞首屏
+      rafStart = requestAnimationFrame(() => {
+        rafStart = 0;
+        if (disposed) return;
+        startCompilation();
+        if (reduced) drawFrame(performance.now());
+        else schedule();
+      });
 
       const ro = new ResizeObserver(() => {
         syncResizeAndDraw();
@@ -1939,7 +2064,10 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       ro.observe(canvas);
 
       return () => {
+        disposed = true;
         if (timeoutId) window.clearTimeout(timeoutId);
+        if (idleHandle !== null) window.clearTimeout(idleHandle);
+        if (rafStart) cancelAnimationFrame(rafStart);
         redrawRef.current = null;
         window.removeEventListener('obs:porthole-resize', syncResizeAndDraw);
         document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -1949,7 +2077,9 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           gl.deleteProgram(item.program);
         }
         cache.clear();
-        gl.deleteProgram(composite.program);
+        for (const entry of pending) gl.deleteProgram(entry.program);
+        pending.length = 0;
+        if (composite) gl.deleteProgram(composite.program);
         gl.deleteFramebuffer(fbo);
         gl.deleteTexture(sceneTex);
         if (vs) gl.deleteShader(vs);
@@ -1958,7 +2088,10 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         gl.deleteBuffer(texCoordBuffer);
       };
     } catch (error) {
+      disposed = true;
       if (timeoutId) window.clearTimeout(timeoutId);
+      if (idleHandle !== null) window.clearTimeout(idleHandle);
+      if (rafStart) cancelAnimationFrame(rafStart);
       if (vs) gl.deleteShader(vs);
       console.error('WebGL initialization error:', error);
     }

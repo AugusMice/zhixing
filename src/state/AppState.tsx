@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CONTENT } from '../content';
+import { loadContent, type ContentBundle } from '../content';
 import { computeKpStats } from '../engine/mastery';
 import { buildSession, type PlanContext } from '../engine/planner';
 import { createSession } from '../engine/session';
@@ -37,7 +37,7 @@ import { PAPER_QUESTIONS } from '../papers/adapt';
 interface AppContextValue {
   data: AppData;
   resolvedTheme: ResolvedTheme;
-  content: typeof CONTENT;
+  content: ContentBundle;
   questions: Question[];
   questionsById: Map<string, Question>;
   kpStats: Map<string, KpStat>;
@@ -73,23 +73,36 @@ function Splash() {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData | null>(null);
+  const [boot, setBoot] = useState<{ data: AppData; content: ContentBundle } | null>(null);
 
   useEffect(() => {
     let alive = true;
-    loadData().then((loaded) => {
-      if (alive) setData(loaded);
+    // 本地进度与题库并行加载，避免串行等待
+    void Promise.all([loadData(), loadContent()]).then(([data, content]) => {
+      if (alive) setBoot({ data, content });
     });
     return () => {
       alive = false;
     };
   }, []);
 
-  if (!data) return <Splash />;
-  return <ProviderInner initial={data}>{children}</ProviderInner>;
+  if (!boot) return <Splash />;
+  return (
+    <ProviderInner initial={boot.data} content={boot.content}>
+      {children}
+    </ProviderInner>
+  );
 }
 
-function ProviderInner({ initial, children }: { initial: AppData; children: ReactNode }) {
+function ProviderInner({
+  initial,
+  content,
+  children,
+}: {
+  initial: AppData;
+  content: ContentBundle;
+  children: ReactNode;
+}) {
   const [data, setData] = useState<AppData>(initial);
   const dataRef = useRef<AppData>(data);
   dataRef.current = data;
@@ -133,12 +146,12 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
   const questions = useMemo(() => {
     const extra = data.userQuestions.filter(
       (q) =>
-        CONTENT.subjectsById.has(q.subjectId) &&
+        content.subjectsById.has(q.subjectId) &&
         q.kpIds.length > 0 &&
-        q.kpIds.every((kp) => CONTENT.kpsById.has(kp)),
+        q.kpIds.every((kp) => content.kpsById.has(kp)),
     );
-    return [...CONTENT.questions, ...PAPER_QUESTIONS, ...extra];
-  }, [data.userQuestions]);
+    return [...content.questions, ...PAPER_QUESTIONS, ...extra];
+  }, [content, data.userQuestions]);
 
   const questionsById = useMemo(
     () => new Map(questions.map((q) => [q.id, q])),
@@ -146,32 +159,32 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
   );
 
   const questionCountByKp = useMemo(() => {
-    if (questions === CONTENT.questions) return CONTENT.questionCountByKp;
+    if (questions === content.questions) return content.questionCountByKp;
     const map = new Map<string, number>();
     for (const q of questions) {
       for (const kpId of q.kpIds) map.set(kpId, (map.get(kpId) ?? 0) + 1);
     }
     return map;
-  }, [questions]);
+  }, [content, questions]);
 
   const kpStats = useMemo(
-    () => computeKpStats(CONTENT.kps, questions, data.attempts, Date.now()),
-    [questions, data.attempts],
+    () => computeKpStats(content.kps, questions, data.attempts, Date.now()),
+    [content, questions, data.attempts],
   );
 
   const planCtx = useMemo<PlanContext>(
     () => ({
       questions,
       questionsById,
-      kps: CONTENT.kps,
-      kpsById: CONTENT.kpsById,
+      kps: content.kps,
+      kpsById: content.kpsById,
       questionCountByKp,
       cards: data.cards,
       kpStats,
       settings: data.settings,
       now: Date.now(),
     }),
-    [questions, questionsById, questionCountByKp, data.cards, kpStats, data.settings],
+    [questions, questionsById, questionCountByKp, data.cards, kpStats, data.settings, content],
   );
 
   const startSession = useCallback(
@@ -255,7 +268,7 @@ function ProviderInner({ initial, children }: { initial: AppData; children: Reac
   const value: AppContextValue = {
     data,
     resolvedTheme,
-    content: CONTENT,
+    content,
     questions,
     questionsById,
     kpStats,

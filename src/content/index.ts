@@ -3,15 +3,29 @@ import type { Difficulty, KnowledgePoint, Question, Subject, TextReciteKind } fr
 
 const RECITE_KINDS: TextReciteKind[] = ['direct', 'context', 'word', 'culture', 'appreciation'];
 
-/* 题目与知识点都按科目拆分，新增文件会被自动发现；构建时静态打包，手机端无额外请求。 */
-const questionModules = import.meta.glob('../../content/questions/*.json', {
-  eager: true,
+/*
+ * 题库与知识点按科目拆分，新增文件会被自动发现。
+ * 用 ?raw 动态加载而非 eager：JSON 拆成独立 chunk，不拖累主 bundle 解析；
+ * 文本交给原生 JSON.parse（比 JS 对象字面量解析快数倍，体积也更小）。
+ */
+type RawLoader = () => Promise<string>;
+
+const questionLoaders = import.meta.glob('../../content/questions/*.json', {
+  query: '?raw',
   import: 'default',
-});
-const knowledgeModules = import.meta.glob('../../content/knowledge/*.json', {
-  eager: true,
+}) as Record<string, RawLoader>;
+
+const knowledgeLoaders = import.meta.glob('../../content/knowledge/*.json', {
+  query: '?raw',
   import: 'default',
-});
+}) as Record<string, RawLoader>;
+
+async function loadRawModules(loaders: Record<string, RawLoader>): Promise<[string, unknown][]> {
+  const entries = await Promise.all(
+    Object.entries(loaders).map(async ([path, load]) => [path, JSON.parse(await load())] as [string, unknown]),
+  );
+  return entries;
+}
 
 export interface ContentBundle {
   subjects: Subject[];
@@ -186,8 +200,13 @@ function validateQuestion(raw: unknown): { q: Question | null; errors: string[] 
   };
 }
 
-function buildContent(): ContentBundle {
+async function buildContent(): Promise<ContentBundle> {
   const errors: string[] = [];
+
+  const [knowledgeModules, questionModules] = await Promise.all([
+    loadRawModules(knowledgeLoaders),
+    loadRawModules(questionLoaders),
+  ]);
 
   const subjects: Subject[] = [];
   const subjectIds = new Set<string>();
@@ -209,7 +228,7 @@ function buildContent(): ContentBundle {
   const kps: KnowledgePoint[] = [];
   const kpIds = new Set<string>();
   const rawKps: { path: string; raw: unknown }[] = [];
-  for (const [path, mod] of Object.entries(knowledgeModules)) {
+  for (const [path, mod] of knowledgeModules) {
     if (Array.isArray(mod)) {
       for (const raw of mod) rawKps.push({ path, raw });
     } else {
@@ -266,7 +285,7 @@ function buildContent(): ContentBundle {
   for (const kp of kps) dfs(kp.id, []);
 
   const rawQuestions: unknown[] = [];
-  for (const [path, mod] of Object.entries(questionModules)) {
+  for (const [path, mod] of questionModules) {
     if (Array.isArray(mod)) rawQuestions.push(...mod);
     else errors.push(`题目文件格式错误（应为数组）：${path}`);
   }
@@ -327,8 +346,15 @@ function buildContent(): ContentBundle {
   };
 }
 
-export const CONTENT: ContentBundle = buildContent();
+let contentPromise: Promise<ContentBundle> | null = null;
 
-if (CONTENT.errors.length > 0) {
-  console.error('[知星] 题库内容有问题：\n' + CONTENT.errors.join('\n'));
+/** 题库异步加载（缓存单次 Promise，多个调用方共享同一次解析） */
+export function loadContent(): Promise<ContentBundle> {
+  contentPromise ??= buildContent().then((bundle) => {
+    if (bundle.errors.length > 0) {
+      console.error('[知星] 题库内容有问题：\n' + bundle.errors.join('\n'));
+    }
+    return bundle;
+  });
+  return contentPromise;
 }

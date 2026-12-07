@@ -1,25 +1,41 @@
-import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
+import { useEffect, useRef, useState, Suspense, lazy, type TouchEvent as ReactTouchEvent } from 'react';
 import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
 import { SideRail } from './components/SideRail';
 import { Home } from './views/Home';
 import { LoadingScreen } from './components/LoadingScreen';
-import { Subjects } from './views/Subjects';
-import { SubjectDetail } from './views/SubjectDetail';
-import { KpDetail } from './views/KpDetail';
-import { StarMapView } from './views/StarMap';
-import { SessionView } from './views/Session';
-import { WrongBook } from './views/WrongBook';
-import { Stats } from './views/Stats';
-import { Settings } from './views/Settings';
-import { PaperPreview } from './views/PaperPreview';
-import { PaperExam } from './views/PaperExam';
-import { PaperResult } from './views/PaperResult';
-import { PaperImport } from './views/PaperImport';
-import { TextList } from './views/TextList';
-import { TextDetail } from './views/TextDetail';
-import { BattleView } from './game/Battle';
-import { PortholeDebug } from './views/PortholeDebug';
+
+// 非首页路由按需加载：把视图代码与课文等重数据切出主 chunk
+const Subjects = lazy(() => import('./views/Subjects').then((m) => ({ default: m.Subjects })));
+const SubjectDetail = lazy(() =>
+  import('./views/SubjectDetail').then((m) => ({ default: m.SubjectDetail })),
+);
+const KpDetail = lazy(() => import('./views/KpDetail').then((m) => ({ default: m.KpDetail })));
+const StarMapView = lazy(() =>
+  import('./views/StarMap').then((m) => ({ default: m.StarMapView })),
+);
+const SessionView = lazy(() => import('./views/Session').then((m) => ({ default: m.SessionView })));
+const WrongBook = lazy(() => import('./views/WrongBook').then((m) => ({ default: m.WrongBook })));
+const Stats = lazy(() => import('./views/Stats').then((m) => ({ default: m.Stats })));
+const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m.Settings })));
+const PaperPreview = lazy(() =>
+  import('./views/PaperPreview').then((m) => ({ default: m.PaperPreview })),
+);
+const PaperExam = lazy(() => import('./views/PaperExam').then((m) => ({ default: m.PaperExam })));
+const PaperResult = lazy(() =>
+  import('./views/PaperResult').then((m) => ({ default: m.PaperResult })),
+);
+const PaperImport = lazy(() =>
+  import('./views/PaperImport').then((m) => ({ default: m.PaperImport })),
+);
+const TextList = lazy(() => import('./views/TextList').then((m) => ({ default: m.TextList })));
+const TextDetail = lazy(() =>
+  import('./views/TextDetail').then((m) => ({ default: m.TextDetail })),
+);
+const BattleView = lazy(() => import('./game/Battle').then((m) => ({ default: m.BattleView })));
+const PortholeDebug = lazy(() =>
+  import('./views/PortholeDebug').then((m) => ({ default: m.PortholeDebug })),
+);
 
 const TAB_ROUTES = new Set(['/', '/subjects', '/wrong', '/stats', '/settings']);
 const FULL_ROUTES = new Set(['/session']);
@@ -179,7 +195,7 @@ export function App() {
       <div className="app-stage">
         <LoadingScreen visible={!loadingComplete} />
         <div className={path === '/' ? 'route-shell route-shell--home' : 'route-shell'} key={`${path}?${query.toString()}`}>
-          {page}
+          <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>{page}</Suspense>
         </div>
       </div>
       {showNav && <BottomNav active={path} />}
