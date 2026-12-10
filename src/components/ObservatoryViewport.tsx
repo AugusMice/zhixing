@@ -29,6 +29,8 @@ interface Props {
   className?: string;
   /** 递增序号：每次递增触发一次「落地窗黑幕拉下 -> 地板缝隙亮氛围灯 -> 黑幕拉起消失」过场 */
   transitSeq?: number;
+  /** 页面是否可见：切到其他标签页时为 false，暂停渲染循环但保留 WebGL 上下文 */
+  active?: boolean;
 }
 
 const VERTEX_SHADER = `#version 300 es
@@ -2002,7 +2004,7 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - x, 3);
 }
 
-export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onReady, className, transitSeq = 0 }: Props) {
+export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onReady, className, transitSeq = 0, active = true }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startTimeRef = useRef<number | null>(null);
   const sceneRef = useRef<ObservatoryScene>(scene);
@@ -2010,6 +2012,8 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
   const transitStartRef = useRef<number | null>(null);
   const redrawRef = useRef<(() => void) | null>(null);
   const readySentRef = useRef(false);
+  const activeRef = useRef(active);
+  const resumeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     sceneRef.current = scene;
@@ -2026,6 +2030,11 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       transitStartRef.current = performance.now();
     }
   }, [transitSeq]);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) resumeRef.current?.();
+  }, [active]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -2309,20 +2318,20 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         gl.clear(gl.COLOR_BUFFER_BIT);
 
         pollPending();
-        const active = getSceneProgram(sceneRef.current);
+        const sceneProg = getSceneProgram(sceneRef.current);
         const comp = composite;
-        const drewScene = !!(active && comp && fboW > 0 && fboH > 0);
-        if (drewScene && active && comp) {
+        const drewScene = !!(sceneProg && comp && fboW > 0 && fboH > 0);
+        if (drewScene && sceneProg && comp) {
           const daylight = themeRef.current === 'light' ? 1.0 : 0.0;
 
           // Pass 1: 将宇宙天体场景渲染至离屏 FBO
           gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
           gl.viewport(0, 0, fboW, fboH);
-          gl.useProgram(active.program);
+          gl.useProgram(sceneProg.program);
           gl.bindVertexArray(vao);
-          gl.uniform1f(active.time, time);
-          gl.uniform2f(active.resolution, fboW, fboH);
-          gl.uniform1f(active.daylight, daylight);
+          gl.uniform1f(sceneProg.time, time);
+          gl.uniform2f(sceneProg.resolution, fboW, fboH);
+          gl.uniform1f(sceneProg.daylight, daylight);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
           // 硬件生成全套 Mipmap 金字塔，供 Pass 2 磨砂地板做粗糙度模糊反射与动态全局漫反射
@@ -2355,15 +2364,31 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       const render = (now: number) => {
         frame = 0;
         if (document.hidden) return;
+        // 切到其他标签页时暂停渲染循环，回到观测大厅再继续
+        if (!activeRef.current) return;
         drawFrame(now);
         if (!reduced) frame = requestAnimationFrame(render);
       };
 
       const schedule = () => {
-        if (!reduced && !document.hidden && frame === 0) {
+        if (!reduced && !document.hidden && activeRef.current && frame === 0) {
           frame = requestAnimationFrame(render);
         }
       };
+
+      const resume = () => {
+        if (document.hidden) return;
+        // 隐藏期间容器尺寸可能归零（canvas 会被压到 1px），回来时必须重新同步尺寸
+        resize();
+        if (reduced) {
+          drawFrame(performance.now());
+          return;
+        }
+        // 暂停期间动画时钟仍在走，重绘一帧即可直接追上画面
+        drawFrame(performance.now());
+        schedule();
+      };
+      resumeRef.current = resume;
 
       const onVisibilityChange = () => {
         if (document.hidden) {
@@ -2372,8 +2397,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
             frame = 0;
           }
         } else {
-          if (reduced) drawFrame(performance.now());
-          else schedule();
+          resume();
         }
       };
       document.addEventListener('visibilitychange', onVisibilityChange);
@@ -2407,6 +2431,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
 
       return () => {
         disposed = true;
+        resumeRef.current = null;
         if (timeoutId) window.clearTimeout(timeoutId);
         if (idleHandle !== null) window.clearTimeout(idleHandle);
         if (rafStart) cancelAnimationFrame(rafStart);

@@ -1256,14 +1256,14 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
+      // 以光标处的世界坐标为锚点缩放，光标下的星球保持不动
       const world = toWorld(px, py);
       const base = zoomTarget?.w ?? view.w;
       const factor = Math.exp(-e.deltaY * 0.0014);
       const w = Math.max(180, Math.min(initialView.w * 4, base / Math.max(0.65, Math.min(1.55, factor))));
-      const anchor = zoomTarget
-        ? { worldX: zoomTarget.worldX, worldY: zoomTarget.worldY }
-        : { worldX: world.x, worldY: world.y };
-      zoomTarget = { w, px, py, ...anchor };
+      if (Math.abs(w - view.w) < 0.5 && zoomTarget) return;
+      zoomTarget = { w, px, py, worldX: world.x, worldY: world.y };
+      // 滚轮连续触发时直接以每帧较大的步长推进，避免锚点漂移
       kick();
     };
 
@@ -1294,15 +1294,17 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     canvas.addEventListener('dblclick', onDoubleClick);
     canvas.addEventListener('kmap-redraw', onRedraw);
     const initialFitTimer = window.setTimeout(() => {
-      if (graphMode === 'net' && width > 2) {
+      if (width <= 2) return;
+      if (graphMode === 'net') {
+        // 首次进入原子图：只做一次平滑的自动适配，并关掉后续二次 fit，避免视角连跳
+        fitCurrent(true);
+        autoFitted = true;
+      } else if (nodesRef.current.length > 100) {
         fitCurrent(false);
         draw();
-      } else if (graphMode === 'tree' && width > 2) {
-        if (nodesRef.current.length > 100) fitCurrent(false);
-        else {
-          fitTreeWidth();
-          draw();
-        }
+      } else {
+        fitTreeWidth();
+        draw();
       }
     }, 140);
 

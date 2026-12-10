@@ -5,12 +5,10 @@ import { pct } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { PageHeader, Ring, StatTile } from '../components/ui';
-import { PAPERS, paperQuestions } from '../papers';
 import type { Subject } from '../types';
 
 export function Subjects() {
   const { content, data, questions, kpStats, startSession, toast } = useApp();
-  const firstPaper = PAPERS[0];
   const activeSubjects = content.subjects.filter(s => content.kpsBySubject.get(s.id)?.length);
   const accuracy = subjectAccuracy(data.attempts, questions);
   const dueBySubject = new Map<string, number>();
@@ -183,33 +181,6 @@ export function Subjects() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-          {firstPaper && (
-            <div className="obs-panel" style={{ cursor: 'pointer' }} onClick={() => navigate(`/paper/${firstPaper.id}`)}>
-              <div className="obs-panel-head">
-                <div className="obs-panel-tag">
-                  <div className="obs-dot obs-dot--brass" />
-                  <span>真题库</span>
-                </div>
-              </div>
-              <div className="obs-console-body" style={{ gap: 16 }}>
-                <div>
-                  <h3 style={{ margin: '0 0 4px', fontSize: '1.04rem', fontWeight: 500, color: 'var(--obs-ink)' }}>
-                    {firstPaper.shortTitle}
-                  </h3>
-                  <p style={{ margin: '0 0 8px', fontSize: '0.86rem', color: 'var(--obs-ink-2)', lineHeight: 1.5 }}>
-                    {paperQuestions(firstPaper).length} 道题，图片题干版。可看卷面、限时做选择题，成绩会计入复习队列。
-                  </p>
-                </div>
-              </div>
-              <div className="obs-console-actions" style={{ padding: '0 22px 22px' }}>
-                <button className="obs-btn obs-btn--ghost" onClick={() => navigate(`/paper/${firstPaper.id}`)}>
-                  打开预览
-                  <Icon name="chevron-right" size={14} />
-                </button>
-              </div>
-            </div>
-          )}
-
           <div className="obs-panel">
             <div className="obs-panel-head">
               <div className="obs-panel-tag">

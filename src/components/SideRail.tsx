@@ -221,7 +221,7 @@ export function SideRail({ active }: { active: string }) {
         >
           <span className="obs-theme-indicator" />
           <span className="obs-theme-name">
-            {isLight ? '晨曦 · DAWN' : '空夜 · VOID'}
+            {isLight ? '浅色主题' : '深色主题'}
             {isAuto ? ' (自动)' : ''}
           </span>
           <span className="obs-theme-act">切换</span>

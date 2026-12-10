@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, Suspense, lazy, type TouchEvent as ReactTo
 import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
 import { SideRail } from './components/SideRail';
-import { Home } from './views/Home';
 import { LoadingScreen } from './components/LoadingScreen';
 
 // 非首页路由按需加载：把视图代码与课文等重数据切出主 chunk
+const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
 const Subjects = lazy(() => import('./views/Subjects').then((m) => ({ default: m.Subjects })));
 const SubjectDetail = lazy(() =>
   import('./views/SubjectDetail').then((m) => ({ default: m.SubjectDetail })),
@@ -59,6 +59,10 @@ export function App() {
   const { path, query, segments } = useHashRoute();
   const touchRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
   const [loadingComplete, setLoadingComplete] = useState(false);
+  const isHome = path === '/';
+  // 首次进入后常驻挂载，避免来回切换时反复销毁 / 重建 WebGL 舷窗
+  const [homeMounted, setHomeMounted] = useState(isHome);
+  if (isHome && !homeMounted) setHomeMounted(true);
 
   // Listen for canvas ready event to start fade out
   useEffect(() => {
@@ -71,11 +75,19 @@ export function App() {
     };
   }, []);
 
-  // 兜底：WebGL 初始化失败、深链进入非首页等情况下 5s 后强制收起加载遮罩
+  // 兜底：WebGL 初始化失败、深链进入非首页等情况下 5s 后强制收起加载遮罩。
+  // 首页只在初始路由上挂载（离开后不再重建），所以深链直达其他页时不等待舷窗。
   useEffect(() => {
+    if (!homeMounted) setLoadingComplete(true);
     const t = window.setTimeout(() => setLoadingComplete(true), 5000);
     return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 一旦切离首页，之后就不再需要舷窗加载遮罩
+  useEffect(() => {
+    if (!isHome) setLoadingComplete(true);
+  }, [isHome]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -147,8 +159,7 @@ export function App() {
   };
 
   let page = <NotFound />;
-  if (path === '/') page = <Home />;
-  else if (path === '/subjects') page = <Subjects />;
+  if (path === '/subjects') page = <Subjects />;
   else if (path === '/star')
     page = (
       <StarMapView
@@ -194,9 +205,20 @@ export function App() {
       {showRail && <SideRail active={path} />}
       <div className="app-stage">
         <LoadingScreen visible={!loadingComplete} />
-        <div className={path === '/' ? 'route-shell route-shell--home' : 'route-shell'} key={`${path}?${query.toString()}`}>
-          <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>{page}</Suspense>
-        </div>
+        {/* 观测大厅常驻挂载：切走时只隐藏并暂停渲染，返回时无需重建 WebGL / 重编着色器 */}
+        {homeMounted && (
+          <div
+            className={`route-shell route-shell--home ${isHome ? 'is-active' : 'is-ghost'}`}
+            aria-hidden={!isHome}
+          >
+            <Home active={isHome} />
+          </div>
+        )}
+        {path !== '/' && (
+          <div className="route-shell" key={`${path}?${query.toString()}`}>
+            <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>{page}</Suspense>
+          </div>
+        )}
       </div>
       {showNav && <BottomNav active={path} />}
     </div>

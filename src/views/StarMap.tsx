@@ -307,17 +307,20 @@ export function StarMapView({
   }, [selectedId, graph.edges]);
 
   const [drawerPos, setDrawerPos] = useState<{ x: number; y: number } | null>(null);
+  const [drawerManual, setDrawerManual] = useState(false);
 
+  // 卡片持续跟随被选中的星球：每帧读取画布当前的屏幕坐标，平移/缩放时卡片同步移动
   useEffect(() => {
     if (!selectedId) {
       setDrawerPos(null);
+      setDrawerManual(false);
       return;
     }
     let raf = 0;
-    const started = performance.now();
+    let lastKey = '';
     const tick = () => {
       const p = graphRef.current?.getScreenPoint(selectedId);
-      if (p) {
+      if (p && !drawerManual) {
         const canvasRect = document.querySelector('.kmap-canvas')?.getBoundingClientRect();
         const minX = (canvasRect?.left ?? 0) + 12;
         const screenX = (canvasRect?.left ?? 0) + p.x;
@@ -328,20 +331,25 @@ export function StarMapView({
         const x = screenX + 28 + panelW > width - 12 ? screenX - panelW - 28 : screenX + 28;
         const panelH = Math.min(window.innerHeight * 0.44, 430);
         const below = screenY + 40;
-        setDrawerPos({
+        const next = {
           x: mobile ? 12 : Math.max(minX, Math.min(width - panelW - 12, x)),
           y: mobile
             ? below + panelH < window.innerHeight - 12
               ? below
               : Math.max(84, screenY - panelH - 28)
             : Math.max(84, Math.min(window.innerHeight - 260, screenY - 120)),
-        });
+        };
+        const key = `${Math.round(next.x)}:${Math.round(next.y)}`;
+        if (key !== lastKey) {
+          lastKey = key;
+          setDrawerPos(next);
+        }
       }
-      if (performance.now() - started < 900) raf = requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick);
     };
-    tick();
+    raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [selectedId, layoutMode, subjectId, groupId]);
+  }, [selectedId, drawerManual]);
 
   const anchors = useMemo(() => {
     if (all) return anchorPositions(graph.blocks);
@@ -458,6 +466,7 @@ export function StarMapView({
   };
 
   const selectNode = (id: string) => {
+    setDrawerManual(false);
     setSelectedId(id);
     setQuery('');
     graphRef.current?.focusNode(id);
@@ -706,8 +715,7 @@ export function StarMapView({
             style={drawerPos ? { left: drawerPos.x, top: drawerPos.y } : undefined}
           >
             <div
-              className="obs-panel-head"
-              style={{ cursor: 'grab' }}
+              className="kp-drawer-top"
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest('button')) return;
                 const panel = (e.currentTarget as HTMLElement).parentElement;
@@ -715,6 +723,7 @@ export function StarMapView({
                 const rect = panel.getBoundingClientRect();
                 const dx = e.clientX - rect.left;
                 const dy = e.clientY - rect.top;
+                setDrawerManual(true);
                 const move = (ev: PointerEvent) => {
                   const width = window.innerWidth;
                   const canvasLeft = document.querySelector('.kmap-canvas')?.getBoundingClientRect().left ?? 0;
@@ -734,11 +743,11 @@ export function StarMapView({
               }}
             >
               <SubjectTag subject={activeSubject} size="sm" />
+              <h2>{activeKp.name}</h2>
               <button className="icon-btn icon-btn--tiny" onClick={() => setSelectedId(null)} aria-label="关闭">
                 <Icon name="close" size={15} />
               </button>
             </div>
-            <h2>{activeKp.name}</h2>
             <div className="kp-drawer-sub">
               {activeKp.group && <span>{activeKp.group}</span>}
               <MasteryBadge mastery={activeMetric.mastery} />

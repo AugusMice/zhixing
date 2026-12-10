@@ -76,7 +76,7 @@ function useSpeech(member: CrewMember | null) {
   return { line, pose, speak };
 }
 
-export function Home() {
+export function Home({ active = true }: { active?: boolean }) {
   const { data, resolvedTheme, content, questions, kpStats, planCtx, startSession, toast, update } = useApp();
   const now = Date.now();
   const plan = planDaily(planCtx);
@@ -283,6 +283,7 @@ export function Home() {
           className="obs-porthole-canvas"
           onReady={handleCanvasReady}
           transitSeq={transitSeq}
+          active={active}
         />
         <div className="obs-porthole-frame" />
       </div>

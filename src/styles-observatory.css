@@ -140,6 +140,18 @@ body {
   background: var(--obs-bg);
 }
 
+/* 观测大厅常驻挂载：激活时正常参与布局，切走后隐藏但保留 WebGL 上下文 */
+.route-shell--home.is-active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.route-shell--home.is-ghost {
+  display: none;
+}
+
 /* 旧页面的 .view 容器在桌面端释放宽度，统一呼吸感 */
 .app--shell .view {
   max-width: 1120px;
@@ -494,12 +506,20 @@ body {
    ============================================================================ */
 
 .obs-view {
-  max-width: 1180px;
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 28px 40px 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* 宽屏下非星图页面（偏差档案 / 测算记录 / 系统校准等）使用更舒展的版心 */
+@media (min-width: 1280px) {
+  .app--shell .obs-view:not(.obs-starmap) {
+    max-width: 1480px;
+  }
 }
 
 .obs-home .obs-topbar {
@@ -2066,6 +2086,7 @@ body.obs-ui-hidden .obs-porthole-bg {
   justify-content: center;
   flex: 1;
   width: 100%;
+  min-height: 0;
   position: relative;
   background: transparent;
   border: none;
@@ -2080,10 +2101,11 @@ body.obs-ui-hidden .obs-porthole-bg {
 .obs-crew-portrait {
   display: block;
   max-width: 100%;
-  max-height: 480px;
+  max-height: min(430px, 100%);
   object-fit: contain;
   object-position: bottom center;
   user-select: none;
+  transform-origin: bottom center;
   transition: transform 0.22s ease, filter 0.22s ease;
   filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55));
 }
@@ -2093,7 +2115,7 @@ body.obs-ui-hidden .obs-porthole-bg {
 }
 
 .obs-crew-portrait-wrap:hover .obs-crew-portrait {
-  transform: scale(1.015) translateY(-3px);
+  transform: scale(1.01) translateY(-2px);
 }
 
 /* 对话气泡：悬浮于立绘下方、席位标牌之上，不遮挡人物头脸且适配窄屏 */
@@ -2375,6 +2397,8 @@ body.obs-ui-hidden .obs-porthole-bg {
   width: min(340px, calc(100vw - 24px));
   max-height: min(64vh, 560px);
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 0 0 12px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--obs-surface-solid) 92%, transparent);
@@ -2382,9 +2406,53 @@ body.obs-ui-hidden .obs-porthole-bg {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--obs-ink-3) 45%, transparent) transparent;
+}
+
+.obs-kp-drawer::-webkit-scrollbar {
+  width: 5px;
+  height: 0;
+}
+
+.obs-kp-drawer::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--obs-ink-3) 38%, transparent);
+  border-radius: 99px;
 }
 
 /* obs-panel::before/after corner marks already apply */
+
+/* 学科 + 关闭按钮的置顶栏：卡片滚动时始终可见 */
+.obs-kp-drawer .kp-drawer-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px 8px 16px;
+  background: color-mix(in srgb, var(--obs-surface-solid) 96%, transparent);
+  border-bottom: 1px solid var(--obs-hair-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.obs-kp-drawer .kp-drawer-top h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  color: var(--obs-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .obs-kp-drawer h2 {
   margin: 10px 16px 3px;
@@ -2394,7 +2462,7 @@ body.obs-ui-hidden .obs-porthole-bg {
 }
 
 .obs-kp-drawer .kp-drawer-sub {
-  padding: 0 16px;
+  padding: 8px 16px 0;
   color: var(--obs-ink-3);
 }
 
@@ -2423,14 +2491,19 @@ body.obs-ui-hidden .obs-porthole-bg {
 }
 
 /* 拖动抓手 */
-.obs-kp-drawer .obs-panel-head {
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
+.obs-kp-drawer .kp-drawer-top {
+  cursor: grab;
 }
 
-.obs-kp-drawer .obs-panel-head:active {
+.obs-kp-drawer .kp-drawer-top:active {
   cursor: grabbing;
+}
+
+/* 抽屉内长表格/代码不撑出横向滚动条 */
+.obs-kp-drawer .kp-drawer-desc pre,
+.obs-kp-drawer .kp-drawer-desc table {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 @media (max-width: 700px) {
