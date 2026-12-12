@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useApp } from '../state/AppState';
 import {
   masteryBand,
@@ -15,12 +15,29 @@ import { percent, pct, relativeTime, weekdayCN } from '../lib/format';
 import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
+import '../styles-advisor.css';
 import {
   MasteryBadge,
   Meter,
   PageHeader,
   SectionHead,
 } from '../components/ui';
+
+const FOCUS_KEY = 'zx-advisor-focus';
+const DEFAULT_FOCUS = ['physics', 'chemistry', 'politics'];
+
+function readFocus(): string[] | null {
+  try {
+    const raw = window.localStorage.getItem(FOCUS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return null;
+    const ids = parsed.filter((v): v is string => typeof v === 'string');
+    return ids.length > 0 ? ids : null;
+  } catch {
+    return null;
+  }
+}
 
 const BAND_TONES: Record<string, string> = {
   未探索: 'none',
@@ -33,13 +50,46 @@ const BAND_TONES: Record<string, string> = {
 
 export function Stats() {
   const { data, content, questions, kpStats } = useApp();
+  const [focus, setFocus] = useState<string[] | null>(() => readFocus());
   const totals = attemptTotals(data.attempts);
   const streak = computeStreak(data.dailyLog);
   const accuracyBySubject = subjectAccuracy(data.attempts, questions);
   const days = history(data, 14);
   const maxDay = Math.max(1, ...days.map((d) => d.entry?.count ?? 0));
   const total14 = days.reduce((s, d) => s + (d.entry?.count ?? 0), 0);
-  const weak = weakKps(content.kps, kpStats, 6);
+  const weakAll = weakKps(content.kps, kpStats, 12);
+
+  // 视角：本页选过的优先，其次跟设置里的选考科目，最后兜底物化政；全取消回退全科
+  const focusIds = useMemo(() => {
+    const all = new Set(content.subjects.map((s) => s.id));
+    const picked = (focus ?? data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) => all.has(id));
+    return picked.length > 0 ? picked : [...all];
+  }, [focus, data.settings.selectedSubjects, content.subjects]);
+
+  const persistFocus = (next: string[]) => {
+    setFocus(next);
+    try {
+      window.localStorage.setItem(FOCUS_KEY, JSON.stringify(next));
+    } catch {
+      /* 隐私模式下存不住，当次会话仍然生效 */
+    }
+  };
+
+  const toggleFocus = (id: string) => {
+    const current = focusIds.includes(id) ? focusIds.filter((x) => x !== id) : [...focusIds, id];
+    persistFocus(current.length > 0 ? current : content.subjects.map((s) => s.id));
+  };
+
+  /** 一键在「全科」与「只看选考」之间切换 */
+  const allIds = content.subjects.map((s) => s.id);
+  const allFocused = focusIds.length === allIds.length;
+  const toggleAllFocus = () =>
+    persistFocus(
+      allFocused ? (data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) => allIds.includes(id)) : allIds,
+    );
+
+  const visibleSubjects = content.subjects.filter((s) => focusIds.includes(s.id));
+  const weak = weakAll.filter((kp) => focusIds.includes(kp.subjectId)).slice(0, 6);
 
   const bands = useMemo(() => {
     const order = ['未探索', '薄弱', '待巩固', '一般', '熟练', '精通'];
@@ -60,7 +110,37 @@ export function Stats() {
 
   return (
     <div className="obs-view">
-      <PageHeader title="统计" subtitle="数据只存在这台设备" />
+      <PageHeader
+        title="统计"
+        subtitle="数据只存在这台设备"
+        right={
+          <button className="obs-link-btn" onClick={() => navigate('/advisor')}>
+            一诊参谋 →
+          </button>
+        }
+      />
+
+      <div className="adv-focus" role="group" aria-label="选择视角科目">
+        <span className="adv-focus-label">选科视角</span>
+        <button type="button" className="adv-focus-chip adv-focus-all" onClick={toggleAllFocus}>
+          {allFocused ? '只看选考' : '全科'}
+        </button>
+        {content.subjects.map((subject) => {
+          const on = focusIds.includes(subject.id);
+          return (
+            <button
+              key={subject.id}
+              type="button"
+              className={`adv-focus-chip ${on ? 'is-on' : ''}`}
+              aria-pressed={on}
+              title={on ? '点击从视角移除' : '点击加入视角'}
+              onClick={() => toggleFocus(subject.id)}
+            >
+              {subject.name}
+            </button>
+          );
+        })}
+      </div>
 
       <div className="obs-console-metrics">
         <div className="obs-metric">
@@ -131,7 +211,7 @@ export function Stats() {
         </div>
         <div className="obs-panel">
           <div className="obs-table">
-            {content.subjects.map((subject) => {
+            {visibleSubjects.map((subject) => {
               const acc = accuracyBySubject.get(subject.id);
               return (
                 <div key={subject.id} className="obs-table-row">

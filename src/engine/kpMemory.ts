@@ -74,9 +74,12 @@ export function computeKpMemoryStats(kps: KnowledgePoint[], questions: Question[
       let s = stat.stabilityDays ?? 1;
       const before = first ? .5 : effectiveNegativeEntropy(stat.peak, effectiveGap, s);
       if (a.correct) {
-        // 同一自然日内的重复题只轻微抬高峰值，不增加长期稳定度。
-        const gain = sameDay ? .04 : 1;
-        s *= 1 + .65 * w * q * Math.min(effectiveGap, 1) * (1 - before);
+        // 同一自然日内的重复题或仅凭记忆选对（recalledByMemory）只轻微抬高峰值，不增加长期稳定度。
+        const mechanical = sameDay || a.recalledByMemory === true;
+        const gain = mechanical ? .04 : 1;
+        if (!mechanical) {
+          s *= 1 + .65 * w * q * Math.min(effectiveGap, 1) * (1 - before);
+        }
         stat.peak = Math.max(before, before + gain * w * ((.82 + .18 * q) - before));
       } else {
         const impact = a.errorCause === 'core' ? .72 : a.errorCause === 'model' ? .24 : a.errorCause === 'sampling' ? .16 : .52;

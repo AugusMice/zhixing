@@ -1,0 +1,467 @@
+/* 一诊参谋：模拟估分（严苛准入）、沉没时间黑洞、提分性价比 Top 3。样式只服务本页。 */
+
+.adv-view {
+  padding-bottom: 96px;
+}
+
+.adv-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------- 总览条 ---------------------------- */
+
+.adv-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1px;
+  background: var(--obs-hair-subtle);
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  overflow: hidden;
+  margin: 14px 0 18px;
+}
+
+.adv-overview-cell {
+  background: var(--obs-surface-cell);
+  padding: 14px 16px;
+}
+
+.adv-overview-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--obs-ink-3);
+}
+
+.adv-overview-val {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-ink);
+}
+
+.adv-overview-val.is-locked {
+  color: var(--obs-ink-2);
+}
+
+.adv-overview-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+  line-height: 1.5;
+}
+
+/* ---------------------------- 估分卡 ---------------------------- */
+
+.adv-estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+  gap: 12px;
+}
+
+.adv-estimate {
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  background: var(--obs-surface-card);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adv-estimate.is-locked {
+  border-style: dashed;
+  background: var(--obs-surface-cell);
+}
+
+.adv-estimate-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.adv-subject {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--obs-ink);
+}
+
+.adv-subject i {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--obs-brass);
+}
+
+.adv-scale {
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-score-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.adv-score-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.adv-score-val {
+  font-size: 1.9rem;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-ink);
+}
+
+.adv-score-val small {
+  font-size: 0.8rem;
+  color: var(--obs-ink-3);
+  margin-left: 4px;
+}
+
+.adv-score-range {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-locked-copy {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--obs-ink-2);
+  margin: 0;
+}
+
+.adv-locked-copy strong {
+  color: var(--obs-ink);
+}
+
+/* 拆解条：底盘 / 实战 / 配速 */
+.adv-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adv-breakdown-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+}
+
+.adv-breakdown-row b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--obs-ink-2);
+}
+
+.adv-breakdown-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--obs-hair-subtle);
+  overflow: hidden;
+}
+
+.adv-breakdown-fill {
+  height: 100%;
+  background: var(--obs-brass);
+  opacity: 0.7;
+}
+
+.adv-breakdown-fill.is-warn {
+  background: var(--bad, #c86a5a);
+}
+
+/* 目标分 */
+.adv-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--obs-ink-3);
+  border-top: 1px solid var(--obs-hair-subtle);
+  padding-top: 10px;
+  margin-top: auto;
+}
+
+.adv-target input {
+  width: 62px;
+  padding: 4px 6px;
+  border: 1px solid var(--obs-hair);
+  border-radius: var(--obs-r);
+  background: var(--obs-surface-cell);
+  color: var(--obs-ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+.adv-gap {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-ink-2);
+}
+
+.adv-gap.is-over {
+  color: var(--ok, #7fae8b);
+}
+
+/* ---------------------------- 黑洞 / Top3 列表 ---------------------------- */
+
+.adv-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.adv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.adv-row:last-child {
+  border-bottom: none;
+}
+
+.adv-row-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--bad, #c86a5a);
+  opacity: 0.65;
+}
+
+.adv-row-bar.is-upgrade {
+  background: var(--obs-brass);
+}
+
+.adv-row-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.adv-row-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.7rem;
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-row-stem {
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  color: var(--obs-ink);
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.adv-row-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adv-row-title strong {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--obs-ink);
+}
+
+.adv-chip {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair);
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-chip.is-hot {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+}
+
+.adv-row-act {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.adv-note {
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 640px) {
+  .adv-estimate-grid {
+    grid-template-columns: 1fr;
+  }
+  .adv-score-val {
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------------------------- 科目聚焦 ---------------------------- */
+
+.adv-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.adv-focus-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--obs-ink-3);
+  margin-right: 2px;
+}
+
+.adv-focus-chip {
+  font-size: 0.76rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair);
+  background: transparent;
+  color: var(--obs-ink-3);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.adv-focus-chip:hover {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-ink-2);
+}
+
+.adv-focus-chip.is-on {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+  background: color-mix(in srgb, var(--obs-brass) 10%, transparent);
+}
+
+/* ---------------------------- 五维雷达 ---------------------------- */
+
+.adv-radar-wrap {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.adv-radar {
+  width: 210px;
+  height: 210px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.adv-radar-ring {
+  fill: none;
+  stroke: var(--obs-hair);
+  stroke-width: 1;
+}
+
+.adv-radar-axis {
+  stroke: var(--obs-hair-subtle);
+  stroke-width: 1;
+}
+
+.adv-radar-shape {
+  fill: color-mix(in srgb, var(--bad, #c86a5a) 26%, transparent);
+  stroke: var(--bad, #c86a5a);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.adv-radar-shape.is-empty {
+  fill: transparent;
+  stroke: var(--obs-hair);
+}
+
+.adv-radar-label {
+  font-size: 9px;
+  fill: var(--obs-ink-3);
+}
+
+.adv-radar-label.is-hot {
+  fill: var(--obs-ink-2);
+}
+
+.adv-radar-side {
+  flex: 1;
+  min-width: 220px;
+}
+
+.adv-radar-head {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--obs-ink);
+}
+
+.adv-rx {
+  margin-top: 10px;
+  border-top: 1px solid var(--obs-hair-subtle);
+  padding-top: 10px;
+}
+
+.adv-rx-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--obs-brass);
+}
+
+.adv-rx ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adv-rx li {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--obs-ink-2);
+}
+
+.adv-rx li strong {
+  color: var(--obs-ink);
+  font-weight: 500;
+}
+
+.adv-focus-all {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+  margin-left: 4px;
+}
+
+.adv-focus-all:hover {
+  background: color-mix(in srgb, var(--obs-brass) 10%, transparent);
+}

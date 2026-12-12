@@ -17,6 +17,7 @@ const StarMapView = lazy(() =>
 const SessionView = lazy(() => import('./views/Session').then((m) => ({ default: m.SessionView })));
 const WrongBook = lazy(() => import('./views/WrongBook').then((m) => ({ default: m.WrongBook })));
 const Stats = lazy(() => import('./views/Stats').then((m) => ({ default: m.Stats })));
+const Advisor = lazy(() => import('./views/Advisor').then((m) => ({ default: m.Advisor })));
 const Settings = lazy(() => import('./views/Settings').then((m) => ({ default: m.Settings })));
 const PaperPreview = lazy(() =>
   import('./views/PaperPreview').then((m) => ({ default: m.PaperPreview })),
@@ -158,6 +159,7 @@ export function App() {
     );
   else if (path === '/wrong') page = <WrongBook />;
   else if (path === '/stats') page = <Stats />;
+  else if (path === '/advisor') page = <Advisor />;
   else if (path === '/settings') page = <Settings />;
   else if (path === '/session') page = <SessionView />;
   else if (path === '/paper-import') page = <PaperImport />;

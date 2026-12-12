@@ -164,6 +164,7 @@ export function StarMapView({
   const feedId = useRef(0);
   const feedTimers = useRef<number[]>([]);
   const graphRef = useRef<ForceGraphHandle>(null);
+  const selectedSubjects = new Set(data.settings.selectedSubjects ?? []);
 
   useEffect(() => {
     saveGiantNames(giantNames);
@@ -538,10 +539,16 @@ export function StarMapView({
           <button className="kmap-group-chip is-on">全部学科</button>
           {content.subjects.map((s) => {
             const kps = content.kpsBySubject.get(s.id) ?? [];
+            const isSelected = selectedSubjects.has(s.id);
             return (
-              <button key={s.id} className="kmap-group-chip" onClick={() => enterSubject(s.id)}>
+              <button
+                key={s.id}
+                className={`kmap-group-chip${isSelected ? ' kmap-subject-selected' : ''}`}
+                onClick={() => enterSubject(s.id)}
+              >
                 <i className="kmap-subject-dot" style={{ background: s.color }} />
                 {s.name}
+                {isSelected && <span className="kmap-selected-mark" aria-label="已选">★</span>}
                 <small>{kps.length}</small>
               </button>
             );

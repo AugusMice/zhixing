@@ -60,6 +60,14 @@ const PRIMARY_NAV: NavEntry[] = [
     icon: 'chart',
     match: (p) => p === '/stats',
   },
+  {
+    to: '/advisor',
+    code: '06',
+    label: '一诊参谋',
+    sub: '估分与提分',
+    icon: 'target',
+    match: (p) => p === '/advisor',
+  },
 ];
 
 const SECONDARY_NAV: NavEntry[] = [

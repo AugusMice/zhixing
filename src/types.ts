@@ -173,6 +173,31 @@ export interface TextBundle {
 
 export type ErrorCause = 'signal' | 'core' | 'compute' | 'model' | 'sampling';
 
+/** 战损归因处方类型（5 项） */
+export type DamageCause = 'signal' | 'core' | 'compute' | 'model' | 'sampling';
+export type DamagePrescription = 'review' | 'targeted' | 'concept' | 'pattern' | 'speed';
+
+/** 记忆轨抽题标记：是否通过记忆稳定性召回 */
+export type RecallSource = 'memory' | 'planner';
+
+/** v0.9: 双态陪伴与声学预设、选科预设 */
+export type WorkspaceMode = 'routine' | 'joint';
+export type AudioPackId = 'quiet' | 'tactical' | 'meme' | 'custom';
+export type ExamPresetId = 'phys_chem_pol' | 'phys_chem_geo' | 'all' | 'custom';
+
+/** v0.9: 大题自评漏采规范词库条目 */
+export interface MissedRubricItem {
+  id: string;
+  qid: string;
+  subjectId: string;
+  kpIds: string[];
+  text: string;
+  score?: number;
+  missedCount: number;
+  lastMissedAt: number;
+  resolved?: boolean;
+}
+
 export interface Attempt {
   id: string;
   qid: string;
@@ -189,6 +214,14 @@ export interface Attempt {
   mode: string;
   sessionId: string;
   answer?: unknown;
+  /** v0.9: 旧档重测标记 */
+  isOldRecheck?: boolean;
+  /** v0.9: 本次作答经记忆轨（真实遗忘曲线召回）召回，或仅靠记住原题选项 */
+  recalledByMemory?: boolean;
+  /** v0.9: 该题作答漏采的评分细则条目编号（short 大题自评漏掉的 rubric 行） */
+  missedRubrics?: number[];
+  /** v0.9: 该题作答漏采的评分细则文本 */
+  missedRubricTexts?: string[];
 }
 
 export interface CardState {
@@ -213,6 +246,12 @@ export interface WrongEntry {
   lastAt: number;
   /** 连续答对次数，达到 2 次自动移出错题本 */
   streak: number;
+  /** v0.9: 战损处方（5 项中选一）*/
+  prescription?: DamagePrescription;
+  /** v0.9: 归因分析摘要，存储自动分析的战损类型 */
+  damageCause?: DamageCause;
+  /** v0.9: 漏采词库：本题历史作答漏采的 rubric 细则编号集合 */
+  missedRubrics?: number[];
 }
 
 export interface DailyEntry {
@@ -235,6 +274,15 @@ export interface Settings {
   activeCrewId?: string;
   /** 观测大厅舷窗天体场景 */
   observatoryScene?: 'planet_orbit' | 'stellar_corona' | 'asteroid_belt' | 'nebula_core' | 'event_horizon';
+  /** v0.9: 默认选科（用于科目筛选与双轨抽题） */
+  selectedSubjects?: string[];
+  /** v0.9: 当前聚焦备考科目 */
+  examSubjects?: string[];
+  examPreset?: ExamPresetId;
+  workspaceMode?: WorkspaceMode;
+  audioPack?: AudioPackId;
+  muted?: boolean;
+  entropyAlertThreshold?: number;
 }
 
 export type SessionMode =
@@ -265,6 +313,14 @@ export interface SessionAnswer {
   elapsedMs: number;
   /** 原始作答，便于回看错题 */
   answer?: unknown;
+  /** v0.9: 旧档重测标记 */
+  isOldRecheck?: boolean;
+  /** v0.9: 本次作答经记忆轨（真实遗忘曲线召回）召回，或仅凭记忆选项 */
+  recalledByMemory?: boolean;
+  /** v0.9: 该题作答漏采的评分细则条目编号（short 大题自评漏掉的 rubric 行） */
+  missedRubrics?: number[];
+  /** v0.9: 该题作答漏采的评分细则文本列表 */
+  missedRubricTexts?: string[];
 }
 
 export interface SessionState {
@@ -289,6 +345,12 @@ export interface AppData {
   settings: Settings;
   session: SessionState | null;
   userQuestions: Question[];
+  /** v0.9: 大题漏采规范词库 */
+  missedRubrics?: Record<string, MissedRubricItem>;
+  /** v0.9: 远星勘探当前航次 */
+  expeditionRun?: unknown | null;
+  /** v0.9: 远星勘探历史航次 */
+  expeditionHistory?: Array<{ runId: string; mode: string; squad: string[]; cleared: boolean; finishedAt: number }>;
   createdAt: number;
   updatedAt: number;
 }
