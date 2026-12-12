@@ -1,21 +1,53 @@
 import { createStore, get, set } from 'idb-keyval';
 import type {
   AppData,
+  DamageCause,
+  DamagePrescription,
+  MissedRubricItem,
   Question,
   SessionAnswer,
   SessionState,
   Settings,
   WrongEntry,
 } from '../types';
-import { dateKey, uid } from '../lib/format';
-import { gradeFromResult, newCard, reviewCard } from './srs';
-import { attemptCoins, attemptXp } from './game';
+import { DAY_MS, dateKey, uid } from '../lib/format.ts';
+import { gradeFromResult, newCard, reviewCard } from './srs.ts';
+import { attemptCoins, attemptXp } from './game.ts';
 
 const DB_NAME = 'zhixing-db';
 const STORE_NAME = 'kv';
 const KEY = 'appdata';
 const DATA_VERSION = 1;
 const MAX_ATTEMPTS = 20_000;
+
+/**
+ * v0.9 战损处方：根据错因、耗时、得分给出 5 项中的一项处方。
+ * - review: 需要复习，记忆消退（signal/sampling）
+ * - targeted: 需要针对性训练，题目做错（core/model 且有误入选项）
+ * - concept: 概念不清，核心错误（core）
+ * - pattern: 题型模式不熟，需刷题（compute）
+ * - speed: 速度/计算问题（compute/model，耗时超标）
+ */
+export function prescribeDamage(
+  cause: DamageCause,
+  result: Pick<SessionAnswer, 'elapsedMs' | 'score' | 'maxScore'>,
+  _question: Pick<Question, 'type' | 'difficulty'>,
+): DamagePrescription {
+  if (cause === 'signal' || cause === 'sampling') return 'review';
+  if (cause === 'compute') {
+    if (result.elapsedMs > 180_000) return 'speed';
+    return 'pattern';
+  }
+  if (cause === 'model') {
+    if (result.elapsedMs > 180_000) return 'speed';
+    return 'targeted';
+  }
+  // core: 判断是否概念完全不懂
+  if (result.score != null && result.maxScore != null && result.maxScore > 0) {
+    if (result.score / result.maxScore < 0.3) return 'concept';
+  }
+  return 'targeted';
+}
 
 const store = createStore(DB_NAME, STORE_NAME);
 
@@ -26,6 +58,14 @@ export const DEFAULT_SETTINGS: Settings = {
   fontSize: 'md',
   showTimer: true,
   autoNext: false,
+  /** v0.9: 默认选科为物化政 */
+  selectedSubjects: ['physics', 'chemistry', 'politics'],
+  examSubjects: ['chinese', 'math', 'english', 'physics', 'chemistry', 'politics'],
+  examPreset: 'phys_chem_pol',
+  workspaceMode: 'joint',
+  audioPack: 'quiet',
+  muted: false,
+  entropyAlertThreshold: 0.6,
 };
 
 export function defaultData(now: number = Date.now()): AppData {
@@ -39,6 +79,9 @@ export function defaultData(now: number = Date.now()): AppData {
     settings: { ...DEFAULT_SETTINGS },
     session: null,
     userQuestions: [],
+    missedRubrics: {},
+    expeditionRun: null,
+    expeditionHistory: [],
     createdAt: now,
     updatedAt: now,
   };
@@ -58,6 +101,9 @@ function migrate(raw: Partial<AppData>): AppData {
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) },
     session: raw.session ?? null,
     userQuestions: raw.userQuestions ?? [],
+    missedRubrics: raw.missedRubrics ?? {},
+    expeditionRun: raw.expeditionRun ?? null,
+    expeditionHistory: raw.expeditionHistory ?? [],
     updatedAt: Date.now(),
   };
 }
@@ -107,9 +153,18 @@ export function applyAnswer(
   );
 
   const prevCard = data.cards[question.id];
-  const card = prevCard
+  let card = prevCard
     ? reviewCard(prevCard, grade, now)
     : reviewCard(newCard(question.id, now), grade, now);
+  if (result.correct && result.recalledByMemory === true && prevCard) {
+    // v0.9: 模型轨旧题若仅凭记忆记住选项，不虚涨 interval 与 ease，仅轻推 1 天重测
+    card = {
+      ...prevCard,
+      due: now + DAY_MS,
+      lastReview: now,
+      lastGrade: grade,
+    };
+  }
 
   const cards = { ...data.cards, [question.id]: card };
 
@@ -128,13 +183,56 @@ export function applyAnswer(
       mode: meta.mode,
       sessionId: meta.sessionId,
       answer: result.answer,
+      isOldRecheck: result.isOldRecheck,
+      recalledByMemory: result.recalledByMemory,
+      missedRubrics: result.missedRubrics,
+      missedRubricTexts: result.missedRubricTexts,
     },
   ].slice(-MAX_ATTEMPTS);
+
+  // v0.9: 沉淀大题漏采规范词库（data.missedRubrics）
+  let missedRubrics: Record<string, MissedRubricItem> = data.missedRubrics ?? {};
+  const rubricTextsToRecord: Array<{ text: string; score?: number }> = [];
+  if (result.missedRubricTexts && result.missedRubricTexts.length > 0) {
+    for (const text of result.missedRubricTexts) {
+      if (text && text.trim()) rubricTextsToRecord.push({ text: text.trim() });
+    }
+  } else if (question.type === 'short' && result.missedRubrics && result.missedRubrics.length > 0) {
+    for (const idx of result.missedRubrics) {
+      const item = question.rubric[idx];
+      if (item?.text) rubricTextsToRecord.push({ text: item.text, score: item.score });
+    }
+  }
+  if (rubricTextsToRecord.length > 0) {
+    missedRubrics = { ...missedRubrics };
+    for (const r of rubricTextsToRecord) {
+      const id = `${question.id}:${r.text}`;
+      const existing = missedRubrics[id];
+      missedRubrics[id] = {
+        id,
+        qid: question.id,
+        subjectId: question.subjectId,
+        kpIds: question.kpIds,
+        text: r.text,
+        score: r.score ?? existing?.score,
+        missedCount: (existing?.missedCount ?? 0) + 1,
+        lastMissedAt: now,
+        resolved: false,
+      };
+    }
+  }
 
   let wrong: Record<string, WrongEntry> = data.wrong;
   let removedFromWrong = false;
   if (!result.correct) {
     const prev = data.wrong[question.id];
+    // v0.9: 战损归因 → 5 项处方映射
+    const damageCause = result.errorCause ?? 'core';
+    const prescription = prescribeDamage(damageCause, result, question);
+    // v0.9: 漏采词库合并（去重排序）
+    const missed = Array.from(
+      new Set([...(prev?.missedRubrics ?? []), ...(result.missedRubrics ?? [])]),
+    ).sort((a, b) => a - b);
     wrong = {
       ...data.wrong,
       [question.id]: {
@@ -142,6 +240,9 @@ export function applyAnswer(
         count: (prev?.count ?? 0) + 1,
         lastAt: now,
         streak: 0,
+        prescription,
+        damageCause,
+        missedRubrics: missed.length > 0 ? missed : undefined,
       },
     };
   } else if (data.wrong[question.id]) {
@@ -176,6 +277,7 @@ export function applyAnswer(
       attempts,
       wrong,
       dailyLog,
+      missedRubrics,
       updatedAt: now,
     },
     grade,
@@ -183,6 +285,22 @@ export function applyAnswer(
     coins: attemptCoins(result.correct, question.difficulty),
     isNewCard,
     removedFromWrong,
+  };
+}
+
+export function toggleMissedRubricResolved(data: AppData, id: string): AppData {
+  const existing = data.missedRubrics?.[id];
+  if (!existing) return data;
+  return {
+    ...data,
+    missedRubrics: {
+      ...(data.missedRubrics ?? {}),
+      [id]: {
+        ...existing,
+        resolved: !existing.resolved,
+      },
+    },
+    updatedAt: Date.now(),
   };
 }
 

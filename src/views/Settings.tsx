@@ -135,6 +135,50 @@ function Segmented<T extends string>({
   );
 }
 
+function SubjectMultiSelect({
+  label,
+  hint,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: string[];
+  options: { value: string; label: string; color?: string }[];
+  onChange: (values: string[]) => void;
+}) {
+  const toggle = (id: string) => {
+    const exists = value.includes(id);
+    if (exists) onChange(value.filter((v) => v !== id));
+    else onChange([...value, id]);
+  };
+  return (
+    <div className="obs-table-row" style={{ cursor: 'default', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="obs-row-main" style={{ flex: '1 1 auto', minWidth: 0 }}>
+        <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>{label}</strong>
+        {hint && (
+          <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+            {hint}
+          </span>
+        )}
+      </div>
+      <div className="segmented" style={{ flexWrap: 'wrap' }}>
+        {options.map((opt) => (
+          <button
+            key={opt.value}
+            className={value.includes(opt.value) ? 'is-on' : ''}
+            style={{ ['--subject' as string]: opt.color ?? 'var(--obs-brass)' }}
+            onClick={() => toggle(opt.value)}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Settings() {
   const {
     data,
@@ -387,6 +431,24 @@ export function Settings() {
               value={data.settings.autoNext}
               onChange={(autoNext) => patch({ autoNext })}
             />
+            <Toggle
+              label="启用选科筛选"
+              hint="开启后仅在已选科目中抽题与复习"
+              value={data.settings.selectedSubjects?.length ? true : false}
+              onChange={(enabled) => {
+                const current = data.settings.selectedSubjects ?? ['physics', 'chemistry', 'politics'];
+                patch({ selectedSubjects: enabled ? current : [] });
+              }}
+            />
+            {data.settings.selectedSubjects?.length ? (
+              <SubjectMultiSelect
+                label="已选科目"
+                hint="多选：在双轨抽题与错题本中仅显示这些科目的题"
+                value={data.settings.selectedSubjects}
+                options={content.subjects.map((s) => ({ value: s.id, label: s.name, color: s.color }))}
+                onChange={(vals) => patch({ selectedSubjects: vals })}
+              />
+            ) : null}
           </div>
         </div>
       </section>

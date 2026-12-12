@@ -19,6 +19,8 @@ export function Subjects() {
     dueBySubject.set(q.subjectId, (dueBySubject.get(q.subjectId) ?? 0) + 1);
   }
 
+  const selectedSubjects = new Set(data.settings.selectedSubjects ?? []);
+
   const totalDue = Array.from(dueBySubject.values()).reduce((s, n) => s + n, 0);
 
   const startSubject = (subject: Subject) => {
@@ -282,6 +284,7 @@ export function Subjects() {
 
         <div className="obs-subject-grid">
           {content.subjects.map((subject) => {
+            const selected = selectedSubjects.has(subject.id);
             const mastery = computeSubjectMastery(subject.id, content.kps, kpStats) ?? 0;
             const kps = content.kpsBySubject.get(subject.id) ?? [];
             const qs = content.questionsBySubject.get(subject.id) ?? [];
@@ -290,7 +293,7 @@ export function Subjects() {
             return (
               <div
                 key={subject.id}
-                className="obs-subject-card"
+                className={`obs-subject-card${selected ? ' is-subject-selected' : ''}`}
                 style={{ ['--subject' as string]: subject.color, cursor: 'default' } as any}
               >
                 <div className="obs-subject-top">
@@ -335,6 +338,7 @@ export function Subjects() {
                 </div>
 
                 <div className="obs-subject-foot">
+                  {selected && <span className="is-subject-selected">已选</span>}
                   <span className={due > 0 ? 'is-due' : ''}>
                     {due > 0 ? `${due} 张到期` : '暂无到期'}
                   </span>

@@ -1,5 +1,5 @@
 import type { CardState } from '../types';
-import { DAY_MS, clamp, hashString } from '../lib/format';
+import { DAY_MS, clamp, hashString } from '../lib/format.ts';
 
 export const MIN_EASE = 1.3;
 export const MAX_EASE = 3.0;

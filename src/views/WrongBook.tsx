@@ -5,7 +5,7 @@ import { typeLabel } from '../lib/answers';
 import { relativeTime } from '../lib/format';
 import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
-import type { Question, WrongEntry } from '../types';
+import type { DamagePrescription, Question, WrongEntry } from '../types';
 import { Icon } from '../components/Icon';
 import {
   EmptyState,
@@ -121,6 +121,18 @@ export function WrongBook() {
                           <i style={{ display: 'inline-block', width: '5px', height: '5px', borderRadius: '50%', background: entry.streak >= 1 ? 'var(--ok)' : 'var(--obs-hair)', margin: '0 3px' }} />
                           <i style={{ display: 'inline-block', width: '5px', height: '5px', borderRadius: '50%', background: entry.streak >= 2 ? 'var(--ok)' : 'var(--obs-hair)', margin: '0 3px' }} />
                         </span>
+                        {entry.prescription && (
+                          <span className="obs-row-neg" style={{ marginLeft: '12px' }}>
+                            <i className="obs-row-dot" style={{ background: 'var(--obs-brass)', marginRight: '4px' }} />
+                            {entry.prescription === 'review' ? '复习' : entry.prescription === 'targeted' ? '定向' : entry.prescription === 'concept' ? '概念' : entry.prescription === 'pattern' ? '模式' : '速度'}
+                          </span>
+                        )}
+                        {entry.damageCause && (
+                          <span className="obs-row-neg" style={{ marginLeft: '12px' }}>
+                            <i className="obs-row-dot" style={{ background: 'var(--bad)', marginRight: '4px' }} />
+                            {entry.damageCause === 'signal' ? '信号' : entry.damageCause === 'core' ? '核心' : entry.damageCause === 'compute' ? '计算' : entry.damageCause === 'model' ? '模型' : '采样'}
+                          </span>
+                        )}
                         <span className="obs-row-neg" style={{ marginLeft: 'auto' }}>{relativeTime(entry.lastAt)}</span>
                       </div>
                     </div>
