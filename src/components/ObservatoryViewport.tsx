@@ -10,9 +10,10 @@
  *  - 场景 4: 星云深处（辐射电离空腔 + 金色亮边暗尘柱 + O/B 型年轻星团与衍射星芒）
  *  - 场景 5: 黑洞视界（3D 史瓦西测地线光线弯曲 + 多普勒相对论吸积盘 + 光子环与星场透镜）
  *
- * Pass 2（落地窗建筑框架 + 磨砂地板动态反光与环境漫反射）：
- *  - 利用 Pass 1 生成的硬件 Mipmap (`textureLod`) 实现真实的磨砂地板粗糙度渐变倒影、
- *    纵向 GGX 拉丝高光拖尾、实时窗外景色全局漫反射（Radiosity）以及窗框金属边缘环境溢光。
+ * Pass 2（全幅电影光学景深 + 极简磨砂半漫反射石材地板 + 1.55s 零黑幕星舰曲率折跃）：
+ *  - 上部天穹 100% 全幅无顶梁，5-tap 旋转圆盘光学散景柔化右侧指令区，保留左中主天体锐度；
+ *  - 底部以极细无框门槛衔接广角透视大尺度石板地板，借 Pass 1 硬件 Mipmap 实现双瓣磨砂倒影与实时 Radiosity；
+ *  - 切景时执行 1.55s 零黑幕「星舰曲率折跃」（8-tap 径向速度模糊 + 棱镜 RGB 色散 + 针尖星光细丝 + 变形宽银幕水平折跃光带 + 地板倒影与缝隙光波）。
  */
 
 import { useEffect, useRef } from 'react';
@@ -27,7 +28,7 @@ interface Props {
   /** 渲染首次启动完成回调 */
   onReady?: () => void;
   className?: string;
-  /** 递增序号：每次递增触发一次「落地窗黑幕拉下 -> 地板缝隙亮氛围灯 -> 黑幕拉起消失」过场 */
+  /** 递增序号：每次递增触发一次 1.55s 零黑幕「星舰曲率折跃」场景切换特效 */
   transitSeq?: number;
   /** 页面是否可见：切到其他标签页时为 false，暂停渲染循环但保留 WebGL 上下文 */
   active?: boolean;
@@ -350,7 +351,6 @@ void main() {
       0.90
     );
     sky += daylightBrightStars(uv + starOffset * 0.25, 0.20);
-    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
 
     vec2 planetPos = vec2(0.74, 0.51);
     vec2 off = aspectOffset(uv, planetPos);
@@ -436,7 +436,6 @@ void main() {
   }
 
   vec3 color = renderStarfield(uv + starOffset, 0.82, 0.50);
-  if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 planetPos = vec2(0.74, 0.52);
   vec2 offset = aspectOffset(uv, planetPos);
   float dist = length(offset);
@@ -537,7 +536,6 @@ void main() {
       0.30,
       0.22
     );
-    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
 
     vec2 off = aspectOffset(uv, starPos);
     float d = length(off);
@@ -645,7 +643,6 @@ void main() {
   }
 
   vec3 color = renderStarfield(uv + starOffset, 0.48, 0.16);
-  if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 starPos = vec2(0.50, 0.41);
   vec2 offset = aspectOffset(uv, starPos);
   float dist = length(offset);
@@ -987,10 +984,8 @@ void main() {
       0.82
     );
     color += daylightBrightStars(uv + starOffset * 0.25, 0.18);
-    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(color), 1.0); return; }
   } else {
     color = renderStarfield(uv + starOffset, 0.86, 0.32);
-    if (uv.y > 0.855) { finishOutput(color); return; }
   }
 
   vec2 p = aspectOffset(uv, vec2(0.50, 0.44));
@@ -1229,7 +1224,6 @@ void main() {
       0.32
     );
     sky += daylightBrightStars(uv, 0.26);
-    if (uv.y > 0.855) { outColor = vec4(softRollDaylight(sky), 1.0); return; }
 
     vec2 corePos = vec2(0.50, 0.41);
     vec2 p = aspectOffset(uv, corePos) * 1.50;
@@ -1294,7 +1288,6 @@ void main() {
   // 星云场景：Z轴旋转星空移动（模拟星云缓慢自转）
   vec2 starOffset = vec2(cos(uTime * 0.030) * 0.06, sin(uTime * 0.030) * 0.06);
   vec3 color = renderStarfield(uv + starOffset, 0.86, 0.16);
-  if (uv.y > 0.855) { finishOutput(color); return; }
   vec2 corePos = vec2(0.50, 0.41);
   // 适度缩小星云主体，使整团星云与暗尘柱舒展在中央落地窗内、四周留有深空星场呼吸感
   vec2 p = aspectOffset(uv, corePos) * 1.55;
@@ -1498,7 +1491,7 @@ void main() {
   float b2 = max(0.0, dot(ro, ro) - tMid * tMid);
   float pLen = length(p);
 
-  if (uv.y > 0.855 || b2 > 11.8 * 11.8) {
+  if (b2 > 11.8 * 11.8) {
     vec2 defl = -p * (0.036 / max(pLen * pLen, 0.025));
     if (isDay) {
       // 白昼弱场引力透镜：让远方高空云层与天穹渐变随黑洞引力轻微弧向弯曲
@@ -1649,7 +1642,7 @@ void main() {
 `;
 
 // ============================================================================
-// Pass 2: 三面折角全景观测站落地窗 + 真实人眼透视磨砂反光甲板地板
+// Pass 2: 全幅光学景深合成器 + 极简无框磨砂反光甲板地板 + 1.55s 星舰曲率折跃
 // ============================================================================
 const SHADER_OBSERVATORY_COMPOSITE = `#version 300 es
 precision highp float;
@@ -1661,8 +1654,9 @@ uniform sampler2D uSceneTex;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uDaylight;
-uniform float uShutter;
-uniform float uFloorGlow;
+uniform float uWarp;
+uniform float uWarpFlash;
+uniform float uWarpDir;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -1692,223 +1686,417 @@ float fbm2(vec2 p) {
 }
 
 vec3 sampleSceneLin(vec2 suv, float lod) {
-  vec2 c = clamp(suv, vec2(0.002, 0.002), vec2(0.998, 0.845));
+  vec2 c = clamp(suv, vec2(0.002, 0.002), vec2(0.998, 0.998));
   vec3 srgb = textureLod(uSceneTex, vec2(c.x, 1.0 - c.y), lod).rgb;
   return pow(max(srgb, 0.0), vec3(2.2));
+}
+
+vec3 sampleScenePrismaticLin(vec2 suv, vec2 cOff, float lod) {
+  vec2 cR = clamp(suv - cOff, vec2(0.002, 0.002), vec2(0.998, 0.998));
+  vec2 cG = clamp(suv,        vec2(0.002, 0.002), vec2(0.998, 0.998));
+  vec2 cB = clamp(suv + cOff, vec2(0.002, 0.002), vec2(0.998, 0.998));
+  float r = textureLod(uSceneTex, vec2(cR.x, 1.0 - cR.y), lod).r;
+  float g = textureLod(uSceneTex, vec2(cG.x, 1.0 - cG.y), lod).g;
+  float b = textureLod(uSceneTex, vec2(cB.x, 1.0 - cB.y), lod).b;
+  return pow(max(vec3(r, g, b), 0.0), vec3(2.2));
+}
+
+// 5-tap 旋转圆盘光学散景采样（消除单次 Mipmap 方形颗粒，呈现奶油级电影镜头景深）
+vec3 sampleBokehLin(vec2 suv, float lod, float aspect) {
+  float r = max(0.0, lod - 0.35) * 0.0030;
+  float invAspect = 1.0 / max(aspect, 0.5);
+  vec2 o1 = vec2(0.9239 * invAspect, 0.3827) * r;
+  vec2 o2 = vec2(-0.3827 * invAspect, 0.9239) * r;
+  float tapLod = max(0.0, lod - 0.22 * smoothstep(0.35, 1.15, lod));
+
+  vec3 c0 = sampleSceneLin(suv, lod);
+  vec3 c1 = sampleSceneLin(suv + o1, tapLod);
+  vec3 c2 = sampleSceneLin(suv - o1, tapLod);
+  vec3 c3 = sampleSceneLin(suv + o2, tapLod);
+  vec3 c4 = sampleSceneLin(suv - o2, tapLod);
+  return c0 * 0.32 + (c1 + c2 + c3 + c4) * 0.17;
+}
+
+// 针尖级超光速星光细丝层（极坐标均匀分格，跨 ±PI 无缝衔接）
+float evalFilamentLayer(float uAng, float dist, float logR, float nCells, float seed, float warp, float time) {
+  float cellPos = uAng * nCells;
+  float cellId = floor(cellPos);
+  float cellF = fract(cellPos) - 0.5;
+
+  float h0 = hash12(vec2(cellId, seed));
+  if (h0 > 0.26) return 0.0;
+
+  float h1 = hash12(vec2(cellId + 31.7, seed + 11.3));
+  float h2 = hash12(vec2(cellId + 73.1, seed + 29.9));
+  float h3 = hash12(vec2(cellId + 119.3, seed + 53.7));
+
+  float jitter = (h1 - 0.5) * 0.36;
+  float angDist = abs(cellF - jitter);
+  float needleW = clamp(0.032 / max(dist, 0.14), 0.048, 0.14);
+  float angNorm = angDist / needleW;
+  float angProfile = exp(-(angNorm * angNorm));
+
+  float flow = fract(logR * (1.55 + h2 * 1.15) - time * (2.6 + h2 * 1.8) + h2 * 17.3);
+  float tailLen = mix(0.24, 0.78, warp);
+  float head = smoothstep(0.0, 0.07, flow);
+  float tail = 1.0 - smoothstep(0.07, tailLen, flow);
+  float pulse = head * tail;
+
+  float brightness = mix(0.45, 1.15, h3 * h3);
+  return angProfile * pulse * brightness;
+}
+
+// 柔和肩部高光滚降（0.88 以下线性无损，以上渐近 1.0 保留亮区色相层次）
+vec3 softHighlightRoll(vec3 c) {
+  vec3 x = max(c, 0.0);
+  vec3 over = max(x - 0.88, 0.0);
+  return min(x, 0.88) + (0.12 * over) / (vec3(0.12) + over);
 }
 
 void main() {
   vec2 uv = vTexCoord;
   float aspect = uResolution.x / max(1.0, uResolution.y);
-  float px = 1.0 / max(1.0, uResolution.y);
   float isDay = step(0.5, uDaylight);
+  float warp = clamp(uWarp, 0.0, 1.0);
+  float warpFlash = clamp(uWarpFlash, 0.0, 1.0);
 
-  // 单片整面落地窗几何（无侧翼折角，全幅无中断玻璃）
-  float wing = 0.0;
+  // 极简无框全景落地窗分界线（上方 100% 全幅无顶梁，底部为极细无框门槛与磨砂反光石材甲板）
+  float floorY = 0.785;
+  float seamHalf = 0.0022;
+  float seamTop = floorY - seamHalf;
+  float seamBot = floorY + seamHalf;
 
-  // 水平窗台底线与顶梁下沿（全幅恒定）
-  float floorY = 0.780;
-  float sillTop = floorY - 0.014;
-  float sillBot = floorY + 0.006;
-  float ceilY = 0.036;
+  vec3 metalBase = mix(vec3(0.014, 0.018, 0.026), vec3(0.22, 0.23, 0.25), isDay);
+  vec3 finalLin = vec3(0.0);
+  float applyTopScrim = 0.0;
 
-  // 全局与当前列向实时宇宙环境照度（硬件 Mipmap 单次读取）
-  vec3 globalEnv = sampleSceneLin(vec2(0.50, 0.42), 7.5);
-  vec3 colEnv = sampleSceneLin(vec2(uv.x, 0.44), 5.8);
-  vec3 sillEnv = sampleSceneLin(vec2(uv.x, min(sillTop - 0.04, 0.74)), 4.2);
+  if (uv.y < seamTop) {
+    // ==========================================================
+    // A. 上部全幅全景天穹视窗（无顶梁 + 5-tap 散景 DoF + 曲率折跃引擎）
+    // ==========================================================
+    applyTopScrim = 1.0;
 
-  vec3 metalBase = mix(vec3(0.015, 0.019, 0.028), vec3(0.24, 0.25, 0.27), isDay);
-  vec3 brassAccent = mix(vec3(0.36, 0.26, 0.14), vec3(0.46, 0.36, 0.22), isDay);
+    vec2 focusDelta = vec2((uv.x - 0.38) * 1.15, (uv.y - 0.38) * 1.35);
+    float radialSoft = smoothstep(0.18, 0.78, length(focusDelta));
+    float baseLod = mix(0.30, 0.60, radialSoft);
 
-  // ==========================================================
-  // A. 顶部悬挑暗金属穹顶梁（uv.y < ceilY）
-  // ==========================================================
-  if (uv.y < ceilY) {
-    float tCeil = uv.y / max(ceilY, 1e-4);
-    float soffitRim = exp(-pow((tCeil - 0.92) / 0.09, 2.0));
-    float groove = smoothstep(0.68, 0.72, tCeil) * smoothstep(0.80, 0.76, tCeil);
-    float ceilWindowOpen = 1.0 - smoothstep(0.12, 0.92, clamp(uShutter, 0.0, 1.0));
-    vec3 ceilCol = metalBase * mix(0.65, 1.05, tCeil)
-                 + colEnv * (isDay > 0.5 ? 0.18 : 0.42) * pow(tCeil, 1.6) * ceilWindowOpen;
-    ceilCol *= (1.0 - groove * 0.38);
-    ceilCol += (colEnv * 0.65 * ceilWindowOpen + brassAccent * 0.22) * soffitRim * (isDay > 0.5 ? 0.28 : 0.65);
-    ceilCol += vec3(1.00, 0.76, 0.38) * clamp(uFloorGlow, 0.0, 1.0) * 0.045 * pow(tCeil, 2.0);
-    outColor = vec4(pow(clamp(ceilCol, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
-    return;
-  }
+    float rightBlur = smoothstep(0.54, 0.88, uv.x);
+    float topEdgeSoft = 1.0 - smoothstep(0.0, 0.16, uv.y);
+    float bokehField = 1.0 - (1.0 - rightBlur) * (1.0 - topEdgeSoft * 0.16);
+    float dofLod = mix(baseLod, 2.05, clamp(bokehField, 0.0, 1.0));
 
-  // ==========================================================
-  // B. 全景落地玻璃视窗（uv.y < sillTop）+ 整面磨砂玻璃均匀变黑/复明
-  // ==========================================================
-  if (uv.y < sillTop) {
-    float shutter = clamp(uShutter, 0.0, 1.0);
-    float opaqueMix = smoothstep(0.12, 0.92, shutter);
     vec3 sceneLin;
+    vec2 bloomUv = uv;
 
-    if (shutter > 0.001) {
-      float frostPhase = 4.0 * shutter * (1.0 - shutter);
-      float frostGrain = noise2(vec2(uv.x * aspect * 180.0, uv.y * 180.0));
-      float frostMacro = fbm2(vec2(uv.x * aspect * 14.0, uv.y * 14.0));
+    if (warp > 0.001 || warpFlash > 0.001) {
+      vec2 vp = vec2(0.42, 0.44);
+      vec2 rel = uv - vp;
+      vec2 relAsp = rel * vec2(aspect, 1.0);
+      float dist = length(relAsp);
 
-      // 整面玻璃同步雾化微模糊后均匀沉入纯黑
-      vec2 frostUv = uv + (vec2(frostGrain, frostMacro) - 0.5) * (0.006 * frostPhase);
-      float frostLod = mix(0.0, 4.5, smoothstep(0.0, 0.70, shutter));
-      sceneLin = sampleSceneLin(frostUv, frostLod);
+      float zoomAmt = (uWarpDir > 0.0) ? 0.095 : 0.055;
+      float zoom = 1.0 - warp * zoomAmt * smoothstep(0.05, 0.85, dist);
+      vec2 baseUv = vp + rel * zoom;
+      bloomUv = baseUv;
 
-      vec3 glassScatter = sampleSceneLin(frostUv, 3.8);
-      float brightBloom = smoothstep(0.32, 0.95, max(glassScatter.r, max(glassScatter.g, glassScatter.b)));
-      sceneLin += glassScatter * (0.045 + brightBloom * 0.09) * (1.0 - shutter);
+      if (warp > 0.001) {
+        // 8-tap 径向速度模糊 + 棱镜横向 RGB 色散
+        float radialSpan = warp * (0.042 + 0.115 * smoothstep(0.06, 0.92, dist));
+        float chroma = warp * 0.014 * smoothstep(0.12, 0.95, dist);
+        vec2 cOff = rel * chroma;
+        float warpLod = mix(dofLod, max(dofLod, 1.05), warp * 0.55);
+        float trailOffset = (uWarpDir >= 0.0) ? 0.06 : 0.18;
 
-      vec3 frostedMist = mix(vec3(0.045, 0.060, 0.085), vec3(0.20, 0.23, 0.28), isDay);
-      sceneLin = mix(sceneLin + frostedMist * frostPhase * 0.14, vec3(0.0), opaqueMix);
+        vec3 accum = vec3(0.0);
+        float wSum = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float fi = float(i) / 7.0;
+          float frac = fi - trailOffset;
+          vec2 tapUv = baseUv - rel * (radialSpan * frac);
+          float w = 1.0 - 0.52 * abs(fi - 0.28);
+          accum += sampleScenePrismaticLin(tapUv, cOff, warpLod) * w;
+          wSum += w;
+        }
+        vec3 warpLin = accum / max(wSum, 1e-4);
+
+        float warpBlend = smoothstep(0.0, 0.12, warp);
+        if (warpBlend < 0.999) {
+          vec3 idleLin = sampleBokehLin(baseUv, dofLod, aspect);
+          sceneLin = mix(idleLin, warpLin, warpBlend);
+        } else {
+          sceneLin = warpLin;
+        }
+
+        // 针尖级超光速星光细丝
+        float ang = (abs(relAsp.x) + abs(relAsp.y) > 1e-6) ? atan(relAsp.y, relAsp.x) : 0.0;
+        float uAng = fract(ang / 6.28318530718);
+        float logR = log(max(dist, 0.04));
+        float f1 = evalFilamentLayer(uAng, dist, logR, 108.0, 7.1, warp, uTime);
+        float f2 = evalFilamentLayer(uAng, dist, logR, 176.0, 43.9, warp, uTime);
+        float centerClear = smoothstep(0.09, 0.34, dist);
+        float outerGain = 0.62 + 0.38 * smoothstep(0.22, 0.88, dist);
+        float filamentAmt = (f1 + f2 * 0.58) * centerClear * outerGain;
+
+        float tintHash = hash12(vec2(floor(uAng * 108.0), 91.3));
+        vec3 nightFilaCol = mix(vec3(0.68, 0.84, 1.00), vec3(0.96, 0.98, 1.00), tintHash);
+        vec3 dayFilaCol = mix(vec3(0.82, 0.95, 1.00), vec3(1.00, 0.97, 0.88), tintHash);
+        vec3 filaCol = mix(nightFilaCol, dayFilaCol, isDay);
+        float warpCurve = warp * mix(0.85, 1.0, warp);
+        sceneLin += filaCol * filamentAmt * warpCurve * mix(0.42, 0.32, isDay);
+      } else {
+        sceneLin = sampleBokehLin(baseUv, dofLod, aspect);
+      }
+
+      // 克制变形宽银幕水平折跃光带（峰值精确落于 t=0.55s 场景切换瞬时，零黑幕、不过曝）
+      if (warpFlash > 0.001) {
+        float dyRibbon = uv.y - 0.44;
+        float rWide = dyRibbon / 0.055;
+        float rCore = dyRibbon / 0.007;
+        float ribbonWide = exp(-(rWide * rWide));
+        float ribbonCore = exp(-(rCore * rCore));
+
+        float dxVp = (uv.x - 0.42) / 0.62;
+        float horizEnv = 0.32 + 0.68 * exp(-(dxVp * dxVp));
+
+        vec3 flareHaloCol = mix(vec3(0.56, 0.78, 1.00), vec3(0.76, 0.90, 1.00), isDay);
+        vec3 flareCoreCol = mix(vec3(0.92, 0.96, 1.00), vec3(1.00, 0.98, 0.95), isDay);
+        vec3 anamorphic = (flareHaloCol * (ribbonWide * 0.28) + flareCoreCol * (ribbonCore * 0.58)) * horizEnv;
+        sceneLin += anamorphic * warpFlash * mix(0.78, 0.52, isDay);
+
+        float dyLift = dyRibbon / 0.34;
+        float liftEnv = exp(-(dxVp * dxVp) * 0.45) * exp(-(dyLift * dyLift));
+        vec3 liftCol = mix(vec3(0.14, 0.19, 0.28), vec3(0.18, 0.21, 0.24), isDay);
+        sceneLin += liftCol * (0.35 + 0.65 * liftEnv) * warpFlash * 0.42;
+      }
     } else {
-      sceneLin = sampleSceneLin(uv, 0.0);
-
-      // 1. 真实多层厚钢化玻璃光学特性：
-      //    - 强光源（恒星、吸积盘、土星亮环）在玻璃夹层内产生的微妙光学散射微晕（白昼克制，避免蓝天发灰洗白）
-      vec3 glassScatter = sampleSceneLin(uv, 3.6);
-      float brightBloom = smoothstep(0.32, 0.95, max(glassScatter.r, max(glassScatter.g, glassScatter.b)));
-      float scatterScale = mix(1.0, 0.42, isDay);
-      sceneLin += glassScatter * (0.045 + brightBloom * 0.09) * scatterScale;
+      sceneLin = sampleBokehLin(uv, dofLod, aspect);
     }
 
-    float openFactor = 1.0 - opaqueMix;
+    // 天体光学泛光（白昼按感知亮度克制，确保晴昼蓝天清澈通透不发灰）
+    vec3 bloomSample = sampleSceneLin(bloomUv, 3.6);
+    float bloomLum = dot(bloomSample, vec3(0.2126, 0.7152, 0.0722));
+    float bloomPeak = max(bloomSample.r, max(bloomSample.g, bloomSample.b));
+    float nightHighlight = smoothstep(0.24, 0.90, mix(bloomLum, bloomPeak, 0.45));
+    float dayHighlight = smoothstep(0.62, 0.95, bloomLum);
 
-    //    - 室内暗影菲涅尔微反光（纯黑阶段同步归零，保证玻璃全黑）
-    float wingFresnel = smoothstep(0.0, 0.175, wing);
-    float glassSweep = exp(-pow((uv.x * 0.68 + uv.y * 0.52 - 0.64) * 4.5, 2.0));
-    vec3 roomGhost = mix(vec3(0.012, 0.016, 0.024), vec3(0.10, 0.11, 0.13), isDay);
-    sceneLin = mix(sceneLin, sceneLin + roomGhost * (0.45 + wingFresnel * 0.85), (0.14 + 0.18 * glassSweep) * (0.35 + 0.65 * wingFresnel) * openFactor);
+    float nightBloom = 0.048 + nightHighlight * 0.135;
+    float dayBloom = dayHighlight * 0.050;
+    sceneLin += bloomSample * mix(nightBloom, dayBloom, isDay);
 
-    //    - 贴近顶梁与窗台的玻璃夹层厚度边缘折射微光（纯黑阶段同步归零）
-    float edgeDistY = min(uv.y - ceilY, sillTop - uv.y);
-    float glassEdgeTint = exp(-edgeDistY / 0.008);
-    sceneLin += (sillEnv * 0.45 + vec3(0.03, 0.06, 0.07)) * glassEdgeTint * 0.35 * openFactor;
+    if (isDay < 0.5) {
+      vec3 airScatter = sampleSceneLin(bloomUv, 5.2);
+      sceneLin += airScatter * (0.022 * nightHighlight);
+    }
 
-    outColor = vec4(pow(clamp(sceneLin, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
-    return;
+    // 厚玻璃落地底缘（floorY 上方 ~12px）微弱折射色边，让无框巨幕玻璃真实嵌入石材地面
+    float distAboveFloor = max(floorY - uv.y, 0.0);
+    if (distAboveFloor < 0.055) {
+      vec3 sillEnvSky = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+      float glassEdgeTint = exp(-distAboveFloor / 0.009);
+      vec3 glassTint = mix(vec3(0.028, 0.052, 0.068), vec3(0.06, 0.09, 0.11), isDay);
+      sceneLin += (sillEnvSky * mix(0.36, 0.16, isDay) + glassTint) * glassEdgeTint * 0.34;
+      if (warp > 0.001 || warpFlash > 0.001) {
+        vec3 edgeWarpTint = mix(vec3(0.68, 0.84, 1.00), vec3(0.95, 0.92, 0.84), isDay);
+        sceneLin += edgeWarpTint * glassEdgeTint * (warp * 0.10 + warpFlash * 0.22);
+      }
+    }
+
+    // 克制四角电影暗角（白昼极轻收边，绝不发灰脏污）
+    vec2 vigCoord = (uv - vec2(0.48, 0.42)) * vec2(1.16, 1.08);
+    float vigMask = smoothstep(0.48, 1.10, length(vigCoord));
+    float vigGain = mix(1.0, mix(0.76, 0.92, isDay), vigMask);
+    sceneLin *= vigGain;
+
+    finalLin = sceneLin;
+  } else if (uv.y < seamBot) {
+    // ==========================================================
+    // B. 极简无框玻璃-石材嵌入式门槛细缝（~2px 暗槽 + 天光微掠高光 + 折跃细脉冲）
+    // ==========================================================
+    float tSeam = clamp((uv.y - seamTop) / max(seamBot - seamTop, 1e-4), 0.0, 1.0);
+    vec3 sillEnv = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+
+    float dSlot = (tSeam - 0.45) / 0.24;
+    float recess = exp(-(dSlot * dSlot));
+    float dTop = (tSeam - 0.14) / 0.14;
+    float topGleam = exp(-(dTop * dTop));
+    float dBot = (tSeam - 0.86) / 0.14;
+    float botLip = exp(-(dBot * dBot));
+
+    vec3 seamLin = metalBase * (1.0 - recess * 0.62);
+    seamLin += sillEnv * topGleam * mix(0.62, 0.34, isDay);
+    seamLin += (sillEnv * 0.22 + mix(vec3(0.025, 0.032, 0.044), vec3(0.12, 0.12, 0.115), isDay)) * botLip * 0.55;
+
+    if (warp > 0.001 || warpFlash > 0.001) {
+      float dxPulse = (uv.x - 0.42) / 0.58;
+      float pulseArc = 0.42 + 0.58 * exp(-(dxPulse * dxPulse));
+      float dPulse = (tSeam - 0.45) / 0.22;
+      float pulseCore = exp(-(dPulse * dPulse));
+      vec3 seamWarpCol = mix(vec3(0.74, 0.88, 1.00), vec3(1.00, 0.96, 0.88), isDay);
+      seamLin += seamWarpCol * pulseCore * pulseArc * (warp * 0.32 + warpFlash * 0.62) * mix(1.0, 0.72, isDay);
+    }
+
+    finalLin = seamLin;
+  } else {
+    // ==========================================================
+    // C. 极简建筑磨砂半漫反射观测甲板地板（真实广角透视 + 双瓣倒影 + 实时 Radiosity）
+    // ==========================================================
+    float dyFromSill = max(uv.y - floorY, 0.001);
+    float distFromSill = clamp((uv.y - seamBot) / max(1.0 - seamBot, 0.01), 0.0, 1.0);
+
+    float eyeH = max(uv.y - 0.48, 0.05);
+    float zWorld = 2.05 / eyeH;
+    vec2 floorPos = vec2((uv.x - 0.5) * aspect * zWorld, zWorld);
+
+    // 大尺度整石板（宽阔舒展、无通风栅格）
+    vec2 slabCoord = floorPos * vec2(0.62, 0.72);
+    vec2 slabId = floor(slabCoord);
+    vec2 slabF = fract(slabCoord);
+    float slabRnd = hash12(slabId);
+    float slabRnd2 = hash12(slabId + 41.7);
+
+    float seamW = clamp(0.0062 * (1.0 + zWorld * 0.065), 0.0062, 0.022);
+    float sx = smoothstep(0.0, seamW, slabF.x) * smoothstep(0.0, seamW, 1.0 - slabF.x);
+    float sy = smoothstep(0.0, seamW, slabF.y) * smoothstep(0.0, seamW, 1.0 - slabF.y);
+    float seamMask = sx * sy;
+
+    float dBevel = (slabF.y - seamW * 1.45) / max(seamW * 0.85, 1e-4);
+    float seamBevel = exp(-(dBevel * dBevel));
+
+    // 哑光打磨石纹 + 精细喷砂微粒（半哑光粗糙度 0.26..0.54）
+    float stoneMacro = fbm2(floorPos * 2.0 + slabRnd * 9.0);
+    float frostGrain = noise2(floorPos * 38.0 + vec2(slabRnd2 * 13.0, 2.7));
+    float roughness = clamp(
+      0.38 + (slabRnd - 0.5) * 0.14 + (stoneMacro - 0.5) * 0.16 + (frostGrain - 0.5) * 0.08,
+      0.26,
+      0.54
+    );
+
+    // 实时窗外宇宙天光环境照度
+    vec3 globalEnv = sampleSceneLin(vec2(0.50, 0.42), 7.5);
+    vec3 colEnv = sampleSceneLin(vec2(uv.x, 0.44), 5.8);
+    vec3 sillEnv = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+
+    // 右侧指令列下方轻微柔化倒影，保证底部胶囊/抽屉清晰轻盈
+    float rightSoft = smoothstep(0.54, 0.88, uv.x);
+
+    // 1. 双瓣磨砂镜面反射（紧致半哑光瓣 + 纵向拉丝漫展瓣）
+    float refY = floorY - dyFromSill * 1.48 - 0.018;
+    vec2 microJitter = vec2(frostGrain - 0.5, (stoneMacro - 0.5) * 2.1) * (0.0055 + distFromSill * 0.016) * roughness;
+    vec2 refUV = vec2(uv.x, refY) + microJitter;
+
+    float lodTight = mix(1.45, 3.65, pow(max(distFromSill, 1e-4), 0.62))
+                   + (roughness - 0.38) * 2.2
+                   + rightSoft * 0.95;
+    float stretch = (0.018 + distFromSill * 0.052) * (0.72 + roughness);
+
+    vec3 reflTight;
+    vec3 reflBroad;
+    if (warp > 0.001) {
+      vec2 refVp = vec2(0.42, 0.44);
+      vec2 refRel = refUV - refVp;
+      vec2 warpPull = vec2(refRel.x * 0.055, -0.055 - distFromSill * 0.075) * warp;
+      float warpStreak = stretch * (1.0 + warp * 1.55);
+      float warpRefLod = lodTight + warp * 0.85;
+
+      reflTight = sampleSceneLin(refUV, warpRefLod) * mix(1.0, 0.55, warp)
+                + sampleSceneLin(refUV + warpPull * 0.65, warpRefLod + 0.45 * warp) * (0.45 * warp);
+      reflBroad = sampleSceneLin(refUV + vec2(warpPull.x, -warpStreak), warpRefLod + 1.05 + 0.25 * warp) * 0.60
+                + sampleSceneLin(refUV + vec2(-warpPull.x * 0.45, warpStreak * 0.85), warpRefLod + 0.90 + 0.20 * warp) * 0.40;
+    } else {
+      reflTight = sampleSceneLin(refUV, lodTight);
+      reflBroad = sampleSceneLin(refUV + vec2(0.0, -stretch), lodTight + 1.05) * 0.60
+                + sampleSceneLin(refUV + vec2(0.0,  stretch * 0.85), lodTight + 0.90) * 0.40;
+    }
+    vec3 refl = mix(reflTight, reflBroad, clamp(0.46 + roughness * 0.32 + warp * 0.16, 0.0, 0.94));
+
+    // 曲率折跃光带在磨砂石面上的真实宽银幕倒影
+    if (warp > 0.001 || warpFlash > 0.001) {
+      float dxRef = (uv.x - 0.42) / 0.65;
+      float horizRef = 0.35 + 0.65 * exp(-(dxRef * dxRef));
+      float dyRefRibbon = (refY - 0.44) / (0.16 + roughness * 0.28 + distFromSill * 0.14);
+      float ribbonRefl = exp(-(dyRefRibbon * dyRefRibbon));
+      float sillWash = exp(-distFromSill * 3.8) * 0.55;
+      vec3 warpReflCol = mix(vec3(0.74, 0.88, 1.00), vec3(0.98, 0.96, 0.92), isDay);
+      refl += warpReflCol * (ribbonRefl * 0.72 + sillWash) * horizRef * (warpFlash * 0.78 + warp * 0.18);
+    }
+
+    // 2. 实时窗外宇宙天光全局漫反射（Radiosity）
+    vec3 diffuseLight = colEnv * 0.48 + sillEnv * 0.34 + globalEnv * 0.18;
+    if (warpFlash > 0.001) {
+      vec3 flashAmb = mix(vec3(0.32, 0.44, 0.62), vec3(0.45, 0.48, 0.52), isDay);
+      diffuseLight += flashAmb * warpFlash * 0.35;
+    }
+    float windowReach = mix(1.20, 0.36, pow(max(distFromSill, 1e-4), 0.68));
+
+    // 3. 石材本色（夜间深邃哑光黑曜石板；白昼温润浅石灰岩/洞石）
+    float slabMix = clamp(stoneMacro * 0.65 + slabRnd * 0.35, 0.0, 1.0);
+    vec3 darkSlab = mix(vec3(0.036, 0.044, 0.058), vec3(0.068, 0.076, 0.094), slabMix);
+    vec3 lightSlab = mix(vec3(0.36, 0.37, 0.38), vec3(0.46, 0.45, 0.44), slabMix);
+    vec3 floorAlbedo = mix(darkSlab, lightSlab, isDay);
+
+    // 4. 物理菲涅尔项 + 磨砂粗糙度调制 + 接缝环境光遮蔽
+    float grazing = pow(max(1.0 - distFromSill, 1e-4), 2.2);
+    float fresnel = mix(0.14, 0.72, grazing) * (1.14 - roughness * 0.72);
+    float reflGain = mix(0.92, 0.62, isDay) * mix(1.0, 0.82, rightSoft);
+
+    float contactAO = smoothstep(0.0, 0.042, distFromSill);
+    float grooveAO = mix(0.38, 1.0, seamMask);
+    vec3 roomFill = mix(vec3(0.0032, 0.0050, 0.0095), vec3(0.14, 0.145, 0.15), isDay);
+
+    vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * mix(1.70, 0.84, isDay));
+    vec3 specularPart = refl * fresnel * reflGain * seamMask;
+    vec3 bevelPart = diffuseLight * seamBevel * 0.16 * windowReach;
+
+    vec3 floorLin = (diffusePart + specularPart + bevelPart) * grooveAO * mix(0.42, 1.0, contactAO);
+    floorLin *= mix(1.0, mix(0.74, 0.84, isDay), smoothstep(0.56, 1.0, distFromSill));
+
+    // 5. 曲率折跃期地板拼缝克制能量波纹（自窗台向观测者平滑荡漾）
+    if (warp > 0.001 || warpFlash > 0.001) {
+      float gapCore = 1.0 - seamMask;
+      float haloW = seamW * 4.8;
+      float hx = smoothstep(0.0, haloW, slabF.x) * smoothstep(0.0, haloW, 1.0 - slabF.x);
+      float hy = smoothstep(0.0, haloW, slabF.y) * smoothstep(0.0, haloW, 1.0 - slabF.y);
+      float gapHalo = (1.0 - hx * hy) * seamMask;
+
+      float wavePhase = (distFromSill * 1.15 - uTime * 1.15) * 6.28318530718;
+      float waveC = max(0.5 + 0.5 * cos(wavePhase), 0.0);
+      float waveCrest = waveC * waveC * waveC;
+      float waveEnvelope = (0.28 + 0.72 * waveCrest) * (1.0 - 0.60 * smoothstep(0.30, 1.0, distFromSill));
+
+      float dSill = (distFromSill - 0.008) / 0.012;
+      float sillLine = exp(-(dSill * dSill));
+
+      vec3 waveSilver = mix(vec3(0.70, 0.85, 1.00), vec3(0.96, 0.90, 0.78), isDay);
+      vec3 waveCore   = mix(vec3(0.95, 0.98, 1.00), vec3(1.00, 0.97, 0.90), isDay);
+      float energyAmt = clamp(warp * 0.72 + warpFlash * 0.55, 0.0, 1.0);
+      vec3 seamWave = (waveCore * gapCore * 0.85 + waveSilver * gapHalo * 0.28) * waveEnvelope
+                    + waveCore * sillLine * 0.52;
+      floorLin += seamWave * energyAmt * mix(0.68, 0.42, isDay);
+    }
+
+    finalLin = floorLin;
   }
 
-  // ==========================================================
-  // C. 立体阶梯式落地窗台槽（uv.y ∈ [sillTop, sillBot]）
-  // ==========================================================
-  if (uv.y < sillBot) {
-    float tSill = (uv.y - sillTop) / max(sillBot - sillTop, 1e-4);
-    // 顶部承光台面 + 中段暗槽 + 下缘黄铜/钛金压边
-    float topLedge = exp(-pow((tSill - 0.18) / 0.16, 2.0));
-    float midSlot = exp(-pow((tSill - 0.52) / 0.14, 2.0));
-    float brassStrip = exp(-pow((tSill - 0.78) / 0.09, 2.0));
-    float sillWindowOpen = 1.0 - smoothstep(0.12, 0.92, clamp(uShutter, 0.0, 1.0));
-    float glowAmt = clamp(uFloorGlow, 0.0, 1.0);
+  // 柔和肩部高光滚降 + 线性转 sRGB（覆盖天穹、门槛与地板全画面）
+  vec3 colSrgb = pow(clamp(softHighlightRoll(finalLin), 0.0, 1.0), vec3(1.0 / 2.2));
 
-    vec3 sillCol = metalBase * mix(1.05, 0.75, tSill) * (1.0 - midSlot * 0.45);
-    sillCol += sillEnv * (isDay > 0.5 ? 0.35 : 0.78) * topLedge * sillWindowOpen;
-    sillCol += (brassAccent * 0.48 + sillEnv * 0.45 * sillWindowOpen) * brassStrip;
-    sillCol += vec3(1.00, 0.76, 0.38) * glowAmt * (0.16 * brassStrip + 0.08 * topLedge);
-
-    outColor = vec4(pow(clamp(sillCol, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
-    return;
+  // 顶部无框 HUD 保护微渐变（仅作用于上部天穹）
+  if (applyTopScrim > 0.5) {
+    float topT = 1.0 - smoothstep(0.0, 0.16, uv.y);
+    vec3 topScrimTint = mix(vec3(0.020, 0.030, 0.055), vec3(0.955, 0.950, 0.935), isDay);
+    float topScrimAlpha = mix(0.22, 0.16, isDay) * topT;
+    colSrgb = mix(colSrgb, topScrimTint, topScrimAlpha);
   }
 
-  // ==========================================================
-  // D. 观测站磨砂反光甲板地板（uv.y >= sillBot）
-  //    以人眼视平线 (y=0.48) 为真实灭点 + 双瓣磨砂反光 + 实时外景全局漫反射
-  // ==========================================================
-  float dyFromSill = max(uv.y - floorY, 0.001);
-  float distFromSill = clamp((uv.y - sillBot) / max(1.0 - sillBot, 0.01), 0.0, 1.0);
+  // 超细确定性三角分布胶片微粒（跨天穹与地板防 8-bit 色彩断层）
+  vec2 grainPos = gl_FragCoord.xy;
+  float g1 = hash12(grainPos + vec2(17.13, 31.71));
+  float g2 = hash12(grainPos + vec2(73.41, 11.29));
+  float grain = g1 + g2 - 1.0;
+  float grainStrength = mix(0.0075, 0.0045, isDay);
+  colSrgb = clamp(colSrgb + grain * grainStrength, 0.0, 1.0);
 
-  // 真实人眼透视地平面坐标（灭点在画面中线 y=0.48，地砖透视如实拍室内广角镜头）
-  float eyeH = max(uv.y - 0.48, 0.05);
-  float zWorld = 2.05 / eyeH; // 窗台处 ~6.8m，屏幕底缘 ~3.9m
-  vec2 floorPos = vec2((uv.x - 0.5) * aspect * zWorld, zWorld);
-
-  // 大尺度磨砂建筑石板拼缝（每块约 1.35m × 1.15m）
-  vec2 slabCoord = floorPos * vec2(0.74, 0.86);
-  vec2 slabId = floor(slabCoord);
-  vec2 slabF = fract(slabCoord);
-  float slabRnd = hash12(slabId);
-  float slabRnd2 = hash12(slabId + 41.7);
-
-  // 紧贴窗台前方的一道拉丝金属检修/通风装饰门槛带（距窗台前 ~0.35m）
-  float thresholdStrip = smoothstep(0.065, 0.052, distFromSill) * smoothstep(0.004, 0.016, distFromSill);
-  float ventSlats = 0.72 + 0.28 * smoothstep(0.35, 0.65, fract(floorPos.x * 11.0));
-
-  float seamW = clamp(0.0075 * (1.0 + zWorld * 0.07), 0.0075, 0.026);
-  float sx = smoothstep(0.0, seamW, slabF.x) * smoothstep(0.0, seamW, 1.0 - slabF.x);
-  float sy = smoothstep(0.0, seamW, slabF.y) * smoothstep(0.0, seamW, 1.0 - slabF.y);
-  float seamMask = sx * sy;
-  // 缝隙朝向落地窗一侧的细微倒角高光
-  float seamBevel = exp(-pow((slabF.y - seamW * 1.45) / (seamW * 0.85), 2.0));
-
-  // 磨砂微表面肌理（仅 1 次 3 层 FBM + 1 次高频喷砂噪声，兼顾细腻度与高帧率）
-  float stoneMacro = fbm2(floorPos * 2.2 + slabRnd * 9.0);
-  float frostGrain = noise2(floorPos * 36.0 + vec2(slabRnd2 * 13.0, 2.7));
-  // 磨砂哑光粗糙度：每块地砖略有差异，呈现真实的半哑光手工打磨石材/拉丝钛板质感
-  float roughness = clamp(0.34 + (slabRnd - 0.5) * 0.14 + (stoneMacro - 0.5) * 0.16 + (frostGrain - 0.5) * 0.08, 0.18, 0.62);
-  roughness = mix(roughness, 0.22, thresholdStrip);
-
-  // 1. 双瓣磨砂镜面反射（紧致半哑光反光瓣 + 宽域纵向拉伸磨砂拖尾，3 次 Mipmap 采样）
-  float refY = floorY - dyFromSill * 1.52 - 0.03;
-  vec2 microJitter = vec2(frostGrain - 0.5, (stoneMacro - 0.5) * 2.2) * (0.006 + distFromSill * 0.018) * roughness;
-  vec2 refUV = vec2(uv.x, refY) + microJitter;
-
-  float lodTight = mix(1.55, 3.85, pow(distFromSill, 0.62)) + (roughness - 0.34) * 2.4;
-  float stretch = (0.018 + distFromSill * 0.055) * (0.7 + roughness);
-
-  vec3 reflTight = sampleSceneLin(refUV, lodTight);
-  vec3 reflBroad = sampleSceneLin(refUV + vec2(0.0, -stretch), lodTight + 1.05) * 0.60
-                 + sampleSceneLin(refUV + vec2(0.0,  stretch * 0.85), lodTight + 0.90) * 0.40;
-  vec3 refl = mix(reflTight, reflBroad, 0.48 + roughness * 0.30);
-
-  // 2. 窗外景色驱动的实时动态全局漫反射（Radiosity）
-  //    将当前竖向天光切片、窗台近景光与整窗均值融合成真实落到地板上的漫射照度
-  vec3 diffuseLight = colEnv * 0.48 + sillEnv * 0.34 + globalEnv * 0.18;
-  float windowReach = mix(1.22, 0.34, pow(distFromSill, 0.68));
-
-  // 3. 地板材质本色（夜间深邃哑光黑曜石板；白昼温润哑光暖灰石灰岩，保留天体倒影对比度）
-  vec3 darkSlab = mix(vec3(0.044, 0.052, 0.068), vec3(0.078, 0.086, 0.104), stoneMacro * 0.65 + slabRnd * 0.35);
-  vec3 lightSlab = mix(vec3(0.31, 0.32, 0.33), vec3(0.41, 0.40, 0.39), stoneMacro * 0.65 + slabRnd * 0.35);
-  vec3 floorAlbedo = mix(darkSlab, lightSlab, isDay);
-  floorAlbedo = mix(floorAlbedo, metalBase * 1.15 * ventSlats, thresholdStrip * 0.72);
-
-  // 4. 物理菲涅尔项 + 磨砂粗糙度衰减
-  float grazing = pow(1.0 - distFromSill, 2.2);
-  float fresnel = mix(0.15, 0.74, grazing) * (1.16 - roughness * 0.74);
-  float reflGain = mix(0.92, 0.68, isDay) * mix(1.0, 1.18, thresholdStrip);
-
-  float contactAO = smoothstep(0.0, 0.045, distFromSill);
-  float grooveAO = mix(0.34, 1.0, seamMask);
-  vec3 roomFill = mix(vec3(0.0035, 0.0055, 0.010), vec3(0.09, 0.095, 0.105), isDay);
-
-  float windowOpen = 1.0 - smoothstep(0.12, 0.92, clamp(uShutter, 0.0, 1.0));
-
-  vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * windowOpen * mix(1.75, 0.86, isDay));
-  vec3 specularPart = refl * fresnel * reflGain * windowOpen * mix(seamMask, 1.0, thresholdStrip);
-  vec3 bevelPart = diffuseLight * seamBevel * 0.20 * windowReach * windowOpen * (1.0 - thresholdStrip);
-
-  vec3 floorLin = (diffusePart + specularPart + bevelPart) * grooveAO * mix(0.38, 1.0, contactAO);
-  floorLin *= mix(1.0, 0.72, smoothstep(0.56, 1.0, distFromSill));
-
-  // 地板缝隙氛围灯：黑幕拉下后亮起于石板拼缝与窗台边缘槽，随后跟随着黑幕拉起同步消失
-  float glowAmt = clamp(uFloorGlow, 0.0, 1.0);
-  if (glowAmt > 0.001) {
-    float gapCore = 1.0 - seamMask;
-    float haloW = seamW * 5.5;
-    float hx = smoothstep(0.0, haloW, slabF.x) * smoothstep(0.0, haloW, 1.0 - slabF.x);
-    float hy = smoothstep(0.0, haloW, slabF.y) * smoothstep(0.0, haloW, 1.0 - slabF.y);
-    float gapHalo = (1.0 - hx * hy) * seamMask;
-    float sillGap = exp(-pow((distFromSill - 0.006) / 0.008, 2.0));
-    float distFade = mix(1.0, 0.50, smoothstep(0.45, 1.0, distFromSill));
-    float grateMask = 1.0 - thresholdStrip * 0.65;
-
-    vec3 warmAmber = vec3(1.00, 0.72, 0.34);
-    vec3 warmCore  = vec3(1.00, 0.92, 0.72);
-    vec3 ambientSeam = (warmCore * gapCore * 1.45 + warmAmber * gapHalo * 0.55) * grateMask
-                     + warmCore * sillGap * 0.90;
-    floorLin += ambientSeam * glowAmt * distFade * mix(1.0, 0.65, isDay);
-  }
-
-  outColor = vec4(pow(clamp(floorLin, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+  outColor = vec4(colSrgb, 1.0);
 }
 `;
 
@@ -1933,8 +2121,9 @@ interface CompiledComposite {
   resolution: WebGLUniformLocation | null;
   time: WebGLUniformLocation | null;
   daylight: WebGLUniformLocation | null;
-  shutter: WebGLUniformLocation | null;
-  floorGlow: WebGLUniformLocation | null;
+  warp: WebGLUniformLocation | null;
+  warpFlash: WebGLUniformLocation | null;
+  warpDir: WebGLUniformLocation | null;
 }
 
 function compileShader(gl: WebGL2RenderingContext, source: string, type: number): WebGLShader {
@@ -1989,19 +2178,10 @@ function buildCompositeProgram(gl: WebGL2RenderingContext, vs: WebGLShader): Com
     resolution: gl.getUniformLocation(program, 'uResolution'),
     time: gl.getUniformLocation(program, 'uTime'),
     daylight: gl.getUniformLocation(program, 'uDaylight'),
-    shutter: gl.getUniformLocation(program, 'uShutter'),
-    floorGlow: gl.getUniformLocation(program, 'uFloorGlow'),
+    warp: gl.getUniformLocation(program, 'uWarp'),
+    warpFlash: gl.getUniformLocation(program, 'uWarpFlash'),
+    warpDir: gl.getUniformLocation(program, 'uWarpDir'),
   };
-}
-
-function easeInOutCubic(t: number): number {
-  const x = Math.min(1, Math.max(0, t));
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-}
-
-function easeOutCubic(t: number): number {
-  const x = Math.min(1, Math.max(0, t));
-  return 1 - Math.pow(1 - x, 3);
 }
 
 export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onReady, className, transitSeq = 0, active = true }: Props) {
@@ -2118,8 +2298,9 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           resolution: gl.getUniformLocation(entry.program, 'uResolution'),
           time: gl.getUniformLocation(entry.program, 'uTime'),
           daylight: gl.getUniformLocation(entry.program, 'uDaylight'),
-          shutter: gl.getUniformLocation(entry.program, 'uShutter'),
-          floorGlow: gl.getUniformLocation(entry.program, 'uFloorGlow'),
+          warp: gl.getUniformLocation(entry.program, 'uWarp'),
+          warpFlash: gl.getUniformLocation(entry.program, 'uWarpFlash'),
+          warpDir: gl.getUniformLocation(entry.program, 'uWarpDir'),
         };
       }
     };
@@ -2286,28 +2467,27 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
 
         if (canvas.width === 0 || canvas.height === 0 || fboW === 0) resize();
 
-        let shutter = 0;
-        let floorGlow = 0;
+        let warp = 0;
+        let warpFlash = 0;
+        let warpDir = 0;
         if (!reduced && transitStartRef.current !== null) {
           const t = (now - transitStartRef.current) / 1000;
-          if (t >= 1.70) {
+          if (t >= 1.55) {
             transitStartRef.current = null;
           } else if (t >= 0) {
-            if (t < 0.36) {
-              // Phase 1: 磨砂玻璃内部快速自上而下变黑 (0.36s)
-              shutter = easeInOutCubic(t / 0.36);
-            } else if (t < 1.10) {
-              // Phase 2: 保持暗化，地板缝隙亮起氛围灯
-              shutter = 1.0;
-              const g = easeOutCubic((t - 0.32) / 0.40);
-              const breathe = 0.94 + 0.06 * Math.sin((t - 0.32) * 5.0);
-              floorGlow = g * breathe;
+            if (t < 0.55) {
+              // Phase 1 (0..0.55s): Outbound Spool & Slip Acceleration
+              const p = t / 0.55;
+              warp = Math.min(1, Math.max(0, p * p * (2.2 - 1.2 * p)));
+              warpDir = 1.0;
             } else {
-              // Phase 3: 氛围灯随磨砂玻璃变黑效果（自下而上拉起）一起消失
-              const up = 1.0 - easeInOutCubic((t - 1.10) / 0.60);
-              shutter = up;
-              floorGlow = up;
+              // Phase 2 (0.55..1.55s): Inbound Deceleration & Orbital Lock
+              const q = (t - 0.55) / 1.0;
+              warp = Math.pow(Math.max(0, 1.0 - q), 2.4);
+              warpDir = -1.0;
             }
+            // Peak Anamorphic Horizon Slip centered exactly on scene swap (t = 0.55s)
+            warpFlash = Math.exp(-Math.pow((t - 0.55) / 0.13, 2.0));
           }
         }
 
@@ -2338,7 +2518,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           gl.bindTexture(gl.TEXTURE_2D, sceneTex);
           gl.generateMipmap(gl.TEXTURE_2D);
 
-          // Pass 2: 合成全景落地窗框架、遮光黑幕、窗台压条与磨砂反光甲板地板至主屏幕
+          // Pass 2: 合成全幅光学景深、极简无框门槛、磨砂反光甲板地板与 1.55s 曲率折跃特效
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.useProgram(comp.program);
@@ -2349,8 +2529,9 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           gl.uniform2f(comp.resolution, canvas.width, canvas.height);
           gl.uniform1f(comp.time, time);
           gl.uniform1f(comp.daylight, daylight);
-          gl.uniform1f(comp.shutter, shutter);
-          gl.uniform1f(comp.floorGlow, floorGlow);
+          gl.uniform1f(comp.warp, warp);
+          gl.uniform1f(comp.warpFlash, warpFlash);
+          gl.uniform1f(comp.warpDir, warpDir);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 

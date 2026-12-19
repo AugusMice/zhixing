@@ -10,7 +10,6 @@ import {
   CARD_TIME_LIMIT_SEC,
   EXPEDITION_EVENTS,
   FLOW_BY_ID,
-  NODE_TYPE_LABELS,
   SUBJECT_LABELS,
   upgradeCard,
 } from './cards.ts';
@@ -71,14 +70,26 @@ export function generateActMap(act: ActId = 1, seed = 202609): MapNode[] {
     { type: 'boss' },
   ];
 
+  const sectorSublabels: Record<MapNodeType, string[]> = {
+    combat: ['外缘哨位', '碎屑航道', '巡弋区段', '回声带'],
+    elite: ['失谐星巢'],
+    event: ['漂流信标'],
+    rest: ['星坞修整'],
+    shop: ['测算补给'],
+    boss: act === 1 ? ['熵增日晷'] : act === 2 ? ['麦克斯韦妖核'] : ['奇点观测者'],
+  };
+
   const nodes: MapNode[] = blueprint.map((item, step) => {
     const id = `act${act}-node-${step + 1}`;
     const nextId = step < blueprint.length - 1 ? `act${act}-node-${step + 2}` : undefined;
-    const baseLabel = NODE_TYPE_LABELS[item.type];
+    const pool = sectorSublabels[item.type];
+    const sublabel = pool[step % pool.length];
     const label =
       item.type === 'event' && item.eventId
-        ? `${baseLabel} · ${EXPEDITION_EVENTS[item.eventId].title}`
-        : `${ACT_NAMES[act]} · ${baseLabel}`;
+        ? EXPEDITION_EVENTS[item.eventId].title
+        : item.type === 'boss'
+          ? sublabel
+          : `${ACT_NAMES[act]} · ${sublabel}`;
     return {
       id,
       act,

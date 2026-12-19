@@ -236,11 +236,31 @@ function shuffleInPlace<T>(items: T[], rng: () => number): T[] {
 }
 
 /** 重庆优先：0 = 重庆卷 / 重庆一诊；1 = 全国卷；2 = 其他省卷 */
-function regionPriority(paper: Paper): number {
+export function regionPriority(paper: Pick<Paper, 'region' | 'title'>): number {
   const label = `${paper.region ?? ''} ${paper.title ?? ''}`;
   if (label.includes('重庆')) return 0;
   if (label.includes('全国')) return 1;
   return 2;
+}
+
+/**
+ * 试卷排序权重（越小越靠前），供专项快刷与组卷复用：
+ * - 近两年优先：近两年（>= refYear-1）桶为 0，其余为 100
+ * - 重庆与全国 II 卷优先：重庆 0、全国 II 9.5、其他全国 10、其他省 20
+ * - 同档内年份越新权重越小（步长 0.01，不会跨桶溢出）
+ */
+export function paperSortWeight(
+  paper: Pick<Paper, 'year' | 'region' | 'title' | 'examTier'>,
+  opts: { preferRecent?: boolean; preferChongqing?: boolean; refYear?: number } = {},
+): number {
+  const preferRecent = opts.preferRecent !== false;
+  const preferChongqing = opts.preferChongqing !== false;
+  const refYear = opts.refYear ?? 2026;
+  const recentBucket = preferRecent ? (isRecentPaper(paper, refYear) ? 0 : 100) : 0;
+  const regionBucket = preferChongqing ? regionPriority(paper) * 10 : 0;
+  const tierBonus = preferChongqing && paper.examTier === 'gaokao-national-2' ? -0.5 : 0;
+  const yearBonus = preferRecent ? Math.max(0, refYear - (paper.year ?? 0)) * 0.01 : 0;
+  return recentBucket + regionBucket + tierBonus + yearBonus;
 }
 
 /* ------------------------------ 筛选 ------------------------------ */

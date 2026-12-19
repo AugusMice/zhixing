@@ -8,9 +8,12 @@ import {
   summarize,
 } from '../engine/session';
 import { applyAnswer, setSession as persistSession, updateSettings } from '../engine/store';
-import { playAudioCue, type AudioCue } from '../engine/audio';
+import { computeAttemptKpDeltas, computeSessionKpDeltas } from '../engine/mastery';
+import { sampleDrillQueue } from '../engine/questionPool';
+import { playAudioCue, stopActiveDirectClips, type AudioCue } from '../engine/audio';
 import { isOldRecheckQuestion } from '../engine/planner';
 import { CompanionBar, type CompanionMood } from '../components/CompanionBar';
+import { KpDeltaBadges } from '../components/KpDeltaBadges';
 import { emitGameEvent } from '../engine/game';
 import {
   evaluateAnswer,
@@ -23,7 +26,7 @@ import {
 import { plainText } from '../lib/text';
 import { formatClock, formatDuration, pct } from '../lib/format';
 import { navigate } from '../lib/router';
-import type { Question, SessionAnswer, SessionState } from '../types';
+import type { KpMasteryDelta, Question, SessionAnswer, SessionState } from '../types';
 import { Markdown } from '../components/Markdown';
 import { StudyCardView } from '../components/StudyCardView';
 import { pickStudyIntroKp } from '../lib/studyCard';
@@ -60,15 +63,17 @@ function emptyPayload(q: Question): AnswerPayload {
 }
 
 export function SessionView() {
-  const { data, content, questionsById, planCtx, update, startSession, toast } = useApp();
+  const { data, content, questions, questionsById, planCtx, update, startSession, toast } = useApp();
   const session = data.session;
   const qid = session ? currentQid(session) : undefined;
   const question = qid ? questionsById.get(qid) : undefined;
 
   const [payload, setPayload] = useState<AnswerPayload | null>(null);
   const [feedback, setFeedback] = useState<SessionAnswer | null>(null);
+  const [lastKpDeltas, setLastKpDeltas] = useState<KpMasteryDelta[]>([]);
   const [theoryKpId, setTheoryKpId] = useState<string | null>(null);
   const [introKpId, setIntroKpId] = useState<string | null>(null);
+  const [introExpanded, setIntroExpanded] = useState(false);
   const [errorCause, setErrorCause] = useState<SessionAnswer['errorCause']>();
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [tick, setTick] = useState(() => Date.now());
@@ -82,12 +87,38 @@ export function SessionView() {
   const settings = data.settings;
   const workspaceMode = settings.workspaceMode ?? 'joint';
   const audioPack = settings.audioPack ?? 'quiet';
+  const tactileStyle = settings.tactileStyle ?? 'valorant';
+  const audioFadeIn = settings.audioFadeIn === true;
+  const audioFadeOut = settings.audioFadeOut === true;
+  const autoNextDelaySec = Math.max(0.5, Math.min(10, settings.autoNextDelaySec ?? 1));
   const muted = settings.muted === true;
-  const audioRef = useRef({ pack: audioPack, muted });
-  audioRef.current = { pack: audioPack, muted };
-  const cue = useRef((kind: AudioCue) => {
-    void playAudioCue(kind, { pack: audioRef.current.pack, muted: audioRef.current.muted });
+  const audioRef = useRef({
+    pack: audioPack,
+    muted,
+    tactileStyle,
+    fadeIn: audioFadeIn,
+    fadeOut: audioFadeOut,
+  });
+  audioRef.current = {
+    pack: audioPack,
+    muted,
+    tactileStyle,
+    fadeIn: audioFadeIn,
+    fadeOut: audioFadeOut,
+  };
+  const cue = useRef((kind: AudioCue, extra?: { streak?: number; difficulty?: number }) => {
+    void playAudioCue(kind, {
+      pack: audioRef.current.pack,
+      muted: audioRef.current.muted,
+      tactileStyle: audioRef.current.tactileStyle,
+      fadeIn: audioRef.current.fadeIn,
+      fadeOut: audioRef.current.fadeOut,
+      streak: extra?.streak,
+      difficulty: extra?.difficulty,
+    });
   }).current;
+
+  useEffect(() => () => stopActiveDirectClips(0.03), []);
 
   /** v0.9: 模型轨旧题防背答案复核开关（命中时写入 recalledByMemory） */
   const [reviewGuard, setReviewGuard] = useState(true);
@@ -100,10 +131,19 @@ export function SessionView() {
     if (lastKeyRef.current === null) {
       lastKeyRef.current = key;
       const answered = session && qid ? session.answers[qid] : undefined;
-      if (answered) {
+      if (answered && session) {
+        const sid = session.id;
         setPayload((answered.answer as AnswerPayload | undefined) ?? null);
         setFeedback(answered);
         setErrorCause(answered.errorCause);
+        const restoredAttempt = [...data.attempts]
+          .reverse()
+          .find((a) => a.sessionId === sid && a.qid === qid);
+        setLastKpDeltas(
+          restoredAttempt
+            ? computeAttemptKpDeltas(data.attempts, questions, content.kps, restoredAttempt.id)
+            : [],
+        );
         startedAtRef.current = Date.now() - answered.elapsedMs;
         return;
       }
@@ -114,6 +154,7 @@ export function SessionView() {
     }
     setPayload(null);
     setFeedback(null);
+    setLastKpDeltas([]);
     setTheoryKpId(null);
     setErrorCause(undefined);
     startedAtRef.current = Date.now();
@@ -157,6 +198,11 @@ export function SessionView() {
     if (next) shownIntroRef.current.kpIds.add(next.id);
     setIntroKpId(next?.id ?? null);
   }, [question, session, content, planCtx.kpStats, data.cards]);
+
+  // 切题或切换前置微讲义知识点时，默认回到折叠态，避免遮挡题干
+  useEffect(() => {
+    setIntroExpanded(false);
+  }, [qid, introKpId]);
 
   // v0.9 声学槽位 1/9：切题提示音 next_question
   useEffect(() => {
@@ -203,17 +249,18 @@ export function SessionView() {
     cue('session_complete');
   }, [session, cue]);
 
-  // 自动下一题（仅即时反馈且答对时）
+  // 自动下一题（仅即时反馈且答对时，延迟秒数由设置决定）
   useEffect(() => {
     if (!data.settings.autoNext || !feedback?.correct || !session || session.finishedAt) return;
+    const delayMs = Math.round(autoNextDelaySec * 1000);
     const timer = window.setTimeout(() => {
       update((d) => {
         if (!d.session || d.session.id !== session.id || d.session.finishedAt) return d;
         return persistSession(d, advance(d.session));
       });
-    }, 1100);
+    }, delayMs);
     return () => window.clearTimeout(timer);
-  }, [feedback, data.settings.autoNext, session, update]);
+  }, [feedback, data.settings.autoNext, autoNextDelaySec, session, update]);
 
   // Enter 快捷提交；进入反馈后交给「下一题」按钮，避免重复前进
   useEffect(() => {
@@ -345,6 +392,10 @@ export function SessionView() {
       mode: session.mode,
       sessionId: session.id,
     });
+    const latestAttemptId = outcome.data.attempts[outcome.data.attempts.length - 1]?.id;
+    const kpDeltas = latestAttemptId
+      ? computeAttemptKpDeltas(outcome.data.attempts, questions, content.kps, latestAttemptId)
+      : [];
     let next = recordSessionAnswer(session, answer);
     if (!immediate) next = advance(next);
     update(() => persistSession(outcome.data, next));
@@ -362,16 +413,17 @@ export function SessionView() {
     if (!evaluation.correct) {
       cue('error_lag');
     } else {
-      cue('correct');
+      cue('correct', { streak: streakBefore + 1, difficulty: question.difficulty });
       if (isRevenge) cue('emergent_revenge');
       if (question.difficulty >= 3) cue('ult_3cost');
       if (streakBefore + 1 >= 3 && !comboFiredRef.current) {
         comboFiredRef.current = true;
-        cue('combo_3');
+        cue('combo_3', { streak: streakBefore + 1, difficulty: question.difficulty });
       }
     }
 
     if (immediate) {
+      setLastKpDeltas(kpDeltas);
       setFeedback(answer);
     }
   };
@@ -548,22 +600,53 @@ export function SessionView() {
       <div className="obs-session-layout">
         <main className="session-main obs-session-main">
           {!feedback && introKp?.studyCard && (
-            <section className="study-intro" aria-label="前置微讲义">
+            <section
+              className={`study-intro ${introExpanded ? 'is-expanded' : 'is-collapsed'}`}
+              aria-label="前置微讲义"
+            >
               <div className="study-intro-head">
-                <span className="study-intro-eyebrow">
-                  <Icon name="sparkles" size={13} />
-                  前置微讲义 · 30 秒速览
-                </span>
                 <button
                   type="button"
-                  className="study-intro-dismiss"
-                  onClick={() => setIntroKpId(null)}
+                  className="study-intro-toggle"
+                  aria-expanded={introExpanded}
+                  aria-controls="study-intro-panel"
+                  onClick={() => setIntroExpanded((v) => !v)}
                 >
-                  记住了，开始作答
-                  <Icon name="check" size={13} />
+                  <span className="study-intro-eyebrow">
+                    <Icon name="sparkles" size={13} />
+                    <span>前置微讲义 · 30 秒速览</span>
+                  </span>
+                  <span className="study-intro-kp-pill">【{introKp.name}】</span>
+                  <span className="study-intro-hint">
+                    {introExpanded ? '收起' : '点击展开速览'}
+                  </span>
+                  <Icon name="chevron-down" size={14} className="study-intro-caret" />
                 </button>
+                {introExpanded && (
+                  <button
+                    type="button"
+                    className="study-intro-dismiss"
+                    onClick={() => {
+                      setIntroExpanded(false);
+                      setIntroKpId(null);
+                    }}
+                  >
+                    记住了，开始作答
+                    <Icon name="check" size={13} />
+                  </button>
+                )}
               </div>
-              <StudyCardView card={introKp.studyCard} kpName={introKp.name} mode="compact" />
+              <div
+                id="study-intro-panel"
+                className="study-intro-panel"
+                aria-hidden={!introExpanded}
+              >
+                <div className="study-intro-panel-inner">
+                  <div className="study-intro-body">
+                    <StudyCardView card={introKp.studyCard} kpName={introKp.name} mode="compact" />
+                  </div>
+                </div>
+              </div>
             </section>
           )}
           <form
@@ -669,6 +752,22 @@ export function SessionView() {
                           onClick={() => {
                             setErrorCause(key);
                             if (errorCause !== key) cue('cause_tagged');
+                            const targetAttempt = [...data.attempts]
+                              .reverse()
+                              .find((a) => a.qid === question.id && a.sessionId === session.id);
+                            if (targetAttempt && !targetAttempt.correct) {
+                              const nextAttempts = data.attempts.map((a) =>
+                                a.id === targetAttempt.id ? { ...a, errorCause: key } : a,
+                              );
+                              setLastKpDeltas(
+                                computeAttemptKpDeltas(
+                                  nextAttempts,
+                                  questions,
+                                  content.kps,
+                                  targetAttempt.id,
+                                ),
+                              );
+                            }
                             update((d) => {
                               const attempt = [...d.attempts].reverse().find((a) => a.qid === question.id && a.sessionId === session.id);
                               if (!attempt || attempt.correct) return d;
@@ -703,6 +802,14 @@ export function SessionView() {
                     </p>
                   </div>
                 </div>
+
+                {lastKpDeltas.length > 0 && (
+                  <KpDeltaBadges
+                    deltas={lastKpDeltas}
+                    variant="inline"
+                    onOpenKp={(id) => setTheoryKpId(id)}
+                  />
+                )}
 
                 {question.type !== 'short' && (
                   <div className="feedback-block">
@@ -985,9 +1092,24 @@ export function SessionView() {
 }
 
 function SessionSummary({ session }: { session: SessionState }) {
-  const { data, content, questionsById, startSession, toast } = useApp();
+  const {
+    data,
+    content,
+    questions,
+    questionsById,
+    questionPool,
+    taxonomyIndex,
+    kpStats,
+    startSession,
+    startDrillQueue,
+    toast,
+  } = useApp();
   const sum = summarize(session);
   const uniqueIds = useMemo(() => Array.from(new Set(session.queue)), [session.queue]);
+  const sessionDeltas = useMemo(
+    () => computeSessionKpDeltas(data.attempts, questions, content.kps, session.id),
+    [data.attempts, questions, content.kps, session.id],
+  );
   const answered = uniqueIds.filter((id) => session.answers[id]).length;
   const accuracy = answered === 0 ? 0 : sum.correct / answered;
   const wrongCount = uniqueIds.filter((id) => session.answers[id] && !session.answers[id].correct).length;
@@ -1019,6 +1141,30 @@ function SessionSummary({ session }: { session: SessionState }) {
       count: 10,
       reveal: 'immediate',
     }) || toast('错题本是空的');
+
+  const handleDrillWeak = (kpIds: string[]) => {
+    if (kpIds.length === 0) return;
+    const sampled = sampleDrillQueue(questionPool, {
+      kpIds,
+      count: Math.min(15, Math.max(5, kpIds.length * 3)),
+      weakFirst: true,
+      kpStats,
+      preferRecent: true,
+      preferChongqing: true,
+      taxonomyIndex,
+    });
+    if (sampled.queue.length === 0) {
+      navigate(`/drill?kp=${encodeURIComponent(kpIds[0])}`);
+      return;
+    }
+    const ok = startDrillQueue(`补漏快刷 · ${kpIds.length} 个下降知识点`, sampled.queue, {
+      kpIds,
+      weakFirst: true,
+      preferRecent: true,
+      preferChongqing: true,
+    });
+    if (!ok) toast('当前知识点暂无可刷题目');
+  };
 
   return (
     <div className="view session-summary">
@@ -1054,6 +1200,11 @@ function SessionSummary({ session }: { session: SessionState }) {
             <button className="btn btn--primary" onClick={() => navigate('/')}>
               返回首页
             </button>
+            {session.mode === 'drill' && (
+              <button className="btn btn--ghost" onClick={() => navigate('/drill')}>
+                返回专项快刷
+              </button>
+            )}
             {wrongCount > 0 && (
               <button className="btn btn--ghost" onClick={review}>
                 重练错题
@@ -1062,6 +1213,12 @@ function SessionSummary({ session }: { session: SessionState }) {
           </div>
         </div>
       </section>
+
+      <KpDeltaBadges
+        deltas={sessionDeltas}
+        variant="summary"
+        onDrillWeakKps={handleDrillWeak}
+      />
 
       {topCause && (
         <section className="card cause-summary">

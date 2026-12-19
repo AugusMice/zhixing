@@ -171,7 +171,7 @@ export function BattleView() {
   if (mode === 'classic') {
     return <ClassicBattleView onSwitchExpedition={() => setMode('expedition')} />;
   }
-  return <ExpeditionView onSwitchLegacy={() => setMode('classic')} />;
+  return <ExpeditionView onSwitchLegacy={() => setMode('classic')} onExit={() => navigate('/')} />;
 }
 
 interface ClassicBattleViewProps {

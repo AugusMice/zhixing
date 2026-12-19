@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { KpDeltaBadges } from '../components/KpDeltaBadges';
 import { Markdown } from '../components/Markdown';
 import { Ring, Sheet } from '../components/ui';
+import { computeSessionKpDeltas } from '../engine/mastery';
+import { sampleDrillQueue } from '../engine/questionPool';
 import { navigate } from '../lib/router';
 import {
   assetUrl,
@@ -386,7 +389,17 @@ function AiGradingCard({
 }
 
 export function PaperResult({ paperId }: { paperId: string }) {
-  const { data, update, toast } = useApp();
+  const {
+    data,
+    content,
+    questions: allBankQuestions,
+    questionPool,
+    taxonomyIndex,
+    kpStats,
+    update,
+    startDrillQueue,
+    toast,
+  } = useApp();
   const dataRef = useRef(data);
   dataRef.current = data;
 
@@ -400,6 +413,38 @@ export function PaperResult({ paperId }: { paperId: string }) {
 
   const [session, setSession] = useState<PaperExamSession | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const paperDeltas = useMemo(
+    () =>
+      session
+        ? computeSessionKpDeltas(data.attempts, allBankQuestions, content.kps, session.id)
+        : [],
+    [data.attempts, allBankQuestions, content.kps, session],
+  );
+
+  const handleDrillWeak = (kpIds: string[]) => {
+    if (kpIds.length === 0) return;
+    const sampled = sampleDrillQueue(questionPool, {
+      kpIds,
+      count: Math.min(15, Math.max(5, kpIds.length * 3)),
+      weakFirst: true,
+      kpStats,
+      preferRecent: true,
+      preferChongqing: true,
+      taxonomyIndex,
+    });
+    if (sampled.queue.length === 0) {
+      navigate(`/drill?kp=${encodeURIComponent(kpIds[0])}`);
+      return;
+    }
+    const ok = startDrillQueue(`真题补漏 · ${kpIds.length} 个下降知识点`, sampled.queue, {
+      kpIds,
+      weakFirst: true,
+      preferRecent: true,
+      preferChongqing: true,
+    });
+    if (!ok) toast('当前知识点暂无可刷题目');
+  };
 
   useEffect(() => {
     let alive = true;
@@ -572,6 +617,14 @@ export function PaperResult({ paperId }: { paperId: string }) {
           </div>
         </div>
       </section>
+
+      <KpDeltaBadges
+        deltas={paperDeltas}
+        variant="summary"
+        title="本卷理论知识进度变化"
+        emptyText="本卷暂无关联知识点的掌握分变化（提交作答或自评大题后自动测算）"
+        onDrillWeakKps={handleDrillWeak}
+      />
 
       {/* 逐题回顾 */}
       <div className="obs-section">

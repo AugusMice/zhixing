@@ -1,7 +1,6 @@
 /* ============================================================
- * 试卷录入向导
+ * 试卷录入向导（Frosted Glass & 3D Workspace Instrumentation）
  * 全部类名以 imp- 开头，避免和项目现有样式冲突。
- * 只使用 styles.css 里已有的 CSS 变量。
  * ============================================================ */
 
 .imp-view {
@@ -45,43 +44,61 @@
   color: var(--bad);
 }
 
-/* ---------------- 步骤条 ---------------- */
+/* ---------------- 步骤条（磨砂立体步骤卡） ---------------- */
 
 .imp-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 16px;
 }
 
 .imp-step {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  border-radius: var(--obs-r, 10px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 55%),
+    var(--glass-bg, rgba(13, 19, 34, 0.56));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.22)),
+    var(--elev-1, 0 6px 16px -8px rgba(0, 0, 0, 0.42));
   color: var(--text-3);
   font: inherit;
   font-size: 0.74rem;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.imp-step:hover {
+  transform: translateY(-1px);
+  color: var(--text-2);
+  border-color: var(--line-strong);
+}
+
+.imp-step:active {
+  transform: translateY(1px);
 }
 
 .imp-step i {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   font-style: normal;
   font-size: 0.68rem;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .imp-step span {
@@ -91,29 +108,39 @@
 }
 
 .imp-step.is-on {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-color: var(--obs-brass-line, var(--line-strong));
   background: var(--accent-soft);
   color: var(--text);
+  box-shadow: none;
 }
 
 .imp-step.is-on i {
   border-color: transparent;
   background: var(--accent);
   color: var(--accent-ink);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .imp-step.is-done i {
-  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--ok) 48%, var(--line));
   color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
 
-/* ---------------- 面板与表单 ---------------- */
+/* ---------------- 面板与表单（旗舰磨砂工作区） ---------------- */
 
 .imp-panel {
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  padding: 17px 18px;
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong, var(--line)) 72%, var(--line));
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+    var(--glass-bg, rgba(13, 19, 34, 0.60));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.25)),
+    var(--elev-2, 0 14px 36px -12px rgba(0, 0, 0, 0.54), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
 }
 
 .imp-panel + .imp-panel {
@@ -177,6 +204,7 @@
   color: var(--bad);
 }
 
+/* 3D 内凹输入槽 */
 .imp-input,
 .imp-select,
 .imp-textarea {
@@ -184,12 +212,15 @@
   min-height: 42px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--bg-soft);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.50);
   color: var(--text);
   font: inherit;
   font-size: 0.88rem;
   outline: none;
+  box-shadow:
+    inset 0 1.5px 3.5px rgba(0, 0, 0, 0.40),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -207,8 +238,10 @@
 .imp-input:focus,
 .imp-select:focus,
 .imp-textarea:focus {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+  box-shadow:
+    inset 0 1.5px 3.5px rgba(0, 0, 0, 0.34),
+    0 0 0 3px var(--accent-soft);
 }
 
 .imp-input.is-bad,
@@ -245,7 +278,7 @@
   gap: 0 12px;
 }
 
-/* ---------------- 分段选择 ---------------- */
+/* ---------------- 分段选择（内凹滑道 + 微凸按钮） ---------------- */
 
 .imp-seg {
   display: grid;
@@ -254,22 +287,25 @@
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg-soft);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(5, 9, 18, 0.48);
+  box-shadow:
+    inset 0 1.5px 3.5px rgba(0, 0, 0, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .imp-seg button {
   appearance: none;
   min-height: 32px;
   padding: 4px 8px;
-  border: 0;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
   color: var(--text-3);
   font: inherit;
   font-size: 0.78rem;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .imp-seg button:hover {
@@ -277,9 +313,11 @@
 }
 
 .imp-seg button.is-on {
-  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
-  color: var(--accent);
-  font-weight: 700;
+  border-color: var(--glass-border-strong);
+  background: var(--obs-surface-raise, var(--panel-raise));
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .imp-seg--5 button {
@@ -341,8 +379,18 @@
 .imp-q {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--panel-raise) 55%, transparent);
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
+    color-mix(in srgb, var(--panel-raise) 52%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    var(--elev-1, 0 6px 16px -8px rgba(0, 0, 0, 0.40));
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.imp-q:hover {
+  border-color: var(--line-strong);
 }
 
 .imp-q + .imp-q {
@@ -354,7 +402,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 11px;
+  padding: 11px 12px;
   border: 0;
   background: none;
   color: inherit;
@@ -364,7 +412,7 @@
 }
 
 .imp-q-head.is-open {
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .imp-q-no {
@@ -373,12 +421,14 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--obs-r, 10px);
+  border: 1px solid var(--obs-brass-line);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--obs-ink, var(--text));
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  box-shadow: none;
 }
 
 .imp-q-main {
@@ -418,10 +468,11 @@
 
 .imp-q-badge {
   flex: 0 0 auto;
-  padding: 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line));
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--bad) 38%, var(--line));
   border-radius: 99px;
   color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
   font-size: 0.62rem;
   white-space: nowrap;
 }
@@ -440,7 +491,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px 11px 14px;
+  padding: 13px 13px 15px;
   border-top: 1px solid var(--line);
 }
 
@@ -449,9 +500,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--bad) 26%, var(--line));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bad) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 28%, var(--line));
+  border-radius: var(--obs-r, 10px);
+  background: color-mix(in srgb, var(--bad) 7%, transparent);
 }
 
 .imp-q-issue {
@@ -475,10 +526,11 @@
 /* ---------------- 图片字段 ---------------- */
 
 .imp-img {
-  padding: 10px;
+  padding: 11px;
   border: 1px dashed var(--line-strong);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--panel-raise) 40%, transparent);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.34);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
 .imp-img-head {
@@ -509,20 +561,22 @@
 
 .imp-img-mode {
   appearance: none;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
   color: var(--text-3);
   font: inherit;
   font-size: 0.66rem;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .imp-img-mode.is-on {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  border-color: var(--obs-brass-line);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--obs-ink, var(--text));
+  box-shadow: none;
 }
 
 .imp-img-preview {
@@ -532,8 +586,9 @@
   margin-top: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: color-mix(in srgb, #000 24%, var(--bg-soft));
+  border-radius: var(--obs-r, 10px);
+  background: color-mix(in srgb, #000 26%, var(--bg-soft));
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.36);
 }
 
 .imp-img-preview img {
@@ -592,7 +647,7 @@
 .imp-kp-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   max-height: 46dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -604,19 +659,25 @@
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 9px 11px;
   border: 1px solid transparent;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--panel-raise) 55%, transparent);
+  border-radius: var(--obs-r, 10px);
+  background: color-mix(in srgb, var(--panel-raise) 52%, transparent);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.imp-kp-row:hover {
+  border-color: var(--line);
 }
 
 .imp-kp-row.is-on {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-color: var(--obs-brass-line);
   background: var(--accent-soft);
+  box-shadow: none;
 }
 
 .imp-kp-info {
@@ -677,12 +738,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--ok) 34%, var(--line));
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--ok) 8%, transparent);
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--ok) 38%, var(--line));
+  border-radius: var(--obs-r, 10px);
+  background: linear-gradient(180deg, rgba(160, 255, 224, 0.08), transparent), color-mix(in srgb, var(--ok) 10%, transparent);
   color: var(--ok);
   font-size: 0.8rem;
+  box-shadow: inset 0 1px 0 rgba(190, 255, 232, 0.16);
 }
 
 .imp-issues {
@@ -695,11 +757,12 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--obs-r, 10px);
   font-size: 0.75rem;
   line-height: 1.5;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .imp-issue svg {
@@ -708,14 +771,14 @@
 }
 
 .imp-issue.is-error {
-  border-color: color-mix(in srgb, var(--bad) 30%, var(--line));
-  background: color-mix(in srgb, var(--bad) 6%, transparent);
+  border-color: color-mix(in srgb, var(--bad) 34%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
   color: var(--bad);
 }
 
 .imp-issue.is-warn {
-  border-color: color-mix(in srgb, var(--warn) 28%, var(--line));
-  background: color-mix(in srgb, var(--warn) 6%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
   color: var(--warn);
 }
 
@@ -731,8 +794,11 @@
 .imp-file {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--panel-raise) 48%, transparent);
+  border-radius: var(--obs-r, 10px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%),
+    color-mix(in srgb, var(--panel-raise) 48%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), var(--elev-1, 0 4px 12px -6px rgba(0, 0, 0, 0.36));
 }
 
 .imp-file-head {
@@ -740,7 +806,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
 }
 
 .imp-file-head > svg {
@@ -794,7 +860,8 @@
   padding: 10px 12px;
   overflow: auto;
   border-top: 1px solid var(--line);
-  background: color-mix(in srgb, #000 22%, var(--bg-soft));
+  background: color-mix(in srgb, #000 24%, var(--bg-soft));
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.34);
   color: var(--text-2);
   font-family: var(--font-mono);
   font-size: 0.67rem;
@@ -806,13 +873,14 @@
 /* ---------------- 说明区 ---------------- */
 
 .imp-note {
-  padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--warn) 28%, var(--line));
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--warn) 6%, transparent);
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--line));
+  border-radius: var(--obs-r, 10px);
+  background: linear-gradient(180deg, rgba(255, 232, 180, 0.06), transparent), color-mix(in srgb, var(--warn) 7%, transparent);
   color: var(--text-2);
   font-size: 0.74rem;
   line-height: 1.65;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.14);
 }
 
 .imp-note + .imp-note {
@@ -825,11 +893,12 @@
 
 .imp-tree {
   margin: 10px 0;
-  padding: 10px 12px;
+  padding: 11px 13px;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg-soft);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.42);
+  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.34);
   color: var(--text-2);
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -895,11 +964,51 @@
   flex: 0 0 auto;
 }
 
+/* ---------------- 晨曦浅色主题（DAWN） ---------------- */
+
+:root[data-theme='light'] .imp-step,
+:root[data-theme='light'] .imp-panel,
+:root[data-theme='light'] .imp-q,
+:root[data-theme='light'] .imp-file {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
+  border-color: rgba(18, 24, 36, 0.09);
+  box-shadow: var(--glass-bevel), var(--elev-1);
+}
+
+:root[data-theme='light'] .imp-step.is-on {
+  background: rgba(18, 24, 36, 0.06);
+  border-color: rgba(18, 24, 36, 0.22);
+  box-shadow: none;
+}
+
+:root[data-theme='light'] .imp-input,
+:root[data-theme='light'] .imp-select,
+:root[data-theme='light'] .imp-textarea,
+:root[data-theme='light'] .imp-seg,
+:root[data-theme='light'] .imp-img,
+:root[data-theme='light'] .imp-tree {
+  background: rgba(235, 236, 232, 0.68);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.06);
+}
+
+:root[data-theme='light'] .imp-seg button.is-on {
+  background: #ffffff;
+  border-color: rgba(18, 24, 36, 0.16);
+  box-shadow: 0 1px 3px rgba(18, 24, 36, 0.08);
+}
+
+:root[data-theme='light'] .imp-img-preview,
+:root[data-theme='light'] .imp-json {
+  background: rgba(235, 236, 232, 0.72);
+  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.08);
+}
+
 /* ---------------- 小屏微调 ---------------- */
 
 @media (max-width: 420px) {
   .imp-panel {
-    padding: 12px;
+    padding: 13px;
   }
 
   .imp-step {
@@ -928,5 +1037,14 @@
   .imp-id-row .btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imp-step,
+  .imp-q,
+  .imp-seg button,
+  .imp-kp-row {
+    transition: none;
   }
 }

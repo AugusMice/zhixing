@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../state/AppState';
 import { computeSubjectMastery, masteryBand } from '../engine/mastery';
+import { sampleDrillQueue } from '../engine/questionPool';
+import { collectDescendantKpIds, type TaxonomyNode } from '../engine/taxonomy';
 import { cardStage } from '../engine/srs';
 import { toggleFavorite } from '../engine/store';
 import { pct } from '../lib/format';
 import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
+import { KnowledgeProgressTree } from '../components/KnowledgeProgressTree';
 import {
   DifficultyDots,
   EmptyState,
@@ -46,11 +49,25 @@ function orderKps(kps: KnowledgePoint[]): KnowledgePoint[] {
 }
 
 export function SubjectDetail({ subjectId }: { subjectId: string }) {
-  const { data, content, kpStats, planCtx, startSession, startQueue, update, toast } = useApp();
+  const {
+    data,
+    content,
+    kpStats,
+    questionPool,
+    taxonomyIndex,
+    taxonomyTrees,
+    planCtx,
+    startSession,
+    startQueue,
+    startDrillQueue,
+    update,
+    toast,
+  } = useApp();
   const subject = content.subjectsById.get(subjectId);
   const [qQuery, setQQuery] = useState('');
   const [qType, setQType] = useState<'all' | QuestionType>('all');
   const [qLimit, setQLimit] = useState(30);
+  const [kpViewMode, setKpViewMode] = useState<'tree' | 'flat'>('tree');
 
   if (!subject) {
     return (
@@ -117,6 +134,33 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
       reveal: 'immediate',
     });
     if (!ok) toast('这个知识点还没有题目');
+  };
+
+  const subjectTree = taxonomyTrees.find((tree) => tree.subjectId === subject.id);
+
+  const handleDrillNode = (node: TaxonomyNode) => {
+    const kpIds = collectDescendantKpIds(node);
+    const sampled = sampleDrillQueue(questionPool, {
+      subjectIds: [subject.id],
+      kpIds,
+      count: Math.min(15, Math.max(5, Math.min(node.questionCount, 12))),
+      weakFirst: true,
+      kpStats,
+      preferRecent: true,
+      preferChongqing: true,
+      taxonomyIndex,
+    });
+    if (sampled.queue.length === 0) {
+      toast('该节点下暂无可刷题目');
+      return;
+    }
+    const ok = startDrillQueue(`${subject.name} · ${node.label}`, sampled.queue, {
+      kpIds,
+      weakFirst: true,
+      preferRecent: true,
+      preferChongqing: true,
+    });
+    if (!ok) toast('该节点下暂无可刷题目');
   };
 
   const band = masteryBand(mastery);
@@ -211,6 +255,12 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
                 </button>
                 <button
                   className="obs-btn obs-btn--ghost"
+                  onClick={() => navigate(`/drill?subject=${encodeURIComponent(subject.id)}`)}
+                >
+                  <Icon name="flame" size={14} /> 进入专项快刷
+                </button>
+                <button
+                  className="obs-btn obs-btn--ghost"
                   onClick={() => navigate(`/star?subject=${subject.id}`)}
                 >
                   <Icon name="star" size={14} /> 星图
@@ -241,13 +291,45 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
         <div className="obs-section-head">
           <div>
             <span className="obs-section-code">KNOWLEDGE MAP</span>
-            <h2>知识板块</h2>
+            <h2>知识进度与教材目录</h2>
           </div>
-          <div className="obs-section-actions">
-            <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>先从大板块进入，再逐颗点亮</span>
+          <div className="obs-section-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <div style={{ display: 'inline-flex', gap: 4 }}>
+              <button
+                type="button"
+                className={`chip ${kpViewMode === 'tree' ? 'is-on' : ''}`}
+                aria-pressed={kpViewMode === 'tree'}
+                onClick={() => setKpViewMode('tree')}
+              >
+                教材四级进度树
+              </button>
+              <button
+                type="button"
+                className={`chip ${kpViewMode === 'flat' ? 'is-on' : ''}`}
+                aria-pressed={kpViewMode === 'flat'}
+                onClick={() => setKpViewMode('flat')}
+              >
+                扁平列表
+              </button>
+            </div>
+            <button
+              type="button"
+              className="obs-link-btn"
+              onClick={() => navigate(`/drill?subject=${encodeURIComponent(subject.id)}`)}
+            >
+              <Icon name="flame" size={13} />
+              进入专项快刷
+            </button>
           </div>
         </div>
 
+        {kpViewMode === 'tree' && subjectTree ? (
+          <KnowledgeProgressTree
+            nodes={[subjectTree]}
+            defaultExpandedDepth={2}
+            onDrillNode={handleDrillNode}
+          />
+        ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {groups.map((group, groupIdx) => (
             <details key={group.name} className="obs-panel" style={{ padding: 0 }} open={groupIdx === 0}>
@@ -332,6 +414,7 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
             </details>
           ))}
         </div>
+        )}
       </div>
 
       {/* 题库 */}

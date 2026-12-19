@@ -297,6 +297,15 @@ export default function PaperHub() {
           <Icon name="sliders" size={14} />
           按标签随机组卷
         </button>
+        <button
+          type="button"
+          className="obs-btn obs-btn--primary"
+          style={{ fontSize: '0.8rem', padding: '6px 12px' }}
+          onClick={() => navigate('/drill')}
+        >
+          <Icon name="flame" size={14} />
+          专项快刷
+        </button>
         <button type="button" className="obs-link-btn paper-hub-import" onClick={() => navigate('/paper-import')}>
           <Icon name="upload" size={13} />
           录入真题

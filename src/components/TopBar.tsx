@@ -27,6 +27,7 @@ const QUICK_NAV: QuickNav[] = [
       p.startsWith('/paper') ||
       p.startsWith('/text'),
   },
+  { to: '/drill', label: '快刷', icon: 'flame', match: (p) => p === '/drill' },
   { to: '/star', label: '星图', icon: 'star', match: (p) => p === '/star' },
   { to: '/wrong', label: '偏差', icon: 'bookmark', match: (p) => p === '/wrong' },
   { to: '/stats', label: '记录', icon: 'chart', match: (p) => p === '/stats' },

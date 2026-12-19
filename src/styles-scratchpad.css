@@ -6,22 +6,24 @@
    ========================================================================== */
 
 .scratch {
-  /* 深色（默认）：深石板靛 + 暖黄铜，纸面为微点阵深空 */
-  --sc-panel: rgba(13, 18, 28, 0.94);
-  --sc-paper: #0c111a;
-  --sc-paper-dot: rgba(160, 180, 210, 0.1);
-  --sc-hair: rgba(214, 224, 240, 0.16);
-  --sc-hair-strong: rgba(214, 224, 240, 0.28);
-  --sc-ink: #f0f4fa;
-  --sc-ink-2: #c5d0e2;
-  --sc-ink-3: #93a2ba;
-  --sc-brass: #d8b884;
-  --sc-brass-soft: rgba(216, 184, 132, 0.16);
-  --sc-brass-line: rgba(216, 184, 132, 0.44);
-  --sc-hover: rgba(255, 255, 255, 0.07);
-  --sc-shadow: 0 18px 50px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.36);
-  --sc-glow: radial-gradient(120% 80% at 100% 0%, rgba(216, 184, 132, 0.1), transparent 62%);
-  --sc-r: 10px;
+  /* 深色（默认）：极简通透磨砂石板玻璃 + 雾灰香槟刻度 */
+  --sc-panel: rgba(16, 20, 29, 0.72);
+  --sc-paper: rgba(10, 13, 20, 0.88);
+  --sc-paper-dot: rgba(206, 214, 228, 0.12);
+  --sc-hair: rgba(226, 232, 240, 0.11);
+  --sc-hair-strong: rgba(226, 232, 240, 0.20);
+  --sc-ink: #eff1f5;
+  --sc-ink-2: #b6bfcc;
+  --sc-ink-3: #808b9e;
+  --sc-brass: #c4b79e;
+  --sc-brass-soft: rgba(196, 183, 158, 0.12);
+  --sc-brass-line: rgba(196, 183, 158, 0.30);
+  --sc-hover: rgba(255, 255, 255, 0.06);
+  --sc-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --sc-inset: inset 0 1px 4px rgba(0, 0, 0, 0.30);
+  --sc-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.64), 0 6px 16px -6px rgba(0, 0, 0, 0.40);
+  --sc-glow: none;
+  --sc-r: 14px;
 
   position: fixed;
   inset: 0;
@@ -32,21 +34,23 @@
 }
 
 :root[data-theme='light'] .scratch {
-  /* 浅色：宣纸白 + 赭金 */
-  --sc-panel: rgba(255, 254, 250, 0.95);
-  --sc-paper: #fffdf8;
-  --sc-paper-dot: rgba(40, 55, 80, 0.12);
-  --sc-hair: rgba(24, 34, 52, 0.16);
-  --sc-hair-strong: rgba(24, 34, 52, 0.28);
-  --sc-ink: #161f30;
-  --sc-ink-2: #364359;
-  --sc-ink-3: #5a687f;
-  --sc-brass: #a1712d;
-  --sc-brass-soft: rgba(161, 113, 45, 0.13);
-  --sc-brass-line: rgba(161, 113, 45, 0.42);
-  --sc-hover: rgba(24, 34, 52, 0.06);
-  --sc-shadow: 0 18px 44px rgba(38, 30, 16, 0.18), 0 2px 6px rgba(38, 30, 16, 0.1);
-  --sc-glow: radial-gradient(120% 80% at 100% 0%, rgba(161, 113, 45, 0.08), transparent 62%);
+  /* 浅色：极简哑光白瓷磨砂 + 低饱和雾灰棕 */
+  --sc-panel: rgba(255, 255, 255, 0.84);
+  --sc-paper: rgba(255, 255, 255, 0.94);
+  --sc-paper-dot: rgba(24, 34, 52, 0.11);
+  --sc-hair: rgba(18, 24, 36, 0.10);
+  --sc-hair-strong: rgba(18, 24, 36, 0.18);
+  --sc-ink: #141821;
+  --sc-ink-2: #3e4656;
+  --sc-ink-3: #626b7c;
+  --sc-brass: #5e5648;
+  --sc-brass-soft: rgba(94, 86, 72, 0.09);
+  --sc-brass-line: rgba(94, 86, 72, 0.26);
+  --sc-hover: rgba(18, 24, 36, 0.05);
+  --sc-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --sc-inset: inset 0 1px 3px rgba(18, 24, 36, 0.06);
+  --sc-shadow: 0 20px 46px -18px rgba(18, 24, 36, 0.18), 0 4px 12px -6px rgba(18, 24, 36, 0.08);
+  --sc-glow: none;
 }
 
 .scratch--overlay {
@@ -64,15 +68,15 @@
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding: 0 14px 0 12px;
+  padding: 0 15px 0 13px;
   margin: 0;
-  border: 1px solid var(--sc-hair);
+  border: 1px solid var(--sc-hair-strong);
   border-radius: 999px;
   background: var(--sc-glow), var(--sc-panel);
   color: var(--sc-ink);
-  box-shadow: var(--sc-shadow);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: var(--sc-bevel), var(--sc-shadow);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -80,16 +84,20 @@
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease, background-color 0.16s ease;
 }
 
 .scratch__launcher:hover {
   border-color: var(--sc-brass-line);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow:
+    var(--sc-bevel),
+    0 24px 52px -12px rgba(0, 0, 0, 0.68),
+    0 0 0 1px color-mix(in srgb, var(--sc-brass) 24%, transparent);
 }
 
 .scratch__launcher:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(1px) scale(0.98);
 }
 
 .scratch__launcher:focus-visible,
@@ -132,12 +140,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--sc-hair);
+  border: 1px solid var(--sc-hair-strong);
   border-radius: var(--sc-r);
   background: var(--sc-glow), var(--sc-panel);
-  box-shadow: var(--sc-shadow);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--sc-bevel), var(--sc-shadow);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
   pointer-events: auto;
   animation: scratch-rise 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
@@ -249,12 +257,12 @@
   transform: translateX(-50%);
   width: min(600px, calc(100vw - 16px));
   z-index: 2;
-  border: 1px solid var(--sc-hair);
-  border-radius: 12px;
+  border: 1px solid var(--sc-hair-strong);
+  border-radius: 14px;
   background: var(--sc-glow), var(--sc-panel);
-  box-shadow: var(--sc-shadow);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--sc-bevel), var(--sc-shadow);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
 }
 
 .scratch--overlay .scratch__head {
@@ -403,12 +411,13 @@
   margin-left: auto;
   padding: 2px;
   border: 1px solid var(--sc-hair);
-  border-radius: 7px;
-  background: rgba(0, 0, 0, 0.12);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: var(--sc-inset);
 }
 
 :root[data-theme='light'] .scratch__modes {
-  background: rgba(24, 34, 52, 0.04);
+  background: rgba(24, 34, 52, 0.06);
 }
 
 .scratch__mode {
@@ -438,9 +447,10 @@
 }
 
 .scratch__mode.is-on {
-  color: var(--sc-brass);
+  color: var(--sc-ink);
   background: var(--sc-brass-soft);
   border-color: var(--sc-brass-line);
+  box-shadow: none;
 }
 
 .scratch__close {
@@ -475,15 +485,15 @@
   margin: 0 10px;
   overflow: hidden;
   border: 1px solid var(--sc-hair);
-  border-radius: 6px;
+  border-radius: 10px;
   background-color: var(--sc-paper);
   background-image: radial-gradient(var(--sc-paper-dot) 1px, transparent 1px);
   background-size: 18px 18px;
-  box-shadow: inset 0 1px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--sc-inset);
 }
 
 :root[data-theme='light'] .scratch__stage {
-  box-shadow: inset 0 1px 8px rgba(38, 30, 16, 0.06);
+  box-shadow: var(--sc-inset);
 }
 
 .scratch__canvas {
@@ -542,13 +552,14 @@
   align-items: center;
   flex: none;
   border: 1px solid var(--sc-hair);
-  border-radius: 7px;
+  border-radius: 9px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: var(--sc-inset);
 }
 
 :root[data-theme='light'] .scratch__seg {
-  background: rgba(24, 34, 52, 0.04);
+  background: rgba(24, 34, 52, 0.06);
 }
 
 .scratch__btn {
@@ -561,8 +572,9 @@
   margin: 0;
   padding: 0 9px;
   border: 1px solid var(--sc-hair);
-  border-radius: 7px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--btn-3d-ghost-bg, rgba(255, 255, 255, 0.045));
+  box-shadow: none;
   color: var(--sc-ink-2);
   font: inherit;
   font-size: 11px;
@@ -571,13 +583,14 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.12s ease;
 }
 
 .scratch__seg .scratch__btn {
   border: none;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
   padding: 0 10px;
 }
 
@@ -592,7 +605,7 @@
 }
 
 .scratch__btn.is-on {
-  color: var(--sc-brass);
+  color: var(--sc-ink);
   background: var(--sc-brass-soft);
 }
 
@@ -641,9 +654,10 @@
   height: 22px;
   margin: 0;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.30);
   border-radius: 50%;
   background: var(--swatch, #f2f5fb);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -984,6 +998,11 @@
   .scratch__dot {
     animation: none !important;
     transition: none !important;
+  }
+  .scratch__launcher:hover,
+  .scratch__launcher:active,
+  .scratch__swatch:hover {
+    transform: none !important;
   }
 }
 

@@ -95,7 +95,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
         navigate(`/paper/${paper.id}/result`, true);
         return;
       }
-      const fresh = makePaperExam(paper, questions, CHOICE_EXAM_MINUTES);
+      const fresh = makePaperExam(paper, questions, paper.durationMinutes || CHOICE_EXAM_MINUTES);
       await savePaperExam(fresh);
       if (!alive) return;
       timingsRef.current = {};

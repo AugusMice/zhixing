@@ -31,6 +31,9 @@ const PaperImport = lazy(() =>
   import('./views/PaperImport').then((m) => ({ default: m.PaperImport })),
 );
 const PaperHub = lazy(() => import('./views/PaperHub'));
+const QuickDrill = lazy(() =>
+  import('./views/QuickDrill').then((m) => ({ default: m.QuickDrill })),
+);
 const TextList = lazy(() => import('./views/TextList').then((m) => ({ default: m.TextList })));
 const TextDetail = lazy(() =>
   import('./views/TextDetail').then((m) => ({ default: m.TextDetail })),
@@ -41,7 +44,7 @@ const PortholeDebug = lazy(() =>
 );
 
 const TAB_ROUTES = new Set(['/', '/subjects', '/wrong', '/stats', '/settings']);
-const FULL_ROUTES = new Set(['/session']);
+const FULL_ROUTES = new Set(['/session', '/battle']);
 const TAB_ORDER = ['/', '/subjects', '/wrong', '/stats', '/settings'];
 
 function NotFound() {
@@ -175,6 +178,7 @@ export function App() {
   else if (path === '/advisor') page = <Advisor />;
   else if (path === '/settings') page = <Settings />;
   else if (path === '/session') page = <SessionView />;
+  else if (path === '/drill') page = <QuickDrill query={query} />;
   else if (path === '/papers') page = <PaperHub />;
   else if (path === '/paper-import') page = <PaperImport />;
   else if (path === '/battle') page = <BattleView />;
@@ -221,7 +225,9 @@ export function App() {
             className={`route-shell route-shell--home ${isHome ? 'is-active' : 'is-ghost'}`}
             aria-hidden={!isHome}
           >
-            <Home active={isHome} />
+            <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>
+              <Home active={isHome} />
+            </Suspense>
           </div>
         )}
         {path !== '/' && (

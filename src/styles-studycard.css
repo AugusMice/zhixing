@@ -4,9 +4,9 @@
  * ============================================================ */
 
 .studycard {
-  --sc-accent: var(--obs-brass, #d8b884);
-  --sc-accent-soft: var(--obs-brass-soft, rgba(216, 184, 132, 0.12));
-  --sc-accent-line: var(--obs-brass-line, rgba(216, 184, 132, 0.34));
+  --sc-accent: var(--obs-brass, #c4b79e);
+  --sc-accent-soft: var(--obs-brass-soft, rgba(196, 183, 158, 0.10));
+  --sc-accent-line: var(--obs-brass-line, rgba(196, 183, 158, 0.26));
   --sc-ink: var(--obs-ink, #f0f4fa);
   --sc-ink-2: var(--obs-ink-2, #c5d0e2);
   --sc-ink-3: var(--obs-ink-3, #95a4bd);
@@ -16,6 +16,41 @@
   --sc-hair-strong: var(--obs-hair-strong, rgba(186, 204, 235, 0.2));
   --sc-warn: var(--warn, #ffc46b);
   --sc-b: #8fb0dc;
+  --sc-glass-bg: rgba(14, 20, 34, 0.62);
+  --sc-glass-top: rgba(24, 33, 50, 0.56);
+  --sc-glass-border: rgba(214, 224, 240, 0.16);
+  --sc-specular: rgba(255, 255, 255, 0.14);
+  --sc-rim-bottom: rgba(0, 0, 0, 0.26);
+  --sc-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 var(--sc-rim-bottom),
+    0 14px 34px -18px rgba(0, 0, 0, 0.68),
+    0 4px 12px -4px rgba(0, 0, 0, 0.36);
+  --sc-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 var(--sc-rim-bottom),
+    0 18px 40px -18px rgba(0, 0, 0, 0.76),
+    0 6px 16px -6px rgba(0, 0, 0, 0.42);
+  --sc-block-bg: rgba(10, 15, 26, 0.36);
+  --sc-block-border: rgba(214, 224, 240, 0.11);
+  --sc-block-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 22px -16px rgba(0, 0, 0, 0.62);
+  --sc-block-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 26px -16px rgba(0, 0, 0, 0.72),
+    0 3px 8px -3px rgba(0, 0, 0, 0.3);
+  --sc-formula-bg: rgba(21, 30, 46, 0.56);
+  --sc-formula-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 8px 20px -14px rgba(0, 0, 0, 0.66),
+    0 2px 6px -2px rgba(0, 0, 0, 0.28);
+  --sc-formula-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 12px 26px -14px rgba(0, 0, 0, 0.74),
+    0 4px 10px -3px rgba(0, 0, 0, 0.34);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -25,24 +60,68 @@
   color: var(--sc-ink-2);
   background:
     radial-gradient(120% 150% at 0% 0%, var(--sc-accent-soft), transparent 48%),
-    linear-gradient(180deg, var(--sc-surface-raise), var(--sc-surface));
-  border: 1px solid var(--sc-hair);
-  border-radius: var(--obs-r-lg, 4px);
+    linear-gradient(180deg, var(--sc-glass-top), var(--sc-glass-bg));
+  border: 1px solid var(--sc-glass-border);
+  border-radius: 14px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--sc-shadow);
   overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.studycard:hover {
+  border-color: color-mix(in srgb, var(--sc-accent) 28%, var(--sc-glass-border));
+  box-shadow: var(--sc-shadow-hover);
 }
 
 :root[data-theme='light'] .studycard {
   --sc-b: #4f6f9e;
+  --sc-glass-bg: rgba(252, 250, 244, 0.74);
+  --sc-glass-top: rgba(255, 254, 250, 0.84);
+  --sc-glass-border: rgba(24, 34, 52, 0.12);
+  --sc-specular: rgba(255, 255, 255, 0.88);
+  --sc-rim-bottom: rgba(24, 34, 52, 0.05);
+  --sc-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 var(--sc-rim-bottom),
+    0 14px 32px -18px rgba(24, 34, 56, 0.22),
+    0 4px 10px -4px rgba(24, 34, 56, 0.1);
+  --sc-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 var(--sc-rim-bottom),
+    0 18px 38px -18px rgba(24, 34, 56, 0.26),
+    0 6px 14px -5px rgba(24, 34, 56, 0.13);
+  --sc-block-bg: rgba(255, 253, 248, 0.56);
+  --sc-block-border: rgba(24, 34, 52, 0.09);
+  --sc-block-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 20px -16px rgba(24, 34, 56, 0.16);
+  --sc-block-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 24px -15px rgba(24, 34, 56, 0.2),
+    0 3px 8px -3px rgba(24, 34, 56, 0.08);
+  --sc-formula-bg: rgba(255, 254, 250, 0.78);
+  --sc-formula-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.04),
+    0 8px 18px -13px rgba(24, 34, 56, 0.18),
+    0 2px 6px -2px rgba(24, 34, 56, 0.08);
+  --sc-formula-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
+    0 12px 24px -13px rgba(24, 34, 56, 0.22),
+    0 4px 10px -3px rgba(24, 34, 56, 0.1);
 }
 
 /* 左侧黄铜导轨 + 右上角微光 */
 .studycard::before {
   content: '';
   position: absolute;
-  top: 14px;
-  bottom: 14px;
+  top: 16px;
+  bottom: 16px;
   left: 0;
-  width: 2px;
+  width: 2.5px;
   background: linear-gradient(180deg, var(--sc-accent), transparent 88%);
   border-radius: 2px;
 }
@@ -172,6 +251,20 @@
 
 .studycard-block {
   min-width: 0;
+  padding: 12px 14px 13px;
+  background: var(--sc-block-bg);
+  border: 1px solid var(--sc-block-border);
+  border-radius: 12px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--sc-block-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.studycard-block:hover {
+  border-color: color-mix(in srgb, var(--sc-accent) 26%, var(--sc-block-border));
+  box-shadow: var(--sc-block-shadow-hover);
+  transform: translateY(-1px);
 }
 
 .studycard-block-title {
@@ -212,14 +305,19 @@
   flex-direction: column;
   gap: 8px;
   padding: 11px 13px 12px;
-  background: color-mix(in srgb, var(--sc-surface-raise) 72%, transparent);
-  border: 1px solid var(--sc-hair);
-  border-radius: var(--obs-r, 3px);
-  transition: border-color 0.18s ease, background 0.18s ease;
+  background: var(--sc-formula-bg);
+  border: 1px solid var(--sc-glass-border);
+  border-radius: 10px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--sc-formula-shadow);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .studycard-formula:hover {
   border-color: var(--sc-accent-line);
+  box-shadow: var(--sc-formula-shadow-hover);
+  transform: translateY(-1px);
 }
 
 .studycard-formula-head {
@@ -430,14 +528,19 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px 11px;
-  background: color-mix(in srgb, var(--sc-surface-raise) 72%, transparent);
-  border: 1px solid var(--sc-hair);
-  border-radius: var(--obs-r, 3px);
-  transition: border-color 0.18s ease;
+  background: var(--sc-formula-bg);
+  border: 1px solid var(--sc-glass-border);
+  border-radius: 10px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--sc-formula-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .studycard-confusion:hover {
   border-color: var(--sc-accent-line);
+  box-shadow: var(--sc-formula-shadow-hover);
+  transform: translateY(-1px);
 }
 
 .studycard-confusion-pair {
@@ -601,10 +704,11 @@
   gap: 10px;
   padding: 10px 12px;
   background:
-    linear-gradient(90deg, var(--sc-accent-soft), transparent 70%),
-    color-mix(in srgb, var(--sc-surface-raise) 60%, transparent);
+    linear-gradient(90deg, var(--sc-accent-soft), transparent 72%),
+    var(--sc-formula-bg);
   border: 1px solid var(--sc-accent-line);
-  border-radius: var(--obs-r, 3px);
+  border-radius: 10px;
+  box-shadow: var(--sc-formula-shadow);
 }
 
 .studycard-microtip-tag {
@@ -635,7 +739,12 @@
 }
 
 .studycard--compact .studycard-body {
-  gap: 12px;
+  gap: 10px;
+}
+
+.studycard--compact .studycard-block {
+  padding: 10px 11px 11px;
+  border-radius: 10px;
 }
 
 .studycard--compact .studycard-block-title {
@@ -672,35 +781,176 @@
   padding-top: 7px;
 }
 
-/* ---------- 刷题页：前置微讲义 ---------- */
+/* ---------- 刷题页：前置微讲义（默认原位折叠条 + 平滑展开） ---------- */
 
 .study-intro {
+  --si-bg: rgba(16, 20, 29, 0.62);
+  --si-bg-top: rgba(20, 25, 36, 0.58);
+  --si-border: rgba(255, 255, 255, 0.10);
+  --si-specular: rgba(255, 255, 255, 0.14);
+  --si-pill-ink: var(--obs-brass, #c4b79e);
+  --si-pill-bg: rgba(196, 183, 158, 0.10);
+  --si-pill-line: rgba(196, 183, 158, 0.26);
+  --si-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px -18px rgba(0, 0, 0, 0.60);
+  --si-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 32px -18px rgba(0, 0, 0, 0.66);
+  position: relative;
   margin: 0 0 14px;
+  background: var(--si-bg);
+  border: 1px solid var(--si-border);
+  border-radius: 14px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--si-shadow);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+:root[data-theme='light'] .study-intro {
+  --si-bg: rgba(255, 255, 255, 0.74);
+  --si-bg-top: rgba(255, 255, 255, 0.86);
+  --si-border: rgba(18, 24, 36, 0.10);
+  --si-specular: rgba(255, 255, 255, 0.88);
+  --si-pill-ink: #4e473b;
+  --si-pill-bg: rgba(94, 86, 72, 0.08);
+  --si-pill-line: rgba(94, 86, 72, 0.24);
+  --si-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 10px 24px -18px rgba(18, 24, 36, 0.14);
+  --si-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 14px 30px -18px rgba(18, 24, 36, 0.18);
+}
+
+.study-intro::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2.5px;
+  background: linear-gradient(180deg, var(--obs-brass), color-mix(in srgb, var(--obs-brass) 18%, transparent));
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.study-intro.is-collapsed:hover {
+  border-color: var(--obs-brass-line);
+  box-shadow: var(--si-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.study-intro.is-expanded {
+  border-color: color-mix(in srgb, var(--obs-brass) 34%, var(--si-border));
+  box-shadow: var(--si-shadow-hover);
 }
 
 .study-intro-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
-  padding: 0 2px;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 10px 2px 4px;
+}
+
+.study-intro.is-collapsed .study-intro-head {
+  padding-right: 4px;
+}
+
+.study-intro-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.study-intro-toggle:hover {
+  background: color-mix(in srgb, var(--obs-brass) 7%, transparent);
+}
+
+.study-intro-toggle:focus-visible {
+  outline: 2px solid var(--obs-brass);
+  outline-offset: -2px;
 }
 
 .study-intro-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  flex: none;
   min-width: 0;
-  color: var(--obs-ink-2);
+  color: var(--obs-ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .study-intro-eyebrow svg {
   flex: none;
   color: var(--obs-brass);
+}
+
+.study-intro-kp-pill {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 260px;
+  overflow: hidden;
+  padding: 2px 9px;
+  color: var(--si-pill-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--si-pill-bg);
+  border: 1px solid var(--si-pill-line);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--si-specular);
+}
+
+.study-intro-hint {
+  margin-left: auto;
+  flex: none;
+  color: var(--obs-ink-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.study-intro-toggle:hover .study-intro-hint {
+  color: var(--obs-ink-2);
+}
+
+.study-intro-caret {
+  flex: none;
+  color: var(--obs-ink-3);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+
+.study-intro-toggle:hover .study-intro-caret {
+  color: var(--obs-brass);
+}
+
+.study-intro.is-expanded .study-intro-caret {
+  color: var(--obs-brass);
+  transform: rotate(180deg);
 }
 
 .study-intro-dismiss {
@@ -709,13 +959,15 @@
   gap: 6px;
   flex: none;
   padding: 6px 12px;
-  color: var(--obs-brass);
+  color: var(--si-pill-ink);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
-  background: var(--obs-brass-soft);
-  border: 1px solid var(--obs-brass-line);
+  white-space: nowrap;
+  background: var(--si-pill-bg);
+  border: 1px solid var(--si-pill-line);
   border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--si-specular);
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
@@ -735,14 +987,101 @@
   outline-offset: 2px;
 }
 
+.study-intro-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.28s;
+}
+
+.study-intro.is-expanded .study-intro-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease 0.04s,
+    visibility 0s linear 0s;
+}
+
+.study-intro-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.study-intro-body {
+  padding: 2px 12px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--si-border) 75%, transparent);
+}
+
+.study-intro-body .studycard {
+  margin-top: 10px;
+  box-shadow:
+    inset 0 1px 0 var(--sc-specular),
+    0 6px 18px -14px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='light'] .study-intro-body .studycard {
+  box-shadow:
+    inset 0 1px 0 var(--sc-specular),
+    0 6px 16px -14px rgba(24, 34, 56, 0.16);
+}
+
 /* ---------- 解析区：对照本题微讲义 ---------- */
 
 .study-compare {
+  --cm-bg: rgba(14, 20, 34, 0.58);
+  --cm-bg-top: rgba(24, 33, 50, 0.5);
+  --cm-border: rgba(214, 224, 240, 0.15);
+  --cm-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 12px 28px -18px rgba(0, 0, 0, 0.62),
+    0 3px 10px -4px rgba(0, 0, 0, 0.3);
+  --cm-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    0 16px 34px -18px rgba(0, 0, 0, 0.72),
+    0 5px 12px -5px rgba(0, 0, 0, 0.38);
   margin-top: 12px;
-  background: var(--obs-surface);
-  border: 1px solid var(--obs-hair);
-  border-radius: var(--obs-r-lg, 4px);
+  background: linear-gradient(180deg, var(--cm-bg-top), var(--cm-bg));
+  border: 1px solid var(--cm-border);
+  border-radius: 14px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--cm-shadow);
   overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+:root[data-theme='light'] .study-compare {
+  --cm-bg: rgba(252, 250, 244, 0.74);
+  --cm-bg-top: rgba(255, 254, 250, 0.85);
+  --cm-border: rgba(24, 34, 52, 0.12);
+  --cm-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
+    0 12px 26px -18px rgba(24, 34, 56, 0.18),
+    0 3px 9px -4px rgba(24, 34, 56, 0.08);
+  --cm-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.06),
+    0 15px 30px -18px rgba(24, 34, 56, 0.24),
+    0 5px 12px -5px rgba(24, 34, 56, 0.11);
+}
+
+.study-compare:not([open]):hover {
+  border-color: var(--obs-brass-line);
+  box-shadow: var(--cm-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.study-compare[open] {
+  border-color: color-mix(in srgb, var(--obs-brass) 30%, var(--cm-border));
 }
 
 .study-compare > summary {
@@ -806,7 +1145,16 @@
 }
 
 .study-compare-body .studycard {
-  border-color: var(--obs-hair);
+  border-color: var(--sc-glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--sc-specular),
+    0 6px 18px -14px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='light'] .study-compare-body .studycard {
+  box-shadow:
+    inset 0 1px 0 var(--sc-specular),
+    0 6px 16px -14px rgba(24, 34, 56, 0.16);
 }
 
 /* ---------- 知识点详情页：微讲义面板与 CTA ---------- */
@@ -937,6 +1285,18 @@
 /* ---------- 刷题页头部：草稿板 (Alt+D) 入口 ---------- */
 
 .obs-scratch-trigger {
+  --st-bg: rgba(16, 22, 36, 0.58);
+  --st-border: rgba(214, 224, 240, 0.16);
+  --st-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 8px 20px -12px rgba(0, 0, 0, 0.64),
+    0 2px 6px -2px rgba(0, 0, 0, 0.28);
+  --st-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 12px 24px -12px rgba(0, 0, 0, 0.72),
+    0 4px 10px -3px rgba(0, 0, 0, 0.34);
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -949,11 +1309,29 @@
   letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
-  background: var(--obs-surface);
-  border: 1px solid var(--obs-hair);
+  background: var(--st-bg);
+  border: 1px solid var(--st-border);
   border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--st-shadow);
   cursor: pointer;
-  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+:root[data-theme='light'] .obs-scratch-trigger {
+  --st-bg: rgba(252, 250, 244, 0.76);
+  --st-border: rgba(24, 34, 52, 0.13);
+  --st-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
+    0 8px 18px -12px rgba(24, 34, 56, 0.2),
+    0 2px 6px -2px rgba(24, 34, 56, 0.08);
+  --st-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(24, 34, 52, 0.06),
+    0 12px 22px -12px rgba(24, 34, 56, 0.24),
+    0 4px 10px -3px rgba(24, 34, 56, 0.11);
 }
 
 .obs-scratch-trigger svg {
@@ -965,6 +1343,7 @@
   color: var(--obs-ink);
   background: var(--obs-brass-soft);
   border-color: var(--obs-brass-line);
+  box-shadow: var(--st-shadow-hover);
   transform: translateY(-1px);
 }
 
@@ -994,6 +1373,12 @@
   .studycard {
     gap: 12px;
     padding: 14px 14px 16px;
+    border-radius: 12px;
+  }
+
+  .studycard-block {
+    padding: 10px 11px 11px;
+    border-radius: 10px;
   }
 
   .studycard-essence-text {
@@ -1027,13 +1412,33 @@
     gap: 5px;
   }
 
+  .study-intro {
+    border-radius: 12px;
+  }
+
   .study-intro-head {
     flex-wrap: wrap;
     row-gap: 6px;
+    padding: 4px 8px 4px 4px;
+  }
+
+  .study-intro-toggle {
+    flex-wrap: wrap;
+    row-gap: 5px;
+    padding: 8px 10px;
+  }
+
+  .study-intro-kp-pill {
+    max-width: 100%;
+  }
+
+  .study-intro-body {
+    padding: 2px 9px 10px;
   }
 
   .study-intro-dismiss {
     min-height: 36px;
+    margin-left: auto;
     padding: 7px 13px;
   }
 
@@ -1074,10 +1479,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .studycard,
+  .studycard-block,
   .studycard-formula,
   .studycard-confusion,
   .studycard-link,
+  .study-intro,
+  .study-intro-toggle,
+  .study-intro-hint,
+  .study-intro-caret,
   .study-intro-dismiss,
+  .study-intro-panel,
+  .study-compare,
   .study-compare-caret,
   .obs-scratch-trigger {
     transition: none;

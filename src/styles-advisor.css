@@ -1,4 +1,4 @@
-/* 一诊参谋：模拟估分（严苛准入）、沉没时间黑洞、提分性价比 Top 3。样式只服务本页。 */
+/* 一诊参谋：模拟估分（严苛准入）、沉没时间黑洞、提分性价比 Top 3（Frosted Glass & 3D Instrumentation）。样式只服务本页。 */
 
 .adv-view {
   padding-bottom: 96px;
@@ -10,22 +10,36 @@
   flex-wrap: wrap;
 }
 
-/* ---------------------------- 总览条 ---------------------------- */
+/* ---------------------------- 总览条（磨砂玻璃仪表盘） ---------------------------- */
 
 .adv-overview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 1px;
   background: var(--obs-hair-subtle);
-  border: 1px solid var(--obs-hair);
-  border-radius: var(--obs-r);
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 72%, var(--obs-hair));
+  border-radius: var(--obs-r-lg, 14px);
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.25)),
+    var(--elev-2, 0 14px 36px -12px rgba(0, 0, 0, 0.54), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
   overflow: hidden;
   margin: 14px 0 18px;
 }
 
 .adv-overview-cell {
-  background: var(--obs-surface-cell);
-  padding: 14px 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 52%),
+    var(--glass-bg, rgba(13, 19, 34, 0.58));
+  padding: 15px 17px;
+  transition: background 0.18s ease;
+}
+
+.adv-overview-cell:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, transparent 52%),
+    color-mix(in srgb, var(--obs-surface-raise) 72%, transparent);
 }
 
 .adv-overview-label {
@@ -39,7 +53,7 @@
 .adv-overview-val {
   display: block;
   margin-top: 6px;
-  font-size: 1.35rem;
+  font-size: 1.38rem;
   font-variant-numeric: tabular-nums;
   color: var(--obs-ink);
 }
@@ -56,27 +70,49 @@
   line-height: 1.5;
 }
 
-/* ---------------------------- 估分卡 ---------------------------- */
+/* ---------------------------- 估分卡（磨砂玻璃立体卡） ---------------------------- */
 
 .adv-estimate-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .adv-estimate {
-  border: 1px solid var(--obs-hair);
-  border-radius: var(--obs-r);
-  background: var(--obs-surface-card);
-  padding: 14px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 70%, var(--obs-hair));
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--obs-brass) 9%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%),
+    var(--glass-bg, rgba(13, 19, 34, 0.58));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
+    var(--elev-1, 0 8px 22px -8px rgba(0, 0, 0, 0.46), 0 2px 6px -2px rgba(0, 0, 0, 0.28));
+  padding: 15px 17px 17px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.adv-estimate:hover {
+  transform: translateY(-2px);
+  border-color: var(--obs-brass-line);
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
+    var(--elev-2, 0 16px 36px -12px rgba(0, 0, 0, 0.56), 0 4px 12px -4px rgba(0, 0, 0, 0.32));
 }
 
 .adv-estimate.is-locked {
   border-style: dashed;
-  background: var(--obs-surface-cell);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 55%),
+    rgba(9, 14, 24, 0.42);
+  box-shadow:
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .adv-estimate-top {
@@ -99,6 +135,7 @@
   height: 14px;
   border-radius: 2px;
   background: var(--obs-brass);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 58%, transparent);
 }
 
 .adv-scale {
@@ -119,7 +156,7 @@
 }
 
 .adv-score-val {
-  font-size: 1.9rem;
+  font-size: 1.92rem;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   color: var(--obs-ink);
@@ -149,11 +186,11 @@
   color: var(--obs-ink);
 }
 
-/* 拆解条：底盘 / 实战 / 配速 */
+/* 拆解条：底盘 / 实战 / 配速（3D 内凹轨道） */
 .adv-breakdown {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .adv-breakdown-row {
@@ -173,20 +210,30 @@
 }
 
 .adv-breakdown-track {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--obs-hair-subtle);
+  height: 6px;
+  border-radius: 999px;
+  padding: 1px;
+  background: rgba(4, 8, 16, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 2.5px rgba(0, 0, 0, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
   overflow: hidden;
 }
 
 .adv-breakdown-fill {
   height: 100%;
-  background: var(--obs-brass);
-  opacity: 0.7;
+  border-radius: 999px;
+  background-color: var(--obs-brass);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 60%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 45%, transparent);
+  opacity: 0.92;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .adv-breakdown-fill.is-warn {
-  background: var(--bad, #c86a5a);
+  background-color: var(--bad, #c86a5a);
+  box-shadow: 0 0 8px rgba(200, 106, 90, 0.45);
 }
 
 /* 目标分 */
@@ -202,14 +249,26 @@
 }
 
 .adv-target input {
-  width: 62px;
-  padding: 4px 6px;
+  width: 64px;
+  padding: 4px 7px;
   border: 1px solid var(--obs-hair);
-  border-radius: var(--obs-r);
-  background: var(--obs-surface-cell);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.52);
   color: var(--obs-ink);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
+  box-shadow:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.40),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adv-target input:focus {
+  outline: none;
+  border-color: var(--obs-brass);
+  box-shadow:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.34),
+    0 0 0 3px var(--obs-brass-soft);
 }
 
 .adv-gap {
@@ -227,14 +286,21 @@
 .adv-list {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .adv-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 2px;
+  padding: 12px 10px;
+  border-radius: var(--obs-r, 10px);
   border-bottom: 1px solid var(--obs-hair-subtle);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.adv-row:hover {
+  background: color-mix(in srgb, var(--obs-surface-raise) 52%, transparent);
 }
 
 .adv-row:last-child {
@@ -246,11 +312,13 @@
   align-self: stretch;
   border-radius: 2px;
   background: var(--bad, #c86a5a);
-  opacity: 0.65;
+  box-shadow: 0 0 8px rgba(200, 106, 90, 0.42);
+  opacity: 0.85;
 }
 
 .adv-row-bar.is-upgrade {
   background: var(--obs-brass);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 45%, transparent);
 }
 
 .adv-row-main {
@@ -292,16 +360,20 @@
 
 .adv-chip {
   font-size: 0.68rem;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--obs-hair);
+  background: var(--btn-3d-ghost-bg);
   color: var(--obs-ink-3);
   font-variant-numeric: tabular-nums;
+  box-shadow: none;
 }
 
 .adv-chip.is-hot {
   border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
   color: var(--obs-brass);
+  box-shadow: none;
 }
 
 .adv-row-act {
@@ -317,22 +389,13 @@
   margin: 8px 0 0;
 }
 
-@media (max-width: 640px) {
-  .adv-estimate-grid {
-    grid-template-columns: 1fr;
-  }
-  .adv-score-val {
-    font-size: 1.6rem;
-  }
-}
-
 /* ---------------------------- 科目聚焦 ---------------------------- */
 
 .adv-focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   margin: 12px 0 4px;
 }
 
@@ -345,33 +408,51 @@
 
 .adv-focus-chip {
   font-size: 0.76rem;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid var(--obs-hair);
-  background: transparent;
+  border: 1px solid var(--glass-border);
+  background: var(--btn-3d-ghost-bg);
   color: var(--obs-ink-3);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  box-shadow: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
 .adv-focus-chip:hover {
-  border-color: var(--obs-brass-line);
-  color: var(--obs-ink-2);
+  border-color: var(--glass-border-strong);
+  color: var(--obs-ink);
+}
+
+.adv-focus-chip:active {
+  transform: translateY(0.5px);
 }
 
 .adv-focus-chip.is-on {
   border-color: var(--obs-brass-line);
-  color: var(--obs-brass);
-  background: color-mix(in srgb, var(--obs-brass) 10%, transparent);
+  color: var(--obs-ink);
+  background: var(--obs-brass-soft);
+  box-shadow: none;
 }
 
-/* ---------------------------- 五维雷达 ---------------------------- */
+/* ---------------------------- 五维雷达（磨砂仪器底盘） ---------------------------- */
 
 .adv-radar-wrap {
   display: flex;
-  gap: 18px;
+  gap: 20px;
   align-items: center;
   flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: var(--obs-r-lg, 14px);
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 70%, var(--obs-hair));
+  background:
+    radial-gradient(circle at 120px 50%, color-mix(in srgb, var(--bad, #c86a5a) 10%, transparent), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 48%),
+    var(--glass-bg, rgba(13, 19, 34, 0.58));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
+    var(--elev-1, 0 10px 28px -10px rgba(0, 0, 0, 0.48));
 }
 
 .adv-radar {
@@ -393,15 +474,17 @@
 }
 
 .adv-radar-shape {
-  fill: color-mix(in srgb, var(--bad, #c86a5a) 26%, transparent);
+  fill: color-mix(in srgb, var(--bad, #c86a5a) 28%, transparent);
   stroke: var(--bad, #c86a5a);
-  stroke-width: 1.4;
+  stroke-width: 1.6;
   stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--bad, #c86a5a) 35%, transparent));
 }
 
 .adv-radar-shape.is-empty {
   fill: transparent;
   stroke: var(--obs-hair);
+  filter: none;
 }
 
 .adv-radar-label {
@@ -463,5 +546,70 @@
 }
 
 .adv-focus-all:hover {
-  background: color-mix(in srgb, var(--obs-brass) 10%, transparent);
+  background: color-mix(in srgb, var(--obs-brass) 14%, transparent);
+}
+
+/* ---------------------------- 晨曦浅色主题（DAWN） ---------------------------- */
+
+:root[data-theme='light'] .adv-overview,
+:root[data-theme='light'] .adv-estimate,
+:root[data-theme='light'] .adv-radar-wrap {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
+  border-color: rgba(18, 24, 36, 0.09);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+:root[data-theme='light'] .adv-overview-cell {
+  background: rgba(255, 255, 255, 0.56);
+}
+
+:root[data-theme='light'] .adv-estimate.is-locked {
+  background: rgba(235, 236, 232, 0.56);
+  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.06);
+}
+
+:root[data-theme='light'] .adv-breakdown-track {
+  background: rgba(226, 228, 224, 0.74);
+  border-color: rgba(18, 24, 36, 0.08);
+  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.08);
+}
+
+:root[data-theme='light'] .adv-target input {
+  background: rgba(235, 236, 232, 0.68);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.06);
+}
+
+:root[data-theme='light'] .adv-focus-chip {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: none;
+}
+
+:root[data-theme='light'] .adv-focus-chip.is-on {
+  background: rgba(18, 24, 36, 0.07);
+  border-color: rgba(18, 24, 36, 0.22);
+  color: #141821;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .adv-estimate-grid {
+    grid-template-columns: 1fr;
+  }
+  .adv-score-val {
+    font-size: 1.6rem;
+  }
+  .adv-radar-wrap {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-estimate,
+  .adv-breakdown-fill,
+  .adv-focus-chip,
+  .adv-row {
+    transition: none;
+  }
 }

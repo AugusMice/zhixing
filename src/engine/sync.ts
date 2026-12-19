@@ -3,6 +3,7 @@ import type {
   Attempt,
   CardState,
   DailyEntry,
+  MissedRubricItem,
   Question,
   SessionState,
   Settings,
@@ -14,7 +15,10 @@ import type { PaperReport } from '../papers/reports';
 export const SYNC_SCHEMA_VERSION = 1;
 const MAX_ATTEMPTS = 20_000;
 const MAX_REPORTS = 200;
+const MAX_EXPEDITION_HISTORY = 200;
 const TOMBSTONE_TTL_MS = 90 * 86_400_000;
+
+type ExpeditionHistoryEntry = NonNullable<AppData['expeditionHistory']>[number];
 
 export interface SyncTombstones {
   favAdded: Record<string, number>;
@@ -115,6 +119,71 @@ export function pruneTombstones(tombstones: SyncTombstones, now: number = Date.n
   };
 }
 
+function normalizeMissedRubrics(raw: unknown): Record<string, MissedRubricItem> {
+  if (!isObj(raw)) return {};
+  const out: Record<string, MissedRubricItem> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isObj(v)) continue;
+    if (
+      typeof v.id !== 'string' ||
+      typeof v.qid !== 'string' ||
+      typeof v.subjectId !== 'string' ||
+      typeof v.text !== 'string' ||
+      !Array.isArray(v.kpIds) ||
+      typeof v.missedCount !== 'number' ||
+      !Number.isFinite(v.missedCount) ||
+      typeof v.lastMissedAt !== 'number' ||
+      !Number.isFinite(v.lastMissedAt)
+    ) {
+      continue;
+    }
+    const item: MissedRubricItem = {
+      id: v.id,
+      qid: v.qid,
+      subjectId: v.subjectId,
+      kpIds: v.kpIds.filter((id): id is string => typeof id === 'string'),
+      text: v.text,
+      missedCount: v.missedCount,
+      lastMissedAt: v.lastMissedAt,
+      ...(typeof v.score === 'number' && Number.isFinite(v.score) ? { score: v.score } : {}),
+      ...(typeof v.resolved === 'boolean' ? { resolved: v.resolved } : {}),
+    };
+    out[k] = item;
+  }
+  return out;
+}
+
+function normalizeExpeditionRun(raw: unknown): unknown | null {
+  if (!isObj(raw)) return null;
+  return raw;
+}
+
+function normalizeExpeditionHistory(raw: unknown): ExpeditionHistoryEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ExpeditionHistoryEntry[] = [];
+  for (const item of raw) {
+    if (!isObj(item)) continue;
+    if (
+      typeof item.runId !== 'string' ||
+      typeof item.mode !== 'string' ||
+      !Array.isArray(item.squad) ||
+      typeof item.cleared !== 'boolean' ||
+      typeof item.finishedAt !== 'number' ||
+      !Number.isFinite(item.finishedAt)
+    ) {
+      continue;
+    }
+    out.push({
+      runId: item.runId,
+      mode: item.mode,
+      squad: item.squad.filter((s): s is string => typeof s === 'string'),
+      cleared: item.cleared,
+      finishedAt: item.finishedAt,
+    });
+  }
+  return out;
+}
+
 export function normalizeSnapshot(raw: unknown, defaultSettings: Settings): SyncSnapshot {
   const obj = isObj(raw) ? raw : {};
   const rawApp = isObj(obj.appData) ? (obj.appData as Partial<AppData>) : {};
@@ -134,6 +203,9 @@ export function normalizeSnapshot(raw: unknown, defaultSettings: Settings): Sync
     },
     session: isObj(rawApp.session) ? (rawApp.session as unknown as SessionState) : null,
     userQuestions: Array.isArray(rawApp.userQuestions) ? (rawApp.userQuestions as Question[]) : [],
+    missedRubrics: normalizeMissedRubrics(rawApp.missedRubrics),
+    expeditionRun: normalizeExpeditionRun(rawApp.expeditionRun),
+    expeditionHistory: normalizeExpeditionHistory(rawApp.expeditionHistory),
     createdAt: typeof rawApp.createdAt === 'number' ? rawApp.createdAt : now,
     updatedAt: typeof rawApp.updatedAt === 'number' ? rawApp.updatedAt : now,
   };
@@ -338,6 +410,71 @@ function mergePaperExam(a: PaperExamSession, b: PaperExamSession): PaperExamSess
   return aTs >= bTs ? a : b;
 }
 
+function pickMissedRubric(a: MissedRubricItem, b: MissedRubricItem): MissedRubricItem {
+  const newer =
+    a.lastMissedAt > b.lastMissedAt
+      ? a
+      : b.lastMissedAt > a.lastMissedAt
+        ? b
+        : a.missedCount >= b.missedCount
+          ? a
+          : b;
+  const resolved =
+    a.lastMissedAt === b.lastMissedAt ? Boolean(a.resolved || b.resolved) : Boolean(newer.resolved);
+  return {
+    ...newer,
+    missedCount: Math.max(a.missedCount, b.missedCount),
+    lastMissedAt: Math.max(a.lastMissedAt, b.lastMissedAt),
+    ...(a.resolved !== undefined || b.resolved !== undefined ? { resolved } : {}),
+  };
+}
+
+function getRunMeta(run: Record<string, unknown>, fallbackTs: number) {
+  const runId = typeof run.runId === 'string' ? run.runId : '';
+  const updatedAt =
+    typeof run.updatedAt === 'number' && Number.isFinite(run.updatedAt)
+      ? run.updatedAt
+      : typeof run.startedAt === 'number' && Number.isFinite(run.startedAt)
+        ? run.startedAt
+        : fallbackTs;
+  const visitedCount = Array.isArray(run.visitedNodeIds) ? run.visitedNodeIds.length : 0;
+  const finished = run.status === 'victory' || run.status === 'defeat';
+  return { runId, updatedAt, visitedCount, finished };
+}
+
+function mergeExpeditionRun(
+  localRun: unknown | null | undefined,
+  remoteRun: unknown | null | undefined,
+  localUpdatedAt: number,
+  remoteUpdatedAt: number,
+  finishedRunIds: Set<string>,
+): unknown | null {
+  const a = isObj(localRun) ? localRun : null;
+  const b = isObj(remoteRun) ? remoteRun : null;
+  if (!a && !b) return null;
+
+  if (a && !b) {
+    const ma = getRunMeta(a, localUpdatedAt);
+    if (ma.runId && finishedRunIds.has(ma.runId) && !ma.finished) return null;
+    return a;
+  }
+  if (!a && b) {
+    const mb = getRunMeta(b, remoteUpdatedAt);
+    if (mb.runId && finishedRunIds.has(mb.runId) && !mb.finished) return null;
+    return b;
+  }
+  if (!a || !b) return null;
+
+  const ma = getRunMeta(a, localUpdatedAt);
+  const mb = getRunMeta(b, remoteUpdatedAt);
+  if (ma.runId && ma.runId === mb.runId) {
+    if (ma.updatedAt !== mb.updatedAt) return ma.updatedAt > mb.updatedAt ? a : b;
+    if (ma.finished !== mb.finished) return ma.finished ? a : b;
+    return ma.visitedCount >= mb.visitedCount ? a : b;
+  }
+  return ma.updatedAt >= mb.updatedAt ? a : b;
+}
+
 /**
  * 纯函数：把本地快照与云端快照按字段智能合并，保证多设备离线作答不丢失且幂等。
  */
@@ -485,6 +622,45 @@ export function mergeSyncSnapshots(
     }
   }
 
+  // 8.5 missedRubrics: 合并大题漏采规范词库（取最新状态并保留累计漏采次数）
+  const missedRubrics: Record<string, MissedRubricItem> = {};
+  const localRubrics = local.appData.missedRubrics ?? {};
+  const remoteRubrics = remote.appData.missedRubrics ?? {};
+  const rubricIds = new Set([...Object.keys(localRubrics), ...Object.keys(remoteRubrics)]);
+  for (const id of rubricIds) {
+    const lr = localRubrics[id];
+    const rr = remoteRubrics[id];
+    if (lr && rr) missedRubrics[id] = pickMissedRubric(lr, rr);
+    else if (lr || rr) missedRubrics[id] = (lr ?? rr)!;
+  }
+
+  // 8.6 expeditionHistory & expeditionRun: 合并远星勘探历史与当前航次
+  const expHistoryMap = new Map<string, ExpeditionHistoryEntry>();
+  for (const entry of [
+    ...(local.appData.expeditionHistory ?? []),
+    ...(remote.appData.expeditionHistory ?? []),
+  ]) {
+    const prev = expHistoryMap.get(entry.runId);
+    if (
+      !prev ||
+      entry.finishedAt > prev.finishedAt ||
+      (entry.finishedAt === prev.finishedAt && entry.cleared && !prev.cleared)
+    ) {
+      expHistoryMap.set(entry.runId, entry);
+    }
+  }
+  const expeditionHistory = Array.from(expHistoryMap.values())
+    .sort((a, b) => b.finishedAt - a.finishedAt || a.runId.localeCompare(b.runId))
+    .slice(0, MAX_EXPEDITION_HISTORY);
+  const finishedRunIds = new Set(expeditionHistory.map((e) => e.runId));
+  const expeditionRun = mergeExpeditionRun(
+    local.appData.expeditionRun,
+    remote.appData.expeditionRun,
+    local.appData.updatedAt || 0,
+    remote.appData.updatedAt || 0,
+    finishedRunIds,
+  );
+
   // 9. paperExams: 合并每套试卷作答、交卷成绩与综合题自评
   const paperExams: Record<string, PaperExamSession> = {};
   const paperIds = new Set([...Object.keys(local.paperExams), ...Object.keys(remote.paperExams)]);
@@ -522,6 +698,9 @@ export function mergeSyncSnapshots(
       settings,
       session,
       userQuestions: Array.from(uqMap.values()),
+      missedRubrics,
+      expeditionRun,
+      expeditionHistory,
       createdAt,
       updatedAt,
     },

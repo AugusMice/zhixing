@@ -222,6 +222,41 @@ export function fillAnswerCandidates(question: PaperQuestion): string[] {
   return out;
 }
 
+/**
+ * 判断真题填空是否适合转为单空自动判分 `FillQuestion`。
+ * 排除含多问编号 `(1)...(2)...`、分号/逗号分句、换行或长说明文字的实验填空，避免学生永远输不对。
+ * 注意：允许如 `(2)(3)` 或 `(1)(2)` 这类纯命题序号连写。
+ */
+export function isAutoGradablePaperFill(
+  pq: Pick<PaperQuestion, 'type' | 'answer' | 'answerText'>,
+): boolean {
+  if (pq.type !== 'fill') return false;
+  const primary = String(pq.answer ?? pq.answerText ?? '').trim();
+  if (!primary) return false;
+  return isConciseFillText(primary);
+}
+
+/** 判断一段文本是否为简洁、可精确单空比对的填空答案 */
+export function isConciseFillText(raw: string): boolean {
+  const text = raw.trim();
+  if (!text) return false;
+  // 多行或含分号分问（如 "(1) 7.415；(2) 184"）
+  if (/[\r\n；;]/.test(text)) return false;
+  // 含 "(1) ..." 形式的小题编号；排除纯命题序号连写如 "(1)(2)" 或末尾单选 "(1)"
+  if (/(?:^|\s)[(（]\s*1\s*[)）](?!\s*(?:[(（]\d+[)）]|$))/.test(text)) return false;
+  // 含常见主观说明措辞，无法精确字符串比对
+  if (/见解析|理由|如图所示|如右图|如下图|不符合|符合|略/.test(text)) return false;
+  const parts = text.split('|').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return false;
+  for (const part of parts) {
+    const compact = normalizeFillAnswer(part);
+    if (!compact) return false;
+    if (compact.length > 32) return false;
+    if (/[。！：，]/.test(part)) return false;
+  }
+  return true;
+}
+
 export function isFillCorrect(question: PaperQuestion, picked: string | null | undefined): boolean {
   const candidate = normalizeFillAnswer(picked);
   if (!candidate) return false;

@@ -63,6 +63,60 @@ export function Subjects() {
       <div className="obs-section">
         <div className="obs-section-head">
           <div>
+            <span className="obs-section-code">QUICK WORKBENCH</span>
+            <h2>专项快刷与理论进度</h2>
+          </div>
+          <div className="obs-section-actions" />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+          <button
+            type="button"
+            className="obs-subject-card"
+            style={{ textAlign: 'left', borderLeft: '2px solid var(--obs-brass)' }}
+            onClick={() => navigate('/drill')}
+          >
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">快刷工作台</span>
+              <Icon name="flame" size={15} style={{ color: 'var(--obs-brass)' }} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>专项快刷</strong>
+              <span className="obs-subject-pct mono" style={{ color: 'var(--obs-brass)' }}>直达 →</span>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-2)' }}>
+                按科目 / 题源 / 题型 / 教材四级知识点自由组合，逐题即时判分与进度加减分
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="obs-subject-card"
+            style={{ textAlign: 'left', borderLeft: '2px solid var(--kp-band-fair, #6baeff)' }}
+            onClick={() => navigate('/drill?tab=progress')}
+          >
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">四级目录</span>
+              <Icon name="chart" size={15} style={{ color: 'var(--kp-band-fair, #6baeff)' }} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>理论知识进度</strong>
+              <span className="obs-subject-pct mono" style={{ color: 'var(--kp-band-fair, #6baeff)' }}>直达 →</span>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-2)' }}>
+                书 → 单元 → 专题 → 知识点 0–100 掌握度总览，薄弱节点一键发起快刷
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div className="obs-section">
+        <div className="obs-section-head">
+          <div>
             <span className="obs-section-code">OVERVIEW</span>
             <h2>总体统计</h2>
           </div>

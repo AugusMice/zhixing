@@ -1,5 +1,6 @@
 import type {
   Difficulty,
+  FillQuestion,
   MultipleQuestion,
   Option,
   Question,
@@ -7,9 +8,117 @@ import type {
   SingleQuestion,
 } from '../types';
 import { PAPERS, assetUrl, paperQuestions, type Paper, type PaperQuestion } from './index.ts';
-import { officialChoiceAnswer, officialMultiAnswer } from './exam.ts';
+import {
+  isAutoGradablePaperFill,
+  isConciseFillText,
+  officialChoiceAnswer,
+  officialMultiAnswer,
+} from './exam.ts';
+
+export { isAutoGradablePaperFill };
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+
+const KP_PREFIX_TO_SUBJECT: Readonly<Record<string, string>> = {
+  math: 'math',
+  phy: 'physics',
+  chem: 'chemistry',
+  pol: 'politics',
+  chn: 'chinese',
+  eng: 'english',
+  geo: 'geography',
+  bio: 'biology',
+  his: 'history',
+};
+
+function inferSubjectFromKpIds(kpIds: readonly string[] | undefined): string | undefined {
+  if (!kpIds || kpIds.length === 0) return undefined;
+  const counts = new Map<string, number>();
+  for (const kpId of kpIds) {
+    const prefix = kpId.split('-')[0];
+    const subjectId = KP_PREFIX_TO_SUBJECT[prefix];
+    if (subjectId) counts.set(subjectId, (counts.get(subjectId) ?? 0) + 1);
+  }
+  if (counts.size === 0) return undefined;
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  if (ranked.length === 1 || ranked[0][1] > ranked[1][1]) {
+    return ranked[0][0];
+  }
+  return undefined;
+}
+
+function isCrossSubjectCustomPaper(paper: Paper): boolean {
+  if (paper.examTier === 'custom') return true;
+  if (paper.source?.type === 'composed') return true;
+  if (paper.reviewStatus === 'composed') return true;
+  if (paper.paperTags?.some((tag) => /跨科|自定义|组卷|综合/.test(tag))) return true;
+  return false;
+}
+
+/**
+ * 解析真题转换后的真实 `subjectId`：
+ * - 若题目自身携带显式 `subjectId`，优先使用；
+ * - 若所属试卷为跨科自定义卷/组卷，则根据 `kpIds` 前缀可靠推断科目；
+ * - 其余情况沿用试卷 `paper.subjectId`。
+ */
+export function resolvePaperQuestionSubjectId(
+  pq: PaperQuestion & { subjectId?: string },
+  paper: Paper,
+): string {
+  const explicit =
+    typeof pq.subjectId === 'string' && pq.subjectId.trim() ? pq.subjectId.trim() : undefined;
+  if (explicit) return explicit;
+  if (isCrossSubjectCustomPaper(paper)) {
+    const inferred = inferSubjectFromKpIds(pq.kpIds);
+    if (inferred) return inferred;
+  }
+  return paper.subjectId;
+}
+
+/** 生成兼容 AnswerInput（blankMatches）与展示（correctAnswerMarkdown）的填空 accept 列表 */
+function buildFillAcceptList(pq: PaperQuestion): string[] {
+  const rawSources: string[] = [];
+  if (pq.answer != null && String(pq.answer).trim()) {
+    rawSources.push(String(pq.answer).trim());
+  }
+  if (pq.answerText != null && isConciseFillText(String(pq.answerText))) {
+    rawSources.push(String(pq.answerText).trim());
+  }
+
+  const accept: string[] = [];
+  const seenNormalized = new Set<string>();
+  const pushCandidate = (candidate: string) => {
+    const trimmed = candidate.trim();
+    if (!trimmed) return;
+    const key = trimmed.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+    if (!key || seenNormalized.has(key)) return;
+    seenNormalized.add(key);
+    accept.push(trimmed);
+  };
+
+  for (const source of rawSources) {
+    for (const part of source.split('|')) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      // 保留原始写法在首位，确保 correctAnswerMarkdown 正常渲染 KaTeX
+      pushCandidate(trimmed);
+      // 补充去 `$` 写法，兼容 AnswerInput 的 blankMatches
+      const stripped = trimmed.replace(/\$/g, '').trim();
+      pushCandidate(stripped);
+      // 补充简单分数写法（如 `\frac{9}{4}` -> `9/4`）
+      const fracMatch = stripped.match(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/);
+      if (fracMatch) {
+        pushCandidate(`${fracMatch[1]}${fracMatch[2]}/${fracMatch[3]}`);
+      }
+      // 补充简单根式函数写法（如 `\sqrt{2}` -> `sqrt(2)`）
+      const sqrtMatch = stripped.match(/^(-?)\\sqrt\{([^{}]+)\}$/);
+      if (sqrtMatch) {
+        pushCandidate(`${sqrtMatch[1]}sqrt(${sqrtMatch[2]})`);
+      }
+    }
+  }
+  return accept;
+}
 
 function difficultyOf(pq: PaperQuestion): Difficulty {
   const value = pq.difficulty ?? 3;
@@ -46,17 +155,18 @@ function optionsOf(pq: PaperQuestion): Option[] {
 /**
  * 把真题（图片卷或文本卷）转换成学习系统认识的 Question。
  * 选择题：文本卷带选项文字；图片卷选项文字留空，界面上只显示 A/B/C/D（题干图里已有选项内容）。
- * 综合题 / 填空题：没有采分点文本，交给成绩页的「整题自评」打分。
+ * 填空题：可精确单空比对的常规填空转为 FillQuestion；多问复杂实验填空安全回退为 ShortQuestion 供自评。
+ * 综合题：没有采分点文本时交给成绩页的「整题自评」打分。
  */
 export function paperQuestionToQuestion(
-  pq: PaperQuestion,
+  pq: PaperQuestion & { subjectId?: string },
   paper: Paper,
 ): Question | null {
   const stem = stemOf(pq);
   const explanation = analysisOf(pq);
   const base = {
     id: pq.id,
-    subjectId: paper.subjectId,
+    subjectId: resolvePaperQuestionSubjectId(pq, paper),
     kpIds: pq.kpIds ?? [],
     difficulty: difficultyOf(pq),
     source: `${paper.shortTitle} · 第 ${pq.number} 题`,
@@ -86,7 +196,42 @@ export function paperQuestionToQuestion(
     return question;
   }
 
-  if (pq.type === 'short' || pq.type === 'fill') {
+  if (pq.type === 'fill') {
+    if (isAutoGradablePaperFill(pq)) {
+      const accept = buildFillAcceptList(pq);
+      if (accept.length > 0) {
+        const extraAnswerText =
+          pq.answerText &&
+          pq.answer &&
+          pq.answerText.trim() !== pq.answer.trim() &&
+          !isConciseFillText(pq.answerText)
+            ? pq.answerText.trim()
+            : undefined;
+        const fillExplanation =
+          extraAnswerText && extraAnswerText !== explanation
+            ? [extraAnswerText, explanation].filter(Boolean).join('\n\n')
+            : explanation;
+        const question: FillQuestion = {
+          ...base,
+          explanation: fillExplanation,
+          type: 'fill',
+          blanks: [{ accept }],
+        };
+        return question;
+      }
+    }
+    const reference = [answerOf(pq), explanation].filter(Boolean).join('\n\n') || undefined;
+    const question: ShortQuestion = {
+      ...base,
+      type: 'short',
+      rubric: [],
+      maxScore: pq.score,
+      reference,
+    };
+    return question;
+  }
+
+  if (pq.type === 'short') {
     const reference = [answerOf(pq), explanation].filter(Boolean).join('\n\n') || undefined;
     const question: ShortQuestion = {
       ...base,

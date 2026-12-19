@@ -1,6 +1,6 @@
 # 知星（ZHISTAR）工程进展与多 Agent 协作交接单
 
-> **更新日期**：2026-12-19  
+> **更新日期**：2026-12-20  
 > **工作区**：`C:\Users\lenovo\Documents\deepseek-harness\zhixing-v08-workspace`  
 > **用途**：同步给其他 Agent / 对话的单一事实源（不含另一条角色美术立绘线的内部进展）。
 
@@ -8,86 +8,74 @@
 
 ## 1. 基线与验证状态
 
-- **Git 分支与基线**：`main`（HEAD `b27197c`，已合入 PR #1 `632bda7` 与协作者 `c8820e1`）；本地工作区包含本线未提交变更与另一条美术线资产（本线不触碰 `public/assets/characters/final_v2/`、`v2_candidates/` 及 `scripts/gen_v2_*`）。
+- **Git 分支与基线**：`main`（在 `a8ffe80` 之上叠加本轮 v0.9.5 工程、内容与 UI 里程碑）；本线严格不触碰美术线资产（`docs/art-*`、`public/assets/characters/final_v2/`、`v2_candidates/`、`scripts/gen_v2_*` 及相关 Python 抠图/QA 脚本），且所有本地商业/热梗音频均留在已 gitignore 的 `local-audio-packs/` 与浏览器 IndexedDB 内，绝不入库。
 - **目标考区与选科（已锁定）**：**重庆卷（一诊自主命题 + 新高考物化政组合 + 语数外全国新课标 II 卷）**。
 - **全量验证结果（已实跑确认四项全绿）**：
   - `npx tsc --noEmit`：**0 报错**
-  - `npm test`：**180 / 180 通过**（22 个测试文件）
+  - `npm test`：**217 / 217 通过**（25 个测试文件）
   - `node scripts/check-content.mjs`：**校验通过**（391 知识节点 / 2,148 题库题 / **16 套真题卷 · 215 题**）
-  - `npx vite build`：**3.93s 构建成功**（Windows 下须将 `TMP`/`TEMP` 指向工作区内 `.tmp-esbuild`，避免系统 Temp ACL 拒绝）
+  - `npx vite build`：**6.84s 构建成功**（Windows 下须将 `TMP`/`TEMP` 指向工作区内 `.tmp-esbuild`，避免系统 Temp ACL 拒绝）
+  - 实机浏览器 `1440×900` 视觉验收：空夜/晨曦双主题、全科抽屉、磨砂半漫反射石板地板、星舰曲率折跃（Warp Slip）、专项快刷、前置微讲义默认折叠、远星勘探全屏战斗与声学工坊均为 **0 控制台/WebGL 报错**。
 
 ---
 
 ## 2. 已完成模块清单（稳定底座）
 
-### 2.1 全局壳层、草稿板与做题陪伴（Wave 2）
-- **导航重构**：已删除 `src/components/SideRail.tsx`；非首页由 52px 顶栏 `src/components/TopBar.tsx` 承载；`src/components/BottomNav.tsx` 固定 5 槽（`/`、`/subjects`、`/advisor`、`/battle`、`/wrong`）。
-- **全站悬浮草稿板**：`src/lib/scratchpad.ts`、`src/components/Scratchpad.tsx`、`src/styles-scratchpad.css`（`tests/scratchpad.test.mjs` 26 项）。支持鼠绘/触控、7 色、1–24px、橡皮、撤销重做、悬浮/停靠/透明叠层、`Alt+D`。
-- **声学与测算闭环**：`src/engine/audio.ts`（9 声学槽位 + 4 声学包）与 `src/components/CompanionBar.tsx` 已接入 `src/views/Session.tsx`；落地机械复现防虚涨（`recalledByMemory`）、5 维错因归因与大题 `missedRubricTexts` 沉淀；`src/views/Settings.tsx` 已接入常态/联考模式与声学包配置。
+### 2.1 主界面 V3：电影感极简观测大厅 + 磨砂反光地板 + 星舰曲率折跃
+- **核心文件**：`src/views/Home.tsx`、`src/styles-lobby-v3.css`、`src/components/ObservatoryViewport.tsx`、`src/engine/audio.ts`。
+- **视觉与构图（终末地 × 鸣潮 × Apple/Linear 微立体磨砂）**：
+  - 彻底砍掉旧版左下三黑盒与右下四层堆叠，留出 65%+ 完整视野给光影与角色；顶部无框极轻状态条 + 左下无边框电影字幕席 + 右侧单一悬浮指挥列。
+  - **「专项快刷 · 理论进度」升格为唯一主角大卡**（直达 `/drill` 与 `/drill?tab=progress`，内置开放式双列指标、3px 今日节律条、哑光高对比主按钮与优先突破直达）；下方配 3 枚精简核心入口（常务测算 / 远星勘探 / 真题中心）与 1 条极轻 `态势总览与更多` 抽屉条（展开即直达全部 7 个次级页面 + 光谱合束 / 学科矩阵 / 薄弱节点 / 7 日节律）。
+  - **WebGL2 全幅景深 + 磨砂半漫反射石板地板**：移除旧版顶部硬金属横梁与厚重通风窗台，保留顶部全幅星空与右侧 5 采样旋转圆盘景深散景，底部以 1px 极简玻璃嵌缝衔接真实透视巨幅磨砂石板地板（实时双瓣天体倒影 + 全局漫反射照度 + 昼夜双材质）；角色取消底边渐隐，精准落地于地板透视面并配双主题真实脚底接触影。
+  - **1.55s 星舰曲率折跃（Warp Slip）传送**：彻底替换旧版纯黑幕遮罩，升级为零黑屏实时 GPU 曲率滑移（`uWarp`/`uWarpFlash`/`uWarpDir`：8 采样径向速度模糊 + 棱镜微色散 + 双层极细星光光丝 + 地板倒影同步拉伸与拼缝能量波 + 0.55s 银白变形镜头光带平滑切景），入轨瞬间轻浮极简 `COORD LOCKED` 架构读数并辅以可静音的轻空间跃迁音效 `playWarpSlipCue`。
 
-### 2.2 知星主界面 V2：可停留旗舰观测驾驶舱（设计 → 施工 → 实屏验收闭环）
-- **设计定稿**：`docs/design-home-v2.md`（来源诊断与用户 Q1–Q8 拍板见 `docs/design-home-interview.md`）。
-- **核心文件**：`src/views/Home.tsx`、`src/styles-lobby.css`、`src/App.tsx`、`src/styles-observatory.css`。
-- **核心特性**：
-  - 100dvh 零主滚动三列驾驶舱：左下通透三联态势翼（今日节律 / 7 日点阵 / 学科掌握态势 / Top1 优先突破直达）+ 中景双主角舞台 + 右侧非等宽错落指挥列（主战卡 + 远星勘探/一诊参谋双翼 + 含真题套卷的快速码头）。
-  - 角色融合与活人感：双层脚底接触影（贴合 WebGL `floorY = 0.780`）+ 按 5 大天体染色的 Rim Light + 5 套差分轮换 + 单一电影字幕区（已消灭双台词冲突）+ 2K 超宽屏舞台居中内聚。
-  - 顶栏极简 + 可自定义一诊/高考倒计时 Popover；清理 80% 装饰性极小英文与顶栏重复 XP 条；空夜/晨曦双主题同等高对比。
-  - 实屏验收留档：`.tmp-home-v2-shots/`（1440×900 深/浅/互动、2560×1308 深/浅、390×844）。
+### 2.2 全站哑光磨砂微立体视觉体系 & 前置微讲义折叠
+- **核心文件**：`src/styles-observatory.css`、`src/styles.css`、`src/styles-lobby.css` 及各业务样式表（`styles-drill/progress/exam/studycard/companion/scratchpad/advisor/texts/import/memory/audio.css`）。
+- 彻底去除廉价金属高光渐变与遮挡阴影的 `clip-path`，全站统一为 Apple / Linear 4 层物理微立体磨砂（2–3.5% 顶光微落差、1px 顶部镜面高光、1px 外环隔离、紧致接触影 + 柔和环境投影），主按钮统一为哑光高对比（空夜象牙白 / 晨曦深炭黑）。
+- `src/views/Session.tsx` 新知识点「前置微讲义」默认原位折叠，不抢占题面，按需一键展开查看。
 
-### 2.3 远星勘探：《杀戮尖塔》级重构（设计 → 施工 → 实屏精修闭环）
-- **设计定稿**：`docs/design-expedition-sts.md`。
-- **核心文件**：`src/game/Battle.tsx`、`src/game/expedition/ExpeditionView.tsx`、`src/game/expedition/ExpeditionFX.tsx`、`src/game/expedition/ExpeditionMap.tsx`、`src/game/expedition/expedition.css`、`src/game/expedition/audio.ts`。
-- **核心特性**：
-  - 彻底去网页盒框：敌我脚下改为裸血条 + 冰蓝盾徽；敌人头顶升级为大尺寸发光几何意图图标 + 粗体大号伤害数字。
-  - 16:9 透视星台与 2K `max-width: 1680px` 舞台内聚锁。
-  - 五层实体卡牌解剖：左上悬浮费用珠、完整不截断卡名横幅、分学科纯矢量 SVG 牌画 `CardArtworkSvg`、卡型丝带、精炼数值区；支持 `1.18x` 零底边裁切悬停抬升 + 邻卡推让 + 分段贝塞尔瞄准箭头与旋转靶环 `AimArrowLayer`。
-  - 左下 82px 双环旋转算力球与倾斜抽牌堆、右下浮雕暖黄铜「结束回合」与弃牌堆、左上无框悬吊遗物行、星盘航路图与全量 `applyAnswer` 写回。
-  - 单测与实屏：28 项专项测试全绿；实屏留档 `.tmp-e3-shots/`（1440×900 深/悬停/浅/航图、2560×1308、390×844）。
+### 2.3 远星勘探：极简天文战术全屏重构
+- **核心文件**：`src/game/Battle.tsx`、`src/game/expedition/ExpeditionView.tsx`、`src/game/expedition/ExpeditionFX.tsx`、`src/game/expedition/CardArtwork.tsx`、`src/game/expedition/ExpeditionMap.tsx`、`src/game/expedition/expedition.css`、`src/game/expedition/audio.ts`、`src/game/expedition/engine.ts`。
+- `/battle` 加入 `FULL_ROUTES` 全屏沉浸隐藏顶栏（自带 `← 返回` 退出链路）；抛弃廉价杀戮尖塔中世纪铜框模仿，改用极简磨砂亚克力战术卡牌（瑞士精密细线牌画 `CardArtwork.tsx`、精炼数值、桌面端悬停零裁切）、同心天文星环敌方构造体、精确圆环算力表与纯净光学航路星图。
 
-### 2.4 基础学习内容层（StudyCard + 数学/政治专项）
-- **引擎与组件**：`src/lib/studyCard.ts`、`src/components/StudyCardView.tsx`、`src/styles-studycard.css`（`tests/studycard.test.mjs` 21 项），已接入 `src/views/KpDetail.tsx` 与 `src/views/Session.tsx`（新 KP 30s 导学卡与回看开关）。
-- **已补齐内容**：`content/knowledge/math.json`（58 KP 全补 `math_physics` 导学卡）+ `content/questions/math-calc-drill.json`（40 题）；`content/knowledge/politics.json`（67 KP 全补 `concept` 导学卡与 134 条跨模块关联）+ `content/questions/politics-concept-drill.json`（45 题）。
+### 2.4 统一真题题池、4 级教材目录树、专项快刷与实时掌握度引擎
+- **4 级教材目录树（重庆核心四科 237 KP 全量补齐）**：`content/knowledge/{physics,chemistry,politics,math}.json` 全部补齐 `book` / `unit` / `topic` / `order`（保留全部 125 张 `studyCard` 零损），严格满足 `order(parent) < order(child)`。
+- **真题契约修复与统一题池**：修复 `src/papers/exam.ts` / `adapt.ts` 简洁数学填空退化简答、跨科题归属与 `PaperExam.tsx` 忽略 `durationMinutes` 的问题；新增 `src/engine/questionPool.ts`（自动过滤 4 套整页图骨架卷，统一检索 2,148 题库题 + 可作答真题）与 `src/engine/taxonomy.ts`（4 级目录索引与树聚合，统一阈值 `WEAK_THRESHOLD = 0.55`、`MASTERED_THRESHOLD = 0.75`）。
+- **专项快刷 & 理论知识进度（`/drill`）**：`src/views/QuickDrill.tsx`、`src/styles-drill.css`、`src/components/KnowledgeProgressTree.tsx`、`src/styles-progress.css`、`src/components/KpDeltaBadges.tsx`。支持按科目、来源（真题/题库/混合）、5 大题型与实时分面计数、4 级教材多选树、题量与策略自由组题，一键进入即时快刷或计时组卷考试。
+- **事件溯源掌握度加减分引擎**：升级 `src/engine/mastery.ts`（支持大题部分分、`recalledByMemory` 0.18× 防虚涨、`signal/compute` 温和扣分、21 天衰减、单题与整场 `before → after` 变化追踪 `KpDeltaBadges`，并在 `Session.tsx` / `PaperResult.tsx` / `SubjectDetail.tsx` 全链路展示）；同时修复 `src/engine/sync.ts` 同步快照丢弃 `missedRubrics` / `expeditionRun` / `expeditionHistory` 的隐患，以及 `App.tsx` 懒加载 `<Home />` 缺 `<Suspense>` 的深链跳转崩溃。
 
-### 2.5 真题系统 Phase 1 + 2025–2026 重庆/全国 II 卷语料（P1–P4 闭环）
-- **契约、判分与单题计秒**：`src/papers/index.ts`、`src/papers/exam.ts`、`src/papers/sync.ts`、`src/papers/adapt.ts`。
-  - 支持 `type: 'single' | 'multi' | 'fill' | 'short'`、`tier: 'basic' | 'standard' | 'finale'`、`rubricPoints`、卷级 `examTier` / `paperTags`。
-  - 落地重庆新高考多选判分（全对满分 / 漏选半对 / 错选 0 分）与填空 NFKC 归一化判分。
-  - 落地单题真实计秒 `questionTimingsMs` 写回 `applyPaperSession`（直喂一诊参谋“时间黑洞”）。
-  - 预留大题 AI 评卷槽位 `PaperExamSession.aiGradings` 与 `PaperResult.tsx` 只读展示位。
-- **按标签随机组卷与 `/papers` 真题中心**：`src/papers/composer.ts`、`src/views/PaperHub.tsx`、`src/views/PaperExam.tsx`、`src/views/PaperPreview.tsx`、`src/views/PaperResult.tsx`、`src/views/Subjects.tsx`。
-  - 支持按科目 / 题型 / 档位 / 地区 / 知识点 / 标签组卷；默认**近两年（2025–2026）+ 重庆/全国 II 卷优先，不足时按年份倒序旧题自动补位**；内置 5 套高三预设；自定义卷持久化于 `zhixing:papers:custom:v1`。
-- **真题库现状（16 卷 / 215 题，全库标签补齐）**：
-  - 近两年逐题文本卷（7 套）：`gk-2025-math` (19q)、`gk-2026-math` (19q)、`cq-2025-phy` (15q)、`cq-2026-phy` (15q)、`cq-2025-chem` (18q)、`cq-2025-pol` (18q)、`cq-2026-pol` (18q)。
-  - 近两年精裁图卷（1 套）：`cq-2026-chem` (18q，已补全卷级/题级标签)。
-  - 旧课标文本兜底卷（4 套）：`gk-2020-math`、`gk-2017-phy`、`gk-2016-chem`、`gk-2015-pol`（列表默认折叠，组卷不足时自动补位）。
-  - 51test 整页图骨架卷（4 套）：`t51-cq-2025-math`、`t51-cq-2026-math`、`t51-shx-2026-physics`、`t51-shx-2026-politics`（标记 `needs-review`）。
-  - 工具脚本：`scripts/fetch_cq_recent_papers.mjs`、`scripts/tag_paper_corpus.mjs`、`scripts/check-content.mjs`。
+### 2.5 多分区声学工坊、响度统一、独立进度条与渐入渐出
+- **核心文件**：`src/engine/audio.ts`、`src/engine/audioStore.ts`、`src/engine/audioPreview.ts`、`src/components/AudioWorkshop.tsx`、`src/styles-audio.css`、`scripts/pack_local_audio.mjs`、`docs/audio-packs-guide.md`。
+- 支持 6 大分区（`quiet` / `tactical` / `tactile` 四大 FPS 手感风格 1–5 连杀升调与爆头 / `meme_cn` 中文网梗 / `meme_global` 外网梗 / `custom`），单槽最多挂载 12 条本地音频，IndexedDB 持久化 + 防连播随机池 + v1/v2 `.zxpack.json` 导入导出与一键打包 CLI（内置 2025–2026 中外热梗与 `CS2KillConfirmOverlay` 自动分槽规则）。
+- **全局主动 RMS 响度统一**：50ms 相对门限测算（类似 EBU R128，自动忽略静音拖尾），逐条均衡至 `-16.5 dBFS` 基准并接 `-3 dB` 快速砖墙限幅；做题连刷自动淡出前一条未完长梗不叠音。
+- **全量播放/暂停 + 可拖动进度条 + 独立渐入/渐出开关 + 自动切题延迟可调**：工坊内每条音频、每个槽位、九槽与连杀格均配 `▶/❚❚` 与实时进度条；支持独立开关「音效渐入」「音效渐出」全站生效；`Settings.tsx` 新增 `0.5s–10.0s`「自动切题等待」设置（`autoNextDelaySec`）并直通 `Session.tsx`。
 
 ---
 
 ## 3. 多 Agent 协作红线与接口契约
 
 1. **路由表与 `src/App.tsx`（高冲突文件）**：
-   - 现有路由：`/`、`/subjects`、`/subject/:id`、`/kp/:id`、`/star`、`/wrong`、`/stats`、`/advisor`、`/settings`、`/session`、`/papers`、`/paper-import`、`/paper/:id`、`/paper/:id/take`、`/paper/:id/result`、`/battle`、`/texts`、`/text/:id`、`/porthole-debug`。
+   - 现有路由：`/`、`/drill`、`/subjects`、`/subject/:id`、`/kp/:id`、`/star`、`/wrong`、`/stats`、`/advisor`、`/settings`、`/session`、`/papers`、`/paper-import`、`/paper/:id`、`/paper/:id/take`、`/paper/:id/result`、`/battle`、`/texts`、`/text/:id`、`/porthole-debug`。
+   - `FULL_ROUTES = new Set(['/session', '/battle'])`（受 `tests/paper-phase1.test.mjs` 守卫）；`<Home active={isHome} />` 必须保持包裹在 `<Suspense>` 内。
    - 修改 `src/App.tsx` 前必须重读最新内容，仅做局部精确 edit，严禁整文件覆写。
 2. **全站草稿板三处避让协议（不可破坏）**：
    - 首页 `/`：不挂载 `<Scratchpad />`；
    - 考试页 `/paper/:id/take`：依赖 `.app--exam` 与 `--exam-bar-h` 抬升浮标至底栏上方（受 `tests/paper-exam-layout.test.mjs` 守卫）；
    - 远星勘探战斗态：依赖 `body[data-expedition-battle="true"]` 隐藏右下浮标，改由顶栏「草稿」键与 `Alt+D` 唤起。
 3. **立绘与角色数据对接**：
-   - 首页 V2 与远星勘探统一读取 `src/data/crew.ts` 及 5 套差分（`base` / `pose_praise` / `pose_guide` / `pose_focus` / `pose_rest`）；接入新立绘时只需对齐 `crew.ts` 与脚底接触基线（首页 WebGL 地板 `floorY = 0.780`），无需改动两处 UI 骨架。
-4. **强守卫测试注意事项**：
-   - 增删 `content/papers/**` 后必跑 `node scripts/check-content.mjs` 与 `tests/paper-*.test.mjs`（新增整卷时需同步检查 `tests/paper-phase1.test.mjs` 中的整卷数量断言）。
-   - 改动 `src/game/expedition/**` 后必跑 `tests/expedition*.test.mjs`（`expedition-fx.test.mjs` 与 `expedition-single-screen.test.mjs` 含源码结构与 CSS 块断言）。
-5. **Windows 构建环境**：
-   - 运行 `npx vite build` 时若遇 esbuild Temp 权限报错，先将 `TMP`/`TEMP` 指向工作区内目录（如 `.tmp-esbuild`）。
-   - `.tmp-home-audit/`、`.tmp-home-v2-shots/`、`.tmp-e22-shots/`、`.tmp-e3-shots/`、`.tmp-esbuild/` 均为本地临时目录，提交 Git 前应清理，勿入库。
+   - 首页 V3 与远星勘探统一读取 `src/data/crew.ts` 及 5 套差分（`base` / `pose_praise` / `pose_guide` / `pose_focus` / `pose_rest`）；接入新立绘时只需对齐 `crew.ts` 与脚底接触基线（首页 WebGL 地板 `floorY = 0.785`），无需改动两处 UI 骨架。
+4. **版权与本地临时文件红线**：
+   - 任何外部抓取的商业游戏/热梗音频（`.mp3`/`.wav`/`.m4a`/`.zxpack.json`）严禁入库，仅放于已 gitignore 的 `local-audio-packs/`。
+   - `.tmp-*` 临时构建/截图目录均不入库；Windows 构建须指定 `TMP`/`TEMP` 为 `.tmp-esbuild`。
+5. **强守卫测试注意事项**：
+   - 改动音频、题池/目录树、掌握度、专项快刷、远星勘探或真题库后，必跑 `npx tsc --noEmit`、`node scripts/check-content.mjs`、`npm test`（当前 **217 项**）与 `npx vite build`。
 
 ---
 
 ## 4. 下一阶段待推进事项（可直接按线分工）
 
-1. **Git 分层整理与提交**：将本线工程/真题改动与美术线资产拆分提交（并排除 `.tmp-*` 临时目录）。
-2. **真题 Phase 2（AI 大题参考打分 & 采分点分析）**：复用已预留的 `PaperExamSession.aiGradings` 槽位与 `PaperResult.tsx` 展示位，接入评卷适配器并将漏采分点自动沉淀至 `missedRubricTexts`。
-3. **近两年真题语料补缺**：将 `cq-2026-chem` 精裁图卷升级为逐题文本+配图；增补重庆一诊/名校模拟卷及语/英客观题。
-4. **物理 & 化学 StudyCard 补齐**：仿照已完成的数学（58 KP）/政治（67 KP）模式，为物理（56 KP）与化学（56 KP）补齐导学卡与专项刷题包。
+1. **真题 Phase 2（AI 大题参考打分 & 采分点分析）**：复用已预留的 `PaperExamSession.aiGradings` 槽位与 `PaperResult.tsx` 展示位，接入评卷适配器并将漏采分点自动沉淀至 `missedRubricTexts`。
+2. **近两年真题语料补缺**：将 `cq-2026-chem` 精裁图卷升级为逐题文本+配图；增补重庆一诊/名校模拟卷及语/英客观题。
+3. **物理 & 化学 StudyCard 补齐**：仿照数学（58 KP）/政治（67 KP）模式，为物理（56 KP）与化学（56 KP）补齐导学卡与专项刷题包。
+4. **语/英/地 4 级教材目录树补齐（可选）**：按重庆四科模板为 `chinese` / `english` / `geography` 补齐 `book`/`unit`/`topic`/`order`。
+5. **角色新美术接入**：待美术线立绘定稿后对接 `src/data/crew.ts` 与首页 V3 / 远星勘探舞台。

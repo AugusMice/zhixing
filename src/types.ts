@@ -68,6 +68,14 @@ export interface KnowledgePoint {
   studyCard?: StudyCard;
   /** 板块 / 章节，例如「力学」「经济与社会」，用于图上的大板块分组 */
   group?: string;
+  /** 可选：教材册别，例如「必修第一册」「选择性必修2」 */
+  book?: string;
+  /** 可选：单元 / 章，例如「第二章 · 匀变速直线运动的研究」 */
+  unit?: string;
+  /** 可选：考纲高频专题，例如「动力学综合」「导数与不等式」 */
+  topic?: string;
+  /** 可选：目录排序号 */
+  order?: number;
   /** 前置知识点（树与星图的航道） */
   parents: string[];
   /** 高考考频先验 1~5；题库存量足够时界面会优先使用题库统计 */
@@ -228,7 +236,15 @@ export type RecallSource = 'memory' | 'planner';
 
 /** v0.9: 双态陪伴与声学预设、选科预设 */
 export type WorkspaceMode = 'routine' | 'joint';
-export type AudioPackId = 'quiet' | 'tactical' | 'meme' | 'custom';
+export type AudioPackId =
+  | 'quiet'
+  | 'tactical'
+  | 'tactile'
+  | 'meme_cn'
+  | 'meme_global'
+  | 'meme'
+  | 'custom';
+export type TactileStyleId = 'valorant' | 'cs2' | 'battlefield' | 'cod';
 export type ExamPresetId = 'phys_chem_pol' | 'phys_chem_geo' | 'all' | 'custom';
 
 /** v0.9: 大题自评漏采规范词库条目 */
@@ -314,6 +330,8 @@ export interface Settings {
   fontSize: 'sm' | 'md' | 'lg';
   showTimer: boolean;
   autoNext: boolean;
+  /** 答对自动下一题延迟（秒，0.5 ~ 10，默认 1.0） */
+  autoNextDelaySec?: number;
   /** 暂时不复习的古诗文（存「未启用」的 id，缺省=全部启用） */
   disabledTexts?: string[];
   /** 观测大厅当前值守角色 id（CREW.id 或 'star'） */
@@ -327,6 +345,11 @@ export interface Settings {
   examPreset?: ExamPresetId;
   workspaceMode?: WorkspaceMode;
   audioPack?: AudioPackId;
+  tactileStyle?: TactileStyleId;
+  /** 音效独立渐入开关（默认关闭，开启后柔和起音） */
+  audioFadeIn?: boolean;
+  /** 音效独立渐出开关（默认关闭，开启后自然淡出收尾与切题淡出） */
+  audioFadeOut?: boolean;
   muted?: boolean;
   entropyAlertThreshold?: number;
   examTargetLabel?: string;
@@ -341,7 +364,24 @@ export type SessionMode =
   | 'wrong'
   | 'favorite'
   | 'random'
-  | 'exam';
+  | 'exam'
+  | 'drill';
+
+export type QuestionSourceKind = 'paper' | 'bank';
+export type QuestionSourceFilter = 'all' | 'paper' | 'bank';
+
+export interface DrillFilterMeta {
+  source?: QuestionSourceFilter;
+  types?: QuestionType[];
+  books?: string[];
+  units?: string[];
+  topics?: string[];
+  kpIds?: string[];
+  preferRecent?: boolean;
+  preferChongqing?: boolean;
+  weakFirst?: boolean;
+  excludeMastered?: boolean;
+}
 
 export interface SessionConfig {
   label: string;
@@ -352,6 +392,8 @@ export interface SessionConfig {
   count: number;
   reveal: 'immediate' | 'end';
   timeLimitMin?: number;
+  /** 专项快刷筛选元数据 */
+  drillMeta?: DrillFilterMeta;
 }
 
 export interface SessionAnswer {
@@ -410,11 +452,33 @@ export interface KpStat {
   kpId: string;
   attempts: number;
   correct: number;
-  /** 0~1，贝叶斯平滑后的掌握度；null 表示未接触 */
+  /** 0~1，加权掌握度；null 表示未接触 */
   mastery: number | null;
   lastAt: number | null;
   questionCount: number;
   attemptedQuestions: number;
+}
+
+export interface KpMasteryDelta {
+  kpId: string;
+  name: string;
+  subjectId: string;
+  /** 作答前 0~100 掌握分；null 表示作答前未接触 */
+  before: number | null;
+  /** 作答后 0~100 掌握分 */
+  after: number;
+  /** 分值变化（相对作答前；首次接触按与基准 50 的差值计） */
+  delta: number;
+  /** 是否首次接触该知识点 */
+  isNew: boolean;
+  book?: string;
+  unit?: string;
+  topic?: string;
+  group?: string;
+  /** 本次若触发旧题复核防虚涨机制，标注提示 */
+  recalledByMemory?: boolean;
+  /** 若为部分得分（如多选半对/大题），记录 0~1 得分率 */
+  partialRatio?: number;
 }
 
 export interface AnswerResult {

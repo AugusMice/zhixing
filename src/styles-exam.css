@@ -1,4 +1,4 @@
-/* 试卷答题模式与成绩页 */
+/* 试卷答题模式与成绩页（Frosted Glass & 3D Console Instrumentation） */
 .paper-exam-entry {
   display: flex;
   align-items: center;
@@ -6,11 +6,17 @@
   gap: 18px;
   margin: 18px 0 22px;
   padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-radius: 16px;
   background:
-    radial-gradient(520px 180px at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    var(--panel);
+    radial-gradient(520px 180px at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 48%),
+    var(--glass-bg, rgba(13, 19, 34, 0.62));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.08)),
+    var(--elev-2, 0 14px 36px -12px rgba(0, 0, 0, 0.54), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
 }
 .paper-exam-entry-copy h3 {
   margin: 5px 0 4px;
@@ -51,9 +57,13 @@
   gap: 10px;
   margin: 0 -14px;
   padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--obs-hair-strong, var(--line)) 70%, var(--line));
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter: var(--glass-blur, blur(22px) saturate(160%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(22px) saturate(160%));
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 26px -14px rgba(0, 0, 0, 0.45);
 }
 .exam-back {
   display: grid;
@@ -63,8 +73,18 @@
   flex: 0 0 auto;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--panel);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.14)), var(--glass-bg, rgba(13, 19, 34, 0.62));
   color: var(--text-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 8px -3px rgba(0, 0, 0, 0.36);
+  transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.exam-back:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.exam-back:active {
+  transform: translateY(1px);
 }
 .exam-title {
   display: flex;
@@ -88,12 +108,18 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
   font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   color: var(--text-2);
 }
 .exam-clock.is-warn {
   color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 46%, var(--line));
 }
 .exam-submit {
   flex: 0 0 auto;
@@ -125,9 +151,10 @@
 .exam-options {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px;
   margin: 16px 0;
 }
+/* 微立体光学键帽选项卡 */
 .exam-option {
   display: flex;
   min-height: 62px;
@@ -135,10 +162,26 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: 14px;
-  background: var(--panel);
+  background: var(--btn-3d-ghost-bg);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: var(--text-2);
+  box-shadow: var(--btn-3d-ghost-shadow);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.exam-option:hover {
+  transform: translateY(-1px);
+  background: var(--btn-3d-ghost-bg-hover);
+  border-color: var(--glass-border-strong);
+  color: var(--text);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
+}
+.exam-option:active {
+  transform: translateY(0.5px);
+  box-shadow: var(--glass-inset);
 }
 .exam-option span {
   font-size: 1.15rem;
@@ -150,10 +193,10 @@
   font-style: normal;
 }
 .exam-option.is-selected {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 15%, var(--panel));
-  color: var(--accent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 8px 24px color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--obs-brass-line, var(--accent));
+  background: var(--accent-soft);
+  color: var(--obs-ink, var(--text));
+  box-shadow: var(--glass-bevel-soft), 0 0 0 1px var(--obs-brass-line, var(--accent-soft));
 }
 .exam-option.is-selected em {
   color: var(--text-2);
@@ -171,6 +214,7 @@
   animation: none;
 }
 
+/* 磨砂悬浮底部控制台 */
 .exam-actions {
   position: fixed;
   right: 50%;
@@ -182,9 +226,13 @@
   width: min(100%, 840px);
   margin: 0;
   padding: 10px 14px max(12px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(16px);
+  border-top: 1px solid color-mix(in srgb, var(--obs-hair-strong, var(--line)) 78%, var(--line));
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: var(--glass-blur, blur(22px) saturate(160%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(22px) saturate(160%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 -12px 34px -12px rgba(0, 0, 0, 0.48);
   transform: translateX(50%);
 }
 .exam-actions .btn {
@@ -205,15 +253,22 @@
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 60%), var(--panel);
   color: var(--text-2);
   font-size: 0.82rem;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px -2px rgba(0, 0, 0, 0.30);
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+.exam-sheet-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
 }
 .exam-sheet-cell.is-answered {
   border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
-  background: color-mix(in srgb, var(--ok) 12%, var(--panel));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 22%, transparent), color-mix(in srgb, var(--ok) 11%, var(--panel)));
   color: var(--ok);
+  box-shadow: inset 0 1px 0 rgba(190, 255, 232, 0.24), 0 3px 10px -4px color-mix(in srgb, var(--ok) 35%, transparent);
 }
 .exam-sheet-cell.is-current {
   outline: 2px solid var(--accent);
@@ -274,17 +329,24 @@
   color: var(--text-3);
   font-size: 0.7rem;
 }
+/* 成绩摘要磨砂玻璃卡 */
 .exam-score-card {
   display: flex;
   align-items: center;
   gap: 22px;
   margin-bottom: 22px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 18px;
   background:
-    radial-gradient(480px 180px at 10% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
-    var(--panel);
+    radial-gradient(480px 180px at 10% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 48%),
+    var(--glass-bg, rgba(13, 19, 34, 0.66));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.08)),
+    var(--elev-2, 0 16px 40px -14px rgba(0, 0, 0, 0.58), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
 }
 .exam-score-copy {
   min-width: 0;
@@ -306,13 +368,24 @@
 }
 .exam-result-list {
   display: grid;
-  gap: 8px;
+  gap: 9px;
 }
 .exam-result-row {
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong, var(--line)) 65%, var(--line));
   border-radius: 14px;
-  background: var(--panel);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 50%),
+    var(--glass-bg, rgba(13, 19, 34, 0.56));
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.22)),
+    var(--elev-1, 0 6px 18px -8px rgba(0, 0, 0, 0.44));
   overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.exam-result-row:hover {
+  border-color: var(--line-strong);
 }
 .exam-result-row-main {
   display: flex;
@@ -327,10 +400,12 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 9px;
-  background: var(--panel-2);
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.12)), var(--panel-2);
   color: var(--text-3);
   font-size: 0.72rem;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .exam-result-q {
   display: flex;
@@ -349,17 +424,20 @@
 .exam-result-badge {
   margin-left: auto;
   flex: 0 0 auto;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.65rem;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 .exam-result-badge.is-correct {
-  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ok) 38%, transparent);
   color: var(--ok);
 }
 .exam-result-badge.is-wrong {
-  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent);
   color: var(--danger);
 }
 .exam-result-detail summary {
@@ -408,7 +486,7 @@
 }
 .exam-report-trigger {
   flex: 0 0 auto;
-  padding: 3px 7px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
@@ -434,12 +512,13 @@
   resize: vertical;
   padding: 10px 11px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--panel-2);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.48);
   color: var(--text);
   font: inherit;
   font-size: 0.78rem;
   line-height: 1.7;
+  box-shadow: inset 0 1.5px 3.5px rgba(0, 0, 0, 0.36);
 }
 .exam-report-input:focus {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
@@ -459,10 +538,10 @@
 }
 .paper-image-card,
 .exam-result-detail .paper-image-card {
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .paper-image-card img {
-  border-radius: 7px;
+  border-radius: 8px;
 }
 .exam-result-detail summary {
   padding: 9px 14px;
@@ -516,8 +595,15 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 52%),
+    var(--glass-bg, rgba(13, 19, 34, 0.56));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.22)),
+    var(--elev-1, 0 6px 18px -8px rgba(0, 0, 0, 0.42));
 }
 .self-grade-head {
   display: flex;
@@ -623,24 +709,30 @@
   width: 100%;
   min-height: 78px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: 14px;
-  background: var(--panel);
+  background: var(--glass-bg-recessed);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   color: var(--text);
   font-size: 0.92rem;
   line-height: 1.65;
   resize: vertical;
+  box-shadow: var(--glass-inset);
 }
 .exam-fill-input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.34),
+    0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .exam-result-row.is-partial {
-  border-color: color-mix(in srgb, var(--warn) 46%, var(--line));
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--line));
 }
 .exam-result-badge.is-partial {
   background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
   color: var(--warn);
 }
 .exam-result-sub {
@@ -656,10 +748,11 @@
 /* 综合题采分点 */
 .self-grade-rubric {
   margin: 10px 14px 0;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border: 1px dashed var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--panel-2) 60%, transparent);
+  border-radius: var(--obs-r, 10px);
+  background: rgba(6, 10, 19, 0.34);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.28);
 }
 .self-grade-rubric-label {
   display: block;
@@ -676,12 +769,13 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 6px 9px;
   border-radius: 9px;
   color: var(--text-2);
   font-size: 0.78rem;
   line-height: 1.55;
   cursor: pointer;
+  transition: background 0.14s ease;
 }
 .self-grade-rubric-item input {
   margin-top: 2px;
@@ -696,16 +790,20 @@
   font-variant-numeric: tabular-nums;
 }
 .self-grade-rubric-item.is-checked {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: var(--accent-soft);
   color: var(--text);
+  box-shadow: none;
 }
 
 /* AI 评卷槽位（Phase 2 预留） */
 .ai-grading-card {
-  border: 1px dashed var(--line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
-  padding: 11px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--obs-r-lg, 14px);
+  background: rgba(9, 14, 24, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 12px 15px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 .ai-grading-head {
   display: flex;
@@ -724,7 +822,8 @@
   margin-left: auto;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
   color: var(--accent);
   font-size: 0.62rem;
   font-weight: 700;
@@ -810,24 +909,32 @@
   align-items: center;
   gap: 6px;
   min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--obs-hair);
+  padding: 0 15px;
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: transparent;
+  background: var(--btn-3d-ghost-bg);
   color: var(--obs-ink-2);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  box-shadow: var(--btn-3d-ghost-shadow);
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .paper-hub-tab:hover {
-  border-color: var(--obs-hair-strong);
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
   color: var(--obs-ink);
+}
+.paper-hub-tab:active {
+  transform: translateY(0.5px);
+  box-shadow: var(--glass-inset);
 }
 .paper-hub-tab.is-on {
   border-color: var(--obs-brass-line);
   background: var(--obs-brass-soft);
-  color: var(--obs-brass);
+  color: var(--obs-ink);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
 }
 .paper-hub-import {
   margin-left: auto;
@@ -844,27 +951,35 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 13px;
-  border: 1px solid var(--obs-hair);
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: var(--obs-surface-cell);
+  background: var(--btn-3d-ghost-bg);
   color: var(--obs-ink-2);
   font-size: 0.78rem;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  box-shadow: var(--btn-3d-ghost-shadow);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 .paper-chip-btn:hover {
-  border-color: var(--obs-hair-strong);
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
   color: var(--obs-ink);
+}
+.paper-chip-btn:active {
+  transform: translateY(0.5px);
+  box-shadow: var(--glass-inset);
 }
 .paper-chip-btn.is-on {
   border-color: var(--obs-brass-line);
   background: var(--obs-brass-soft);
-  color: var(--obs-brass);
+  color: var(--obs-ink);
+  box-shadow: var(--glass-bevel-soft);
 }
 .paper-chip-btn em {
   padding: 1px 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--obs-ink) 8%, transparent);
+  background: color-mix(in srgb, var(--obs-ink) 10%, transparent);
   font-style: normal;
   font-size: 0.64rem;
   font-variant-numeric: tabular-nums;
@@ -896,13 +1011,14 @@
 .paper-hub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .paper-hub-empty {
   margin: 0;
   padding: 16px;
   border: 1px dashed var(--obs-hair);
-  border-radius: 14px;
+  border-radius: var(--obs-r-lg, 14px);
+  background: rgba(6, 10, 19, 0.26);
   color: var(--obs-ink-3);
   font-size: 0.78rem;
   line-height: 1.7;
@@ -910,9 +1026,14 @@
 }
 .paper-hub-older {
   border: 1px solid var(--obs-hair);
-  border-radius: 16px;
-  background: var(--obs-surface);
-  padding: 12px 14px;
+  border-radius: var(--obs-r-lg, 14px);
+  background: var(--glass-bg, rgba(13, 19, 34, 0.56));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.22)),
+    var(--elev-1, 0 8px 20px -8px rgba(0, 0, 0, 0.44));
+  padding: 13px 15px;
 }
 .paper-hub-older > summary {
   display: flex;
@@ -939,24 +1060,32 @@
   margin-top: 12px;
 }
 
-/* 试卷卡片 */
+/* 试卷卡片（旗舰磨砂玻璃 + 3D 悬浮厚度） */
 .paper-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid var(--obs-hair);
-  border-radius: 16px;
-  background: var(--obs-surface-card);
-  padding: 14px 15px;
-  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--obs-r-lg, 14px);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+  padding: 15px 16px;
+  transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
 }
 .paper-card:hover {
-  border-color: var(--obs-hair-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-elevated);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-bevel), var(--elev-3);
 }
 .paper-card--custom {
-  border-color: var(--obs-brass-line);
+  border-color: color-mix(in srgb, var(--obs-brass) 48%, var(--obs-hair));
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--obs-brass) 14%, transparent), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, transparent 48%),
+    var(--glass-bg, rgba(13, 19, 34, 0.62));
 }
 .paper-card-head {
   display: flex;
@@ -971,20 +1100,23 @@
 .paper-chip {
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--obs-ink) 7%, transparent);
+  background: color-mix(in srgb, var(--obs-ink) 8%, transparent);
   color: var(--obs-ink-2);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .paper-chip--recent {
   background: var(--obs-brass-soft);
   color: var(--obs-brass);
+  border: 1px solid var(--obs-brass-line);
 }
 .paper-chip--ghost {
   background: transparent;
   border: 1px solid var(--obs-hair);
   color: var(--obs-ink-3);
+  box-shadow: none;
 }
 .paper-card-region {
   margin-left: auto;
@@ -1013,7 +1145,7 @@
 .paper-type-dot {
   padding: 1px 7px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--obs-ink) 5%, transparent);
+  background: color-mix(in srgb, var(--obs-ink) 6%, transparent);
   color: var(--obs-ink-3);
   font-size: 0.62rem;
   font-variant-numeric: tabular-nums;
@@ -1054,7 +1186,7 @@
   line-height: 1.55;
 }
 
-/* 组卷器 */
+/* 组卷器（磨砂玻璃配置控制台） */
 .paper-hub-composer {
   display: flex;
   flex-direction: column;
@@ -1063,24 +1195,35 @@
 .composer-presets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
+  gap: 11px;
 }
 .composer-preset {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border: 1px solid var(--obs-hair);
-  border-radius: 14px;
-  background: var(--obs-surface-cell);
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 55%),
+    var(--glass-bg, rgba(13, 19, 34, 0.56));
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.22)),
+    var(--elev-1, 0 6px 16px -8px rgba(0, 0, 0, 0.42));
   color: var(--obs-ink);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 .composer-preset:hover {
   border-color: var(--obs-brass-line);
-  background: var(--obs-brass-soft);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--obs-brass) 18%, transparent), var(--obs-brass-soft));
+  transform: translateY(-2px);
+}
+.composer-preset:active {
+  transform: translateY(1px);
 }
 .composer-preset strong {
   font-size: 0.82rem;
@@ -1090,13 +1233,21 @@
   font-size: 0.68rem;
   line-height: 1.5;
 }
-.composer-panel {
+.composer-panel,
+.composer-preview-body {
   display: grid;
   gap: 12px;
-  border: 1px solid var(--obs-hair);
-  border-radius: 16px;
-  background: var(--obs-surface);
-  padding: 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 72%, var(--obs-hair));
+  border-radius: var(--obs-r-lg, 14px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+    var(--glass-bg, rgba(13, 19, 34, 0.60));
+  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
+  box-shadow:
+    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
+    var(--elev-2, 0 14px 36px -12px rgba(0, 0, 0, 0.54), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
+  padding: 15px 16px;
 }
 .composer-row {
   display: grid;
@@ -1130,13 +1281,19 @@
 .composer-field input {
   width: 68px;
   min-height: 36px;
-  padding: 0 8px;
-  border: 1px solid var(--obs-hair);
-  border-radius: 10px;
-  background: var(--obs-surface-cell);
+  padding: 0 9px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--obs-r, 10px);
+  background: var(--glass-bg-recessed);
   color: var(--obs-ink);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+  box-shadow: var(--glass-inset);
+}
+.composer-field input:focus {
+  outline: none;
+  border-color: var(--obs-brass);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.32), 0 0 0 3px var(--obs-brass-soft);
 }
 .composer-field--text input {
   width: 140px;
@@ -1152,14 +1309,6 @@
 .composer-check input {
   accent-color: var(--obs-brass);
 }
-.composer-preview-body {
-  display: grid;
-  gap: 10px;
-  border: 1px solid var(--obs-hair);
-  border-radius: 16px;
-  background: var(--obs-surface);
-  padding: 14px 15px;
-}
 .composer-preview-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1169,9 +1318,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--obs-surface-cell);
+  padding: 11px 13px;
+  border-radius: var(--obs-r, 10px);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
 }
 .composer-stat span {
   color: var(--obs-ink-3);
@@ -1190,8 +1341,9 @@
 }
 .composer-warning {
   margin: 0;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 9px 11px;
+  border-radius: var(--obs-r, 10px);
+  border: 1px solid color-mix(in srgb, var(--warn) 34%, transparent);
   background: color-mix(in srgb, var(--warn) 14%, transparent);
   color: var(--warn);
   font-size: 0.72rem;
@@ -1207,6 +1359,76 @@
   padding: 8px 16px;
   font-size: 0.82rem;
 }
+
+/* ---------- 晨曦浅色主题（DAWN） ---------- */
+:root[data-theme='light'] .paper-exam-entry,
+:root[data-theme='light'] .exam-score-card,
+:root[data-theme='light'] .exam-result-row,
+:root[data-theme='light'] .self-grade-card,
+:root[data-theme='light'] .paper-hub-older,
+:root[data-theme='light'] .paper-card,
+:root[data-theme='light'] .composer-preset,
+:root[data-theme='light'] .composer-panel,
+:root[data-theme='light'] .composer-preview-body {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+:root[data-theme='light'] .paper-card--custom {
+  border-color: rgba(94, 86, 72, 0.28);
+  background: var(--glass-bg-elevated);
+}
+:root[data-theme='light'] .exam-top {
+  background: var(--glass-bg-elevated);
+  border-bottom-color: var(--glass-border);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+}
+:root[data-theme='light'] .exam-actions {
+  background: var(--glass-bg-elevated);
+  border-top-color: var(--glass-border);
+  box-shadow: var(--glass-bevel-soft), 0 -6px 20px -10px rgba(15, 23, 42, 0.10);
+}
+:root[data-theme='light'] .exam-option {
+  background: var(--btn-3d-ghost-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+:root[data-theme='light'] .exam-option:hover {
+  background: var(--btn-3d-ghost-bg-hover);
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
+}
+:root[data-theme='light'] .exam-option.is-selected {
+  background: var(--obs-brass-soft);
+  border-color: var(--obs-brass-line);
+  color: #141821;
+  box-shadow: var(--glass-bevel-soft), 0 0 0 1px var(--obs-brass-line);
+}
+:root[data-theme='light'] .exam-clock,
+:root[data-theme='light'] .exam-fill-input,
+:root[data-theme='light'] .exam-report-input,
+:root[data-theme='light'] .composer-field input,
+:root[data-theme='light'] .self-grade-rubric,
+:root[data-theme='light'] .ai-grading-card,
+:root[data-theme='light'] .composer-stat {
+  background: var(--glass-bg-recessed);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-inset);
+}
+:root[data-theme='light'] .paper-hub-tab,
+:root[data-theme='light'] .paper-chip-btn {
+  background: var(--btn-3d-ghost-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+:root[data-theme='light'] .paper-hub-tab.is-on,
+:root[data-theme='light'] .paper-chip-btn.is-on {
+  background: var(--glass-bg-elevated);
+  border-color: var(--glass-border-strong);
+  color: #141821;
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+}
+
 @media (max-width: 719px) {
   .paper-hub-grid {
     grid-template-columns: 1fr;
@@ -1223,5 +1445,18 @@
   }
   .paper-hub-import {
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-back,
+  .exam-option,
+  .exam-sheet-cell,
+  .exam-result-row,
+  .paper-hub-tab,
+  .paper-chip-btn,
+  .paper-card,
+  .composer-preset {
+    transition: none;
   }
 }

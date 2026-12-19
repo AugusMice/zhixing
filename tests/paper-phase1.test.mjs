@@ -664,7 +664,7 @@ test('/papers 真题中心：PaperHub 存在且接入 App 路由与功能入口'
   assert.match(app, /path === '\/papers'/);
   assert.match(app, /views\/PaperHub/);
   assert.match(app, /TAB_ROUTES = new Set\(\['\/', '\/subjects', '\/wrong', '\/stats', '\/settings'\]\)/);
-  assert.match(app, /FULL_ROUTES = new Set\(\['\/session'\]\)/);
+  assert.match(app, /FULL_ROUTES = new Set\(\['\/session', '\/battle'\]\)/);
 
   const subjects = read('src/views/Subjects.tsx');
   assert.match(subjects, /真题中心/);

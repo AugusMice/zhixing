@@ -390,13 +390,21 @@ test('KpDetail：优先渲染微讲义，并提供「立刻刷 3 题验证」入
   assert.match(detail, /obs-panel-tag">理论速览/);
 });
 
-test('Session：新点前置微讲义 + 收起按钮 + 解析对照 + 草稿板快捷键联动', () => {
+test('Session：新点前置微讲义（默认原位折叠）+ 收起按钮 + 解析对照 + 草稿板快捷键联动', () => {
   const session = read('src/views/Session.tsx');
   assert.match(session, /import \{ StudyCardView \} from '\.\.\/components\/StudyCardView';/);
   assert.match(session, /import \{ pickStudyIntroKp \} from '\.\.\/lib\/studyCard';/);
-  // 前置微讲义：只在未作答时展示，带「记住了，开始作答」收起按钮
+  // 前置微讲义：默认折叠、切题/切知识点重置，原位点击展开，展开后保留「记住了，开始作答」按钮
+  assert.match(session, /const \[introExpanded, setIntroExpanded\] = useState\(false\);/);
+  assert.match(session, /useEffect\(\(\) => \{\s*setIntroExpanded\(false\);\s*\}, \[qid, introKpId\]\);/);
   assert.match(session, /\{!feedback && introKp\?\.studyCard && \(/);
+  assert.match(session, /study-intro \$\{introExpanded \? 'is-expanded' : 'is-collapsed'\}/);
+  assert.match(session, /className="study-intro-toggle"/);
+  assert.match(session, /aria-expanded=\{introExpanded\}/);
+  assert.match(session, /onClick=\{\(\) => setIntroExpanded\(\(v\) => !v\)\}/);
+  assert.match(session, /点击展开速览/);
   assert.match(session, /前置微讲义 · 30 秒速览/);
+  assert.match(session, /【\{introKp\.name\}】/);
   assert.match(session, /记住了，开始作答/);
   assert.match(session, /<StudyCardView card=\{introKp\.studyCard\} kpName=\{introKp\.name\} mode="compact" \/>/);
   // 解析对照：feedback 内可展开
@@ -425,6 +433,16 @@ test('styles-studycard.css：深/浅主题令牌、双密度、移动端与草�
   assert.match(css, /var\(--obs-ink/);
   assert.match(css, /@media \(max-width: 720px\)/);
   assert.match(css, /\.study-intro/);
+  assert.match(css, /\.study-intro\.is-collapsed/);
+  assert.match(css, /\.study-intro\.is-expanded/);
+  assert.match(css, /\.study-intro-toggle/);
+  assert.match(css, /\.study-intro-kp-pill/);
+  assert.match(css, /:root\[data-theme='light'\] \.study-intro/);
+  assert.match(css, /:root\[data-theme='light'\] \.study-compare/);
+  assert.match(css, /:root\[data-theme='light'\] \.obs-scratch-trigger/);
+  assert.match(css, /backdrop-filter: blur\(18px\) saturate\(150%\)/);
+  assert.match(css, /inset 0 1px 0 rgba\(255, 255, 255, 0\.14\)/);
+  assert.match(css, /inset 0 1px 0 rgba\(255, 255, 255, 0\.88\)/);
   assert.match(css, /\.study-compare/);
   assert.match(css, /\.obs-scratch-trigger/);
   assert.match(css, /\.obs-scratch-kbd/);

@@ -22,6 +22,16 @@ export interface CompanionBarProps {
   answering?: boolean;
 }
 
+const PACK_LABELS: Record<AudioPackId, string> = {
+  quiet: '静谧',
+  tactical: '仪表',
+  tactile: '手感',
+  meme_cn: '中文梗',
+  meme_global: '外网梗',
+  meme: '中文梗',
+  custom: '自定义',
+};
+
 const POSE_FOR_MOOD: Record<CompanionMood, PoseKey> = {
   focus: 'pose_focus', praise: 'pose_praise', guide: 'pose_guide',
   ult: 'pose_ult', revenge: 'pose_ult', idle: 'base',
@@ -79,7 +89,7 @@ export function CompanionBar({
       </div>
 
       <div className="companion-bar__identity">
-        <strong>{member.name}<span className="companion-bar__title"> · {mode === 'routine' ? '常务测算' : '联合观测'}</span></strong>
+        <strong>{member.name}<span className="companion-bar__title"> · {mode === 'routine' ? '常务测算' : '联合观测'} · {PACK_LABELS[audioPack] ?? audioPack}</span></strong>
         {mode === 'joint' && !compact && <span className="companion-bar__trait">{member.title}</span>}
       </div>
 
@@ -95,7 +105,7 @@ export function CompanionBar({
 
       <div className="companion-bar__actions">
         {streak >= 3 && <span className="companion-bar__streak-dot" aria-label={`${streak} 连击`} />}
-        <button type="button" className="companion-bar__icon-button" onClick={onToggleMute} aria-pressed={muted} aria-label={muted ? '开启陪伴音效' : '静音陪伴音效'} title={`${audioPack} · ${muted ? '已静音' : '音效开启'}`}>
+        <button type="button" className="companion-bar__icon-button" onClick={onToggleMute} aria-pressed={muted} aria-label={muted ? '开启陪伴音效' : '静音陪伴音效'} title={`${PACK_LABELS[audioPack] ?? audioPack} · ${muted ? '已静音' : '音效开启'}`}>
           {muted ? '静' : '♫'}
         </button>
         <button type="button" className="companion-bar__mode-button" onClick={toggleMode} aria-label={mode === 'routine' ? '切换到联合观测' : '切回常务测算'}>

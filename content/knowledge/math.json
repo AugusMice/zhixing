@@ -4,6 +4,10 @@
     "subjectId": "math",
     "name": "集合的概念与运算",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第一章 · 集合与常用逻辑用语",
+    "topic": "集合与常用逻辑用语",
+    "order": 1,
     "parents": [],
     "related": [
       "math-logic"
@@ -47,6 +51,10 @@
     "subjectId": "math",
     "name": "常用逻辑用语",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第一章 · 集合与常用逻辑用语",
+    "topic": "集合与常用逻辑用语",
+    "order": 2,
     "parents": [],
     "related": [
       "math-inequality"
@@ -79,6 +87,10 @@
     "subjectId": "math",
     "name": "量词与命题否定",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第一章 · 集合与常用逻辑用语",
+    "topic": "集合与常用逻辑用语",
+    "order": 3,
     "parents": [
       "math-logic"
     ],
@@ -122,6 +134,10 @@
     "subjectId": "math",
     "name": "不等式性质与一元二次不等式",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第二章 · 一元二次函数、方程和不等式",
+    "topic": "不等式性质与一元二次不等式",
+    "order": 4,
     "parents": [],
     "related": [
       "math-func-zero"
@@ -154,6 +170,10 @@
     "subjectId": "math",
     "name": "基本不等式",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第二章 · 一元二次函数、方程和不等式",
+    "topic": "基本不等式、绝对值与综合",
+    "order": 5,
     "parents": [
       "math-inequality"
     ],
@@ -197,6 +217,10 @@
     "subjectId": "math",
     "name": "绝对值不等式",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第二章 · 一元二次函数、方程和不等式",
+    "topic": "基本不等式、绝对值与综合",
+    "order": 6,
     "parents": [
       "math-inequality"
     ],
@@ -242,6 +266,10 @@
     "subjectId": "math",
     "name": "不等式的综合应用",
     "group": "集合、逻辑与不等式",
+    "book": "必修第一册",
+    "unit": "第二章 · 一元二次函数、方程和不等式",
+    "topic": "基本不等式、绝对值与综合",
+    "order": 7,
     "parents": [
       "math-basic-ineq",
       "math-abs-ineq"
@@ -277,6 +305,10 @@
     "subjectId": "math",
     "name": "函数的概念与性质",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第三章 · 函数的概念与性质",
+    "topic": "函数概念、定义域与分段函数",
+    "order": 8,
     "parents": [],
     "related": [
       "math-set"
@@ -320,6 +352,10 @@
     "subjectId": "math",
     "name": "函数定义域",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第三章 · 函数的概念与性质",
+    "topic": "函数概念、定义域与分段函数",
+    "order": 9,
     "parents": [
       "math-func"
     ],
@@ -354,6 +390,10 @@
     "subjectId": "math",
     "name": "分段函数",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第三章 · 函数的概念与性质",
+    "topic": "函数概念、定义域与分段函数",
+    "order": 10,
     "parents": [
       "math-func"
     ],
@@ -388,6 +428,10 @@
     "subjectId": "math",
     "name": "函数的单调性、奇偶性与周期性",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第三章 · 函数的概念与性质",
+    "topic": "函数性质与图象变换",
+    "order": 11,
     "parents": [
       "math-func"
     ],
@@ -433,6 +477,10 @@
     "subjectId": "math",
     "name": "基本初等函数",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第四章 · 指数函数与对数函数",
+    "topic": "基本初等函数与函数零点",
+    "order": 13,
     "parents": [
       "math-func"
     ],
@@ -473,6 +521,10 @@
     "subjectId": "math",
     "name": "函数图象与变换",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第三章 · 函数的概念与性质",
+    "topic": "函数性质与图象变换",
+    "order": 12,
     "parents": [
       "math-func-property"
     ],
@@ -507,6 +559,10 @@
     "subjectId": "math",
     "name": "函数零点与方程根",
     "group": "函数与导数",
+    "book": "必修第一册",
+    "unit": "第四章 · 指数函数与对数函数",
+    "topic": "基本初等函数与函数零点",
+    "order": 14,
     "parents": [
       "math-func-property",
       "math-basic-elem"
@@ -553,6 +609,10 @@
     "subjectId": "math",
     "name": "导数与单调性",
     "group": "函数与导数",
+    "book": "选择性必修第二册",
+    "unit": "第五章 · 一元函数的导数及其应用",
+    "topic": "导数、切线与单调性",
+    "order": 49,
     "parents": [
       "math-func-property"
     ],
@@ -598,6 +658,10 @@
     "subjectId": "math",
     "name": "导数的几何意义与切线",
     "group": "函数与导数",
+    "book": "选择性必修第二册",
+    "unit": "第五章 · 一元函数的导数及其应用",
+    "topic": "导数、切线与单调性",
+    "order": 50,
     "parents": [
       "math-derivative"
     ],
@@ -643,6 +707,10 @@
     "subjectId": "math",
     "name": "导数与极值最值",
     "group": "函数与导数",
+    "book": "选择性必修第二册",
+    "unit": "第五章 · 一元函数的导数及其应用",
+    "topic": "导数极值最值与不等式",
+    "order": 51,
     "parents": [
       "math-derivative"
     ],
@@ -677,6 +745,10 @@
     "subjectId": "math",
     "name": "导数与不等式证明",
     "group": "函数与导数",
+    "book": "选择性必修第二册",
+    "unit": "第五章 · 一元函数的导数及其应用",
+    "topic": "导数极值最值与不等式",
+    "order": 52,
     "parents": [
       "math-derivative-extrema"
     ],
@@ -722,6 +794,10 @@
     "subjectId": "math",
     "name": "三角函数概念与诱导公式",
     "group": "三角函数与解三角形",
+    "book": "必修第一册",
+    "unit": "第五章 · 三角函数",
+    "topic": "三角函数概念与图象性质",
+    "order": 15,
     "parents": [],
     "related": [
       "math-circle"
@@ -765,6 +841,10 @@
     "subjectId": "math",
     "name": "三角恒等变换",
     "group": "三角函数与解三角形",
+    "book": "必修第一册",
+    "unit": "第五章 · 三角函数",
+    "topic": "三角恒等变换与最值综合",
+    "order": 17,
     "parents": [
       "math-trig"
     ],
@@ -805,6 +885,10 @@
     "subjectId": "math",
     "name": "三角函数图象与性质",
     "group": "三角函数与解三角形",
+    "book": "必修第一册",
+    "unit": "第五章 · 三角函数",
+    "topic": "三角函数概念与图象性质",
+    "order": 16,
     "parents": [
       "math-trig"
     ],
@@ -850,6 +934,10 @@
     "subjectId": "math",
     "name": "三角函数综合与最值",
     "group": "三角函数与解三角形",
+    "book": "必修第一册",
+    "unit": "第五章 · 三角函数",
+    "topic": "三角恒等变换与最值综合",
+    "order": 18,
     "parents": [
       "math-trig-graph",
       "math-trig-identity"
@@ -891,6 +979,10 @@
     "subjectId": "math",
     "name": "正弦定理与余弦定理",
     "group": "三角函数与解三角形",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "正余弦定理与解三角形",
+    "order": 23,
     "parents": [],
     "related": [
       "math-circle"
@@ -929,6 +1021,10 @@
     "subjectId": "math",
     "name": "解三角形中的面积、范围与应用",
     "group": "三角函数与解三角形",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "正余弦定理与解三角形",
+    "order": 24,
     "parents": [
       "math-triangle"
     ],
@@ -969,6 +1065,10 @@
     "subjectId": "math",
     "name": "平面向量的概念与线性运算",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "平面向量运算与坐标几何",
+    "order": 19,
     "parents": [],
     "related": [
       "math-trig"
@@ -1007,6 +1107,10 @@
     "subjectId": "math",
     "name": "平面向量数量积",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "平面向量运算与坐标几何",
+    "order": 20,
     "parents": [
       "math-vector"
     ],
@@ -1052,6 +1156,10 @@
     "subjectId": "math",
     "name": "平面向量的坐标运算",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "平面向量运算与坐标几何",
+    "order": 21,
     "parents": [
       "math-vector"
     ],
@@ -1097,6 +1205,10 @@
     "subjectId": "math",
     "name": "向量与几何综合",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第六章 · 平面向量及其应用",
+    "topic": "平面向量运算与坐标几何",
+    "order": 22,
     "parents": [
       "math-vector-dot",
       "math-vector-coord"
@@ -1132,6 +1244,10 @@
     "subjectId": "math",
     "name": "复数概念与四则运算",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第七章 · 复数",
+    "topic": "复数运算与几何意义",
+    "order": 25,
     "parents": [],
     "related": [
       "math-vector"
@@ -1170,6 +1286,10 @@
     "subjectId": "math",
     "name": "复数的几何意义",
     "group": "平面向量与复数",
+    "book": "必修第二册",
+    "unit": "第七章 · 复数",
+    "topic": "复数运算与几何意义",
+    "order": 26,
     "parents": [
       "math-complex"
     ],
@@ -1215,6 +1335,10 @@
     "subjectId": "math",
     "name": "数列概念与通项",
     "group": "数列",
+    "book": "选择性必修第二册",
+    "unit": "第四章 · 数列",
+    "topic": "数列概念、等差与等比数列",
+    "order": 44,
     "parents": [],
     "related": [
       "math-func"
@@ -1258,6 +1382,10 @@
     "subjectId": "math",
     "name": "等差数列",
     "group": "数列",
+    "book": "选择性必修第二册",
+    "unit": "第四章 · 数列",
+    "topic": "数列概念、等差与等比数列",
+    "order": 45,
     "parents": [
       "math-sequence"
     ],
@@ -1303,6 +1431,10 @@
     "subjectId": "math",
     "name": "等比数列",
     "group": "数列",
+    "book": "选择性必修第二册",
+    "unit": "第四章 · 数列",
+    "topic": "数列概念、等差与等比数列",
+    "order": 46,
     "parents": [
       "math-sequence"
     ],
@@ -1348,6 +1480,10 @@
     "subjectId": "math",
     "name": "数列求和",
     "group": "数列",
+    "book": "选择性必修第二册",
+    "unit": "第四章 · 数列",
+    "topic": "数列求和与递推综合",
+    "order": 47,
     "parents": [
       "math-arithmetic",
       "math-geometric"
@@ -1383,6 +1519,10 @@
     "subjectId": "math",
     "name": "递推数列与数列综合",
     "group": "数列",
+    "book": "选择性必修第二册",
+    "unit": "第四章 · 数列",
+    "topic": "数列求和与递推综合",
+    "order": 48,
     "parents": [
       "math-sequence",
       "math-seq-sum"
@@ -1429,6 +1569,10 @@
     "subjectId": "math",
     "name": "空间几何体与三视图",
     "group": "立体几何",
+    "book": "必修第二册",
+    "unit": "第八章 · 立体几何初步",
+    "topic": "空间几何体、三视图与度量",
+    "order": 27,
     "parents": [],
     "related": [
       "math-set"
@@ -1461,6 +1605,10 @@
     "subjectId": "math",
     "name": "空间中的平行关系",
     "group": "立体几何",
+    "book": "必修第二册",
+    "unit": "第八章 · 立体几何初步",
+    "topic": "空间位置关系与空间角距离",
+    "order": 29,
     "parents": [
       "math-solid"
     ],
@@ -1493,6 +1641,10 @@
     "subjectId": "math",
     "name": "空间中的垂直关系",
     "group": "立体几何",
+    "book": "必修第二册",
+    "unit": "第八章 · 立体几何初步",
+    "topic": "空间位置关系与空间角距离",
+    "order": 30,
     "parents": [
       "math-solid"
     ],
@@ -1527,6 +1679,10 @@
     "subjectId": "math",
     "name": "表面积与体积",
     "group": "立体几何",
+    "book": "必修第二册",
+    "unit": "第八章 · 立体几何初步",
+    "topic": "空间几何体、三视图与度量",
+    "order": 28,
     "parents": [
       "math-solid"
     ],
@@ -1561,6 +1717,10 @@
     "subjectId": "math",
     "name": "空间角与距离",
     "group": "立体几何",
+    "book": "必修第二册",
+    "unit": "第八章 · 立体几何初步",
+    "topic": "空间位置关系与空间角距离",
+    "order": 31,
     "parents": [
       "math-solid-parallel",
       "math-solid-perp"
@@ -1596,6 +1756,10 @@
     "subjectId": "math",
     "name": "空间向量与立体几何",
     "group": "立体几何",
+    "book": "选择性必修第一册",
+    "unit": "第一章 · 空间向量与立体几何",
+    "topic": "空间向量求角与距离",
+    "order": 35,
     "parents": [
       "math-solid-angle"
     ],
@@ -1630,6 +1794,10 @@
     "subjectId": "math",
     "name": "直线与方程",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第二章 · 直线和圆的方程",
+    "topic": "直线与圆的方程",
+    "order": 36,
     "parents": [],
     "related": [
       "math-vector-coord"
@@ -1662,6 +1830,10 @@
     "subjectId": "math",
     "name": "圆与方程",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第二章 · 直线和圆的方程",
+    "topic": "直线与圆的方程",
+    "order": 37,
     "parents": [
       "math-line"
     ],
@@ -1696,6 +1868,10 @@
     "subjectId": "math",
     "name": "圆锥曲线的定义与标准方程",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "圆锥曲线定义与椭圆",
+    "order": 38,
     "parents": [],
     "related": [
       "math-circle"
@@ -1739,6 +1915,10 @@
     "subjectId": "math",
     "name": "椭圆",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "圆锥曲线定义与椭圆",
+    "order": 39,
     "parents": [
       "math-conic-def"
     ],
@@ -1784,6 +1964,10 @@
     "subjectId": "math",
     "name": "双曲线",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "双曲线与抛物线",
+    "order": 40,
     "parents": [
       "math-conic-def"
     ],
@@ -1827,6 +2011,10 @@
     "subjectId": "math",
     "name": "抛物线",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "双曲线与抛物线",
+    "order": 41,
     "parents": [
       "math-conic-def"
     ],
@@ -1867,6 +2055,10 @@
     "subjectId": "math",
     "name": "直线与圆锥曲线",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "直线与圆锥曲线综合",
+    "order": 42,
     "parents": [
       "math-line",
       "math-conic-def"
@@ -1902,6 +2094,10 @@
     "subjectId": "math",
     "name": "解析几何综合与定点定值",
     "group": "解析几何",
+    "book": "选择性必修第一册",
+    "unit": "第三章 · 圆锥曲线的方程",
+    "topic": "直线与圆锥曲线综合",
+    "order": 43,
     "parents": [
       "math-conic-line"
     ],
@@ -1936,6 +2132,10 @@
     "subjectId": "math",
     "name": "两个基本计数原理",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第六章 · 计数原理",
+    "topic": "计数原理与排列组合",
+    "order": 53,
     "parents": [],
     "related": [
       "math-set"
@@ -1968,6 +2168,10 @@
     "subjectId": "math",
     "name": "排列与组合",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第六章 · 计数原理",
+    "topic": "计数原理与排列组合",
+    "order": 54,
     "parents": [
       "math-counting"
     ],
@@ -2002,6 +2206,10 @@
     "subjectId": "math",
     "name": "二项式定理",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第六章 · 计数原理",
+    "topic": "二项式定理",
+    "order": 55,
     "parents": [
       "math-permutation"
     ],
@@ -2047,6 +2255,10 @@
     "subjectId": "math",
     "name": "随机事件与概率",
     "group": "概率统计与计数原理",
+    "book": "必修第二册",
+    "unit": "第九至十章 · 统计与概率",
+    "topic": "随机事件与古典概型",
+    "order": 33,
     "parents": [],
     "related": [
       "math-set"
@@ -2079,6 +2291,10 @@
     "subjectId": "math",
     "name": "古典概型",
     "group": "概率统计与计数原理",
+    "book": "必修第二册",
+    "unit": "第九至十章 · 统计与概率",
+    "topic": "随机事件与古典概型",
+    "order": 34,
     "parents": [
       "math-probability"
     ],
@@ -2113,6 +2329,10 @@
     "subjectId": "math",
     "name": "条件概率与全概率公式",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第七至八章 · 随机变量与统计分析",
+    "topic": "条件概率与离散型随机变量",
+    "order": 56,
     "parents": [
       "math-probability"
     ],
@@ -2158,6 +2378,10 @@
     "subjectId": "math",
     "name": "离散型随机变量及其分布",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第七至八章 · 随机变量与统计分析",
+    "topic": "条件概率与离散型随机变量",
+    "order": 57,
     "parents": [
       "math-probability"
     ],
@@ -2192,6 +2416,10 @@
     "subjectId": "math",
     "name": "抽样、统计图表与数字特征",
     "group": "概率统计与计数原理",
+    "book": "必修第二册",
+    "unit": "第九至十章 · 统计与概率",
+    "topic": "抽样、统计图表与数字特征",
+    "order": 32,
     "parents": [],
     "related": [
       "math-random-var"
@@ -2224,6 +2452,10 @@
     "subjectId": "math",
     "name": "成对数据与独立性检验",
     "group": "概率统计与计数原理",
+    "book": "选择性必修第三册",
+    "unit": "第七至八章 · 随机变量与统计分析",
+    "topic": "成对数据与独立性检验",
+    "order": 58,
     "parents": [
       "math-statistics"
     ],

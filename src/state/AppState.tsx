@@ -10,6 +10,14 @@ import {
 } from 'react';
 import { loadContent, type ContentBundle } from '../content';
 import { computeKpStats } from '../engine/mastery';
+import { computeKpMemoryStats } from '../engine/kpMemory';
+import { buildQuestionPool, type QuestionPool } from '../engine/questionPool';
+import {
+  buildAllTaxonomyTrees,
+  buildTaxonomyIndex,
+  type TaxonomyIndex,
+  type TaxonomyNode,
+} from '../engine/taxonomy';
 import { buildSession, type PlanContext } from '../engine/planner';
 import { createSession } from '../engine/session';
 import { loadData, saveData, setSession } from '../engine/store';
@@ -25,6 +33,7 @@ import {
 } from '../engine/syncClient';
 import type {
   AppData,
+  DrillFilterMeta,
   KpStat,
   Question,
   SessionConfig,
@@ -40,11 +49,15 @@ interface AppContextValue {
   content: ContentBundle;
   questions: Question[];
   questionsById: Map<string, Question>;
+  questionPool: QuestionPool;
+  taxonomyIndex: TaxonomyIndex;
+  taxonomyTrees: TaxonomyNode[];
   kpStats: Map<string, KpStat>;
   planCtx: PlanContext;
   update: (updater: (data: AppData) => AppData) => void;
   startSession: (mode: SessionMode, config: SessionConfig) => boolean;
   startQueue: (label: string, qids: string[], mode?: SessionMode) => boolean;
+  startDrillQueue: (label: string, qids: string[], drillMeta?: DrillFilterMeta) => boolean;
   toast: (message: string) => void;
   sync: SyncState;
   syncNow: () => Promise<SyncRunResult>;
@@ -143,15 +156,21 @@ function ProviderInner({
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
-  const questions = useMemo(() => {
-    const extra = data.userQuestions.filter(
-      (q) =>
-        content.subjectsById.has(q.subjectId) &&
-        q.kpIds.length > 0 &&
-        q.kpIds.every((kp) => content.kpsById.has(kp)),
-    );
-    return [...content.questions, ...PAPER_QUESTIONS, ...extra];
-  }, [content, data.userQuestions]);
+  const extraUserQuestions = useMemo(
+    () =>
+      data.userQuestions.filter(
+        (q) =>
+          content.subjectsById.has(q.subjectId) &&
+          q.kpIds.length > 0 &&
+          q.kpIds.every((kp) => content.kpsById.has(kp)),
+      ),
+    [content, data.userQuestions],
+  );
+
+  const questions = useMemo(
+    () => [...content.questions, ...PAPER_QUESTIONS, ...extraUserQuestions],
+    [content, extraUserQuestions],
+  );
 
   const questionsById = useMemo(
     () => new Map(questions.map((q) => [q.id, q])),
@@ -172,6 +191,28 @@ function ProviderInner({
     [content, questions, data.attempts],
   );
 
+  const memoryStats = useMemo(
+    () => computeKpMemoryStats(content.kps, questions, data.attempts, Date.now()),
+    [content, questions, data.attempts],
+  );
+
+  const questionPool = useMemo(
+    () => buildQuestionPool(content.questions.concat(extraUserQuestions)),
+    [content.questions, extraUserQuestions],
+  );
+
+  const taxonomyIndex = useMemo(
+    () => buildTaxonomyIndex(content.kps),
+    [content.kps],
+  );
+
+  const taxonomyTrees = useMemo(() => {
+    const activeSubjects = content.subjects.filter(
+      (s) => (content.kpsBySubject.get(s.id)?.length ?? 0) > 0,
+    );
+    return buildAllTaxonomyTrees(activeSubjects, content.kps, kpStats, questionPool);
+  }, [content.subjects, content.kpsBySubject, content.kps, kpStats, questionPool]);
+
   const planCtx = useMemo<PlanContext>(
     () => ({
       questions,
@@ -181,10 +222,20 @@ function ProviderInner({
       questionCountByKp,
       cards: data.cards,
       kpStats,
+      memoryStats,
       settings: data.settings,
       now: Date.now(),
     }),
-    [questions, questionsById, questionCountByKp, data.cards, kpStats, data.settings, content],
+    [
+      questions,
+      questionsById,
+      questionCountByKp,
+      data.cards,
+      kpStats,
+      memoryStats,
+      data.settings,
+      content,
+    ],
   );
 
   const startSession = useCallback(
@@ -210,6 +261,22 @@ function ProviderInner({
       const session = createSession(
         mode,
         { label, count: valid.length, reveal: 'immediate' },
+        valid,
+      );
+      update((current) => setSession(current, session));
+      navigate('/session');
+      return true;
+    },
+    [questionsById, update],
+  );
+
+  const startDrillQueue = useCallback(
+    (label: string, qids: string[], drillMeta?: DrillFilterMeta): boolean => {
+      const valid = qids.filter((id) => questionsById.has(id));
+      if (valid.length === 0) return false;
+      const session = createSession(
+        'drill',
+        { label, count: valid.length, reveal: 'immediate', drillMeta },
         valid,
       );
       update((current) => setSession(current, session));
@@ -271,11 +338,15 @@ function ProviderInner({
     content,
     questions,
     questionsById,
+    questionPool,
+    taxonomyIndex,
+    taxonomyTrees,
     kpStats,
     planCtx,
     update,
     startSession,
     startQueue,
+    startDrillQueue,
     toast,
     sync,
     syncNow,

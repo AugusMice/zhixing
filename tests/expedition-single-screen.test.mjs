@@ -141,10 +141,10 @@ test('E2-5 控制台集成算力球/扇形手牌/结束回合，战斗结算与�
   // 非进行中（战败/通关/结算余韵）隐藏控制台，避免覆盖层下仍露出手牌
   assert.match(view, /\{activeRun\.status === 'in_progress' && stageRun && stageEnc && \(/);
   assert.match(view, /<div className="exp-console__left">/);
-  assert.match(view, /<div className="exp-console__hand">/);
+  assert.match(view, /<div[^>]*className="exp-console__hand"[^>]*>/);
   assert.match(view, /<div className="exp-console__right">/);
   assert.match(view, /<EnergyOrb[\s\S]*?energy=\{stageEnc\.energy\}/);
-  assert.match(view, /className="btn btn--primary exp-endturn-btn"/);
+  assert.match(view, /className=\{`btn btn--primary exp-endturn-btn\$\{/);
   assert.match(view, /<span className="exp-endturn-btn__label">结束回合<\/span>/);
   assert.match(view, /onClick=\{handleEndTurn\}/);
   assert.match(view, /className="exp-hand-empty"/);

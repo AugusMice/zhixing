@@ -17,10 +17,12 @@ import {
   cueForExpeditionEvent,
   cuesForResolution,
   expeditionAudioOptions,
+  playExpeditionFoley,
 } from './audio.ts';
 import { crewAsset, crewForSubject } from '../../data/crew.ts';
 import type { ErrorCause, Question, SessionAnswer } from '../../types.ts';
 import { ExpeditionMap } from './ExpeditionMap.tsx';
+import { RelicIcon, SUBJECT_PALETTE } from './CardArtwork.tsx';
 import {
   AimArrowLayer,
   BeamLayer,
@@ -38,7 +40,6 @@ import {
   ACT_NAMES,
   ALL_EXPEDITION_SUBJECTS,
   ARTIFACTS,
-  CARD_COST_LABELS,
   ERROR_CAUSE_OPTIONS,
   EXPEDITION_EVENTS,
   FLOW_SPECS,
@@ -70,6 +71,7 @@ import './expedition.css';
 
 export interface ExpeditionViewProps {
   onSwitchLegacy?: () => void;
+  onExit?: () => void;
 }
 
 function isValidExpeditionRun(raw: unknown): raw is ExpeditionRun {
@@ -97,20 +99,7 @@ function initialAnswerPayload(q: Question): AnswerPayload | null {
   return null;
 }
 
-/** HUD 造物栏用的紧凑符号（造物数据只有 name/description，无图标字段） */
-const RELIC_GLYPHS: Record<string, string> = {
-  metronome: '♩',
-  autopsy: '⚕',
-  cinnabar_mirror: '◈',
-  entanglement_core: '❖',
-  overload_lens: '◎',
-  le_chatelier_scale: '⚖',
-  lost_fragment: '✧',
-  sisters_bench: '⚭',
-  silent_archive: '▤',
-};
-
-export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
+export function ExpeditionView({ onSwitchLegacy, onExit }: ExpeditionViewProps) {
   const { data, content, questions, questionsById, kpStats, update, toast } = useApp();
 
   const savedRun = useMemo(
@@ -132,6 +121,12 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   const [pilePreview, setPilePreview] = useState<'draw' | 'discard' | null>(null);
   const [selectedRestCardId, setSelectedRestCardId] = useState<string>('');
   const [selectedRemoveCardId, setSelectedRemoveCardId] = useState<string>('');
+  const [mapToast, setMapToast] = useState<string | null>(null);
+  const [hullTrailPct, setHullTrailPct] = useState<number>(100);
+  const [enemyTrailPct, setEnemyTrailPct] = useState<number>(100);
+  const [handScrollIndex, setHandScrollIndex] = useState<number>(1);
+  const mapToastTimerRef = useRef<number | null>(null);
+  const handScrollRef = useRef<HTMLDivElement>(null);
 
   // 答题弹窗状态
   const [answerPayload, setAnswerPayload] = useState<AnswerPayload | null>(null);
@@ -200,12 +195,56 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   // 卸载时清空所有动画计时器，避免对已卸载组件 setState
   useEffect(
     () => () => {
-      [flyTimerRef, lingerTimerRef, discardTimerRef, bannerTimerRef].forEach((ref) => {
+      [flyTimerRef, lingerTimerRef, discardTimerRef, bannerTimerRef, mapToastTimerRef].forEach((ref) => {
         if (ref.current) window.clearTimeout(ref.current);
       });
     },
     [],
   );
+
+  // 航图事件消息右上角 Toast：3.5s 自动淡出，不再常驻底部挡视野
+  useEffect(() => {
+    const msg = activeRun?.lastEventMessage ?? null;
+    if (mapToastTimerRef.current) {
+      window.clearTimeout(mapToastTimerRef.current);
+      mapToastTimerRef.current = null;
+    }
+    if (!msg) {
+      setMapToast(null);
+      return;
+    }
+    setMapToast(msg);
+    mapToastTimerRef.current = window.setTimeout(() => {
+      setMapToast(null);
+      mapToastTimerRef.current = null;
+    }, 3500);
+  }, [activeRun?.lastEventMessage, activeRun?.visitedNodeIds.length, activeRun?.updatedAt]);
+
+  // 延迟掉血残影尾条（Ghost Trail）
+  const liveHullPct = activeRun
+    ? Math.max(0, Math.min(100, (activeRun.hull / Math.max(1, activeRun.maxHull)) * 100))
+    : 100;
+  useEffect(() => {
+    if (liveHullPct >= hullTrailPct) {
+      setHullTrailPct(liveHullPct);
+      return;
+    }
+    const timer = window.setTimeout(() => setHullTrailPct(liveHullPct), 460);
+    return () => window.clearTimeout(timer);
+  }, [liveHullPct, hullTrailPct]);
+
+  const liveEncForTrail = activeRun?.encounter ?? linger?.encounter ?? null;
+  const liveEnemyPct = liveEncForTrail
+    ? Math.max(0, Math.min(100, (liveEncForTrail.enemyHp / Math.max(1, liveEncForTrail.enemyMaxHp)) * 100))
+    : 100;
+  useEffect(() => {
+    if (!liveEncForTrail || liveEnemyPct >= enemyTrailPct) {
+      setEnemyTrailPct(liveEnemyPct);
+      return;
+    }
+    const timer = window.setTimeout(() => setEnemyTrailPct(liveEnemyPct), 460);
+    return () => window.clearTimeout(timer);
+  }, [liveEnemyPct, enemyTrailPct, liveEncForTrail?.nodeId]);
 
   // 手牌「前沿」角标：该科存在未掌握（mastery 为 null 或 < 0.6）的知识点
   const frontierSubjects = useMemo(() => {
@@ -247,6 +286,12 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   };
 
   const playExpeditionEvent = (event: Parameters<typeof cueForExpeditionEvent>[0]) => {
+    const options = expeditionAudioOptions(data.settings);
+    if (options.muted) return;
+    if (event === 'card_play' || event === 'card_draw' || event === 'question_open') {
+      void playExpeditionFoley(event, options);
+      return;
+    }
     playCues([cueForExpeditionEvent(event)]);
   };
 
@@ -742,6 +787,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   }, [activeRun?.encounter, linger]);
 
   const isBattleActive = !showHangar && Boolean(activeRun && (activeRun.encounter ?? linger?.encounter));
+  const isPlayActive = !showHangar && Boolean(activeRun);
 
   useEffect(() => {
     const enc = activeRun?.encounter ?? linger?.encounter ?? null;
@@ -772,7 +818,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
       }
       setAimArrow({
         fromX: cardRect.left - shellRect.left + cardRect.width / 2,
-        fromY: Math.max(80, cardRect.top - shellRect.top + 18),
+        fromY: Math.max(72, cardRect.top - shellRect.top + 6),
         toX: targetRect.left - shellRect.left + targetRect.width / 2,
         toY: targetRect.top - shellRect.top + targetRect.height * 0.42,
         width: shellRect.width,
@@ -782,7 +828,13 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     };
     compute();
     const rafId = window.requestAnimationFrame(compute);
-    return () => window.cancelAnimationFrame(rafId);
+    const settleTimer = window.setTimeout(compute, 150);
+    window.addEventListener('resize', compute);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('resize', compute);
+    };
   }, [
     isBattleActive,
     hoveredCardId,
@@ -795,14 +847,16 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     flyingCard,
   ]);
 
+  // 整个勘探游玩态（战斗 + 航图 + 商店 + 泊驿港 + 事件）均隐藏右下草稿浮标，
+  // 顶栏「草稿」与 Alt+D 全时可用
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    if (isBattleActive) document.body.dataset.expeditionBattle = 'true';
+    if (isPlayActive) document.body.dataset.expeditionBattle = 'true';
     else delete document.body.dataset.expeditionBattle;
     return () => {
       delete document.body.dataset.expeditionBattle;
     };
-  }, [isBattleActive]);
+  }, [isPlayActive]);
 
   // ==================== 1. 整备舱视图 ====================
   if (showHangar || !activeRun) {
@@ -810,11 +864,21 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
       <div className="exp-shell">
         <header className="exp-topbar">
           <div className="exp-topbar__title">
-            <span className="exp-badge">V0.9 ROGUELIKE</span>
+            <span className="exp-badge">EXPEDITION · V0.9</span>
             <h1>远星勘探 · 战前整备舱</h1>
             <p>将高考真实题库化为算力卡组，在尘带、深空与视界中校准负熵星图。</p>
           </div>
           <div className="exp-topbar__actions">
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                if (onExit) onExit();
+                else window.location.hash = '#/';
+              }}
+            >
+              ← 返回大厅
+            </button>
             {activeRun && activeRun.status === 'in_progress' && (
               <button type="button" className="btn btn--primary" onClick={handleResumeRun}>
                 断点续航（{ACT_NAMES[activeRun.act]} · 节点 {activeRun.visitedNodeIds.length}/
@@ -921,7 +985,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
 
             <div className="exp-launch-row">
               <button type="button" className="btn btn--primary exp-launch-btn" onClick={handleStartNewRun}>
-                <Icon name="sparkles" size={16} /> 点火启航（构建 {customSquad.length} 科混编卡组）
+                <Icon name="compass" size={15} /> 点火启航（构建 {customSquad.length} 科混编卡组）
               </button>
             </div>
           </section>
@@ -946,68 +1010,81 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   const flowStackTotal = stageEnc
     ? Object.values(stageEnc.flowStacks).reduce((sum, n) => sum + (n ?? 0), 0)
     : 0;
+  const stepProgress = String(Math.max(1, activeRun.visitedNodeIds.length)).padStart(2, '0');
+  const stepTotal = String(activeRun.nodes.length).padStart(2, '0');
+  const fullyBlocked = Boolean(
+    stageEnc && (stageEnc.enemyIntentDamage <= 0 || stageEnc.playerShield >= stageEnc.enemyIntentDamage),
+  );
+  const suggestEndTurn = Boolean(
+    stageEnc &&
+      !stageEnc.awaitingErrorCause &&
+      !discarding &&
+      !flyingCard &&
+      !stageEnc.hand.some((card) => card.cost <= stageEnc.energy),
+  );
+  const handleExitExpedition = () => {
+    if (onExit) {
+      onExit();
+      return;
+    }
+    window.location.hash = '#/';
+  };
 
-  // ==================== 2. 航次进行中 · 单屏战斗主界面 ====================
+  // ==================== 2. 航次进行中 · 沉浸全屏游戏主界面 ====================
   return (
-    <div ref={shellRef} className={`exp-shell exp-shell--play${isBattle ? ' is-battle' : ''}`}>
-      {/* 顶部紧凑 HUD 条（46px）：幕/模式 · 舰体 · 比特 · 造物 · 航图/卡组/整备/旧版 */}
+    <div
+      ref={shellRef}
+      data-act={activeRun.act}
+      className={`exp-shell exp-shell--play${isBattle ? ' is-battle' : ''}`}
+    >
+      {/* 顶部紧凑 HUD 条（46px）：内聚 max-width: 1680px 轴线 */}
       <header className="exp-hud exp-hud--play">
-        <div className="exp-hud__brand">
-          <span className="exp-badge">
-            第 {activeRun.act} 幕 · {activeRun.actName}
-          </span>
-          <strong className="exp-hud__title">
-            {activeRun.mode === 'patrol' ? '星域巡航' : '远航征程'}
-            <em>{activeRun.squad.map((s) => SUBJECT_LABELS[s]).join(' · ')}</em>
-          </strong>
-        </div>
+        <div className="exp-hud__inner">
+          <div className="exp-hud__brand">
+            <button
+              type="button"
+              className="exp-hud-back"
+              onClick={handleExitExpedition}
+              title="返回观测大厅"
+              aria-label="返回观测大厅"
+            >
+              <span aria-hidden="true">←</span>
+              <span className="exp-hud-back__text">返回</span>
+            </button>
+            <span className="exp-badge">
+              第 {activeRun.act} 幕 · {activeRun.actName}
+            </span>
+            <strong className="exp-hud__title">
+              {activeRun.mode === 'patrol' ? '星域巡航' : '远航征程'}
+              <em>{activeRun.squad.map((s) => SUBJECT_LABELS[s]).join(' · ')}</em>
+            </strong>
+          </div>
 
-        <div className="exp-hud__metrics">
-          <span className="exp-hud-chip" title={`舰体耐久 ${activeRun.hull}/${activeRun.maxHull}`}>
-            <Icon name="flame" size={13} />
-            <b>{activeRun.hull}</b>
-            <i>/{activeRun.maxHull}</i>
-            <span className="exp-hud-chip__tag">舰体</span>
-          </span>
-          <span
-            className="exp-hud-chip exp-hud-chip--amber"
-            title={`测算比特 ${activeRun.bits} ₿`}
-          >
-            <b>{activeRun.bits}</b>
-            <i>₿</i>
-          </span>
-          <span
-            className="exp-hud-chip"
-            title={`命中率 ${activeRun.stats.correct}/${activeRun.stats.answered}`}
-          >
-            <Icon name="chart" size={13} />
-            <b>{activeRun.stats.correct}</b>
-            <i>/{activeRun.stats.answered}</i>
-          </span>
-          <span className="exp-hud-relics" aria-label="已装备造物">
-            {activeRun.artifacts.length === 0 ? (
-              <span className="exp-hud-relic exp-hud-relic--empty" title="尚未装备造物">
-                ◇
-              </span>
-            ) : (
-              activeRun.artifacts.map((artId) => {
-                const art = ARTIFACTS[artId];
-                return (
-                  <span
-                    key={artId}
-                    className="exp-hud-relic"
-                    title={`${art.name} · ${art.description}`}
-                  >
-                    {RELIC_GLYPHS[artId] ?? '✦'}
-                  </span>
-                );
-              })
-            )}
-          </span>
-        </div>
+          <div className="exp-hud__metrics">
+            <span className="exp-hud-chip exp-hud-chip--hull" title={`舰体耐久 ${activeRun.hull}/${activeRun.maxHull}`}>
+              <Icon name="flame" size={13} />
+              <b>{activeRun.hull}</b>
+              <i>/{activeRun.maxHull}</i>
+              <span className="exp-hud-chip__tag">舰体</span>
+            </span>
+            <span
+              className="exp-hud-chip exp-hud-chip--amber"
+              title={`测算比特 ${activeRun.bits} ₿`}
+            >
+              <b>{activeRun.bits}</b>
+              <i>₿</i>
+            </span>
+            <span
+              className="exp-hud-chip exp-hud-chip--progress"
+              title={`航层进度 ${activeRun.visitedNodeIds.length}/${activeRun.nodes.length} · 累计命中 ${activeRun.stats.correct}/${activeRun.stats.answered}`}
+            >
+              <Icon name="compass" size={13} />
+              <b>{stepProgress}</b>
+              <i>/{stepTotal}</i>
+            </span>
+          </div>
 
-        <div className="exp-hud__actions">
-          {isBattle && (
+          <div className="exp-hud__actions">
             <button
               type="button"
               className="exp-hud-btn exp-hud-btn--scratch"
@@ -1017,66 +1094,68 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
               <Icon name="pen" size={14} />
               <span>草稿</span>
             </button>
-          )}
-          <button
-            type="button"
-            className="exp-hud-btn"
-            onClick={() => setMapOpen((v) => !v)}
-            aria-pressed={mapVisible}
-            disabled={activeRun.status !== 'in_progress'}
-            title="星域航图（快捷键 M）"
-          >
-            <Icon name="compass" size={14} />
-            <span>航图</span>
-          </button>
-          <button
-            type="button"
-            className="exp-hud-btn"
-            onClick={() => setShowDeckDrawer((v) => !v)}
-            aria-pressed={showDeckDrawer}
-            title="当前卡组（快捷键 D）"
-          >
-            <Icon name="grid" size={14} />
-            <span>卡组 {activeRun.deck.length}</span>
-          </button>
-          <button
-            type="button"
-            className="exp-hud-btn"
-            onClick={() => setShowHangar(true)}
-            title="返回整备舱"
-          >
-            <Icon name="sliders" size={14} />
-            <span>整备</span>
-          </button>
-          {onSwitchLegacy && (
             <button
               type="button"
               className="exp-hud-btn"
-              onClick={onSwitchLegacy}
-              title="切换旧版演练"
+              onClick={() => setMapOpen((v) => !v)}
+              aria-pressed={mapVisible}
+              disabled={activeRun.status !== 'in_progress'}
+              title="星域航图（快捷键 M）"
             >
-              <Icon name="refresh" size={14} />
-              <span>旧版</span>
+              <Icon name="compass" size={14} />
+              <span>航图</span>
             </button>
-          )}
+            <button
+              type="button"
+              className="exp-hud-btn exp-hud-btn--deck"
+              onClick={() => setShowDeckDrawer((v) => !v)}
+              aria-pressed={showDeckDrawer}
+              title="当前卡组（快捷键 D）"
+            >
+              <Icon name="grid" size={14} />
+              <span className="exp-hud-btn__label">卡组</span>
+              <b className="exp-hud-btn__count">{activeRun.deck.length}</b>
+            </button>
+            <button
+              type="button"
+              className="exp-hud-btn"
+              onClick={() => setShowHangar(true)}
+              title="返回整备舱"
+            >
+              <Icon name="sliders" size={14} />
+              <span>整备</span>
+            </button>
+            {onSwitchLegacy && (
+              <button
+                type="button"
+                className="exp-hud-btn exp-hud-btn--legacy"
+                onClick={onSwitchLegacy}
+                title="切换旧版演练"
+              >
+                <Icon name="refresh" size={14} />
+                <span>旧版</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* 单屏主战场：星轨舞台 + 各类覆盖层（覆盖层不撑开主布局） */}
+      {/* 单屏全幅主战场：深邃渐变空间 + 极淡天球地平细线 + 微弱流动星尘 */}
       <div className="exp-playfield">
+        <span className="exp-stage__vignette" aria-hidden="true" />
         <span className="exp-playfield__stars" aria-hidden="true" />
-        <span className="exp-playfield__orbit exp-playfield__orbit--outer" aria-hidden="true" />
-        <span className="exp-playfield__orbit exp-playfield__orbit--inner" aria-hidden="true" />
+        <span className="exp-playfield__dust" aria-hidden="true" />
+        <span className="exp-playfield__horizon" aria-hidden="true" />
 
-        {/* 杀戮尖塔经典：顶栏正下方无框悬吊造物/遗物行 */}
-        {isBattle && (
-          <div className="exp-relic-strip" aria-label="已装备遗物栏">
+        {/* 战斗态与航图态统一位置的无框悬吊造物/遗物行（SVG RelicIcon） */}
+        <div className="exp-relic-strip" aria-label="已装备遗物栏">
+          <div className="exp-relic-strip__inner">
             {activeRun.artifacts.length === 0 ? (
               <span
                 className="exp-relic-strip__slot is-empty"
-                title="尚未装备造物 · 击败精英/科考站可获取"
+                title="尚未装备造物 · 击败精英或造访科考站可获取"
               >
-                ◇
+                ·
               </span>
             ) : (
               activeRun.artifacts.map((artId) => {
@@ -1086,21 +1165,20 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                     key={artId}
                     className="exp-relic-strip__slot"
                     title={`${art.name} · ${art.description}`}
+                    aria-label={`${art.name}：${art.description}`}
                   >
-                    {RELIC_GLYPHS[artId] ?? '✦'}
+                    <RelicIcon id={artId} size={18} />
                   </span>
                 );
               })
             )}
           </div>
-        )}
+        </div>
 
-        {/* 遭遇战舞台（无框星轨战场：玩家左 26% / 敌人右 74%） */}
+        {/* 遭遇战舞台（无框透视天文舞台：玩家左 / 敌人右） */}
         {stageRun && stageEnc && (
           <div className="exp-encounter exp-encounter--stage">
             <div className="exp-encounter__stage exp-stage" ref={stageRef}>
-              <span className="exp-stage__vignette" aria-hidden="true" />
-              <span className="exp-stage__grid" aria-hidden="true" />
               <BeamLayer attack={fx.attack} enemyAttack={fx.enemyAttack} />
               <FloatLayer floats={fx.floats} />
               <TurnBanner banner={fx.banner} />
@@ -1112,7 +1190,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                 </span>
               </div>
 
-              {/* 己方：角色立绘立于发光轨道平台 */}
+              {/* 己方：半身立绘底部柔化羽化 + 接触阴影与细黄铜定位弧 */}
               <div
                 className={`exp-unit exp-unit--player exp-fighter exp-fighter--player${
                   fx.enemyAttack && fx.enemyAttack.hpLoss > 0 ? ' is-hit' : ''
@@ -1121,12 +1199,13 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                 }${stageEnc.playerShield > 0 ? ' is-shielded' : ''}`}
               >
                 <div ref={playerTargetRef} className="exp-fighter__stand exp-fighter__portrait-wrap">
-                  <span className="exp-fighter__platform" aria-hidden="true" />
+                  <span className="exp-fighter__scrim" aria-hidden="true" />
+                  <span className="exp-fighter__contact" aria-hidden="true" />
                   {captain && (
                     <img
                       className="exp-fighter__portrait"
                       src={crewAsset(captain, battlePose)}
-                      alt={`${captain.name} · ${captain.title}`}
+                      alt={captain.name}
                       draggable={false}
                     />
                   )}
@@ -1136,37 +1215,33 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                 <div className="exp-fighter__plate">
                   <div className="exp-fighter__plate-head">
                     <h3 className="exp-fighter__name">
-                      {captain ? `${captain.name} · ${captain.title}` : '知星号勘探艇'}
+                      {captain ? captain.name : '知星号'}
                     </h3>
-                    <span className="exp-fighter__tag">己方</span>
+                    <span className="exp-fighter__hp-text">
+                      <b>{stageRun.hull}</b>/{stageRun.maxHull}
+                    </span>
                   </div>
                   <div className="exp-bars">
                     <span className="exp-bar exp-bar--hull">
-                      <i>舰体</i>
-                      <b>
+                      <em className="exp-bar__track">
+                        <s
+                          className="exp-bar__trail"
+                          style={{ width: `${hullTrailPct}%` }}
+                          aria-hidden="true"
+                        />
+                        <u style={{ width: `${liveHullPct}%` }} />
+                      </em>
+                      <b className="exp-bar__sr-val">
                         {stageRun.hull}/{stageRun.maxHull}
                       </b>
-                      <em>
-                        <u
-                          style={{
-                            width: `${Math.max(
-                              0,
-                              Math.min(
-                                100,
-                                (stageRun.hull / Math.max(1, stageRun.maxHull)) * 100,
-                              ),
-                            )}%`,
-                          }}
-                        />
-                      </em>
                     </span>
                     <span
                       className={`exp-bar exp-bar--shield${
                         stageEnc.playerShield > 0 ? ' is-active' : ''
                       }`}
+                      title={`偏导护盾 ${stageEnc.playerShield}`}
                     >
-                      <i>偏导护盾</i>
-                      <b>+{stageEnc.playerShield}</b>
+                      <b>{stageEnc.playerShield}</b>
                     </span>
                   </div>
                   <div className="exp-fighter__buffs">
@@ -1177,7 +1252,10 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                           .map((spec) => `${spec.name} ×${stageEnc.flowStacks[spec.id] ?? 0}`)
                           .join('、')}`}
                       >
-                        ◈ 流派 ×{flowStackTotal}
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <polygon points="8,1.5 14.5,8 8,14.5 1.5,8" />
+                        </svg>
+                        <em>{flowStackTotal}</em>
                       </span>
                     )}
                     {stageEnc.resonatedThisTurn && (
@@ -1185,22 +1263,34 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                         className="exp-buff exp-buff--resonance"
                         title="本回合已触发跨科场域共振"
                       >
-                        ✦ 共振
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M8 1.5 L9.8 6.2 L14.5 8 L9.8 9.8 L8 14.5 L6.2 9.8 L1.5 8 L6.2 6.2 Z" />
+                        </svg>
                       </span>
                     )}
                     {stageEnc.subjectsPlayedThisTurn.length > 0 && (
-                      <span className="exp-buff exp-buff--subjects" title="本回合已出牌学科顺序">
-                        已出科{' '}
-                        {stageEnc.subjectsPlayedThisTurn
+                      <span
+                        className="exp-buff exp-buff--subjects"
+                        title={`本回合已出科：${stageEnc.subjectsPlayedThisTurn
                           .map((s) => SUBJECT_LABELS[s])
-                          .join(' → ')}
+                          .join(' → ')}`}
+                      >
+                        <i>{stageEnc.subjectsPlayedThisTurn.length}</i>
+                        <span className="exp-buff__dots" aria-hidden="true">
+                          {stageEnc.subjectsPlayedThisTurn.map((s) => (
+                            <u
+                              key={s}
+                              style={{ background: SUBJECT_PALETTE[s].stroke }}
+                            />
+                          ))}
+                        </span>
                       </span>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* 敌方：几何星体实体 + 悬浮意图徽章 */}
+              {/* 敌方：多层几何星灵构装体 + 智能护盾预览意图 */}
               <div
                 className={`exp-unit exp-unit--enemy exp-fighter exp-fighter--enemy${
                   fx.attack ? ' is-hit' : ''
@@ -1208,12 +1298,9 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   stageEnc.enemyShield > 0 ? ' is-shielded' : ''
                 }`}
               >
-                <IntentBadge damage={stageEnc.enemyIntentDamage} enemyName={stageEnc.enemyName} />
+                <IntentBadge damage={stageEnc.enemyIntentDamage} enemyName={stageEnc.enemyName} playerShield={stageEnc.playerShield} />
                 <div ref={enemyTargetRef} className="exp-fighter__stand exp-fighter__entity-wrap">
-                  <span
-                    className="exp-fighter__platform exp-fighter__platform--enemy"
-                    aria-hidden="true"
-                  />
+                  <span className="exp-fighter__contact exp-fighter__contact--enemy" aria-hidden="true" />
                   <EnemyEntity
                     variant={
                       stageEnc.nodeType === 'boss'
@@ -1225,6 +1312,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                     hit={Boolean(fx.attack)}
                     attacking={Boolean(fx.enemyAttack)}
                     name={stageEnc.enemyName}
+                    enemyCode={stageEnc.enemyCode}
                   />
                 </div>
                 <div className="exp-fighter__plate exp-fighter__plate--enemy">
@@ -1233,33 +1321,30 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                     <span className="exp-fighter__tag exp-fighter__tag--enemy">
                       {stageEnc.enemyCode}
                     </span>
+                    <span className="exp-fighter__hp-text">
+                      <b>{stageEnc.enemyHp}</b>/{stageEnc.enemyMaxHp}
+                    </span>
                   </div>
                   <div className="exp-bars">
                     <span className="exp-bar exp-bar--enemy-hp">
-                      <i>敌方耐久</i>
-                      <b>
+                      <em className="exp-bar__track">
+                        <s
+                          className="exp-bar__trail"
+                          style={{ width: `${enemyTrailPct}%` }}
+                          aria-hidden="true"
+                        />
+                        <u style={{ width: `${liveEnemyPct}%` }} />
+                      </em>
+                      <b className="exp-bar__sr-val">
                         {stageEnc.enemyHp}/{stageEnc.enemyMaxHp}
                       </b>
-                      <em>
-                        <u
-                          style={{
-                            width: `${Math.max(
-                              0,
-                              Math.min(
-                                100,
-                                (stageEnc.enemyHp / Math.max(1, stageEnc.enemyMaxHp)) * 100,
-                              ),
-                            )}%`,
-                          }}
-                        />
-                      </em>
                     </span>
                     <span
                       className={`exp-bar exp-bar--enemy-shield${
                         stageEnc.enemyShield > 0 ? ' is-active' : ''
                       }`}
+                      title={`敌方护甲 ${stageEnc.enemyShield}`}
                     >
-                      <i>敌方护甲</i>
                       <b>{stageEnc.enemyShield}</b>
                     </span>
                   </div>
@@ -1287,9 +1372,9 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
           </div>
         )}
 
-        {activeRun.lastEventMessage && (
+        {mapToast && (
           <div className="exp-notice-bar exp-notice-bar--float" role="status">
-            <span>{activeRun.lastEventMessage}</span>
+            <span>{mapToast}</span>
           </div>
         )}
 
@@ -1381,36 +1466,50 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   </button>
                 </div>
 
-                <div className="exp-rest-card">
+                <div className="exp-rest-card exp-rest-card--overclock">
                   <h4>方案 B：算法卡超频升级</h4>
-                  <p>选择卡组中 1 张未升级的算法卡提升基础威力与护盾系数：</p>
-                  <select
-                    className="exp-select"
-                    value={selectedRestCardId}
-                    onChange={(e) => setSelectedRestCardId(e.target.value)}
-                  >
-                    <option value="">默认升级第一张可升级卡</option>
-                    {activeRun.deck
-                      .filter((c) => !c.upgraded)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}（{c.cost}费 · 威力 {c.power}）
-                        </option>
-                      ))}
-                  </select>
+                  <p>点选 1 张未升级的算法卡，提升基础威力与护盾系数：</p>
+                  {activeRun.deck.filter((c) => !c.upgraded).length === 0 ? (
+                    <p className="exp-modal-empty">当前卡组已全部完成超频升级。</p>
+                  ) : (
+                    <div className="exp-select-cards" role="radiogroup" aria-label="选择超频卡牌">
+                      {activeRun.deck
+                        .filter((c) => !c.upgraded)
+                        .map((c) => {
+                          const active = selectedRestCardId === c.id;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              className={`exp-card exp-card--hand exp-card--static exp-card--cost-${c.cost}${active ? ' is-picked' : ''}`}
+                              onClick={() => setSelectedRestCardId(c.id)}
+                            >
+                              <ExpeditionCardFace
+                                card={c}
+                                frontier={c.subject ? frontierSubjects.has(c.subject) : false}
+                              />
+                            </button>
+                          );
+                        })}
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="btn btn--primary"
-                    onClick={() =>
+                    disabled={activeRun.deck.filter((c) => !c.upgraded).length === 0}
+                    onClick={() => {
                       persistRun(
                         resolveRestNode(activeRun, {
                           action: 'overclock',
                           cardId: selectedRestCardId || undefined,
                         }),
-                      )
-                    }
+                      );
+                      setSelectedRestCardId('');
+                    }}
                   >
-                    执行超频升级
+                    {selectedRestCardId ? '超频所选算法卡' : '默认超频首张可升级卡'}
                   </button>
                 </div>
               </div>
@@ -1432,21 +1531,21 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
 
                 <div className="exp-shop-section">
                   <h4>1. 算法卡补给</h4>
-                  <div className="exp-card-grid">
+                  <div className="exp-shop-cards">
                     {activeRun.shopOffers.cards.map((item) => (
                       <div
                         key={item.card.id}
-                        className={`exp-card exp-card--cost-${item.card.cost}`}
+                        className={`exp-shop-card-slot${item.sold ? ' is-sold' : ''}`}
                       >
-                        <div className="exp-card__top">
-                          <span className="exp-card__cost">{item.card.cost} 费</span>
-                          <span className="exp-card__type">{item.price} ₿</span>
+                        <div className={`exp-card exp-card--hand exp-card--static exp-card--cost-${item.card.cost}`}>
+                          <ExpeditionCardFace
+                            card={item.card}
+                            frontier={item.card.subject ? frontierSubjects.has(item.card.subject) : false}
+                          />
                         </div>
-                        <strong className="exp-card__title">{item.card.name}</strong>
-                        <p className="exp-card__desc">{item.card.description}</p>
                         <button
                           type="button"
-                          className="btn btn--primary"
+                          className="btn btn--primary exp-shop-buy-btn"
                           disabled={item.sold || activeRun.bits < item.price}
                           onClick={() =>
                             persistRun(
@@ -1457,7 +1556,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                             )
                           }
                         >
-                          {item.sold ? '已购入' : `购入 (${item.price} ₿)`}
+                          {item.sold ? '已购入' : `购入 · ${item.price} ₿`}
                         </button>
                       </div>
                     ))}
@@ -1470,10 +1569,15 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                     {activeRun.shopOffers.artifacts.map((item) => {
                       const spec = ARTIFACTS[item.id];
                       return (
-                        <div key={item.id} className="exp-preset-card">
-                          <div className="exp-preset-card__top">
-                            <strong>✦ {spec.name}</strong>
-                            <span className="exp-chip">{item.price} ₿</span>
+                        <div key={item.id} className={`exp-preset-card exp-shop-relic-card${item.sold ? ' is-sold' : ''}`}>
+                          <div className="exp-shop-relic-card__head">
+                            <span className="exp-shop-relic-card__icon">
+                              <RelicIcon id={item.id} size={28} />
+                            </span>
+                            <div className="exp-shop-relic-card__meta">
+                              <strong>{spec.name}</strong>
+                              <span className="exp-chip">{item.price} ₿</span>
+                            </div>
                           </div>
                           <p>{spec.description}</p>
                           <button
@@ -1489,7 +1593,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                               )
                             }
                           >
-                            {item.sold ? '已配置' : `配置造物 (${item.price} ₿)`}
+                            {item.sold ? '已配置' : `配置造物 · ${item.price} ₿`}
                           </button>
                         </div>
                       );
@@ -1497,20 +1601,33 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   </div>
                 </div>
 
+                <div className="exp-shop-section">
+                  <h4>3. 精简删牌（{activeRun.shopOffers.removePrice} ₿ · 每站限 1 次）</h4>
+                  <div className="exp-select-cards exp-select-cards--remove" role="radiogroup" aria-label="选择要移除的卡牌">
+                    {activeRun.deck.map((c) => {
+                      const active = selectedRemoveCardId === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          disabled={activeRun.shopOffers?.removedInShop}
+                          className={`exp-card exp-card--hand exp-card--static exp-card--cost-${c.cost}${active ? ' is-picked' : ''}`}
+                          onClick={() => setSelectedRemoveCardId(active ? '' : c.id)}
+                        >
+                          <ExpeditionCardFace
+                            card={c}
+                            frontier={c.subject ? frontierSubjects.has(c.subject) : false}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="exp-shop-section exp-shop-footer">
                   <div className="exp-remove-box">
-                    <select
-                      className="exp-select"
-                      value={selectedRemoveCardId}
-                      onChange={(e) => setSelectedRemoveCardId(e.target.value)}
-                    >
-                      <option value="">选择要移除的冗余卡牌…</option>
-                      {activeRun.deck.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}（{c.cost}费）
-                        </option>
-                      ))}
-                    </select>
                     <button
                       type="button"
                       className="btn btn--ghost"
@@ -1519,18 +1636,21 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                         activeRun.bits < activeRun.shopOffers.removePrice ||
                         !selectedRemoveCardId
                       }
-                      onClick={() =>
+                      onClick={() => {
                         persistRun(
                           resolveShopNode(activeRun, {
                             action: 'remove_card',
                             cardId: selectedRemoveCardId,
                           }),
-                        )
-                      }
+                        );
+                        setSelectedRemoveCardId('');
+                      }}
                     >
                       {activeRun.shopOffers.removedInShop
                         ? '本站已删牌'
-                        : `精简删牌 (${activeRun.shopOffers.removePrice} ₿)`}
+                        : selectedRemoveCardId
+                          ? `确认删除所选卡牌 (${activeRun.shopOffers.removePrice} ₿)`
+                          : `请点选上方卡牌以删牌 (${activeRun.shopOffers.removePrice} ₿)`}
                     </button>
                   </div>
 
@@ -1558,10 +1678,15 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   const ev = EXPEDITION_EVENTS[activeRun.activeEventId];
                   return (
                     <>
-                      <div className="exp-node-modal__head">
-                        <span className="exp-badge">{ev.subtitle}</span>
-                        <h3>{ev.title}</h3>
-                        <p>{ev.narrative}</p>
+                      <div className="exp-node-modal__head exp-node-modal__head--event">
+                        <span className="exp-node-modal__event-icon" aria-hidden="true">
+                          <RelicIcon id={ev.id} size={32} />
+                        </span>
+                        <div>
+                          <span className="exp-badge">{ev.subtitle}</span>
+                          <h3>{ev.title}</h3>
+                          <p>{ev.narrative}</p>
+                        </div>
                       </div>
                       <div className="exp-event-options">
                         {ev.options.map((opt) => (
@@ -1694,15 +1819,16 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   收起（Esc）
                 </button>
               </div>
-              <div className="exp-card-grid">
+              <div className="exp-pile-modal__grid">
                 {activeRun.deck.map((c) => (
-                  <div key={c.id} className={`exp-card exp-card--cost-${c.cost}`}>
-                    <div className="exp-card__top">
-                      <span className="exp-card__cost">{c.cost} 费</span>
-                      <span className="exp-card__type">{CARD_COST_LABELS[c.cost]}</span>
-                    </div>
-                    <strong className="exp-card__title">{c.name}</strong>
-                    <p className="exp-card__desc">{c.description}</p>
+                  <div
+                    key={c.id}
+                    className={`exp-card exp-card--hand exp-card--static exp-card--cost-${c.cost}`}
+                  >
+                    <ExpeditionCardFace
+                      card={c}
+                      frontier={c.subject ? frontierSubjects.has(c.subject) : false}
+                    />
                   </div>
                 ))}
               </div>
@@ -1716,8 +1842,8 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
             <section className="exp-result-panel">
               <h2>
                 {activeRun.status === 'victory'
-                  ? `★ 远星勘探通关 · ${activeRun.actName}星域已校准`
-                  : '▲ 舰体失去同步 · 勘探中断'}
+                  ? `远星勘探通关 · ${activeRun.actName}星域已校准`
+                  : '舰体失去同步 · 勘探中断'}
               </h2>
               <p>
                 本次航程共完成 {activeRun.stats.answered} 道真题推演，命中{' '}
@@ -1739,7 +1865,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
         )}
       </div>
 
-      {/* 手牌控制台（固定高度）：左 算力水晶球+抽牌堆 / 中 扇形手牌 / 右 结束回合+弃牌堆 */}
+      {/* 手牌控制台（固定高度）：左 精密圆环算力表+抽牌堆 / 中 扇形亚克力手牌 / 右 结束回合+弃牌堆 */}
       {activeRun.status === 'in_progress' && stageRun && stageEnc && (
         <footer className="exp-console" aria-label="出牌控制台">
           <div className="exp-console__left">
@@ -1759,14 +1885,28 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
             </button>
           </div>
 
-          <div className="exp-console__hand">
+          <div
+            ref={handScrollRef}
+            className="exp-console__hand"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+              const ratio = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
+              const idx = Math.min(
+                stageEnc.hand.length,
+                Math.max(1, Math.round(ratio * (stageEnc.hand.length - 1)) + 1),
+              );
+              setHandScrollIndex(idx);
+            }}
+          >
             {stageEnc.hand.length === 0 ? (
               <div className="exp-hand-empty">手牌已空 · 结束回合抽取新的算法卡</div>
             ) : (
               <div className="exp-card-grid exp-hand-fan">
                 {stageEnc.hand.map((card, index) => {
+                  const unaffordable = stageEnc.energy < card.cost;
                   const disabled =
-                    stageEnc.energy < card.cost ||
+                    unaffordable ||
                     stageEnc.awaitingErrorCause ||
                     discarding ||
                     Boolean(flyingCard);
@@ -1777,12 +1917,12 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                   const rot = distance * 4.2;
                   const lift = Math.abs(distance) * Math.abs(distance) * 2.2;
                   const hoveredIndex = stageEnc.hand.findIndex((c) => c.id === hoveredCardId);
+                  const gap = hoveredIndex < 0 ? 0 : Math.abs(index - hoveredIndex);
                   const push =
                     hoveredIndex < 0 || index === hoveredIndex
                       ? 0
-                      : index < hoveredIndex
-                        ? -18
-                        : 18;
+                      : (index < hoveredIndex ? -1 : 1) *
+                        (gap === 1 ? 34 : gap === 2 ? 20 : 10);
                   const style = {
                     '--tx': `${push}px`,
                     '--ty': `${lift}px`,
@@ -1801,8 +1941,8 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                       disabled={disabled}
                       style={style}
                       className={`exp-card exp-card--hand exp-card--interactive exp-card--cost-${card.cost}${
-                        hovered ? ' is-hovered' : ''
-                      }${discarding ? ' is-discarding' : ''}${
+                        unaffordable ? ' is-unaffordable' : ''
+                      }${hovered ? ' is-hovered' : ''}${discarding ? ' is-discarding' : ''}${
                         flyingCard?.card.id === card.id ? ' is-flying' : ''
                       }`}
                       onMouseEnter={() => setHoveredCardId(card.id)}
@@ -1823,19 +1963,33 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
                 })}
               </div>
             )}
+            {stageEnc.hand.length > 0 && (
+              <span className="exp-hand-count-pill" aria-hidden="true">
+                {Math.min(handScrollIndex, stageEnc.hand.length)}/{stageEnc.hand.length}
+              </span>
+            )}
           </div>
 
           <div className="exp-console__right">
             <button
               type="button"
-              className="btn btn--primary exp-endturn-btn"
+              className={`btn btn--primary exp-endturn-btn${fullyBlocked ? ' is-blocked' : ''}${
+                suggestEndTurn ? ' is-suggested' : ''
+              }`}
               disabled={stageEnc.awaitingErrorCause || discarding || Boolean(flyingCard)}
               onClick={handleEndTurn}
-              title="结束回合，承受敌方意图"
+              title={
+                fullyBlocked
+                  ? `当前护盾已可全额格挡 ${stageEnc.enemyIntentDamage} 点意图伤害`
+                  : `结束回合，承受敌方意图 ${stageEnc.enemyIntentDamage}`
+              }
             >
               <span className="exp-endturn-btn__label">结束回合</span>
               <span className="exp-endturn-btn__sub">
-                承受意图 {stageEnc.enemyIntentDamage}
+                {fullyBlocked && <i className="exp-endturn-btn__dot" aria-hidden="true" />}
+                {fullyBlocked
+                  ? '已全额格挡'
+                  : `承受意图 ${Math.max(0, stageEnc.enemyIntentDamage - stageEnc.playerShield)}`}
               </span>
             </button>
             <button
@@ -1851,95 +2005,116 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
         </footer>
       )}
 
-      {/* 沉浸答题弹窗（复用 Markdown + AnswerInput） */}
-      {pendingChallenge && pendingQuestion && (
-        <div className="exp-question-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="exp-question-modal">
-            <header className="exp-question-modal__head">
-              <div className="exp-question-modal__meta">
-                <span className="exp-badge">
-                  {pendingChallenge.card.cost} 费 · {pendingChallenge.card.name}
-                </span>
-                <span className="exp-subj-tag">
-                  {SUBJECT_LABELS[pendingChallenge.subjectId]} · {typeLabel(pendingQuestion.type)}
-                </span>
-                {pendingChallenge.isFrontier && (
-                  <span className="exp-aura-badge exp-aura-badge--frontier">
-                    ★ 突破前沿 +30% 威力（低负熵/待拓荒）
+      {/* 沉浸答题弹窗：顶部 3px 动态倒计时色条 + 微型卡牌预览条 + Markdown + AnswerInput */}
+      {pendingChallenge && pendingQuestion && (() => {
+        const limit = Math.max(1, pendingChallenge.timeLimitSec);
+        const remainRatio = Math.max(0, Math.min(1, 1 - elapsedSec / limit));
+        const timerTone = remainRatio <= 0.25 ? 'is-urgent' : remainRatio <= 0.5 ? 'is-warn' : 'is-calm';
+        const qPalette = SUBJECT_PALETTE[pendingChallenge.subjectId];
+        return (
+          <div className="exp-question-modal-backdrop" role="dialog" aria-modal="true">
+            <div className={`exp-question-modal ${timerTone}`}>
+              <span className="exp-question-modal__progress" aria-hidden="true">
+                <i style={{ width: `${remainRatio * 100}%` }} />
+              </span>
+              <header className="exp-question-modal__head">
+                <div
+                  className="exp-q-card-strip"
+                  style={{ '--subj': qPalette.stroke } as CSSProperties}
+                >
+                  <span className="exp-q-card-strip__cost">{pendingChallenge.card.cost}</span>
+                  <strong className="exp-q-card-strip__name">
+                    {pendingChallenge.card.name.split(' · ')[0]}
+                  </strong>
+                  <span className="exp-q-card-strip__stats">
+                    {pendingChallenge.card.power > 0 && <em>威力 {pendingChallenge.card.power}</em>}
+                    {pendingChallenge.card.shieldGain > 0 && (
+                      <em>护盾 +{pendingChallenge.card.shieldGain}</em>
+                    )}
                   </span>
-                )}
-                {pendingChallenge.isRevenge && (
-                  <span className="exp-aura-badge exp-aura-badge--emergence">
-                    ⚡ 错题旧档 · 答对触发「正向涌现」真伤
-                  </span>
-                )}
-              </div>
-              <div className="exp-question-modal__timer">
-                <span>
-                  用时 {elapsedSec}s / 建议 {pendingChallenge.timeLimitSec}s
-                </span>
-              </div>
-            </header>
-
-            <div className="exp-question-modal__stem">
-              <Markdown source={pendingQuestion.stem} />
-            </div>
-
-            <div className="exp-question-modal__input">
-              <AnswerInput
-                question={pendingQuestion}
-                payload={answerPayload}
-                onChange={setAnswerPayload}
-                revealed={answerRevealed}
-              />
-            </div>
-
-            {answerRevealed && (
-              <div className="exp-question-modal__explain">
-                <div className="exp-question-modal__answer">
-                  <strong>标准答案：</strong>
-                  <Markdown source={correctAnswerMarkdown(pendingQuestion)} inline />
                 </div>
-                {pendingQuestion.explanation && (
-                  <div className="exp-question-modal__analysis">
-                    <strong>解析：</strong>
-                    <Markdown source={pendingQuestion.explanation} />
-                  </div>
-                )}
-              </div>
-            )}
+                <div className="exp-question-modal__meta">
+                  <span className="exp-subj-tag">
+                    {SUBJECT_LABELS[pendingChallenge.subjectId]} · {typeLabel(pendingQuestion.type)}
+                  </span>
+                  {pendingChallenge.isFrontier && (
+                    <span className="exp-aura-badge exp-aura-badge--frontier">
+                      突破前沿 +30% 威力
+                    </span>
+                  )}
+                  {pendingChallenge.isRevenge && (
+                    <span className="exp-aura-badge exp-aura-badge--emergence">
+                      错题旧档 · 正向涌现真伤
+                    </span>
+                  )}
+                </div>
+                <div className="exp-question-modal__timer">
+                  <span>
+                    {elapsedSec}s / {pendingChallenge.timeLimitSec}s
+                  </span>
+                </div>
+              </header>
 
-            <footer className="exp-question-modal__foot">
-              <button
-                type="button"
-                className="btn btn--ghost exp-scratchpad-btn"
-                onClick={() => window.dispatchEvent(new CustomEvent('zx:toggle-scratchpad'))}
-                title="打开/收起草稿板（快捷键 G）"
-              >
-                ✎ 草稿板
-              </button>
-              {!answerRevealed ? (
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  disabled={!isAnswerComplete(pendingQuestion, answerPayload)}
-                  onClick={handleSubmitQuestionAnswer}
-                >
-                  锁定算式并验证
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={handleConfirmQuestionResolution}
-                >
-                  释放算法威力并同步星图记录
-                </button>
+              <div className="exp-question-modal__stem">
+                <Markdown source={pendingQuestion.stem} />
+              </div>
+
+              <div className="exp-question-modal__input">
+                <AnswerInput
+                  question={pendingQuestion}
+                  payload={answerPayload}
+                  onChange={setAnswerPayload}
+                  revealed={answerRevealed}
+                />
+              </div>
+
+              {answerRevealed && (
+                <div className="exp-question-modal__explain">
+                  <div className="exp-question-modal__answer">
+                    <strong>标准答案：</strong>
+                    <Markdown source={correctAnswerMarkdown(pendingQuestion)} inline />
+                  </div>
+                  {pendingQuestion.explanation && (
+                    <div className="exp-question-modal__analysis">
+                      <strong>解析：</strong>
+                      <Markdown source={pendingQuestion.explanation} />
+                    </div>
+                  )}
+                </div>
               )}
-            </footer>
+
+              <footer className="exp-question-modal__foot">
+                <button
+                  type="button"
+                  className="btn btn--ghost exp-scratchpad-btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent('zx:toggle-scratchpad'))}
+                  title="打开/收起草稿板（Alt+D）"
+                >
+                  ✎ 草稿板 (Alt+D)
+                </button>
+                {!answerRevealed ? (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    disabled={!isAnswerComplete(pendingQuestion, answerPayload)}
+                    onClick={handleSubmitQuestionAnswer}
+                  >
+                    锁定算式并验证
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={handleConfirmQuestionResolution}
+                  >
+                    释放算法威力并同步星图记录
+                  </button>
+                )}
+              </footer>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 出牌飞行动画：克隆卡面从手牌位置飞向舞台中心 */}
       {flyingCard && (
@@ -1965,7 +2140,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
           />
         </div>
       )}
-      {/* 杀戮尖塔经典：分段贝塞尔瞄准箭头（跨出牌区与舞台） */}
+      {/* 极简光学瞄准轨迹（跨出牌区与舞台） */}
       {isBattle && !pendingChallenge && !mapVisible && <AimArrowLayer aim={aimArrow} />}
     </div>
   );
