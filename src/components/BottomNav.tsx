@@ -2,11 +2,11 @@ import { Icon, type IconName } from './Icon';
 import { navigate } from '../lib/router';
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: '今日', icon: 'sun' },
-  { to: '/subjects', label: '科目', icon: 'grid' },
+  { to: '/', label: '大厅', icon: 'sun' },
+  { to: '/subjects', label: '学科', icon: 'grid' },
+  { to: '/advisor', label: '参谋', icon: 'target' },
+  { to: '/battle', label: '勘探', icon: 'compass' },
   { to: '/wrong', label: '错题', icon: 'bookmark' },
-  { to: '/stats', label: '统计', icon: 'chart' },
-  { to: '/settings', label: '我的', icon: 'user' },
 ];
 
 export function BottomNav({ active }: { active: string }) {

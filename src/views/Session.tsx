@@ -7,7 +7,10 @@ import {
   recordAnswer as recordSessionAnswer,
   summarize,
 } from '../engine/session';
-import { applyAnswer, setSession as persistSession } from '../engine/store';
+import { applyAnswer, setSession as persistSession, updateSettings } from '../engine/store';
+import { playAudioCue, type AudioCue } from '../engine/audio';
+import { isOldRecheckQuestion } from '../engine/planner';
+import { CompanionBar, type CompanionMood } from '../components/CompanionBar';
 import { emitGameEvent } from '../engine/game';
 import {
   evaluateAnswer,
@@ -22,6 +25,8 @@ import { formatClock, formatDuration, pct } from '../lib/format';
 import { navigate } from '../lib/router';
 import type { Question, SessionAnswer, SessionState } from '../types';
 import { Markdown } from '../components/Markdown';
+import { StudyCardView } from '../components/StudyCardView';
+import { pickStudyIntroKp } from '../lib/studyCard';
 import { PaperImage } from './PaperPreview';
 import { AnswerInput } from '../components/AnswerInput';
 import { Icon } from '../components/Icon';
@@ -63,6 +68,7 @@ export function SessionView() {
   const [payload, setPayload] = useState<AnswerPayload | null>(null);
   const [feedback, setFeedback] = useState<SessionAnswer | null>(null);
   const [theoryKpId, setTheoryKpId] = useState<string | null>(null);
+  const [introKpId, setIntroKpId] = useState<string | null>(null);
   const [errorCause, setErrorCause] = useState<SessionAnswer['errorCause']>();
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [tick, setTick] = useState(() => Date.now());
@@ -71,6 +77,22 @@ export function SessionView() {
   const lastKeyRef = useRef<string | null>(null);
   const enterRef = useRef<(() => void) | null>(null);
   const feedbackRef = useRef(false);
+
+  // ---- v0.9 陪伴 / 声学 ----
+  const settings = data.settings;
+  const workspaceMode = settings.workspaceMode ?? 'joint';
+  const audioPack = settings.audioPack ?? 'quiet';
+  const muted = settings.muted === true;
+  const audioRef = useRef({ pack: audioPack, muted });
+  audioRef.current = { pack: audioPack, muted };
+  const cue = useRef((kind: AudioCue) => {
+    void playAudioCue(kind, { pack: audioRef.current.pack, muted: audioRef.current.muted });
+  }).current;
+
+  /** v0.9: 模型轨旧题防背答案复核开关（命中时写入 recalledByMemory） */
+  const [reviewGuard, setReviewGuard] = useState(true);
+  const comboFiredRef = useRef(false);
+  const entropyAlertedRef = useRef<string | null>(null);
 
   // 切题时重置；刷新页面时若当前题已作答，则恢复作答与反馈，避免重复记录
   useEffect(() => {
@@ -103,6 +125,45 @@ export function SessionView() {
     return () => window.clearInterval(timer);
   }, [session?.id, session?.finishedAt]);
 
+  // v2 微讲义：新知识点先学 30 秒 —— 每道题首次出现时判定一次，本场同一知识点只讲一次；
+  // 已练过且答过的旧题不打断；刷新后若当前题已作答也不弹。
+  const shownIntroRef = useRef<{ sessionId: string; kpIds: Set<string> }>({ sessionId: '', kpIds: new Set() });
+  const introKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!question || !session) {
+      setIntroKpId(null);
+      return;
+    }
+    const key = `${session.id}:${question.id}`;
+    if (shownIntroRef.current.sessionId !== session.id) {
+      shownIntroRef.current = { sessionId: session.id, kpIds: new Set() };
+    }
+    if (introKeyRef.current === key) return;
+    introKeyRef.current = key;
+    if (session.answers[question.id]) {
+      setIntroKpId(null);
+      return;
+    }
+    const kps = question.kpIds
+      .map((id) => content.kpsById.get(id))
+      .filter((kp): kp is NonNullable<typeof kp> => kp != null);
+    const next = pickStudyIntroKp({
+      kps,
+      kpStats: planCtx.kpStats,
+      cards: data.cards,
+      questionId: question.id,
+      shownKpIds: shownIntroRef.current.kpIds,
+    });
+    if (next) shownIntroRef.current.kpIds.add(next.id);
+    setIntroKpId(next?.id ?? null);
+  }, [question, session, content, planCtx.kpStats, data.cards]);
+
+  // v0.9 声学槽位 1/9：切题提示音 next_question
+  useEffect(() => {
+    if (!qid) return;
+    cue('next_question');
+  }, [qid, cue]);
+
   const limitMs = session?.config.timeLimitMin
     ? session.config.timeLimitMin * 60_000
     : null;
@@ -118,6 +179,14 @@ export function SessionView() {
     toast('时间到，已自动交卷');
   }, [remaining, session, update, toast]);
 
+  // v0.9 声学槽位 9/9：限时剩余不足 60 秒的熵增告警 entropy_alert（每场只响一次）
+  useEffect(() => {
+    if (!session || session.finishedAt || remaining == null || remaining > 60_000) return;
+    if (entropyAlertedRef.current === session.id) return;
+    entropyAlertedRef.current = session.id;
+    cue('entropy_alert');
+  }, [remaining, session, cue]);
+
   // 会话结束事件（游戏层接口）
   useEffect(() => {
     if (!session?.finishedAt || emittedRef.current === session.id) return;
@@ -130,7 +199,9 @@ export function SessionView() {
       correct: sum.correct,
       accuracy: sum.accuracy,
     });
-  }, [session]);
+    // v0.9 声学槽位 8/9：本组完成 session_complete
+    cue('session_complete');
+  }, [session, cue]);
 
   // 自动下一题（仅即时反馈且答对时）
   useEffect(() => {
@@ -223,6 +294,14 @@ export function SessionView() {
   const immediate = session.config.reveal === 'immediate';
   const canSubmit = isAnswerComplete(question, payload);
 
+  // v0.9: 本场此前的连续答对数（在写入本次作答前计算），用于连击声学触发
+  const streakBefore = data.attempts.reduce(
+    (streak, attempt) => (attempt.sessionId === session.id ? (attempt.correct ? streak + 1 : 0) : streak),
+    0,
+  );
+  const oldRecheck = isOldRecheckQuestion(question, data.cards);
+  const isRevenge = (data.wrong[question.id]?.count ?? 0) > 0;
+
   const commit = (forcedPayload?: AnswerPayload) => {
     if (!session || !question || feedback) return;
     const finalPayload = forcedPayload ?? payload;
@@ -230,10 +309,37 @@ export function SessionView() {
     if (!forcedPayload && !isAnswerComplete(question, finalPayload)) return;
 
     const evaluation = evaluateAnswer(question, finalPayload);
+
+    // v0.9: 简答题漏采采分点 → 勾选未命中的 rubric，写入 missedRubricTexts 词库
+    let missedRubrics: number[] | undefined;
+    let missedRubricTexts: string[] | undefined;
+    if (question.type === 'short' && finalPayload.type === 'short' && question.rubric.length > 0) {
+      const missedIdx: number[] = [];
+      const missedTxt: string[] = [];
+      question.rubric.forEach((rubric, idx) => {
+        if (!finalPayload.checked.includes(idx)) {
+          missedIdx.push(idx);
+          missedTxt.push(rubric.text);
+        }
+      });
+      if (missedIdx.length > 0) {
+        missedRubrics = missedIdx;
+        missedRubricTexts = missedTxt;
+      }
+    }
+
+    // v0.9: 模型轨旧题防背答案复核 —— 开关开启、题目为旧档重测且答对时，
+    // 标记 recalledByMemory，让 applyAnswer 不虚涨间隔、只轻推 1 天重测。
+    const recalledByMemory =
+      reviewGuard && evaluation.correct && oldRecheck ? true : undefined;
+
     const answer: SessionAnswer = {
       ...evaluation,
       elapsedMs: Math.max(1000, Date.now() - startedAtRef.current),
       answer: finalPayload,
+      missedRubrics,
+      missedRubricTexts,
+      recalledByMemory,
     };
     const outcome = applyAnswer(data, question, answer, {
       mode: session.mode,
@@ -250,6 +356,20 @@ export function SessionView() {
       xp: outcome.xp,
       coins: outcome.coins,
     });
+
+    // v0.9 声学槽位：答错 error_lag / 答对 correct / 错题回炉 emergent_revenge /
+    // 难题终推 ult_3cost / 三连 combo_3
+    if (!evaluation.correct) {
+      cue('error_lag');
+    } else {
+      cue('correct');
+      if (isRevenge) cue('emergent_revenge');
+      if (question.difficulty >= 3) cue('ult_3cost');
+      if (streakBefore + 1 >= 3 && !comboFiredRef.current) {
+        comboFiredRef.current = true;
+        cue('combo_3');
+      }
+    }
 
     if (immediate) {
       setFeedback(answer);
@@ -275,6 +395,8 @@ export function SessionView() {
     .map((id) => content.kpsById.get(id))
     .filter((kp): kp is NonNullable<typeof kp> => kp != null);
   const theoryKp = theoryKpId ? content.kpsById.get(theoryKpId) : undefined;
+  const introKp = introKpId ? content.kpsById.get(introKpId) : undefined;
+  const studyKp = introKp ?? kpList.find((kp) => kp.studyCard);
   const subject = content.subjectsById.get(question.subjectId);
   const seatMap: Record<string, { code: string; name: string }> = {
     chinese: { code: 'ZS-01', name: '沈砚' },
@@ -294,7 +416,7 @@ export function SessionView() {
       ? 'pose_praise'
       : 'pose_focus'
     : 'pose_guide';
-  const asideLine = useMemo(() => {
+  const asideLine = (() => {
     if (!crewMember) {
       return feedback
         ? feedback.correct
@@ -311,8 +433,16 @@ export function SessionView() {
       question.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), session.index),
     ) % pool.length;
     return pool[idx];
-  }, [crewMember, feedback, question.id, session.index]);
+  })();
   const isFav = data.favorites.includes(question.id);
+  const companionMood: CompanionMood = feedback
+    ? feedback.correct
+      ? isRevenge
+        ? 'revenge'
+        : 'praise'
+      : 'focus'
+    : 'idle';
+  const companionStreak = streakBefore;
   const toggleFav = () => {
     update((d) => {
       const has = d.favorites.includes(question.id);
@@ -353,6 +483,30 @@ export function SessionView() {
         </div>
 
         <div className="obs-session-right">
+          <button
+            type="button"
+            className="obs-scratch-trigger"
+            onClick={() => window.dispatchEvent(new CustomEvent('zx:toggle-scratchpad'))}
+            aria-label="打开草稿板"
+            title="草稿板 (Alt+D)"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+              <path d="M13.5 6.5l4 4" />
+            </svg>
+            <span className="obs-scratch-label">草稿板</span>
+            <kbd className="obs-scratch-kbd mono">Alt+D</kbd>
+          </button>
           <div className={`session-clock mono ${remaining != null && remaining < 60_000 ? 'is-urgent' : ''}`}>
             <Icon name="timer" size={14} />
             {remaining != null ? formatClock(remaining) : formatClock(elapsed)}
@@ -369,8 +523,49 @@ export function SessionView() {
         </div>
       </header>
 
+      {/* v0.9 星伴通讯栏：工作台感官模式（常规测算 / 联合观测）+ 声学音效包 + 静音 */}
+      <CompanionBar
+        subjectId={question.subjectId}
+        activeCrewId={data.settings.activeCrewId}
+        workspaceMode={workspaceMode}
+        onToggleWorkspaceMode={() =>
+          update((d) =>
+            updateSettings(d, {
+              workspaceMode: d.settings.workspaceMode === 'routine' ? 'joint' : 'routine',
+            }),
+          )
+        }
+        audioPack={audioPack}
+        muted={muted}
+        onToggleMute={() => update((d) => updateSettings(d, { muted: !d.settings.muted }))}
+        mood={companionMood}
+        streak={companionStreak}
+        isRevenge={isRevenge}
+        answering={feedback == null && canSubmit}
+        customLine={feedback ? undefined : asideLine}
+      />
+
       <div className="obs-session-layout">
         <main className="session-main obs-session-main">
+          {!feedback && introKp?.studyCard && (
+            <section className="study-intro" aria-label="前置微讲义">
+              <div className="study-intro-head">
+                <span className="study-intro-eyebrow">
+                  <Icon name="sparkles" size={13} />
+                  前置微讲义 · 30 秒速览
+                </span>
+                <button
+                  type="button"
+                  className="study-intro-dismiss"
+                  onClick={() => setIntroKpId(null)}
+                >
+                  记住了，开始作答
+                  <Icon name="check" size={13} />
+                </button>
+              </div>
+              <StudyCardView card={introKp.studyCard} kpName={introKp.name} mode="compact" />
+            </section>
+          )}
           <form
             className="q-card card obs-q-card"
             onSubmit={(e) => {
@@ -390,6 +585,30 @@ export function SessionView() {
                 NO.{String(position).padStart(2, '0')}
               </span>
             </div>
+
+            {/* v0.9 模型轨旧题防背答案复核开关：命中后写入 recalledByMemory */}
+            {oldRecheck && !feedback && (
+              <div className="review-guard">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={reviewGuard}
+                  aria-label="旧题防背答案复核"
+                  className={`switch ${reviewGuard ? 'is-on' : ''}`}
+                  onClick={() => setReviewGuard((value) => !value)}
+                >
+                  <i />
+                </button>
+                <span className="review-guard__copy">
+                  <b>旧题防背答案复核</b>
+                  <small>
+                    {reviewGuard
+                      ? '模型轨旧题答对只轻推 1 天重测，不虚涨间隔与熟练度'
+                      : '已关闭：答对按正常遗忘曲线推进'}
+                  </small>
+                </span>
+              </div>
+            )}
 
             {kpList.length > 0 && (
               <div className="kp-chip-row">
@@ -449,6 +668,7 @@ export function SessionView() {
                           className={`error-cause-option ${errorCause === key ? 'is-on' : ''}`}
                           onClick={() => {
                             setErrorCause(key);
+                            if (errorCause !== key) cue('cause_tagged');
                             update((d) => {
                               const attempt = [...d.attempts].reverse().find((a) => a.qid === question.id && a.sessionId === session.id);
                               if (!attempt || attempt.correct) return d;
@@ -504,6 +724,13 @@ export function SessionView() {
                         </li>
                       ))}
                     </ul>
+                    {feedback.missedRubricTexts && feedback.missedRubricTexts.length > 0 ? (
+                      <p className="rubric-missed-hint quiet small">
+                        漏采 {feedback.missedRubricTexts.length} 项采分点，已勾选写入漏采词库，同类题复盘时会优先提醒。
+                      </p>
+                    ) : (
+                      <p className="rubric-missed-hint tone-ok small">采分点全部命中，本次没有新增漏采词。</p>
+                    )}
                     {question.reference && (
                       <details className="reference">
                         <summary>参考答案</summary>
@@ -517,6 +744,20 @@ export function SessionView() {
                   <details className="explain" open={!feedback.correct}>
                     <summary>解析</summary>
                     <Markdown source={question.explanation} />
+                  </details>
+                )}
+
+                {studyKp?.studyCard && (
+                  <details className="study-compare">
+                    <summary>
+                      <Icon name="book" size={13} />
+                      <span>对照本题微讲义</span>
+                      <span className="study-compare-hint">30 秒复盘 · 本质 / 易错 / 口诀</span>
+                      <Icon name="chevron-right" size={13} className="study-compare-caret" />
+                    </summary>
+                    <div className="study-compare-body">
+                      <StudyCardView card={studyKp.studyCard} kpName={studyKp.name} mode="compact" />
+                    </div>
                   </details>
                 )}
 
@@ -698,11 +939,26 @@ export function SessionView() {
                 {planCtx.questionCountByKp.get(theoryKp.id) ?? 0} 道相关题
               </span>
             </div>
-            {theoryKp.description ? (
-              <Markdown source={theoryKp.description} />
-            ) : (
-              <p className="quiet">这个知识点还没有补充理论说明。</p>
+            {theoryKp.studyCard && (
+              <StudyCardView
+                card={theoryKp.studyCard}
+                kpName={theoryKp.name}
+                mode="full"
+                className="theory-studycard"
+              />
             )}
+            {theoryKp.description ? (
+              theoryKp.studyCard ? (
+                <details className="theory-desc-details">
+                  <summary>文字版理论补充</summary>
+                  <Markdown source={theoryKp.description} />
+                </details>
+              ) : (
+                <Markdown source={theoryKp.description} />
+              )
+            ) : !theoryKp.studyCard ? (
+              <p className="quiet">这个知识点还没有补充理论说明。</p>
+            ) : null}
             {theoryKp.parents.length > 0 && (
               <div className="theory-links">
                 <span className="feedback-label">前置</span>

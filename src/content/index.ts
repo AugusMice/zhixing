@@ -1,5 +1,6 @@
 import subjectsJson from '../../content/subjects.json';
 import type { Difficulty, KnowledgePoint, Question, Subject, TextReciteKind } from '../types';
+import { parseStudyCard } from '../lib/studyCard';
 
 const RECITE_KINDS: TextReciteKind[] = ['direct', 'context', 'word', 'culture', 'appreciation'];
 
@@ -76,6 +77,7 @@ function validateKp(raw: unknown): KnowledgePoint | null {
     subjectId: raw.subjectId,
     name: raw.name,
     description: typeof raw.description === 'string' ? raw.description : undefined,
+    studyCard: parseStudyCard(raw.studyCard),
     group: isStr(raw.group) ? raw.group : undefined,
     parents: raw.parents as string[],
     examFrequency: level(raw.examFrequency),

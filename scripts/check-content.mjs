@@ -119,10 +119,17 @@ for (const paperId of papers) {
 
   qs.forEach((q, index) => {
     const tag = `${paperId}/${q.id ?? index}`;
-    if (q.number !== index + 1) errors.push(`${tag}: 题号不连续`);
+    const isText = Boolean(q.stemText);
+    if (!Number.isInteger(q.number) || q.number < 1) errors.push(`${tag}: 题号非法`);
+    else if (isText) {
+      // 文本卷保留原卷题号（如数学 1–7、9–12），只要求递增
+      if (index > 0 && q.number <= qs[index - 1].number) errors.push(`${tag}: 题号未递增`);
+    } else if (q.number !== index + 1) errors.push(`${tag}: 题号不连续`);
     if (!listed.has(q.id)) errors.push(`${tag}: 未出现在 paper.sections`);
+    if (!Array.isArray(q.kpIds) || q.kpIds.length < 1) errors.push(`${tag}: 缺 kpIds`);
     for (const kp of q.kpIds ?? []) if (!byId.has(kp)) errors.push(`${tag}: 知识点不存在 ${kp}`);
-    if (!q.stemImage) errors.push(`${tag}: 缺题干图`);
+    if (isText && !String(q.stemText).trim()) errors.push(`${tag}: stemText 为空`);
+    if (!isText && !q.stemImage) errors.push(`${tag}: 缺题干图`);
     for (const key of ['stemImage', 'analysisImage', 'answerImage']) {
       const value = q[key];
       if (!value) continue;
@@ -132,14 +139,56 @@ for (const paperId of papers) {
         errors.push(`${tag}: 图片不存在 public/${value}`);
       }
     }
+    if (isText) {
+      if (!['single', 'multi', 'short', 'fill'].includes(q.type)) errors.push(`${tag}: 题型非法 ${q.type}`);
+      if (q.type === 'single' || q.type === 'multi') {
+        if (!Array.isArray(q.options) || q.options.length !== 4)
+          errors.push(`${tag}: 文本选择题需 4 个选项`);
+        else if (q.options.map((o) => o.key).join('') !== 'ABCD')
+          errors.push(`${tag}: 选项顺序须为 A/B/C/D`);
+        else if (q.options.some((o) => !o.text || !String(o.text).trim()))
+          errors.push(`${tag}: 选项文本为空`);
+      }
+      if (q.type === 'single' || q.type === 'multi') {
+        if (!q.answer) errors.push(`${tag}: 缺答案`);
+      } else if (!q.answerText && !q.answerImage) errors.push(`${tag}: 缺答案`);
+      if (!q.analysisText && !q.analysisImage) errors.push(`${tag}: 缺解析`);
+    }
     if (q.type === 'single') {
       if (!/^[A-D]$/.test(q.answer ?? '')) errors.push(`${tag}: 单选答案非法 "${q.answer}"`);
       const key = paper.choiceAnswerKey?.[q.number - 1];
       if (key && q.answer && key !== q.answer)
         errors.push(`${tag}: 答案 ${q.answer} 与答案表 ${key} 不一致`);
     }
+    if (q.type === 'multi') {
+      const normalized = [...new Set(String(q.answer ?? '').toUpperCase().replace(/[^A-D]/g, ''))].sort().join('');
+      if (!/^[A-D]{2,4}$/.test(normalized)) errors.push(`${tag}: 多选答案非法 "${q.answer}"（应为 2~4 个不重复字母）`);
+      else if (normalized !== String(q.answer)) errors.push(`${tag}: 多选答案须按字母序去重 "${q.answer}"`);
+      const key = paper.choiceAnswerKey?.[q.number - 1];
+      if (key) {
+        const normalizedKey = [...new Set(String(key).toUpperCase().replace(/[^A-D]/g, ''))].sort().join('');
+        if (normalizedKey !== normalized)
+          errors.push(`${tag}: 多选答案 ${q.answer} 与答案表 ${key} 不一致`);
+      }
+    }
     if (!Number.isInteger(q.difficulty) || q.difficulty < 1 || q.difficulty > 5)
       errors.push(`${tag}: difficulty 不在 1~5`);
+    if (q.tier !== undefined && !['basic', 'standard', 'finale'].includes(q.tier))
+      errors.push(`${tag}: tier 非法 ${q.tier}`);
+    if (q.rubricPoints !== undefined) {
+      if (!Array.isArray(q.rubricPoints)) errors.push(`${tag}: rubricPoints 应为数组`);
+      else
+        q.rubricPoints.forEach((point, pointIndex) => {
+          if (!point || typeof point !== 'object') {
+            errors.push(`${tag}: rubricPoints[${pointIndex}] 非法`);
+            return;
+          }
+          if (!point.id || !String(point.id).trim()) errors.push(`${tag}: rubricPoints[${pointIndex}] 缺 id`);
+          if (!point.text || !String(point.text).trim()) errors.push(`${tag}: rubricPoints[${pointIndex}] 缺 text`);
+          if (!Number.isFinite(point.score) || point.score <= 0)
+            errors.push(`${tag}: rubricPoints[${pointIndex}] score 非法`);
+        });
+    }
   });
 }
 

@@ -5,6 +5,7 @@ import './styles-exam.css';
 import './styles-texts.css';
 import './styles-memory.css';
 import './styles-observatory.css';
+import './styles-lobby.css';
 import { App } from './App';
 import { AppProvider } from './state/AppState';
 

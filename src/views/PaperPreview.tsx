@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../components/Icon';
+import { Markdown } from '../components/Markdown';
 import { navigate } from '../lib/router';
 import {
   assetUrl,
@@ -9,6 +10,13 @@ import {
   type Paper,
   type PaperQuestion,
 } from '../papers';
+import { CHOICE_EXAM_MINUTES } from '../papers/exam';
+
+function typeLabel(type: string): string {
+  if (type === 'single') return '单选';
+  if (type === 'fill') return '填空';
+  return '综合';
+}
 
 export function PaperImage({
   src,
@@ -325,6 +333,9 @@ export function PaperPreview({ paperId }: { paperId: string }) {
     setIndex((i) => Math.max(0, Math.min(questions.length - 1, i + delta)));
   };
 
+  const choiceList = questions.filter((item) => item.type === 'single');
+  const choiceScore = choiceList.reduce((sum, item) => sum + item.score, 0);
+
   return (
     <div className="obs-view paper-view">
       {/* 顶部标题栏 */}
@@ -389,7 +400,11 @@ export function PaperPreview({ paperId }: { paperId: string }) {
         </div>
         <div className="obs-console-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--obs-ink)' }}>1–14 题 · 42 分 · 30 分钟</p>
+            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--obs-ink)' }}>
+              {choiceList.length > 0
+                ? `${choiceList.length} 道选择题 · ${choiceScore} 分 · ${CHOICE_EXAM_MINUTES} 分钟`
+                : '暂无选择题'}
+            </p>
             <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--obs-ink-2)' }}>
               闭卷作答，交卷后自动判分；支持断点续考。
             </p>
@@ -414,7 +429,7 @@ export function PaperPreview({ paperId }: { paperId: string }) {
             <div>
               <span className="paper-question-no">第 {question.number} 题</span>
               <span className="paper-question-meta">
-                {question.section} · {question.type === 'single' ? '单选' : '综合'} · {question.score} 分
+                {question.section} · {typeLabel(question.type)} · {question.score} 分
               </span>
             </div>
             {question.reviewStatus === 'needs-review' && (
@@ -443,10 +458,29 @@ export function PaperPreview({ paperId }: { paperId: string }) {
             </button>
           </div>
 
-          <PaperImage
-            src={assetUrl(question.stemImage)}
-            alt={`第 ${question.number} 题题干`}
-          />
+          {question.stemText ? (
+            <div className="paper-text paper-text--stem">
+              <Markdown source={question.stemText} />
+            </div>
+          ) : question.stemImage ? (
+            <PaperImage
+              src={assetUrl(question.stemImage)}
+              alt={`第 ${question.number} 题题干`}
+            />
+          ) : null}
+
+          {question.options?.length ? (
+            <div className="paper-options" aria-label="选项">
+              {question.options.map((option) => (
+                <div key={option.key} className="paper-option">
+                  <span className="paper-option-key">{option.key}</span>
+                  <span className="paper-option-text">
+                    <Markdown inline source={option.text} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
 
           <div className="paper-actions">
             <button
@@ -474,10 +508,16 @@ export function PaperPreview({ paperId }: { paperId: string }) {
                 <h3>答案</h3>
                 <span className="paper-answer-kind">官方答案</span>
               </div>
-              {question.answer ? (
+              {question.answerText ? (
+                <div className="paper-text paper-text--answer">
+                  <Markdown source={question.answerText} />
+                </div>
+              ) : question.answer ? (
                 <div className="paper-choice-answer">{question.answer}</div>
               ) : (
-                <p className="paper-reveal-hint">综合题答案见下方第 8 页裁图；当前先保留原答案与评分细则。</p>
+                <p className="paper-reveal-hint">
+                  综合题答案见下方第 {question.analysisPage} 页裁图；当前先保留原答案与评分细则。
+                </p>
               )}
               {question.answerImage && (
                 <PaperImage
@@ -493,12 +533,22 @@ export function PaperPreview({ paperId }: { paperId: string }) {
             <section className="paper-reveal">
               <div className="paper-reveal-head">
                 <h3>解析</h3>
-                <span className="paper-answer-kind">{question.analysisPage} 页</span>
+                <span className="paper-answer-kind">
+                  {typeof question.analysisPage === 'number'
+                    ? `${question.analysisPage} 页`
+                    : question.analysisPage}
+                </span>
               </div>
-              <PaperImage
-                src={assetUrl(question.analysisImage)}
-                alt={`第 ${question.number} 题解析`}
-              />
+              {question.analysisText ? (
+                <div className="paper-text paper-text--analysis">
+                  <Markdown source={question.analysisText} />
+                </div>
+              ) : question.analysisImage ? (
+                <PaperImage
+                  src={assetUrl(question.analysisImage)}
+                  alt={`第 ${question.number} 题解析`}
+                />
+              ) : null}
             </section>
           )}
         </main>

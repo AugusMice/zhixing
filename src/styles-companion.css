@@ -232,3 +232,242 @@
 @media (prefers-reduced-motion: reduce) {
   .companion-presence__orb { animation: none; }
 }
+
+/* ---------------- CompanionBar（刷题页星伴通讯栏） ---------------- */
+.companion-bar {
+  --companion-accent: var(--crew-color, var(--accent, #d8b884));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  color: var(--text, #e6e9f0);
+  background: color-mix(in srgb, var(--panel-solid, #131926) 92%, transparent);
+  border: 1px solid var(--line, rgba(186, 204, 235, 0.12));
+  border-radius: 14px;
+  backdrop-filter: blur(16px);
+}
+
+.companion-bar--joint {
+  border-color: color-mix(in srgb, var(--companion-accent) 34%, transparent);
+}
+
+.companion-bar--revenge {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--companion-accent) 45%, transparent);
+}
+
+.companion-bar__avatar-wrap {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.companion-bar__portrait {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--companion-accent) 12%, transparent);
+}
+
+.companion-bar__badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--companion-accent);
+  font-size: 11px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--companion-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--companion-accent) 35%, transparent);
+}
+
+.companion-bar__identity {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.companion-bar__identity strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.companion-bar__title,
+.companion-bar__trait {
+  color: var(--text-2, #8e99ad);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.companion-bar__line {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--text-2, #8e99ad);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.companion-bar__revenge-tag,
+.companion-bar__streak-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  color: var(--companion-accent);
+  background: color-mix(in srgb, var(--companion-accent) 16%, transparent);
+}
+
+.companion-bar__compact-line {
+  flex: 1 1 auto;
+  color: var(--text-2, #8e99ad);
+  font-size: 11px;
+}
+
+.companion-bar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.companion-bar__streak-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--companion-accent);
+}
+
+.companion-bar__icon-button,
+.companion-bar__mode-button {
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--text-2, #8e99ad);
+  font-size: 11px;
+  border: 1px solid var(--line, rgba(186, 204, 235, 0.12));
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.companion-bar__icon-button[aria-pressed='true'] {
+  color: var(--bad, #ff7d8c);
+  border-color: color-mix(in srgb, var(--bad, #ff7d8c) 40%, transparent);
+}
+
+.companion-bar__mode-button {
+  color: var(--companion-accent);
+  border-color: color-mix(in srgb, var(--companion-accent) 32%, transparent);
+}
+
+.companion-bar--compact {
+  padding: 6px 10px;
+}
+
+@media (max-width: 560px) {
+  .companion-bar {
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .companion-bar__line { flex-basis: 100%; order: 3; }
+  .companion-bar__portrait { width: 34px; height: 34px; }
+}
+
+/* 刷题页：模型轨旧题防背答案复核开关 */
+.review-guard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--accent, #d8b884) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent, #d8b884) 28%, transparent);
+  border-radius: 12px;
+}
+
+.review-guard__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.review-guard__copy b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #e6e9f0);
+}
+
+.review-guard__copy small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-2, #8e99ad);
+}
+
+.rubric-missed-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--warn, #e0b866);
+}
+
+
+/* ---------------- 设置页 · 星伴与声学 ---------------- */
+.cue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.cue-chip {
+  padding: 5px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2, #8e99ad);
+  background: transparent;
+  border: 1px solid var(--line, rgba(186, 204, 235, 0.16));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.cue-chip:hover,
+.cue-chip:focus-visible {
+  color: var(--text, #e6e9f0);
+  background: color-mix(in srgb, var(--accent, #d8b884) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #d8b884) 55%, transparent);
+}
+
+.cue-chip:active {
+  transform: translateY(1px);
+}
+
+.companion-preview {
+  padding: 0 16px 16px;
+}
+
+.companion-preview .companion-bar {
+  margin: 0;
+}
+
+.companion-preview__hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-2, #8e99ad);
+}
+
+@media (max-width: 640px) {
+  .cue-chips {
+    justify-content: flex-start;
+  }
+}

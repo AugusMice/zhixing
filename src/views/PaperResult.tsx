@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { Markdown } from '../components/Markdown';
 import { Ring, Sheet } from '../components/ui';
 import { navigate } from '../lib/router';
 import {
@@ -10,35 +11,68 @@ import {
   type PaperQuestion,
 } from '../papers';
 import {
-  choiceQuestions,
   clearPaperExam,
+  gradeObjectiveQuestion,
   loadPaperExam,
-  officialChoiceAnswer,
+  normalizeMultiAnswer,
+  objectiveQuestions,
   savePaperExam,
+  type AiGradingResult,
   type PaperExamSession,
 } from '../papers/exam';
-import { applyPaperQuestion, applyPaperSession, buildShortResult } from '../papers/sync';
+import { applyPaperQuestion, applyPaperSession, buildShortResult, resolveQuestionElapsed } from '../papers/sync';
 import { addPaperReport } from '../papers/reports';
 import { useApp } from '../state/AppState';
 import { PaperImage } from './PaperPreview';
+
+const TYPE_LABEL: Record<string, string> = {
+  single: '单选',
+  multi: '多选',
+  fill: '填空',
+  short: '综合',
+};
+
+function formatElapsed(ms?: number): string {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '—';
+  const total = Math.round(ms / 1000);
+  if (total < 60) return `${total} 秒`;
+  return `${Math.floor(total / 60)} 分 ${total % 60} 秒`;
+}
+
+function fallbackElapsed(question: PaperQuestion): number {
+  return Math.min(6 * 60_000, Math.max(60_000, question.score * 60_000));
+}
 
 function ResultRow({
   paper,
   question,
   picked,
+  elapsedMs,
 }: {
   paper: Paper;
   question: PaperQuestion;
   picked?: string;
+  elapsedMs?: number;
 }) {
   const [stemOpen, setStemOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const official = officialChoiceAnswer(question, paper.choiceAnswerKey);
-  const correct = picked === official;
-  const answerMismatch = Boolean(question.answer && official && question.answer !== official);
+  const grade = gradeObjectiveQuestion(question, picked, paper.choiceAnswerKey);
+  const official = grade.correctAnswer;
+  const answered = typeof picked === 'string' && picked.trim() !== '';
+  const pickedDisplay = !answered
+    ? ''
+    : question.type === 'multi'
+      ? normalizeMultiAnswer(picked)
+      : picked;
+  const correct = grade.correct;
+  const partial = grade.partial;
+  const badgeText = correct ? '正确' : partial ? '部分正确' : answered ? '错误' : '未答';
+  const answerMismatch = Boolean(
+    question.type === 'single' && question.answer && official && question.answer !== official,
+  );
 
   const submitReport = async () => {
     if (!message.trim() || sending) return;
@@ -54,30 +88,40 @@ function ResultRow({
   };
 
   return (
-    <article className={`exam-result-row ${correct ? 'is-correct' : 'is-wrong'}`}>
+    <article className={`exam-result-row ${correct ? 'is-correct' : partial ? 'is-partial' : 'is-wrong'}`}>
       <div className="exam-result-row-main">
         <span className="exam-result-no">{question.number}</span>
         <button type="button" className="exam-report-trigger" onClick={() => setReportOpen(true)}>
           报错
         </button>
         <div className="exam-result-q">
-          <strong>第 {question.number} 题 · {question.score} 分</strong>
+          <strong>第 {question.number} 题 · {TYPE_LABEL[question.type] ?? '单选'} · {question.score} 分</strong>
           <span>
-            你的答案：{picked || '未作答'} · 正确答案：{official || '—'}
+            你的答案：{pickedDisplay || '未作答'} · 正确答案：{official || '—'}
+            {partial ? '（漏选，得一半分）' : ''}
+          </span>
+          <span className="exam-result-sub">
+            得分 {grade.score}/{grade.maxScore} · 用时 {formatElapsed(elapsedMs)}
           </span>
         </div>
-        <span className={`exam-result-badge ${correct ? 'is-correct' : 'is-wrong'}`}>
-          {correct ? '正确' : picked ? '错误' : '未答'}
+        <span className={`exam-result-badge ${correct ? 'is-correct' : partial ? 'is-partial' : 'is-wrong'}`}>
+          {badgeText}
         </span>
       </div>
 
       <div className="exam-result-tools">
         <details className="exam-result-detail">
           <summary>看答案解析</summary>
-          <PaperImage
-            src={assetUrl(question.analysisImage)}
-            alt={`第 ${question.number} 题解析`}
-          />
+          {question.analysisText ? (
+            <div className="paper-text paper-text--analysis exam-result-text">
+              <Markdown source={question.analysisText} />
+            </div>
+          ) : question.analysisImage ? (
+            <PaperImage
+              src={assetUrl(question.analysisImage)}
+              alt={`第 ${question.number} 题解析`}
+            />
+          ) : null}
         </details>
         <button type="button" className="exam-result-link" onClick={() => setStemOpen(true)}>
           <Icon name="book" size={13} /> 看原题
@@ -85,7 +129,13 @@ function ResultRow({
       </div>
 
       <Sheet open={stemOpen} onClose={() => setStemOpen(false)} title={`第 ${question.number} 题 · 原题`}>
-        <PaperImage src={assetUrl(question.stemImage)} alt={`第 ${question.number} 题题干`} />
+        {question.stemText ? (
+          <div className="paper-text paper-text--stem exam-result-text">
+            <Markdown source={question.stemText} />
+          </div>
+        ) : question.stemImage ? (
+          <PaperImage src={assetUrl(question.stemImage)} alt={`第 ${question.number} 题题干`} />
+        ) : null}
       </Sheet>
 
       <Sheet
@@ -145,17 +195,41 @@ function SelfGradeCard({
   paper,
   question,
   savedScore,
+  elapsedMs,
   onSave,
 }: {
   paper: Paper;
   question: PaperQuestion;
   savedScore?: number;
-  onSave: (score: number) => void;
+  elapsedMs?: number;
+  onSave: (score: number, missedRubricTexts?: string[]) => void;
 }) {
   const [score, setScore] = useState(savedScore ?? Math.round(question.score * 0.5));
+  const [checkedPoints, setCheckedPoints] = useState<string[]>([]);
   const [answerOpen, setAnswerOpen] = useState(false);
   const [stemOpen, setStemOpen] = useState(false);
   const saved = typeof savedScore === 'number';
+  const rubricPoints = question.rubricPoints ?? [];
+
+  const togglePoint = (pointId: string, pointScore: number) => {
+    setCheckedPoints((current) => {
+      const next = current.includes(pointId)
+        ? current.filter((id) => id !== pointId)
+        : [...current, pointId];
+      const total = rubricPoints
+        .filter((point) => next.includes(point.id))
+        .reduce((sum, point) => sum + point.score, 0);
+      setScore(Math.max(0, Math.min(question.score, total)));
+      return next;
+    });
+  };
+
+  const handleSave = () => {
+    const missed = rubricPoints
+      .filter((point) => !checkedPoints.includes(point.id))
+      .map((point) => point.text);
+    onSave(score, rubricPoints.length > 0 && missed.length > 0 ? missed : undefined);
+  };
 
   return (
     <article className="self-grade-card">
@@ -163,7 +237,10 @@ function SelfGradeCard({
         <span className="exam-result-no">{question.number}</span>
         <div className="self-grade-title">
           <strong>第 {question.number} 题 · {question.score} 分</strong>
-          <span>{saved ? `已记入 ${savedScore} 分` : '对照答案，给自己打分'}</span>
+          <span>
+            {saved ? `已记入 ${savedScore} 分` : '对照答案，给自己打分'}
+            {' · '}用时 {formatElapsed(elapsedMs)}
+          </span>
         </div>
         <button type="button" className="exam-result-link" onClick={() => setStemOpen(true)}>
           <Icon name="book" size={13} /> 原题
@@ -172,6 +249,28 @@ function SelfGradeCard({
           答案
         </button>
       </header>
+
+      {rubricPoints.length > 0 && (
+        <div className="self-grade-rubric" aria-label={`第 ${question.number} 题采分点`}>
+          <span className="self-grade-rubric-label">采分点（勾选即得分）</span>
+          <div className="self-grade-rubric-list">
+            {rubricPoints.map((point) => {
+              const checked = checkedPoints.includes(point.id);
+              return (
+                <label key={point.id} className={`self-grade-rubric-item${checked ? ' is-checked' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => togglePoint(point.id, point.score)}
+                  />
+                  <span>{point.text}</span>
+                  <em>{point.score} 分</em>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="self-grade-body">
         <input
@@ -191,16 +290,32 @@ function SelfGradeCard({
           type="button"
           className="obs-btn obs-btn--primary"
           style={{ fontSize: '0.82rem', padding: '5px 12px' }}
-          onClick={() => onSave(score)}
+          onClick={handleSave}
         >
           {saved ? '重新记入' : '记入'}
         </button>
       </div>
 
       <Sheet open={stemOpen} onClose={() => setStemOpen(false)} title={`第 ${question.number} 题 · 原题`}>
-        <PaperImage src={assetUrl(question.stemImage)} alt={`第 ${question.number} 题题干`} />
+        {question.stemText ? (
+          <div className="paper-text paper-text--stem exam-result-text">
+            <Markdown source={question.stemText} />
+          </div>
+        ) : question.stemImage ? (
+          <PaperImage src={assetUrl(question.stemImage)} alt={`第 ${question.number} 题题干`} />
+        ) : null}
       </Sheet>
       <Sheet open={answerOpen} onClose={() => setAnswerOpen(false)} title={`第 ${question.number} 题 · 答案与解析`}>
+        {question.answerText && (
+          <div className="paper-text paper-text--answer exam-result-text">
+            <Markdown source={question.answerText} />
+          </div>
+        )}
+        {question.analysisText && (
+          <div className="paper-text paper-text--analysis exam-result-text">
+            <Markdown source={question.analysisText} />
+          </div>
+        )}
         {question.answerImage && (
           <PaperImage src={assetUrl(question.answerImage)} alt={`第 ${question.number} 题答案`} />
         )}
@@ -212,6 +327,64 @@ function SelfGradeCard({
   );
 }
 
+/** AI 评卷槽位：Phase 2 接入后读取 session.aiGradings；未接入时展示预留占位。 */
+function AiGradingCard({
+  question,
+  ai,
+}: {
+  question: PaperQuestion;
+  ai?: AiGradingResult;
+}) {
+  if (!ai) {
+    return (
+      <article className="ai-grading-card ai-grading-card--placeholder" aria-label={`第 ${question.number} 题 AI 评卷预留`}>
+        <header className="ai-grading-head">
+          <span className="ai-grading-title">
+            <Icon name="target" size={13} /> AI 评卷 · 第 {question.number} 题
+          </span>
+          <span className="ai-grading-badge">Phase 2 预留</span>
+        </header>
+        <p className="ai-grading-hint">
+          槽位已就绪（<code>session.aiGradings[questionId]</code>）：接入评卷模型后，将按采分点自动给出得分、命中 / 遗漏点与讲评。
+        </p>
+      </article>
+    );
+  }
+  return (
+    <article className={`ai-grading-card ai-grading-card--${ai.status}`} aria-label={`第 ${question.number} 题 AI 评卷`}>
+      <header className="ai-grading-head">
+        <span className="ai-grading-title">
+          <Icon name="target" size={13} /> AI 评卷 · 第 {question.number} 题
+        </span>
+        <span className="ai-grading-score">
+          {ai.score} <em>/ {ai.maxScore}</em>
+        </span>
+      </header>
+      {ai.status === 'pending' && <p className="ai-grading-hint">AI 正在评卷…</p>}
+      {ai.status === 'error' && <p className="ai-grading-hint">AI 评卷暂时失败，可稍后重试或先按采分点自评。</p>}
+      {ai.status === 'ready' && (
+        <>
+          {ai.matchedPoints.length > 0 && (
+            <p className="ai-grading-points ai-grading-points--matched">
+              <strong>命中：</strong>{ai.matchedPoints.join('；')}
+            </p>
+          )}
+          {ai.missedPoints.length > 0 && (
+            <p className="ai-grading-points ai-grading-points--missed">
+              <strong>遗漏：</strong>{ai.missedPoints.join('；')}
+            </p>
+          )}
+          {ai.feedback && <p className="ai-grading-feedback">{ai.feedback}</p>}
+          <p className="ai-grading-meta">
+            {ai.model ? `模型 ${ai.model}` : 'AI 评卷'}
+            {typeof ai.confidence === 'number' ? ` · 置信度 ${Math.round(ai.confidence * 100)}%` : ''}
+          </p>
+        </>
+      )}
+    </article>
+  );
+}
+
 export function PaperResult({ paperId }: { paperId: string }) {
   const { data, update, toast } = useApp();
   const dataRef = useRef(data);
@@ -219,7 +392,7 @@ export function PaperResult({ paperId }: { paperId: string }) {
 
   const paper = getPaper(paperId);
   const allQuestions = useMemo(() => (paper ? paperQuestions(paper) : []), [paper]);
-  const questions = useMemo(() => choiceQuestions(allQuestions), [allQuestions]);
+  const questions = useMemo(() => objectiveQuestions(allQuestions), [allQuestions]);
   const shortQuestions = useMemo(
     () => allQuestions.filter((question) => question.type === 'short'),
     [allQuestions],
@@ -257,19 +430,19 @@ export function PaperResult({ paperId }: { paperId: string }) {
     };
   }, [paper, update]);
 
-  const saveSelfScore = (question: PaperQuestion, score: number) => {
+  const saveSelfScore = (question: PaperQuestion, score: number, missedRubricTexts?: string[]) => {
     if (!paper || !session) return;
     const next: PaperExamSession = {
       ...session,
       selfScores: { ...(session.selfScores ?? {}), [question.id]: score },
       applied: true,
     };
-    const elapsed = Math.min(6 * 60_000, Math.max(60_000, question.score * 60_000));
+    const elapsed = resolveQuestionElapsed(session, question.id, fallbackElapsed(question));
     const { data: synced } = applyPaperQuestion(
       dataRef.current,
       paper,
       question,
-      buildShortResult(question, score, elapsed),
+      buildShortResult(question, score, elapsed, missedRubricTexts),
       next.id,
     );
     update(() => synced);
@@ -323,6 +496,7 @@ export function PaperResult({ paperId }: { paperId: string }) {
   const selfSaved = shortQuestions.filter(
     (question) => typeof session.selfScores?.[question.id] === 'number',
   ).length;
+  const partialCount = session.partialCount ?? 0;
 
   return (
     <div className="obs-view exam-view exam-result-view">
@@ -331,7 +505,7 @@ export function PaperResult({ paperId }: { paperId: string }) {
         <div>
           <span className="obs-kicker">
             <Icon name="target" size={13} />
-            <span>选择题模拟</span>
+            <span>真题模拟</span>
             <span className="obs-kicker-sep">·</span>
             <span>已交卷</span>
           </span>
@@ -363,9 +537,14 @@ export function PaperResult({ paperId }: { paperId: string }) {
             <div className="exam-score-copy">
               <strong>{rate >= 0.9 ? '这一套很稳。' : rate >= 0.7 ? '基础不错，继续补洞。' : '先把错题弄懂，再刷新纪录。'}</strong>
               <p>
-                答对 {session.correctCount ?? 0} / {session.questionCount ?? questions.length} 题 ·
-                用时 {usedText}
+                答对 {session.correctCount ?? 0} / {session.questionCount ?? questions.length} 题
+                {partialCount > 0 ? ` · 部分得分 ${partialCount} 题` : ''} · 用时 {usedText}
               </p>
+              {shortQuestions.length > 0 && (
+                <p className="exam-result-synced">
+                  <Icon name="check" size={13} /> 综合题自评 {selfTotal} 分（已记入 {selfSaved}/{shortQuestions.length} 题）
+                </p>
+              )}
               <p className="exam-result-synced">
                 <Icon name="check" size={13} /> 已计入学习记录（复习队列、错题本、掌握度）
               </p>
@@ -402,7 +581,7 @@ export function PaperResult({ paperId }: { paperId: string }) {
             <h2>逐题回顾</h2>
           </div>
           <div className="obs-section-actions">
-            <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>选择题自动判分</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>单选 / 多选 / 填空自动判分 · 含单题耗时</span>
           </div>
         </div>
         <div className="exam-result-list">
@@ -412,6 +591,11 @@ export function PaperResult({ paperId }: { paperId: string }) {
               paper={paper}
               question={question}
               picked={session.answers[question.id]}
+              elapsedMs={resolveQuestionElapsed(
+                session,
+                question.id,
+                fallbackElapsed(question),
+              )}
             />
           ))}
         </div>
@@ -432,13 +616,20 @@ export function PaperResult({ paperId }: { paperId: string }) {
           </div>
           <div className="exam-result-list">
             {shortQuestions.map((question) => (
-              <SelfGradeCard
-                key={question.id}
-                paper={paper}
-                question={question}
-                savedScore={session.selfScores?.[question.id]}
-                onSave={(value) => saveSelfScore(question, value)}
-              />
+              <div key={question.id} className="exam-short-item">
+                <SelfGradeCard
+                  paper={paper}
+                  question={question}
+                  savedScore={session.selfScores?.[question.id]}
+                  elapsedMs={resolveQuestionElapsed(
+                    session,
+                    question.id,
+                    fallbackElapsed(question),
+                  )}
+                  onSave={(value, missed) => saveSelfScore(question, value, missed)}
+                />
+                <AiGradingCard question={question} ai={session.aiGradings?.[question.id]} />
+              </div>
             ))}
           </div>
         </div>

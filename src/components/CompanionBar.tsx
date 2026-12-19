@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CREW, crewAsset, crewForSubject, type CrewMember, type PoseKey } from '../data/crew';
 import type { AudioPackId } from '../engine/audio';
-import './styles-companion.css';
+import '../styles-companion.css';
 
 export type WorkspaceMode = 'routine' | 'joint';
 export type CompanionMood = 'focus' | 'praise' | 'guide' | 'ult' | 'revenge' | 'idle';

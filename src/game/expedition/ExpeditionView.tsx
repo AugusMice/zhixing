@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useApp } from '../../state/AppState.tsx';
 import { AnswerInput } from '../../components/AnswerInput.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
@@ -11,8 +12,28 @@ import {
   type AnswerPayload,
 } from '../../lib/answers.ts';
 import { applyAnswer, prescribeDamage } from '../../engine/store.ts';
+import { playAudioCue, type AudioCue } from '../../engine/audio.ts';
+import {
+  cueForExpeditionEvent,
+  cuesForResolution,
+  expeditionAudioOptions,
+} from './audio.ts';
 import { crewAsset, crewForSubject } from '../../data/crew.ts';
 import type { ErrorCause, Question, SessionAnswer } from '../../types.ts';
+import { ExpeditionMap } from './ExpeditionMap.tsx';
+import {
+  AimArrowLayer,
+  BeamLayer,
+  EnergyOrb,
+  EnemyEntity,
+  ExpeditionCardFace,
+  FloatLayer,
+  IntentBadge,
+  TurnBanner,
+  prefersReducedMotion,
+  useExpeditionFx,
+  type AimArrowState,
+} from './ExpeditionFX.tsx';
 import {
   ACT_NAMES,
   ALL_EXPEDITION_SUBJECTS,
@@ -20,6 +41,7 @@ import {
   CARD_COST_LABELS,
   ERROR_CAUSE_OPTIONS,
   EXPEDITION_EVENTS,
+  FLOW_SPECS,
   NODE_TYPE_LABELS,
   SQUAD_PRESETS,
   SUBJECT_LABELS,
@@ -38,6 +60,8 @@ import {
 } from './engine.ts';
 import type {
   AlgorithmCard,
+  AlgorithmResolution,
+  EncounterState,
   ExpeditionMode,
   ExpeditionRun,
   ExpeditionSubject,
@@ -73,6 +97,19 @@ function initialAnswerPayload(q: Question): AnswerPayload | null {
   return null;
 }
 
+/** HUD 造物栏用的紧凑符号（造物数据只有 name/description，无图标字段） */
+const RELIC_GLYPHS: Record<string, string> = {
+  metronome: '♩',
+  autopsy: '⚕',
+  cinnabar_mirror: '◈',
+  entanglement_core: '❖',
+  overload_lens: '◎',
+  le_chatelier_scale: '⚖',
+  lost_fragment: '✧',
+  sisters_bench: '⚭',
+  silent_archive: '▤',
+};
+
 export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   const { data, content, questions, questionsById, kpStats, update, toast } = useApp();
 
@@ -91,6 +128,8 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   });
   const [showHangar, setShowHangar] = useState<boolean>(() => !savedRun);
   const [showDeckDrawer, setShowDeckDrawer] = useState<boolean>(false);
+  const [mapOpen, setMapOpen] = useState<boolean>(false);
+  const [pilePreview, setPilePreview] = useState<'draw' | 'discard' | null>(null);
   const [selectedRestCardId, setSelectedRestCardId] = useState<string>('');
   const [selectedRemoveCardId, setSelectedRemoveCardId] = useState<string>('');
 
@@ -110,6 +149,107 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     ? (questionsById.get(pendingChallenge.questionId) ?? null)
     : null;
 
+  // ===== 舞台动效 / 手牌动画状态 =====
+  const shellRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const playerTargetRef = useRef<HTMLDivElement>(null);
+  const enemyTargetRef = useRef<HTMLDivElement>(null);
+  const handCardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const fx = useExpeditionFx(stageRef);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const [aimArrow, setAimArrow] = useState<AimArrowState | null>(null);
+  const [discarding, setDiscarding] = useState<boolean>(false);
+  const [flyingCard, setFlyingCard] = useState<{
+    card: AlgorithmCard;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    dx: number;
+    dy: number;
+  } | null>(null);
+  const [linger, setLinger] = useState<{
+    run: ExpeditionRun;
+    encounter: EncounterState;
+    resolution: AlgorithmResolution | null;
+  } | null>(null);
+  const flyTimerRef = useRef<number | null>(null);
+  const lingerTimerRef = useRef<number | null>(null);
+  const discardTimerRef = useRef<number | null>(null);
+  const bannerTimerRef = useRef<number | null>(null);
+
+  const captain = activeRun ? crewForSubject(activeRun.squad[0]) : null;
+  // 无遭遇战、无节点交互、无结算余韵时，航图即为战场底图（单屏主视图）
+  const baseMapActive = Boolean(
+    activeRun &&
+      activeRun.status === 'in_progress' &&
+      !activeRun.encounter &&
+      !activeRun.activeNodeType &&
+      !linger,
+  );
+
+  // 预载战场立绘（base / pose_focus / pose_ult），避免出牌瞬间换图闪烁
+  useEffect(() => {
+    if (!captain) return;
+    (['base', 'pose_focus', 'pose_ult'] as const).forEach((pose) => {
+      const img = new Image();
+      img.src = crewAsset(captain, pose);
+    });
+  }, [captain?.id]);
+
+  // 卸载时清空所有动画计时器，避免对已卸载组件 setState
+  useEffect(
+    () => () => {
+      [flyTimerRef, lingerTimerRef, discardTimerRef, bannerTimerRef].forEach((ref) => {
+        if (ref.current) window.clearTimeout(ref.current);
+      });
+    },
+    [],
+  );
+
+  // 手牌「前沿」角标：该科存在未掌握（mastery 为 null 或 < 0.6）的知识点
+  const frontierSubjects = useMemo(() => {
+    const set = new Set<ExpeditionSubject>();
+    if (!activeRun) return set;
+    const squad = new Set(activeRun.squad);
+    for (const q of questions) {
+      const subject = q.subjectId as ExpeditionSubject;
+      if (!squad.has(subject)) continue;
+      const kpIds = q.kpIds ?? [];
+      const frontier =
+        kpIds.length > 0 &&
+        kpIds.some((kpId) => {
+          const metric = kpStats.get(kpId)?.mastery ?? null;
+          return metric === null || metric < 0.6;
+        });
+      if (frontier) set.add(subject);
+    }
+    return set;
+  }, [activeRun, questions, kpStats]);
+
+  /**
+   * 勘探内统一声学反馈入口：遵守全局静音 / 音效包设置，
+   * 一次结算的多段音效按 150ms 间隔串行播放，避免叠成一团噪音。
+   */
+  const playCues = (cues: AudioCue[]) => {
+    if (cues.length === 0) return;
+    const options = expeditionAudioOptions(data.settings);
+    if (options.muted) return;
+    cues.forEach((cue, index) => {
+      if (index === 0) {
+        void playAudioCue(cue, options);
+        return;
+      }
+      window.setTimeout(() => {
+        void playAudioCue(cue, options);
+      }, index * 150);
+    });
+  };
+
+  const playExpeditionEvent = (event: Parameters<typeof cueForExpeditionEvent>[0]) => {
+    playCues([cueForExpeditionEvent(event)]);
+  };
+
   // 当新题目弹出时初始化答题器与计时器
   useEffect(() => {
     if (!pendingQuestion) {
@@ -123,6 +263,7 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     const startTs = Date.now();
     setQuestionOpenedAt(startTs);
     setElapsedSec(0);
+    playExpeditionEvent('question_open');
 
     const timer = window.setInterval(() => {
       setElapsedSec(Math.floor((Date.now() - startTs) / 1000));
@@ -163,6 +304,63 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     setCustomSquad([...subjects]);
   };
 
+  /**
+   * 结算余韵：击杀敌人 / 战败 / 战损归因后，encounter 会被引擎清空或航次结束，
+   * 但舞台需要再停留 1.15s 播放最后一击、飘字与回合横幅。
+   * - nextRun.encounter 仍存在（战败）：直接展示其最终快照；
+   * - encounter 被清空（击杀 / 归因后击杀）：用结算前的快照 + lastResolution 拼出余韵画面。
+   */
+  const setLingerFor = (
+    nextRun: ExpeditionRun,
+    prevEnc: EncounterState,
+    resolution: AlgorithmResolution | null,
+    mode: 'post-answer' | 'post-cause' = 'post-answer',
+  ) => {
+    let displayEnc: EncounterState;
+    if (nextRun.encounter) {
+      displayEnc = {
+        ...nextRun.encounter,
+        pendingQuestion: null,
+        awaitingErrorCause: false,
+      };
+    } else if (mode === 'post-cause') {
+      const causeShield = nextRun.artifacts.includes('autopsy') ? 8 : 0;
+      displayEnc = {
+        ...prevEnc,
+        enemyHp: 0,
+        enemyShield: 0,
+        playerShield: prevEnc.playerShield + causeShield,
+        lastResolution: resolution
+          ? { ...resolution, shieldGained: resolution.shieldGained + causeShield }
+          : prevEnc.lastResolution,
+        pendingQuestion: null,
+        awaitingErrorCause: false,
+      };
+    } else {
+      displayEnc = {
+        ...prevEnc,
+        enemyHp: 0,
+        enemyShield: 0,
+        playerShield: prevEnc.playerShield + (resolution?.shieldGained ?? 0),
+        hand: resolution
+          ? prevEnc.hand.filter((c) => c.id !== resolution.cardId)
+          : prevEnc.hand,
+        energy: resolution
+          ? Math.max(0, prevEnc.energy - resolution.cost)
+          : prevEnc.energy,
+        lastResolution: resolution ?? prevEnc.lastResolution,
+        pendingQuestion: null,
+        awaitingErrorCause: false,
+      };
+    }
+    setLinger({ run: nextRun, encounter: displayEnc, resolution });
+    if (lingerTimerRef.current) window.clearTimeout(lingerTimerRef.current);
+    lingerTimerRef.current = window.setTimeout(() => {
+      setLinger(null);
+      lingerTimerRef.current = null;
+    }, 1150);
+  };
+
   const handleToggleSubject = (subj: ExpeditionSubject) => {
     setSelectedPresetId('custom');
     setCustomSquad((prev) => {
@@ -181,45 +379,102 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
     });
     persistRun(newRun);
     setShowHangar(false);
+    setMapOpen(false);
+    setPilePreview(null);
     toast(`远星勘探启航：${ACT_NAMES[newRun.act]}（${newRun.squad.map((s) => SUBJECT_LABELS[s]).join('/')}）`);
   };
 
   const handleResumeRun = () => {
     if (!activeRun) return;
     setShowHangar(false);
+    setMapOpen(false);
+    setPilePreview(null);
   };
 
   const handleEnterNode = (nodeId: string) => {
     if (!activeRun) return;
     const nextRun = startNodeEncounter(activeRun, nodeId);
     persistRun(nextRun);
+    setMapOpen(false);
+    setPilePreview(null);
+    setShowDeckDrawer(false);
+    if (lingerTimerRef.current) {
+      window.clearTimeout(lingerTimerRef.current);
+      lingerTimerRef.current = null;
+    }
+    setLinger(null);
+    if (nextRun.encounter) {
+      fx.showBanner('player', nextRun.encounter.turn);
+    }
   };
 
-  const handlePlayCard = (card: AlgorithmCard) => {
+  const handlePlayCard = (card: AlgorithmCard, sourceEl?: HTMLElement | null) => {
     if (!activeRun || !activeRun.encounter) return;
     if (activeRun.encounter.awaitingErrorCause) {
       toast('请先完成上一题的战损归因诊断');
       return;
     }
-    if (card.cost === 0) {
-      const nextRun = playOperatorCard(activeRun, card.id);
-      persistRun(nextRun);
-      return;
-    }
-    if (activeRun.encounter.energy < card.cost) {
+    if (card.cost > 0 && activeRun.encounter.energy < card.cost) {
       toast('当前回合算力不足');
       return;
     }
-    const nextRun = beginCardQuestion(activeRun, card.id, {
-      questions,
-      kps: content.kps,
-      kpsById: content.kpsById,
-      kpStats,
-      attempts: data.attempts,
-      wrong: data.wrong,
-      settings: data.settings,
+    if (flyingCard) return;
+
+    const run = activeRun;
+    const start = () => {
+      playExpeditionEvent('card_play');
+      if (card.cost === 0) {
+        const nextRun = playOperatorCard(run, card.id);
+        const res = nextRun.encounter?.lastResolution;
+        if (res) {
+          fx.triggerAttack({
+            damage: res.damageDealt,
+            trueDamage: res.trueDamageDealt,
+            frontier: res.isFrontier,
+            emergence: res.triggeredEmergence,
+            shield: res.shieldGained,
+            heal: res.hullHealed,
+          });
+        }
+        persistRun(nextRun);
+        return;
+      }
+      const nextRun = beginCardQuestion(run, card.id, {
+        questions,
+        kps: content.kps,
+        kpsById: content.kpsById,
+        kpStats,
+        attempts: data.attempts,
+        wrong: data.wrong,
+        settings: data.settings,
+      });
+      persistRun(nextRun);
+    };
+
+    const stageEl = stageRef.current;
+    if (!sourceEl || !stageEl || prefersReducedMotion()) {
+      start();
+      return;
+    }
+    const rect = sourceEl.getBoundingClientRect();
+    const stageRect = stageEl.getBoundingClientRect();
+    const centerX = stageRect.left + stageRect.width / 2;
+    const centerY = stageRect.top + stageRect.height / 2;
+    setFlyingCard({
+      card,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      dx: centerX - (rect.left + rect.width / 2),
+      dy: centerY - (rect.top + rect.height / 2),
     });
-    persistRun(nextRun);
+    if (flyTimerRef.current) window.clearTimeout(flyTimerRef.current);
+    flyTimerRef.current = window.setTimeout(() => {
+      flyTimerRef.current = null;
+      setFlyingCard(null);
+      start();
+    }, 340);
   };
 
   const handleSubmitQuestionAnswer = () => {
@@ -278,6 +533,34 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
       window.setTimeout(() => setCutInBanner(null), 3200);
     }
 
+    playCues(
+      cuesForResolution(lastRes, {
+        finished: nextRun.status === 'victory' || nextRun.status === 'defeat',
+      }),
+    );
+
+    if (lastRes) {
+      if (lastRes.correct) {
+        fx.triggerAttack({
+          damage: lastRes.damageDealt,
+          trueDamage: lastRes.trueDamageDealt,
+          frontier: lastRes.isFrontier,
+          emergence: lastRes.triggeredEmergence,
+          shield: lastRes.shieldGained,
+          heal: lastRes.hullHealed,
+        });
+      } else {
+        fx.triggerEnemyAttack({
+          damage: lastRes.counterDamageTaken,
+          blocked: 0,
+          hpLoss: lastRes.counterDamageTaken,
+        });
+      }
+    }
+    if (activeRun.encounter && (!nextRun.encounter || nextRun.status !== 'in_progress')) {
+      setLingerFor(nextRun, activeRun.encounter, lastRes ?? null);
+    }
+
     update((current) => {
       const outcome = applyAnswer(
         current,
@@ -313,10 +596,28 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
 
   const handleSelectErrorCause = (cause: ErrorCause) => {
     if (!activeRun || !activeRun.encounter) return;
+    playExpeditionEvent('cause_tagged');
     const lastQid =
       activeRun.seenQuestionIds[activeRun.seenQuestionIds.length - 1] ?? '';
     const lastQuestion = questionsById.get(lastQid);
+    const prevEnc = activeRun.encounter;
     const nextRun = applyErrorCauseInBattle(activeRun, cause);
+    const prevShield = prevEnc.playerShield;
+    const nextShield = nextRun.encounter?.playerShield ?? prevShield;
+    const shieldDelta = Math.max(0, nextShield - prevShield);
+    if (shieldDelta > 0) {
+      fx.triggerAttack({
+        damage: 0,
+        trueDamage: 0,
+        frontier: false,
+        emergence: false,
+        shield: shieldDelta,
+        heal: 0,
+      });
+    }
+    if (!nextRun.encounter || nextRun.status !== 'in_progress') {
+      setLingerFor(nextRun, prevEnc, prevEnc.lastResolution ?? null, 'post-cause');
+    }
 
     update((current) => {
       let nextWrong = current.wrong;
@@ -346,9 +647,162 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   };
 
   const handleEndTurn = () => {
-    if (!activeRun) return;
-    persistRun(endEncounterTurn(activeRun));
+    if (!activeRun || !activeRun.encounter) return;
+    if (activeRun.encounter.awaitingErrorCause || discarding) return;
+    const run = activeRun;
+    const prevEnc = run.encounter;
+    if (!prevEnc) return;
+    playExpeditionEvent('card_draw');
+    const nextRun = endEncounterTurn(run);
+    const blocked = Math.min(prevEnc.playerShield, prevEnc.enemyIntentDamage);
+    const hpLoss = Math.max(0, prevEnc.enemyIntentDamage - blocked);
+    const finish = () => {
+      fx.triggerEnemyAttack({
+        damage: prevEnc.enemyIntentDamage,
+        blocked,
+        hpLoss,
+      });
+      fx.showBanner('enemy', prevEnc.turn + 1);
+      persistRun(nextRun);
+      if (nextRun.status === 'defeat') {
+        setLingerFor(nextRun, prevEnc, nextRun.encounter?.lastResolution ?? null);
+      }
+      if (nextRun.encounter && nextRun.status === 'in_progress') {
+        const nextTurn = nextRun.encounter.turn;
+        if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = window.setTimeout(() => {
+          bannerTimerRef.current = null;
+          fx.showBanner('player', nextTurn);
+        }, 780);
+      }
+    };
+    if (prefersReducedMotion()) {
+      finish();
+      return;
+    }
+    setDiscarding(true);
+    if (discardTimerRef.current) window.clearTimeout(discardTimerRef.current);
+    discardTimerRef.current = window.setTimeout(() => {
+      discardTimerRef.current = null;
+      setDiscarding(false);
+      finish();
+    }, 300);
   };
+
+  // 单屏战斗快捷键：M 航图 / D 卡组 / Esc 收起覆盖层（输入框内不触发）
+  useEffect(() => {
+    if (showHangar || !activeRun) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'm') {
+        if (activeRun.status !== 'in_progress' || pendingChallenge) return;
+        event.preventDefault();
+        setMapOpen((v) => !v);
+        return;
+      }
+      if (key === 'd') {
+        if (pendingChallenge) return;
+        event.preventDefault();
+        setShowDeckDrawer((v) => !v);
+        return;
+      }
+      if (key === 'escape') {
+        if (pilePreview) {
+          setPilePreview(null);
+          return;
+        }
+        if (mapOpen && !baseMapActive) {
+          setMapOpen(false);
+          return;
+        }
+        if (showDeckDrawer) {
+          setShowDeckDrawer(false);
+          return;
+        }
+        if (mapOpen) setMapOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeRun, showHangar, pendingChallenge, pilePreview, mapOpen, showDeckDrawer, baseMapActive]);
+
+  // 战斗结束、牌堆预览失去上下文时自动收起
+  useEffect(() => {
+    if (!activeRun?.encounter && !linger) {
+      setPilePreview(null);
+      setHoveredCardId(null);
+      setAimArrow(null);
+    }
+  }, [activeRun?.encounter, linger]);
+
+  const isBattleActive = !showHangar && Boolean(activeRun && (activeRun.encounter ?? linger?.encounter));
+
+  useEffect(() => {
+    const enc = activeRun?.encounter ?? linger?.encounter ?? null;
+    if (!isBattleActive || !hoveredCardId || !enc || pendingChallenge || mapOpen || baseMapActive) {
+      setAimArrow(null);
+      return;
+    }
+    const card = enc.hand.find((c) => c.id === hoveredCardId);
+    if (!card || enc.energy < card.cost || enc.awaitingErrorCause || discarding || flyingCard) {
+      setAimArrow(null);
+      return;
+    }
+    const el = handCardRefs.current.get(hoveredCardId) ?? null;
+    const shellEl = shellRef.current;
+    const isUtility = card.power <= 0;
+    const targetEl = isUtility ? playerTargetRef.current : enemyTargetRef.current;
+    if (!el || !shellEl || !targetEl) {
+      setAimArrow(null);
+      return;
+    }
+    const compute = () => {
+      const shellRect = shellEl.getBoundingClientRect();
+      const cardRect = el.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      if (shellRect.width <= 0 || shellRect.height <= 0 || targetRect.width <= 0) {
+        setAimArrow(null);
+        return;
+      }
+      setAimArrow({
+        fromX: cardRect.left - shellRect.left + cardRect.width / 2,
+        fromY: Math.max(80, cardRect.top - shellRect.top + 18),
+        toX: targetRect.left - shellRect.left + targetRect.width / 2,
+        toY: targetRect.top - shellRect.top + targetRect.height * 0.42,
+        width: shellRect.width,
+        height: shellRect.height,
+        kind: isUtility ? 'utility' : 'attack',
+      });
+    };
+    compute();
+    const rafId = window.requestAnimationFrame(compute);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    isBattleActive,
+    hoveredCardId,
+    activeRun?.encounter,
+    linger?.encounter,
+    pendingChallenge,
+    mapOpen,
+    baseMapActive,
+    discarding,
+    flyingCard,
+  ]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (isBattleActive) document.body.dataset.expeditionBattle = 'true';
+    else delete document.body.dataset.expeditionBattle;
+    return () => {
+      delete document.body.dataset.expeditionBattle;
+    };
+  }, [isBattleActive]);
 
   // ==================== 1. 整备舱视图 ====================
   if (showHangar || !activeRun) {
@@ -477,545 +931,924 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   }
 
   const cutInCrew = cutInBanner ? crewForSubject(cutInBanner.crewId) : null;
+  const stageRun: ExpeditionRun = activeRun.encounter ? activeRun : (linger?.run ?? activeRun);
+  const stageEnc: EncounterState | null = activeRun.encounter ?? linger?.encounter ?? null;
+  const battlePose: 'base' | 'pose_focus' | 'pose_ult' = fx.attack
+    ? 'pose_ult'
+    : fx.enemyAttack
+      ? 'base'
+      : 'pose_focus';
+  const isBattle = Boolean(stageRun && stageEnc);
+  const mapVisible = activeRun.status === 'in_progress' && (baseMapActive || mapOpen);
+  const flowStackEntries = stageEnc
+    ? FLOW_SPECS.filter((spec) => (stageEnc.flowStacks[spec.id] ?? 0) > 0)
+    : [];
+  const flowStackTotal = stageEnc
+    ? Object.values(stageEnc.flowStacks).reduce((sum, n) => sum + (n ?? 0), 0)
+    : 0;
 
-  // ==================== 2. 航次进行中主舞台 ====================
+  // ==================== 2. 航次进行中 · 单屏战斗主界面 ====================
   return (
-    <div className="exp-shell">
-      {/* 顶部状态栏：船体 / 测算比特 / 造物栏 / 卡组查看 */}
-      <header className="exp-hud">
+    <div ref={shellRef} className={`exp-shell exp-shell--play${isBattle ? ' is-battle' : ''}`}>
+      {/* 顶部紧凑 HUD 条（46px）：幕/模式 · 舰体 · 比特 · 造物 · 航图/卡组/整备/旧版 */}
+      <header className="exp-hud exp-hud--play">
         <div className="exp-hud__brand">
           <span className="exp-badge">
             第 {activeRun.act} 幕 · {activeRun.actName}
           </span>
-          <strong>
-            {activeRun.mode === 'patrol' ? '星域巡航' : '远航征程'}（
-            {activeRun.squad.map((s) => SUBJECT_LABELS[s]).join(' · ')}）
+          <strong className="exp-hud__title">
+            {activeRun.mode === 'patrol' ? '星域巡航' : '远航征程'}
+            <em>{activeRun.squad.map((s) => SUBJECT_LABELS[s]).join(' · ')}</em>
           </strong>
         </div>
 
         <div className="exp-hud__metrics">
-          <div className="exp-metric">
-            <span className="exp-metric__label">舰体耐久</span>
-            <strong className="exp-metric__val">
-              {activeRun.hull} / {activeRun.maxHull}
-            </strong>
-          </div>
-          <div className="exp-metric">
-            <span className="exp-metric__label">测算比特</span>
-            <strong className="exp-metric__val exp-metric__val--amber">{activeRun.bits} ₿</strong>
-          </div>
-          <div className="exp-metric">
-            <span className="exp-metric__label">命中率</span>
-            <strong className="exp-metric__val">
-              {activeRun.stats.correct}/{activeRun.stats.answered}
-            </strong>
-          </div>
-        </div>
-
-        <div className="exp-hud__artifacts" aria-label="已装备造物">
-          {activeRun.artifacts.map((artId) => {
-            const art = ARTIFACTS[artId];
-            return (
-              <span key={artId} className="exp-artifact-pill" title={art.description}>
-                ✦ {art.name}
+          <span className="exp-hud-chip" title={`舰体耐久 ${activeRun.hull}/${activeRun.maxHull}`}>
+            <Icon name="flame" size={13} />
+            <b>{activeRun.hull}</b>
+            <i>/{activeRun.maxHull}</i>
+            <span className="exp-hud-chip__tag">舰体</span>
+          </span>
+          <span
+            className="exp-hud-chip exp-hud-chip--amber"
+            title={`测算比特 ${activeRun.bits} ₿`}
+          >
+            <b>{activeRun.bits}</b>
+            <i>₿</i>
+          </span>
+          <span
+            className="exp-hud-chip"
+            title={`命中率 ${activeRun.stats.correct}/${activeRun.stats.answered}`}
+          >
+            <Icon name="chart" size={13} />
+            <b>{activeRun.stats.correct}</b>
+            <i>/{activeRun.stats.answered}</i>
+          </span>
+          <span className="exp-hud-relics" aria-label="已装备造物">
+            {activeRun.artifacts.length === 0 ? (
+              <span className="exp-hud-relic exp-hud-relic--empty" title="尚未装备造物">
+                ◇
               </span>
-            );
-          })}
+            ) : (
+              activeRun.artifacts.map((artId) => {
+                const art = ARTIFACTS[artId];
+                return (
+                  <span
+                    key={artId}
+                    className="exp-hud-relic"
+                    title={`${art.name} · ${art.description}`}
+                  >
+                    {RELIC_GLYPHS[artId] ?? '✦'}
+                  </span>
+                );
+              })
+            )}
+          </span>
         </div>
 
         <div className="exp-hud__actions">
+          {isBattle && (
+            <button
+              type="button"
+              className="exp-hud-btn exp-hud-btn--scratch"
+              onClick={() => window.dispatchEvent(new CustomEvent('zx:toggle-scratchpad'))}
+              title="草稿板（Alt+D）"
+            >
+              <Icon name="pen" size={14} />
+              <span>草稿</span>
+            </button>
+          )}
           <button
             type="button"
-            className="btn btn--ghost"
-            onClick={() => setShowDeckDrawer((v) => !v)}
+            className="exp-hud-btn"
+            onClick={() => setMapOpen((v) => !v)}
+            aria-pressed={mapVisible}
+            disabled={activeRun.status !== 'in_progress'}
+            title="星域航图（快捷键 M）"
           >
-            卡组 ({activeRun.deck.length})
+            <Icon name="compass" size={14} />
+            <span>航图</span>
           </button>
-          <button type="button" className="btn btn--ghost" onClick={() => setShowHangar(true)}>
-            整备舱
+          <button
+            type="button"
+            className="exp-hud-btn"
+            onClick={() => setShowDeckDrawer((v) => !v)}
+            aria-pressed={showDeckDrawer}
+            title="当前卡组（快捷键 D）"
+          >
+            <Icon name="grid" size={14} />
+            <span>卡组 {activeRun.deck.length}</span>
+          </button>
+          <button
+            type="button"
+            className="exp-hud-btn"
+            onClick={() => setShowHangar(true)}
+            title="返回整备舱"
+          >
+            <Icon name="sliders" size={14} />
+            <span>整备</span>
           </button>
           {onSwitchLegacy && (
-            <button type="button" className="btn btn--ghost" onClick={onSwitchLegacy}>
-              旧版演练
+            <button
+              type="button"
+              className="exp-hud-btn"
+              onClick={onSwitchLegacy}
+              title="切换旧版演练"
+            >
+              <Icon name="refresh" size={14} />
+              <span>旧版</span>
             </button>
           )}
         </div>
       </header>
 
-      {/* 3费限制算法答对角色立绘 Cut-in 横幅 */}
-      {cutInBanner && cutInCrew && (
-        <div className="exp-cutin" role="status">
-          <img
-            src={crewAsset(cutInCrew, 'pose_ult')}
-            alt={cutInCrew.name}
-            className="exp-cutin__img"
-          />
-          <div className="exp-cutin__body">
-            <span className="exp-cutin__tag">3 费限制算法 · 终极谐振 CUT-IN</span>
-            <h3>
-              {cutInCrew.name}（{cutInCrew.title}）：「{cutInCrew.praiseLines[0]}」
-            </h3>
-            <p>已完全释放【{cutInBanner.cardName}】100% 终极推演功率！</p>
-          </div>
-        </div>
-      )}
+      {/* 单屏主战场：星轨舞台 + 各类覆盖层（覆盖层不撑开主布局） */}
+      <div className="exp-playfield">
+        <span className="exp-playfield__stars" aria-hidden="true" />
+        <span className="exp-playfield__orbit exp-playfield__orbit--outer" aria-hidden="true" />
+        <span className="exp-playfield__orbit exp-playfield__orbit--inner" aria-hidden="true" />
 
-      {activeRun.lastEventMessage && (
-        <div className="exp-notice-bar" role="status">
-          <span>{activeRun.lastEventMessage}</span>
-        </div>
-      )}
-
-      {/* 卡组抽屉 */}
-      {showDeckDrawer && (
-        <section className="exp-deck-drawer">
-          <div className="exp-deck-drawer__head">
-            <h3>当前搭载算法卡组（共 {activeRun.deck.length} 张）</h3>
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => setShowDeckDrawer(false)}
-            >
-              收起
-            </button>
+        {/* 杀戮尖塔经典：顶栏正下方无框悬吊造物/遗物行 */}
+        {isBattle && (
+          <div className="exp-relic-strip" aria-label="已装备遗物栏">
+            {activeRun.artifacts.length === 0 ? (
+              <span
+                className="exp-relic-strip__slot is-empty"
+                title="尚未装备造物 · 击败精英/科考站可获取"
+              >
+                ◇
+              </span>
+            ) : (
+              activeRun.artifacts.map((artId) => {
+                const art = ARTIFACTS[artId];
+                return (
+                  <span
+                    key={artId}
+                    className="exp-relic-strip__slot"
+                    title={`${art.name} · ${art.description}`}
+                  >
+                    {RELIC_GLYPHS[artId] ?? '✦'}
+                  </span>
+                );
+              })
+            )}
           </div>
-          <div className="exp-card-grid">
-            {activeRun.deck.map((c) => (
-              <div key={c.id} className={`exp-card exp-card--cost-${c.cost}`}>
-                <div className="exp-card__top">
-                  <span className="exp-card__cost">{c.cost} 费</span>
-                  <span className="exp-card__type">{CARD_COST_LABELS[c.cost]}</span>
+        )}
+
+        {/* 遭遇战舞台（无框星轨战场：玩家左 26% / 敌人右 74%） */}
+        {stageRun && stageEnc && (
+          <div className="exp-encounter exp-encounter--stage">
+            <div className="exp-encounter__stage exp-stage" ref={stageRef}>
+              <span className="exp-stage__vignette" aria-hidden="true" />
+              <span className="exp-stage__grid" aria-hidden="true" />
+              <BeamLayer attack={fx.attack} enemyAttack={fx.enemyAttack} />
+              <FloatLayer floats={fx.floats} />
+              <TurnBanner banner={fx.banner} />
+
+              <div className="exp-stage__turn">
+                <span className="exp-stage__turn-num">第 {stageEnc.turn} 回合</span>
+                <span className="exp-stage__turn-node">
+                  {NODE_TYPE_LABELS[stageEnc.nodeType]} · {stageEnc.enemyCode}
+                </span>
+              </div>
+
+              {/* 己方：角色立绘立于发光轨道平台 */}
+              <div
+                className={`exp-unit exp-unit--player exp-fighter exp-fighter--player${
+                  fx.enemyAttack && fx.enemyAttack.hpLoss > 0 ? ' is-hit' : ''
+                }${fx.enemyAttack && fx.enemyAttack.blocked > 0 ? ' is-guarded' : ''}${
+                  fx.attack ? ' is-lunging' : ''
+                }${stageEnc.playerShield > 0 ? ' is-shielded' : ''}`}
+              >
+                <div ref={playerTargetRef} className="exp-fighter__stand exp-fighter__portrait-wrap">
+                  <span className="exp-fighter__platform" aria-hidden="true" />
+                  {captain && (
+                    <img
+                      className="exp-fighter__portrait"
+                      src={crewAsset(captain, battlePose)}
+                      alt={`${captain.name} · ${captain.title}`}
+                      draggable={false}
+                    />
+                  )}
+                  <span className="exp-fighter__shield-aura" aria-hidden="true" />
                 </div>
-                <strong className="exp-card__title">{c.name}</strong>
-                <p className="exp-card__desc">{c.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
-      {/* 航次胜负结算面板 */}
-      {(activeRun.status === 'victory' || activeRun.status === 'defeat') && (
-        <section className="exp-result-panel">
-          <h2>
-            {activeRun.status === 'victory'
-              ? `★ 远星勘探通关 · ${activeRun.actName}星域已校准`
-              : '▲ 舰体失去同步 · 勘探中断'}
-          </h2>
-          <p>
-            本次航程共完成 {activeRun.stats.answered} 道真题推演，命中 {activeRun.stats.correct} 道
-            · 触发突破前沿 {activeRun.stats.frontierTriggers} 次 · 正向涌现{' '}
-            {activeRun.stats.emergenceTriggers} 次 · 场域共振 {activeRun.stats.resonanceTriggers} 次。
-          </p>
-          <div className="exp-result-panel__actions">
-            <button type="button" className="btn btn--primary" onClick={() => setShowHangar(true)}>
-              返回整备舱开启新航次
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* 遭遇战视图 */}
-      {activeRun.status === 'in_progress' && activeRun.encounter && (
-        <section className="exp-encounter">
-          <div className="exp-encounter__stage">
-            <div className="exp-unit exp-unit--player">
-              <span className="exp-unit__tag">勘探母舰 · 己方</span>
-              <h3>知星号勘探艇</h3>
-              <div className="exp-bars">
-                <span>
-                  舰体 {activeRun.hull}/{activeRun.maxHull}
-                </span>
-                <span>偏导护盾 +{activeRun.encounter.playerShield}</span>
-                <span>
-                  算力 {activeRun.encounter.energy}/{activeRun.encounter.maxEnergy}
-                </span>
+                <div className="exp-fighter__plate">
+                  <div className="exp-fighter__plate-head">
+                    <h3 className="exp-fighter__name">
+                      {captain ? `${captain.name} · ${captain.title}` : '知星号勘探艇'}
+                    </h3>
+                    <span className="exp-fighter__tag">己方</span>
+                  </div>
+                  <div className="exp-bars">
+                    <span className="exp-bar exp-bar--hull">
+                      <i>舰体</i>
+                      <b>
+                        {stageRun.hull}/{stageRun.maxHull}
+                      </b>
+                      <em>
+                        <u
+                          style={{
+                            width: `${Math.max(
+                              0,
+                              Math.min(
+                                100,
+                                (stageRun.hull / Math.max(1, stageRun.maxHull)) * 100,
+                              ),
+                            )}%`,
+                          }}
+                        />
+                      </em>
+                    </span>
+                    <span
+                      className={`exp-bar exp-bar--shield${
+                        stageEnc.playerShield > 0 ? ' is-active' : ''
+                      }`}
+                    >
+                      <i>偏导护盾</i>
+                      <b>+{stageEnc.playerShield}</b>
+                    </span>
+                  </div>
+                  <div className="exp-fighter__buffs">
+                    {flowStackTotal > 0 && (
+                      <span
+                        className="exp-buff exp-buff--flow"
+                        title={`流派层数：${flowStackEntries
+                          .map((spec) => `${spec.name} ×${stageEnc.flowStacks[spec.id] ?? 0}`)
+                          .join('、')}`}
+                      >
+                        ◈ 流派 ×{flowStackTotal}
+                      </span>
+                    )}
+                    {stageEnc.resonatedThisTurn && (
+                      <span
+                        className="exp-buff exp-buff--resonance"
+                        title="本回合已触发跨科场域共振"
+                      >
+                        ✦ 共振
+                      </span>
+                    )}
+                    {stageEnc.subjectsPlayedThisTurn.length > 0 && (
+                      <span className="exp-buff exp-buff--subjects" title="本回合已出牌学科顺序">
+                        已出科{' '}
+                        {stageEnc.subjectsPlayedThisTurn
+                          .map((s) => SUBJECT_LABELS[s])
+                          .join(' → ')}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-              <div className="exp-turn-meta">
-                <span>第 {activeRun.encounter.turn} 回合</span>
-                {activeRun.encounter.subjectsPlayedThisTurn.length > 0 && (
-                  <span>
-                    本回合已出科：
-                    {activeRun.encounter.subjectsPlayedThisTurn
-                      .map((s) => SUBJECT_LABELS[s])
-                      .join(' → ')}
+
+              {/* 敌方：几何星体实体 + 悬浮意图徽章 */}
+              <div
+                className={`exp-unit exp-unit--enemy exp-fighter exp-fighter--enemy${
+                  fx.attack ? ' is-hit' : ''
+                }${fx.enemyAttack ? ' is-attacking' : ''}${
+                  stageEnc.enemyShield > 0 ? ' is-shielded' : ''
+                }`}
+              >
+                <IntentBadge damage={stageEnc.enemyIntentDamage} enemyName={stageEnc.enemyName} />
+                <div ref={enemyTargetRef} className="exp-fighter__stand exp-fighter__entity-wrap">
+                  <span
+                    className="exp-fighter__platform exp-fighter__platform--enemy"
+                    aria-hidden="true"
+                  />
+                  <EnemyEntity
+                    variant={
+                      stageEnc.nodeType === 'boss'
+                        ? 'boss'
+                        : stageEnc.nodeType === 'elite'
+                          ? 'elite'
+                          : 'combat'
+                    }
+                    hit={Boolean(fx.attack)}
+                    attacking={Boolean(fx.enemyAttack)}
+                    name={stageEnc.enemyName}
+                  />
+                </div>
+                <div className="exp-fighter__plate exp-fighter__plate--enemy">
+                  <div className="exp-fighter__plate-head">
+                    <h3 className="exp-fighter__name">{stageEnc.enemyName}</h3>
+                    <span className="exp-fighter__tag exp-fighter__tag--enemy">
+                      {stageEnc.enemyCode}
+                    </span>
+                  </div>
+                  <div className="exp-bars">
+                    <span className="exp-bar exp-bar--enemy-hp">
+                      <i>敌方耐久</i>
+                      <b>
+                        {stageEnc.enemyHp}/{stageEnc.enemyMaxHp}
+                      </b>
+                      <em>
+                        <u
+                          style={{
+                            width: `${Math.max(
+                              0,
+                              Math.min(
+                                100,
+                                (stageEnc.enemyHp / Math.max(1, stageEnc.enemyMaxHp)) * 100,
+                              ),
+                            )}%`,
+                          }}
+                        />
+                      </em>
+                    </span>
+                    <span
+                      className={`exp-bar exp-bar--enemy-shield${
+                        stageEnc.enemyShield > 0 ? ' is-active' : ''
+                      }`}
+                    >
+                      <i>敌方护甲</i>
+                      <b>{stageEnc.enemyShield}</b>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 3费限制算法答对角色立绘 Cut-in 横幅（舞台顶部浮层） */}
+        {cutInBanner && cutInCrew && (
+          <div className="exp-cutin exp-cutin--stage" role="status">
+            <img
+              src={crewAsset(cutInCrew, 'pose_ult')}
+              alt={cutInCrew.name}
+              className="exp-cutin__img"
+            />
+            <div className="exp-cutin__body">
+              <span className="exp-cutin__tag">3 费限制算法 · 终极谐振 CUT-IN</span>
+              <h3>
+                {cutInCrew.name}（{cutInCrew.title}）：「{cutInCrew.praiseLines[0]}」
+              </h3>
+              <p>已完全释放【{cutInBanner.cardName}】100% 终极推演功率！</p>
+            </div>
+          </div>
+        )}
+
+        {activeRun.lastEventMessage && (
+          <div className="exp-notice-bar exp-notice-bar--float" role="status">
+            <span>{activeRun.lastEventMessage}</span>
+          </div>
+        )}
+
+        {/* 上一张卡的结算反馈：中上方轻盈悬浮 Toast（不再挤压手牌高度） */}
+        {stageEnc && stageEnc.lastResolution && !stageEnc.awaitingErrorCause && (
+          <div
+            className={`exp-resolution-banner exp-toast ${
+              stageEnc.lastResolution.correct ? 'is-correct' : 'is-wrong'
+            }`}
+            role="status"
+          >
+            <div className="exp-resolution-banner__main">
+              <strong>{stageEnc.lastResolution.summaryText}</strong>
+              <div className="exp-resolution-badges">
+                {stageEnc.lastResolution.isFrontier && (
+                  <span className="exp-aura-badge exp-aura-badge--frontier">
+                    突破前沿 +30%
+                  </span>
+                )}
+                {stageEnc.lastResolution.triggeredEmergence && (
+                  <span className="exp-aura-badge exp-aura-badge--emergence">
+                    正向涌现 +{stageEnc.lastResolution.trueDamageDealt} 真伤
+                  </span>
+                )}
+                {stageEnc.lastResolution.triggeredResonance && (
+                  <span className="exp-aura-badge exp-aura-badge--resonance">
+                    跨科场域共振
                   </span>
                 )}
               </div>
             </div>
+          </div>
+        )}
 
-            <div className="exp-unit exp-unit--enemy">
-              <span className="exp-unit__tag">{activeRun.encounter.enemyCode}</span>
-              <h3>{activeRun.encounter.enemyName}</h3>
-              <div className="exp-bars">
-                <span>
-                  敌方耐久 {activeRun.encounter.enemyHp}/{activeRun.encounter.enemyMaxHp}
-                </span>
-                <span>敌方护甲 {activeRun.encounter.enemyShield}</span>
-                <span className="exp-intent">
-                  下回合意图：攻击 {activeRun.encounter.enemyIntentDamage}
-                </span>
+        {/* 答错后的 5 项战损归因：舞台中上方悬浮归因层 */}
+        {stageEnc && stageEnc.lastResolution && stageEnc.awaitingErrorCause && (
+          <div className="exp-cause-layer" role="dialog" aria-label="算式误差诊断">
+            <div className="exp-cause-panel">
+              <p className="exp-cause-panel__title">
+                <strong>算式误差诊断（必选 1 项战损归因）</strong>
+                <span>{stageEnc.lastResolution.summaryText}</span>
+              </p>
+              {stageRun.artifacts.includes('autopsy') && (
+                <p className="exp-cause-panel__hint">
+                  持有【战损解剖仪】，完成归因立即 +8 护盾并抽 1 张牌！
+                </p>
+              )}
+              <div className="exp-cause-buttons">
+                {ERROR_CAUSE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className="exp-cause-btn"
+                    onClick={() => handleSelectErrorCause(opt.id)}
+                  >
+                    <strong>{opt.label}</strong>
+                    <span>{opt.desc}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
+        )}
 
-          {/* 上一张卡的结算反馈（含突破前沿 / 正向涌现 / 算式误差） */}
-          {activeRun.encounter.lastResolution && (
-            <div
-              className={`exp-resolution-banner ${
-                activeRun.encounter.lastResolution.correct ? 'is-correct' : 'is-wrong'
-              }`}
-            >
-              <div className="exp-resolution-banner__main">
-                <strong>{activeRun.encounter.lastResolution.summaryText}</strong>
-                <div className="exp-resolution-badges">
-                  {activeRun.encounter.lastResolution.isFrontier && (
-                    <span className="exp-aura-badge exp-aura-badge--frontier">
-                      突破前沿 +30%
-                    </span>
-                  )}
-                  {activeRun.encounter.lastResolution.triggeredEmergence && (
-                    <span className="exp-aura-badge exp-aura-badge--emergence">
-                      正向涌现 +{activeRun.encounter.lastResolution.trueDamageDealt} 真伤
-                    </span>
-                  )}
-                  {activeRun.encounter.lastResolution.triggeredResonance && (
-                    <span className="exp-aura-badge exp-aura-badge--resonance">
-                      跨科场域共振
-                    </span>
-                  )}
+        {/* 泊驿港（Rest Node）交互面板：覆盖层 */}
+        {activeRun.status === 'in_progress' && activeRun.activeNodeType === 'rest' && (
+          <div className="exp-node-overlay">
+            <section className="exp-node-modal">
+              <div className="exp-node-modal__head">
+                <span className="exp-badge">REST PORT</span>
+                <h3>泊驿港 · 船坞维护与算式超频</h3>
+                <p>在进入深层星域前，你可以选择修复 30% 舰体装甲，或超频升级 1 张算法卡。</p>
+              </div>
+              <div className="exp-rest-grid">
+                <div className="exp-rest-card">
+                  <h4>方案 A：船坞紧急修整</h4>
+                  <p>
+                    立即恢复 30% 最大舰体耐久（+{Math.round(activeRun.maxHull * 0.3)} HP，当前{' '}
+                    {activeRun.hull}/{activeRun.maxHull}）。
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() =>
+                      persistRun(resolveRestNode(activeRun, { action: 'repair' }))
+                    }
+                  >
+                    执行舰体修整 (+30% HP)
+                  </button>
+                </div>
+
+                <div className="exp-rest-card">
+                  <h4>方案 B：算法卡超频升级</h4>
+                  <p>选择卡组中 1 张未升级的算法卡提升基础威力与护盾系数：</p>
+                  <select
+                    className="exp-select"
+                    value={selectedRestCardId}
+                    onChange={(e) => setSelectedRestCardId(e.target.value)}
+                  >
+                    <option value="">默认升级第一张可升级卡</option>
+                    {activeRun.deck
+                      .filter((c) => !c.upgraded)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}（{c.cost}费 · 威力 {c.power}）
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() =>
+                      persistRun(
+                        resolveRestNode(activeRun, {
+                          action: 'overclock',
+                          cardId: selectedRestCardId || undefined,
+                        }),
+                      )
+                    }
+                  >
+                    执行超频升级
+                  </button>
                 </div>
               </div>
+            </section>
+          </div>
+        )}
 
-              {/* 答错后点选 5 项战损归因 */}
-              {activeRun.encounter.awaitingErrorCause && (
-                <div className="exp-error-attribution">
-                  <p>
-                    <strong>算式误差诊断（必选 1 项战损归因）：</strong>
-                    {activeRun.artifacts.includes('autopsy') &&
-                      '持有【战损解剖仪】，完成归因立即 +8 护盾并抽 1 张牌！'}
-                  </p>
-                  <div className="exp-cause-buttons">
-                    {ERROR_CAUSE_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className="exp-cause-btn"
-                        onClick={() => handleSelectErrorCause(opt.id)}
+        {/* 科考站（Shop Node）交互面板：覆盖层（内部可滚动） */}
+        {activeRun.status === 'in_progress' &&
+          activeRun.activeNodeType === 'shop' &&
+          activeRun.shopOffers && (
+            <div className="exp-node-overlay">
+              <section className="exp-node-modal">
+                <div className="exp-node-modal__head">
+                  <span className="exp-badge">RESEARCH STATION</span>
+                  <h3>科考站 · 测算比特补给中心（当前持有：{activeRun.bits} ₿）</h3>
+                  <p>使用测算比特购入高阶流派算法卡、配置核心造物或精简冗余算式。</p>
+                </div>
+
+                <div className="exp-shop-section">
+                  <h4>1. 算法卡补给</h4>
+                  <div className="exp-card-grid">
+                    {activeRun.shopOffers.cards.map((item) => (
+                      <div
+                        key={item.card.id}
+                        className={`exp-card exp-card--cost-${item.card.cost}`}
                       >
-                        <strong>{opt.label}</strong>
-                        <span>{opt.desc}</span>
-                      </button>
+                        <div className="exp-card__top">
+                          <span className="exp-card__cost">{item.card.cost} 费</span>
+                          <span className="exp-card__type">{item.price} ₿</span>
+                        </div>
+                        <strong className="exp-card__title">{item.card.name}</strong>
+                        <p className="exp-card__desc">{item.card.description}</p>
+                        <button
+                          type="button"
+                          className="btn btn--primary"
+                          disabled={item.sold || activeRun.bits < item.price}
+                          onClick={() =>
+                            persistRun(
+                              resolveShopNode(activeRun, {
+                                action: 'buy_card',
+                                cardId: item.card.id,
+                              }),
+                            )
+                          }
+                        >
+                          {item.sold ? '已购入' : `购入 (${item.price} ₿)`}
+                        </button>
+                      </div>
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
-          )}
 
-          {/* 手牌区 */}
-          <div className="exp-hand-header">
-            <h4>
-              当前手牌（{activeRun.encounter.hand.length} 张 · 抽牌堆{' '}
-              {activeRun.encounter.drawPile.length} · 弃牌堆{' '}
-              {activeRun.encounter.discardPile.length}）
-            </h4>
-            <button
-              type="button"
-              className="btn btn--primary"
-              disabled={activeRun.encounter.awaitingErrorCause}
-              onClick={handleEndTurn}
-            >
-              结束回合（承受敌方意图）
-            </button>
-          </div>
-
-          <div className="exp-card-grid">
-            {activeRun.encounter.hand.map((card) => {
-              const disabled =
-                activeRun.encounter!.energy < card.cost ||
-                activeRun.encounter!.awaitingErrorCause;
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  disabled={disabled}
-                  className={`exp-card exp-card--interactive exp-card--cost-${card.cost}`}
-                  onClick={() => handlePlayCard(card)}
-                >
-                  <div className="exp-card__top">
-                    <span className="exp-card__cost">{card.cost} 费</span>
-                    <span className="exp-card__type">
-                      {card.subject ? SUBJECT_LABELS[card.subject] : '通用'} ·{' '}
-                      {CARD_COST_LABELS[card.cost]}
-                    </span>
+                <div className="exp-shop-section">
+                  <h4>2. 星域核心造物</h4>
+                  <div className="exp-preset-grid">
+                    {activeRun.shopOffers.artifacts.map((item) => {
+                      const spec = ARTIFACTS[item.id];
+                      return (
+                        <div key={item.id} className="exp-preset-card">
+                          <div className="exp-preset-card__top">
+                            <strong>✦ {spec.name}</strong>
+                            <span className="exp-chip">{item.price} ₿</span>
+                          </div>
+                          <p>{spec.description}</p>
+                          <button
+                            type="button"
+                            className="btn btn--primary"
+                            disabled={item.sold || activeRun.bits < item.price}
+                            onClick={() =>
+                              persistRun(
+                                resolveShopNode(activeRun, {
+                                  action: 'buy_artifact',
+                                  artifactId: item.id,
+                                }),
+                              )
+                            }
+                          >
+                            {item.sold ? '已配置' : `配置造物 (${item.price} ₿)`}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <strong className="exp-card__title">{card.name}</strong>
-                  <p className="exp-card__desc">{card.description}</p>
-                  <span className="exp-card__cta">
-                    {card.cost === 0
-                      ? '免答题立即释放'
-                      : `出牌答题（限时 ${card.timeLimitSec}s）`}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                </div>
 
-      {/* 泊驿港（Rest Node）交互面板 */}
-      {activeRun.status === 'in_progress' && activeRun.activeNodeType === 'rest' && (
-        <section className="exp-node-modal">
-          <div className="exp-node-modal__head">
-            <span className="exp-badge">REST PORT</span>
-            <h3>泊驿港 · 船坞维护与算式超频</h3>
-            <p>在进入深层星域前，你可以选择修复 30% 舰体装甲，或超频升级 1 张算法卡。</p>
-          </div>
-          <div className="exp-rest-grid">
-            <div className="exp-rest-card">
-              <h4>方案 A：船坞紧急修整</h4>
-              <p>
-                立即恢复 30% 最大舰体耐久（+{Math.round(activeRun.maxHull * 0.3)} HP，当前{' '}
-                {activeRun.hull}/{activeRun.maxHull}）。
-              </p>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => persistRun(resolveRestNode(activeRun, { action: 'repair' }))}
-              >
-                执行舰体修整 (+30% HP)
-              </button>
-            </div>
-
-            <div className="exp-rest-card">
-              <h4>方案 B：算法卡超频升级</h4>
-              <p>选择卡组中 1 张未升级的算法卡提升基础威力与护盾系数：</p>
-              <select
-                className="exp-select"
-                value={selectedRestCardId}
-                onChange={(e) => setSelectedRestCardId(e.target.value)}
-              >
-                <option value="">默认升级第一张可升级卡</option>
-                {activeRun.deck
-                  .filter((c) => !c.upgraded)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}（{c.cost}费 · 威力 {c.power}）
-                    </option>
-                  ))}
-              </select>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() =>
-                  persistRun(
-                    resolveRestNode(activeRun, {
-                      action: 'overclock',
-                      cardId: selectedRestCardId || undefined,
-                    }),
-                  )
-                }
-              >
-                执行超频升级
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 科考站（Shop Node）交互面板 */}
-      {activeRun.status === 'in_progress' &&
-        activeRun.activeNodeType === 'shop' &&
-        activeRun.shopOffers && (
-          <section className="exp-node-modal">
-            <div className="exp-node-modal__head">
-              <span className="exp-badge">RESEARCH STATION</span>
-              <h3>科考站 · 测算比特补给中心（当前持有：{activeRun.bits} ₿）</h3>
-              <p>使用测算比特购入高阶流派算法卡、配置核心造物或精简冗余算式。</p>
-            </div>
-
-            <div className="exp-shop-section">
-              <h4>1. 算法卡补给</h4>
-              <div className="exp-card-grid">
-                {activeRun.shopOffers.cards.map((item) => (
-                  <div key={item.card.id} className={`exp-card exp-card--cost-${item.card.cost}`}>
-                    <div className="exp-card__top">
-                      <span className="exp-card__cost">{item.card.cost} 费</span>
-                      <span className="exp-card__type">{item.price} ₿</span>
-                    </div>
-                    <strong className="exp-card__title">{item.card.name}</strong>
-                    <p className="exp-card__desc">{item.card.description}</p>
+                <div className="exp-shop-section exp-shop-footer">
+                  <div className="exp-remove-box">
+                    <select
+                      className="exp-select"
+                      value={selectedRemoveCardId}
+                      onChange={(e) => setSelectedRemoveCardId(e.target.value)}
+                    >
+                      <option value="">选择要移除的冗余卡牌…</option>
+                      {activeRun.deck.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}（{c.cost}费）
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
-                      className="btn btn--primary"
-                      disabled={item.sold || activeRun.bits < item.price}
+                      className="btn btn--ghost"
+                      disabled={
+                        activeRun.shopOffers.removedInShop ||
+                        activeRun.bits < activeRun.shopOffers.removePrice ||
+                        !selectedRemoveCardId
+                      }
                       onClick={() =>
                         persistRun(
                           resolveShopNode(activeRun, {
-                            action: 'buy_card',
-                            cardId: item.card.id,
+                            action: 'remove_card',
+                            cardId: selectedRemoveCardId,
                           }),
                         )
                       }
                     >
-                      {item.sold ? '已购入' : `购入 (${item.price} ₿)`}
+                      {activeRun.shopOffers.removedInShop
+                        ? '本站已删牌'
+                        : `精简删牌 (${activeRun.shopOffers.removePrice} ₿)`}
                     </button>
                   </div>
-                ))}
-              </div>
-            </div>
 
-            <div className="exp-shop-section">
-              <h4>2. 星域核心造物</h4>
-              <div className="exp-preset-grid">
-                {activeRun.shopOffers.artifacts.map((item) => {
-                  const spec = ARTIFACTS[item.id];
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() =>
+                      persistRun(resolveShopNode(activeRun, { action: 'leave' }))
+                    }
+                  >
+                    离开科考站，继续航行
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
+
+        {/* 待定事件档（Event Node）交互面板：覆盖层 */}
+        {activeRun.status === 'in_progress' &&
+          activeRun.activeNodeType === 'event' &&
+          activeRun.activeEventId && (
+            <div className="exp-node-overlay">
+              <section className="exp-node-modal">
+                {(() => {
+                  const ev = EXPEDITION_EVENTS[activeRun.activeEventId];
                   return (
-                    <div key={item.id} className="exp-preset-card">
-                      <div className="exp-preset-card__top">
-                        <strong>✦ {spec.name}</strong>
-                        <span className="exp-chip">{item.price} ₿</span>
+                    <>
+                      <div className="exp-node-modal__head">
+                        <span className="exp-badge">{ev.subtitle}</span>
+                        <h3>{ev.title}</h3>
+                        <p>{ev.narrative}</p>
                       </div>
-                      <p>{spec.description}</p>
-                      <button
-                        type="button"
-                        className="btn btn--primary"
-                        disabled={item.sold || activeRun.bits < item.price}
-                        onClick={() =>
-                          persistRun(
-                            resolveShopNode(activeRun, {
-                              action: 'buy_artifact',
-                              artifactId: item.id,
-                            }),
-                          )
-                        }
-                      >
-                        {item.sold ? '已配置' : `配置造物 (${item.price} ₿)`}
-                      </button>
-                    </div>
+                      <div className="exp-event-options">
+                        {ev.options.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            className="exp-event-option"
+                            onClick={() => persistRun(resolveEventNode(activeRun, opt.id))}
+                          >
+                            <strong>{opt.label}</strong>
+                            <span>{opt.detail}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
                   );
-                })}
-              </div>
+                })()}
+              </section>
             </div>
+          )}
 
-            <div className="exp-shop-section exp-shop-footer">
-              <div className="exp-remove-box">
-                <select
-                  className="exp-select"
-                  value={selectedRemoveCardId}
-                  onChange={(e) => setSelectedRemoveCardId(e.target.value)}
-                >
-                  <option value="">选择要移除的冗余卡牌…</option>
-                  {activeRun.deck.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}（{c.cost}费）
-                    </option>
-                  ))}
-                </select>
+        {/* 星域航图：无战斗时作为主视图；战斗/节点中按 M 以半透明覆盖层查阅 */}
+        {mapVisible && (
+          <div
+            className={`exp-map-overlay${baseMapActive ? ' is-main' : ' is-peek'}`}
+            role="dialog"
+            aria-label="星域航图"
+            aria-modal={baseMapActive ? undefined : true}
+          >
+            <div className="exp-map-overlay__head">
+              <div className="exp-map-overlay__title">
+                <h3>
+                  {activeRun.actName}星域航图
+                  <span className="exp-chip">
+                    进度 {activeRun.visitedNodeIds.length} / {activeRun.nodes.length}
+                  </span>
+                </h3>
+                <p>
+                  点选脉冲高亮的下一航标推进航线，击败第 9 节点【神性构造体】即可完成本幕勘探。
+                </p>
+              </div>
+              {!baseMapActive && (
+                <div className="exp-map-overlay__actions">
+                  <span className="exp-map-overlay__hint">
+                    {stageEnc ? '航行中 · 航图仅供查阅' : '节点交互中 · 航图仅供查阅'}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => setMapOpen(false)}
+                  >
+                    收起航图（Esc）
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="exp-map-overlay__body">
+              <ExpeditionMap
+                nodes={activeRun.nodes}
+                visitedNodeIds={activeRun.visitedNodeIds}
+                availableNodeIds={activeRun.availableNodeIds}
+                currentNodeId={activeRun.currentNodeId}
+                actName={activeRun.actName}
+                readOnly={!baseMapActive}
+                onEnterNode={handleEnterNode}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 牌堆预览覆盖层 */}
+        {stageEnc && pilePreview && (
+          <div
+            className="exp-pile-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={pilePreview === 'draw' ? '抽牌堆' : '弃牌堆'}
+          >
+            <div className="exp-pile-modal">
+              <header className="exp-pile-modal__head">
+                <h3>
+                  {pilePreview === 'draw' ? '抽牌堆' : '弃牌堆'}（
+                  {(pilePreview === 'draw' ? stageEnc.drawPile : stageEnc.discardPile).length}{' '}
+                  张）
+                </h3>
+                <span className="exp-pile-modal__hint">
+                  {pilePreview === 'draw' ? '按抽牌顺序排列，下一张在最前' : '按弃牌先后排列'}
+                </span>
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  disabled={
-                    activeRun.shopOffers.removedInShop ||
-                    activeRun.bits < activeRun.shopOffers.removePrice ||
-                    !selectedRemoveCardId
-                  }
-                  onClick={() =>
-                    persistRun(
-                      resolveShopNode(activeRun, {
-                        action: 'remove_card',
-                        cardId: selectedRemoveCardId,
-                      }),
-                    )
-                  }
+                  onClick={() => setPilePreview(null)}
                 >
-                  {activeRun.shopOffers.removedInShop
-                    ? '本站已删牌'
-                    : `精简删牌 (${activeRun.shopOffers.removePrice} ₿)`}
+                  收起（Esc）
+                </button>
+              </header>
+              <div className="exp-pile-modal__grid">
+                {(pilePreview === 'draw' ? stageEnc.drawPile : stageEnc.discardPile).length ===
+                0 ? (
+                  <p className="exp-pile-modal__empty">牌堆为空</p>
+                ) : (
+                  (pilePreview === 'draw' ? stageEnc.drawPile : stageEnc.discardPile).map((c) => (
+                    <div
+                      key={c.id}
+                      className={`exp-card exp-card--hand exp-card--static exp-card--cost-${c.cost}`}
+                    >
+                      <ExpeditionCardFace
+                        card={c}
+                        frontier={c.subject ? frontierSubjects.has(c.subject) : false}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 卡组抽屉覆盖层 */}
+        {showDeckDrawer && (
+          <div className="exp-deck-overlay" role="dialog" aria-modal="true" aria-label="当前搭载算法卡组">
+            <section className="exp-deck-drawer">
+              <div className="exp-deck-drawer__head">
+                <h3>当前搭载算法卡组（共 {activeRun.deck.length} 张）</h3>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => setShowDeckDrawer(false)}
+                >
+                  收起（Esc）
                 </button>
               </div>
-
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => persistRun(resolveShopNode(activeRun, { action: 'leave' }))}
-              >
-                离开科考站，继续航行
-              </button>
-            </div>
-          </section>
-        )}
-
-      {/* 待定事件档（Event Node）交互面板 */}
-      {activeRun.status === 'in_progress' &&
-        activeRun.activeNodeType === 'event' &&
-        activeRun.activeEventId && (
-          <section className="exp-node-modal">
-            {(() => {
-              const ev = EXPEDITION_EVENTS[activeRun.activeEventId];
-              return (
-                <>
-                  <div className="exp-node-modal__head">
-                    <span className="exp-badge">{ev.subtitle}</span>
-                    <h3>{ev.title}</h3>
-                    <p>{ev.narrative}</p>
+              <div className="exp-card-grid">
+                {activeRun.deck.map((c) => (
+                  <div key={c.id} className={`exp-card exp-card--cost-${c.cost}`}>
+                    <div className="exp-card__top">
+                      <span className="exp-card__cost">{c.cost} 费</span>
+                      <span className="exp-card__type">{CARD_COST_LABELS[c.cost]}</span>
+                    </div>
+                    <strong className="exp-card__title">{c.name}</strong>
+                    <p className="exp-card__desc">{c.description}</p>
                   </div>
-                  <div className="exp-event-options">
-                    {ev.options.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className="exp-event-option"
-                        onClick={() => persistRun(resolveEventNode(activeRun, opt.id))}
-                      >
-                        <strong>{opt.label}</strong>
-                        <span>{opt.detail}</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              );
-            })()}
-          </section>
-        )}
-
-      {/* 星域航图（9 节点递进拓扑） */}
-      {activeRun.status === 'in_progress' && !activeRun.activeNodeType && (
-        <section className="exp-map-panel">
-          <div className="exp-map-panel__head">
-            <h3>
-              {activeRun.actName}星域航图（9 节点巡航拓扑 · 当前进度{' '}
-              {activeRun.visitedNodeIds.length} / {activeRun.nodes.length}）
-            </h3>
-            <p>点选高亮的下一航标推进航线，击败第 9 节点【神性构造体】即可完成本幕勘探。</p>
+                ))}
+              </div>
+            </section>
           </div>
+        )}
 
-          <div className="exp-map-track">
-            {activeRun.nodes.map((node) => {
-              const visited = activeRun.visitedNodeIds.includes(node.id);
-              const available = activeRun.availableNodeIds.includes(node.id);
-              return (
+        {/* 航次胜负结算覆盖层 */}
+        {(activeRun.status === 'victory' || activeRun.status === 'defeat') && (
+          <div className="exp-result-overlay">
+            <section className="exp-result-panel">
+              <h2>
+                {activeRun.status === 'victory'
+                  ? `★ 远星勘探通关 · ${activeRun.actName}星域已校准`
+                  : '▲ 舰体失去同步 · 勘探中断'}
+              </h2>
+              <p>
+                本次航程共完成 {activeRun.stats.answered} 道真题推演，命中{' '}
+                {activeRun.stats.correct} 道 · 触发突破前沿 {activeRun.stats.frontierTriggers}{' '}
+                次 · 正向涌现 {activeRun.stats.emergenceTriggers} 次 · 场域共振{' '}
+                {activeRun.stats.resonanceTriggers} 次。
+              </p>
+              <div className="exp-result-panel__actions">
                 <button
-                  key={node.id}
                   type="button"
-                  disabled={!available}
-                  className={`exp-map-node exp-map-node--${node.type} ${
-                    visited ? 'is-visited' : ''
-                  } ${available ? 'is-available' : ''}`}
-                  onClick={() => handleEnterNode(node.id)}
+                  className="btn btn--primary"
+                  onClick={() => setShowHangar(true)}
                 >
-                  <span className="exp-map-node__step">0{node.step + 1}</span>
-                  <strong className="exp-map-node__kind">{NODE_TYPE_LABELS[node.type]}</strong>
-                  <span className="exp-map-node__label">{node.label}</span>
-                  <span className="exp-map-node__status">
-                    {visited ? '已勘探' : available ? '► 点击跃迁' : '待解锁'}
-                  </span>
+                  返回整备舱开启新航次
                 </button>
-              );
-            })}
+              </div>
+            </section>
           </div>
-        </section>
+        )}
+      </div>
+
+      {/* 手牌控制台（固定高度）：左 算力水晶球+抽牌堆 / 中 扇形手牌 / 右 结束回合+弃牌堆 */}
+      {activeRun.status === 'in_progress' && stageRun && stageEnc && (
+        <footer className="exp-console" aria-label="出牌控制台">
+          <div className="exp-console__left">
+            <EnergyOrb
+              energy={stageEnc.energy}
+              maxEnergy={stageEnc.maxEnergy}
+              spent={discarding}
+            />
+            <button
+              type="button"
+              className="exp-pile exp-pile--draw exp-pile--btn"
+              onClick={() => setPilePreview('draw')}
+              title="查看抽牌堆（按抽牌顺序）"
+            >
+              <i>抽牌堆</i>
+              <b>{stageEnc.drawPile.length}</b>
+            </button>
+          </div>
+
+          <div className="exp-console__hand">
+            {stageEnc.hand.length === 0 ? (
+              <div className="exp-hand-empty">手牌已空 · 结束回合抽取新的算法卡</div>
+            ) : (
+              <div className="exp-card-grid exp-hand-fan">
+                {stageEnc.hand.map((card, index) => {
+                  const disabled =
+                    stageEnc.energy < card.cost ||
+                    stageEnc.awaitingErrorCause ||
+                    discarding ||
+                    Boolean(flyingCard);
+                  const hovered = hoveredCardId === card.id;
+                  const count = stageEnc.hand.length;
+                  const mid = (count - 1) / 2;
+                  const distance = index - mid;
+                  const rot = distance * 4.2;
+                  const lift = Math.abs(distance) * Math.abs(distance) * 2.2;
+                  const hoveredIndex = stageEnc.hand.findIndex((c) => c.id === hoveredCardId);
+                  const push =
+                    hoveredIndex < 0 || index === hoveredIndex
+                      ? 0
+                      : index < hoveredIndex
+                        ? -18
+                        : 18;
+                  const style = {
+                    '--tx': `${push}px`,
+                    '--ty': `${lift}px`,
+                    '--rot': `${rot}deg`,
+                    '--i': index,
+                    animationDelay: `${index * 60}ms`,
+                  } as CSSProperties;
+                  return (
+                    <button
+                      key={card.id}
+                      ref={(node) => {
+                        if (node) handCardRefs.current.set(card.id, node);
+                        else handCardRefs.current.delete(card.id);
+                      }}
+                      type="button"
+                      disabled={disabled}
+                      style={style}
+                      className={`exp-card exp-card--hand exp-card--interactive exp-card--cost-${card.cost}${
+                        hovered ? ' is-hovered' : ''
+                      }${discarding ? ' is-discarding' : ''}${
+                        flyingCard?.card.id === card.id ? ' is-flying' : ''
+                      }`}
+                      onMouseEnter={() => setHoveredCardId(card.id)}
+                      onMouseLeave={() => setHoveredCardId((cur) => (cur === card.id ? null : cur))}
+                      onFocus={() => setHoveredCardId(card.id)}
+                      onBlur={() => setHoveredCardId((cur) => (cur === card.id ? null : cur))}
+                      onClick={(event) => {
+                        setAimArrow(null);
+                        handlePlayCard(card, event.currentTarget);
+                      }}
+                    >
+                      <ExpeditionCardFace
+                        card={card}
+                        frontier={card.subject ? frontierSubjects.has(card.subject) : false}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="exp-console__right">
+            <button
+              type="button"
+              className="btn btn--primary exp-endturn-btn"
+              disabled={stageEnc.awaitingErrorCause || discarding || Boolean(flyingCard)}
+              onClick={handleEndTurn}
+              title="结束回合，承受敌方意图"
+            >
+              <span className="exp-endturn-btn__label">结束回合</span>
+              <span className="exp-endturn-btn__sub">
+                承受意图 {stageEnc.enemyIntentDamage}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="exp-pile exp-pile--discard exp-pile--btn"
+              onClick={() => setPilePreview('discard')}
+              title="查看弃牌堆"
+            >
+              <i>弃牌堆</i>
+              <b>{stageEnc.discardPile.length}</b>
+            </button>
+          </div>
+        </footer>
       )}
 
       {/* 沉浸答题弹窗（复用 Markdown + AnswerInput） */}
@@ -1077,6 +1910,14 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
             )}
 
             <footer className="exp-question-modal__foot">
+              <button
+                type="button"
+                className="btn btn--ghost exp-scratchpad-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent('zx:toggle-scratchpad'))}
+                title="打开/收起草稿板（快捷键 G）"
+              >
+                ✎ 草稿板
+              </button>
               {!answerRevealed ? (
                 <button
                   type="button"
@@ -1099,6 +1940,33 @@ export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
           </div>
         </div>
       )}
+
+      {/* 出牌飞行动画：克隆卡面从手牌位置飞向舞台中心 */}
+      {flyingCard && (
+        <div
+          className="exp-card exp-card--hand exp-card--fly"
+          aria-hidden="true"
+          style={
+            {
+              left: flyingCard.left,
+              top: flyingCard.top,
+              width: flyingCard.width,
+              height: flyingCard.height,
+              '--fly-dx': `${flyingCard.dx}px`,
+              '--fly-dy': `${flyingCard.dy}px`,
+            } as CSSProperties
+          }
+        >
+          <ExpeditionCardFace
+            card={flyingCard.card}
+            frontier={
+              flyingCard.card.subject ? frontierSubjects.has(flyingCard.card.subject) : false
+            }
+          />
+        </div>
+      )}
+      {/* 杀戮尖塔经典：分段贝塞尔瞄准箭头（跨出牌区与舞台） */}
+      {isBattle && !pendingChallenge && !mapVisible && <AimArrowLayer aim={aimArrow} />}
     </div>
   );
 }

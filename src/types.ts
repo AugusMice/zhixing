@@ -15,11 +15,57 @@ export interface Subject {
   order?: number;
 }
 
+/* ---------- 微讲义 StudyCard：每个知识点的「30 秒速览」 ---------- */
+
+/** 易混辨析对：A 与 B 的区别一句话说清 */
+export interface StudyConfusion {
+  a: string;
+  b: string;
+  diff: string;
+}
+
+/** 核心公式 / 生死边界：condition 写适用前提或边界，pitfall 写最容易翻车的点 */
+export interface StudyFormula {
+  expr: string;
+  condition: string;
+  pitfall?: string;
+}
+
+/** 板块联系脉络：可跳转到另一个知识点 */
+export interface StudyLink {
+  targetKpId?: string;
+  label: string;
+  why: string;
+}
+
+export interface StudyCard {
+  /** 模板：概念辨析（语/英/政等）或公式边界（数/理/化） */
+  kind: 'concept' | 'math_physics' | 'chemistry';
+  /** 一句话本质（支持 Markdown / LaTeX） */
+  essence: string;
+  /** 概念模板：易混辨析对 */
+  confusions?: StudyConfusion[];
+  /** 概念模板：高频陷阱词 / 秒杀词 */
+  traps?: string[];
+  /** 概念模板：板块联系脉络 */
+  links?: StudyLink[];
+  /** 公式模板：核心公式与生死边界 */
+  formulas?: StudyFormula[];
+  /** 公式模板：题型起手式（编号步骤） */
+  steps?: string[];
+  /** 公式模板：计算易爆点预警 */
+  calcTraps?: string[];
+  /** 5 秒口诀 */
+  microTip?: string;
+}
+
 export interface KnowledgePoint {
   id: string;
   subjectId: string;
   name: string;
   description?: string;
+  /** 可选：30 秒微讲义（由 content/index.ts 容错解析） */
+  studyCard?: StudyCard;
   /** 板块 / 章节，例如「力学」「经济与社会」，用于图上的大板块分组 */
   group?: string;
   /** 前置知识点（树与星图的航道） */
@@ -283,6 +329,9 @@ export interface Settings {
   audioPack?: AudioPackId;
   muted?: boolean;
   entropyAlertThreshold?: number;
+  examTargetLabel?: string;
+  examTargetDate?: string;
+  showCountdown?: boolean;
 }
 
 export type SessionMode =

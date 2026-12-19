@@ -9,6 +9,8 @@ export type IconName =
   | 'play'
   | 'arrow-left'
   | 'chevron-right'
+  | 'chevron-up'
+  | 'chevron-down'
   | 'close'
   | 'check'
   | 'x'
@@ -25,7 +27,9 @@ export type IconName =
   | 'refresh'
   | 'book'
   | 'search'
-  | 'git-branch';
+  | 'git-branch'
+  | 'compass'
+  | 'pen';
 
 const paths: Record<IconName, ReactNode> = {
   sun: (
@@ -55,6 +59,8 @@ const paths: Record<IconName, ReactNode> = {
   play: <path d="M8 5.2v13.6L19 12 8 5.2z" />,
   'arrow-left': <path d="M19 12H5M12 19l-7-7 7-7" />,
   'chevron-right': <path d="M9 18l6-6-6-6" />,
+  'chevron-up': <path d="M6 15l6-6 6 6" />,
+  'chevron-down': <path d="M6 9l6 6 6-6" />,
   close: <path d="M18 6L6 18M6 6l12 12" />,
   check: <path d="M20 6L9 17l-5-5" />,
   x: <path d="M18 6L6 18M6 6l12 12" />,
@@ -112,6 +118,18 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="6" cy="19" r="2.2" />
       <circle cx="18" cy="7" r="2.2" />
       <path d="M6 7.2v9.6M8.2 5h5.4A4.4 4.4 0 0 1 18 9.4V10" />
+    </>
+  ),
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" />
+    </>
+  ),
+  pen: (
+    <>
+      <path d="M4 20l4.2-.9L19 8.3a2.2 2.2 0 0 0-3.1-3.1L5.1 15.8 4 20z" />
+      <path d="M13.8 7.2l3 3" />
     </>
   ),
 };

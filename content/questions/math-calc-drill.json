@@ -1,0 +1,842 @@
+[
+  {
+    "id": "math-calc-001",
+    "subjectId": "math",
+    "kpIds": [
+      "math-set"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【代数基础·纯计算】计算 $3^2-4\\times(-2)$。",
+    "blanks": [
+      {
+        "accept": [
+          "15"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。",
+    "explanation": "计算拆步：先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-002",
+    "subjectId": "math",
+    "kpIds": [
+      "math-logic"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【函数定义域·纯计算】函数 $f(x)=\\sqrt{5-2x}$ 的定义域端点是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "dfrac{5}{2}"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "根式内 $5-2x\\ge0$，故 $x\\le5/2$。",
+    "explanation": "计算拆步：根式内 $5-2x\\ge0$，故 $x\\le5/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-003",
+    "subjectId": "math",
+    "kpIds": [
+      "math-logic-quantifier"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【一元二次·纯计算】方程 $x^2-5x+6=0$ 的两根之和为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由韦达定理，两根之和为 $-b/a=5$。",
+    "explanation": "计算拆步：由韦达定理，两根之和为 $-b/a=5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-004",
+    "subjectId": "math",
+    "kpIds": [
+      "math-inequality"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【等差数列·纯计算】等差数列首项 2、公差 3，求第 6 项。",
+    "blanks": [
+      {
+        "accept": [
+          "17"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$a_6=2+5\\times3=17$。",
+    "explanation": "计算拆步：$a_6=2+5\\times3=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-005",
+    "subjectId": "math",
+    "kpIds": [
+      "math-basic-ineq"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【等比数列·纯计算】等比数列首项 3、公比 2，求前 4 项和。",
+    "blanks": [
+      {
+        "accept": [
+          "45"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$S_4=3(2^4-1)/(2-1)=45$。",
+    "explanation": "计算拆步：$S_4=3(2^4-1)/(2-1)=45$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-006",
+    "subjectId": "math",
+    "kpIds": [
+      "math-abs-ineq"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【三角恒等式·纯计算】已知 $\\sin\\theta=3/5$ 且 $\\theta$ 为锐角，求 $\\cos\\theta$。",
+    "blanks": [
+      {
+        "accept": [
+          "4/5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。",
+    "explanation": "计算拆步：由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-007",
+    "subjectId": "math",
+    "kpIds": [
+      "math-ineq-comprehensive"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【导数·纯计算】求 $f(x)=x^3$ 在 $x=2$ 处的导数值。",
+    "blanks": [
+      {
+        "accept": [
+          "12"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$f'(x)=3x^2$，所以 $f'(2)=12$。",
+    "explanation": "计算拆步：$f'(x)=3x^2$，所以 $f'(2)=12$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-008",
+    "subjectId": "math",
+    "kpIds": [
+      "math-func"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【向量·纯计算】向量 $(2,1)$ 与 $(3,-2)$ 的数量积为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "4"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$2\\times3+1\\times(-2)=4$。",
+    "explanation": "计算拆步：$2\\times3+1\\times(-2)=4$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-009",
+    "subjectId": "math",
+    "kpIds": [
+      "math-domain"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【解析几何·纯计算】直线 $2x-y+1=0$ 的斜率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "化为 $y=2x+1$，斜率为 2。",
+    "explanation": "计算拆步：化为 $y=2x+1$，斜率为 2。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-010",
+    "subjectId": "math",
+    "kpIds": [
+      "math-piecewise"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【概率·纯计算】掷一枚公平骰子，点数为偶数的概率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "1/2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。",
+    "explanation": "计算拆步：偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-011",
+    "subjectId": "math",
+    "kpIds": [
+      "math-func-property"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【代数基础·纯计算】计算 $3^2-4\\times(-2)$。",
+    "blanks": [
+      {
+        "accept": [
+          "15"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。",
+    "explanation": "计算拆步：先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-012",
+    "subjectId": "math",
+    "kpIds": [
+      "math-basic-elem"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【函数定义域·纯计算】函数 $f(x)=\\sqrt{5-2x}$ 的定义域端点是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "dfrac{5}{2}"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "根式内 $5-2x\\ge0$，故 $x\\le5/2$。",
+    "explanation": "计算拆步：根式内 $5-2x\\ge0$，故 $x\\le5/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-013",
+    "subjectId": "math",
+    "kpIds": [
+      "math-func-graph"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【一元二次·纯计算】方程 $x^2-5x+6=0$ 的两根之和为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由韦达定理，两根之和为 $-b/a=5$。",
+    "explanation": "计算拆步：由韦达定理，两根之和为 $-b/a=5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-014",
+    "subjectId": "math",
+    "kpIds": [
+      "math-func-zero"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【等差数列·纯计算】等差数列首项 2、公差 3，求第 6 项。",
+    "blanks": [
+      {
+        "accept": [
+          "17"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$a_6=2+5\\times3=17$。",
+    "explanation": "计算拆步：$a_6=2+5\\times3=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-015",
+    "subjectId": "math",
+    "kpIds": [
+      "math-derivative"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【等比数列·纯计算】等比数列首项 3、公比 2，求前 4 项和。",
+    "blanks": [
+      {
+        "accept": [
+          "45"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$S_4=3(2^4-1)/(2-1)=45$。",
+    "explanation": "计算拆步：$S_4=3(2^4-1)/(2-1)=45$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-016",
+    "subjectId": "math",
+    "kpIds": [
+      "math-derivative-geo"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【三角恒等式·纯计算】已知 $\\sin\\theta=3/5$ 且 $\\theta$ 为锐角，求 $\\cos\\theta$。",
+    "blanks": [
+      {
+        "accept": [
+          "4/5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。",
+    "explanation": "计算拆步：由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-017",
+    "subjectId": "math",
+    "kpIds": [
+      "math-derivative-extrema"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【导数·纯计算】求 $f(x)=x^3$ 在 $x=2$ 处的导数值。",
+    "blanks": [
+      {
+        "accept": [
+          "12"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$f'(x)=3x^2$，所以 $f'(2)=12$。",
+    "explanation": "计算拆步：$f'(x)=3x^2$，所以 $f'(2)=12$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-018",
+    "subjectId": "math",
+    "kpIds": [
+      "math-derivative-ineq"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【向量·纯计算】向量 $(2,1)$ 与 $(3,-2)$ 的数量积为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "4"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$2\\times3+1\\times(-2)=4$。",
+    "explanation": "计算拆步：$2\\times3+1\\times(-2)=4$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-019",
+    "subjectId": "math",
+    "kpIds": [
+      "math-trig"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【解析几何·纯计算】直线 $2x-y+1=0$ 的斜率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "化为 $y=2x+1$，斜率为 2。",
+    "explanation": "计算拆步：化为 $y=2x+1$，斜率为 2。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-020",
+    "subjectId": "math",
+    "kpIds": [
+      "math-trig-identity"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【概率·纯计算】掷一枚公平骰子，点数为偶数的概率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "1/2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。",
+    "explanation": "计算拆步：偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-021",
+    "subjectId": "math",
+    "kpIds": [
+      "math-trig-graph"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【代数基础·纯计算】计算 $3^2-4\\times(-2)$。",
+    "blanks": [
+      {
+        "accept": [
+          "15"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。",
+    "explanation": "计算拆步：先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-022",
+    "subjectId": "math",
+    "kpIds": [
+      "math-trig-comprehensive"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【函数定义域·纯计算】函数 $f(x)=\\sqrt{5-2x}$ 的定义域端点是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "dfrac{5}{2}"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "根式内 $5-2x\\ge0$，故 $x\\le5/2$。",
+    "explanation": "计算拆步：根式内 $5-2x\\ge0$，故 $x\\le5/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-023",
+    "subjectId": "math",
+    "kpIds": [
+      "math-triangle"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【一元二次·纯计算】方程 $x^2-5x+6=0$ 的两根之和为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由韦达定理，两根之和为 $-b/a=5$。",
+    "explanation": "计算拆步：由韦达定理，两根之和为 $-b/a=5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-024",
+    "subjectId": "math",
+    "kpIds": [
+      "math-triangle-app"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【等差数列·纯计算】等差数列首项 2、公差 3，求第 6 项。",
+    "blanks": [
+      {
+        "accept": [
+          "17"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$a_6=2+5\\times3=17$。",
+    "explanation": "计算拆步：$a_6=2+5\\times3=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-025",
+    "subjectId": "math",
+    "kpIds": [
+      "math-vector"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【等比数列·纯计算】等比数列首项 3、公比 2，求前 4 项和。",
+    "blanks": [
+      {
+        "accept": [
+          "45"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$S_4=3(2^4-1)/(2-1)=45$。",
+    "explanation": "计算拆步：$S_4=3(2^4-1)/(2-1)=45$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-026",
+    "subjectId": "math",
+    "kpIds": [
+      "math-vector-dot"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【三角恒等式·纯计算】已知 $\\sin\\theta=3/5$ 且 $\\theta$ 为锐角，求 $\\cos\\theta$。",
+    "blanks": [
+      {
+        "accept": [
+          "4/5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。",
+    "explanation": "计算拆步：由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-027",
+    "subjectId": "math",
+    "kpIds": [
+      "math-vector-coord"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【导数·纯计算】求 $f(x)=x^3$ 在 $x=2$ 处的导数值。",
+    "blanks": [
+      {
+        "accept": [
+          "12"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$f'(x)=3x^2$，所以 $f'(2)=12$。",
+    "explanation": "计算拆步：$f'(x)=3x^2$，所以 $f'(2)=12$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-028",
+    "subjectId": "math",
+    "kpIds": [
+      "math-vector-app"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【向量·纯计算】向量 $(2,1)$ 与 $(3,-2)$ 的数量积为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "4"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$2\\times3+1\\times(-2)=4$。",
+    "explanation": "计算拆步：$2\\times3+1\\times(-2)=4$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-029",
+    "subjectId": "math",
+    "kpIds": [
+      "math-complex"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【解析几何·纯计算】直线 $2x-y+1=0$ 的斜率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "化为 $y=2x+1$，斜率为 2。",
+    "explanation": "计算拆步：化为 $y=2x+1$，斜率为 2。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-030",
+    "subjectId": "math",
+    "kpIds": [
+      "math-complex-geo"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【概率·纯计算】掷一枚公平骰子，点数为偶数的概率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "1/2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。",
+    "explanation": "计算拆步：偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-031",
+    "subjectId": "math",
+    "kpIds": [
+      "math-sequence"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【代数基础·纯计算】计算 $3^2-4\\times(-2)$。",
+    "blanks": [
+      {
+        "accept": [
+          "15"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。",
+    "explanation": "计算拆步：先算乘法 $-4\\times(-2)=8$，再算 $9+8=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-032",
+    "subjectId": "math",
+    "kpIds": [
+      "math-arithmetic"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【函数定义域·纯计算】函数 $f(x)=\\sqrt{5-2x}$ 的定义域端点是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "dfrac{5}{2}"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "根式内 $5-2x\\ge0$，故 $x\\le5/2$。",
+    "explanation": "计算拆步：根式内 $5-2x\\ge0$，故 $x\\le5/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-033",
+    "subjectId": "math",
+    "kpIds": [
+      "math-geometric"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【一元二次·纯计算】方程 $x^2-5x+6=0$ 的两根之和为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由韦达定理，两根之和为 $-b/a=5$。",
+    "explanation": "计算拆步：由韦达定理，两根之和为 $-b/a=5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-034",
+    "subjectId": "math",
+    "kpIds": [
+      "math-seq-sum"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【等差数列·纯计算】等差数列首项 2、公差 3，求第 6 项。",
+    "blanks": [
+      {
+        "accept": [
+          "17"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$a_6=2+5\\times3=17$。",
+    "explanation": "计算拆步：$a_6=2+5\\times3=17$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-035",
+    "subjectId": "math",
+    "kpIds": [
+      "math-seq-comprehensive"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【等比数列·纯计算】等比数列首项 3、公比 2，求前 4 项和。",
+    "blanks": [
+      {
+        "accept": [
+          "45"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$S_4=3(2^4-1)/(2-1)=45$。",
+    "explanation": "计算拆步：$S_4=3(2^4-1)/(2-1)=45$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-036",
+    "subjectId": "math",
+    "kpIds": [
+      "math-solid"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【三角恒等式·纯计算】已知 $\\sin\\theta=3/5$ 且 $\\theta$ 为锐角，求 $\\cos\\theta$。",
+    "blanks": [
+      {
+        "accept": [
+          "4/5"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。",
+    "explanation": "计算拆步：由 $\\sin^2\\theta+\\cos^2\\theta=1$，锐角取正得 $4/5$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-037",
+    "subjectId": "math",
+    "kpIds": [
+      "math-solid-parallel"
+    ],
+    "type": "fill",
+    "difficulty": 1,
+    "stem": "【导数·纯计算】求 $f(x)=x^3$ 在 $x=2$ 处的导数值。",
+    "blanks": [
+      {
+        "accept": [
+          "12"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$f'(x)=3x^2$，所以 $f'(2)=12$。",
+    "explanation": "计算拆步：$f'(x)=3x^2$，所以 $f'(2)=12$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-038",
+    "subjectId": "math",
+    "kpIds": [
+      "math-solid-perp"
+    ],
+    "type": "fill",
+    "difficulty": 2,
+    "stem": "【向量·纯计算】向量 $(2,1)$ 与 $(3,-2)$ 的数量积为多少？",
+    "blanks": [
+      {
+        "accept": [
+          "4"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "$2\\times3+1\\times(-2)=4$。",
+    "explanation": "计算拆步：$2\\times3+1\\times(-2)=4$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-039",
+    "subjectId": "math",
+    "kpIds": [
+      "math-solid-measure"
+    ],
+    "type": "fill",
+    "difficulty": 3,
+    "stem": "【解析几何·纯计算】直线 $2x-y+1=0$ 的斜率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "化为 $y=2x+1$，斜率为 2。",
+    "explanation": "计算拆步：化为 $y=2x+1$，斜率为 2。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  },
+  {
+    "id": "math-calc-040",
+    "subjectId": "math",
+    "kpIds": [
+      "math-solid-angle"
+    ],
+    "type": "fill",
+    "difficulty": 4,
+    "stem": "【概率·纯计算】掷一枚公平骰子，点数为偶数的概率是多少？",
+    "blanks": [
+      {
+        "accept": [
+          "1/2"
+        ],
+        "hint": "按“写公式—代入—化简—验算”四步作答"
+      }
+    ],
+    "reference": "偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。",
+    "explanation": "计算拆步：偶数有 2、4、6，共 3 个，概率 $3/6=1/2$。 注意保留中间式并检查结果。",
+    "source": "数学计算拆步专项"
+  }
+]

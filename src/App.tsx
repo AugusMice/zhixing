@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, Suspense, lazy, type TouchEvent as ReactTouchEvent } from 'react';
 import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
-import { SideRail } from './components/SideRail';
+import { TopBar } from './components/TopBar';
 import { LoadingScreen } from './components/LoadingScreen';
+import { Scratchpad } from './components/Scratchpad';
 
 // 非首页路由按需加载：把视图代码与课文等重数据切出主 chunk
 const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
@@ -29,6 +30,7 @@ const PaperResult = lazy(() =>
 const PaperImport = lazy(() =>
   import('./views/PaperImport').then((m) => ({ default: m.PaperImport })),
 );
+const PaperHub = lazy(() => import('./views/PaperHub'));
 const TextList = lazy(() => import('./views/TextList').then((m) => ({ default: m.TextList })));
 const TextDetail = lazy(() =>
   import('./views/TextDetail').then((m) => ({ default: m.TextDetail })),
@@ -173,6 +175,7 @@ export function App() {
   else if (path === '/advisor') page = <Advisor />;
   else if (path === '/settings') page = <Settings />;
   else if (path === '/session') page = <SessionView />;
+  else if (path === '/papers') page = <PaperHub />;
   else if (path === '/paper-import') page = <PaperImport />;
   else if (path === '/battle') page = <BattleView />;
   else if (path === '/texts') page = <TextList />;
@@ -196,17 +199,22 @@ export function App() {
 
   const showNav = TAB_ROUTES.has(path);
   const full = FULL_ROUTES.has(path);
-  const showRail = !full;
+  // 桌面端已取消常驻左侧导轨：非首页改由轻量顶栏承担返回与切页；
+  // 沉浸式测算（/session）保留全屏，不叠加顶栏。
+  const showTopBar = !isHome && !full;
+  // 考试页（/paper/:id/take）底部有固定操作栏（上一题 / 答题卡 / 下一题·交卷），
+  // 草稿板启动按钮与悬浮窗需抬到操作栏上方，避免遮挡「下一题/交卷」。
+  const examRoute = segments[0] === 'paper' && segments[2] === 'take';
 
   return (
     <div
-      className={`app ${full ? 'app--full' : 'app--shell'} ${showNav ? 'app--tabbed' : ''}`}
+      className={`app ${full ? 'app--full' : 'app--shell'} ${showNav ? 'app--tabbed' : ''} ${examRoute ? 'app--exam' : ''}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {showRail && <SideRail active={path} />}
       <div className="app-stage">
         <LoadingScreen visible={!loadingComplete} />
+        {showTopBar && <TopBar path={path} />}
         {/* 观测大厅常驻挂载：切走时只隐藏并暂停渲染，返回时无需重建 WebGL / 重编着色器 */}
         {homeMounted && (
           <div
@@ -223,6 +231,8 @@ export function App() {
         )}
       </div>
       {showNav && <BottomNav active={path} />}
+      {/* 全站标配悬浮草稿板：悬浮 / 停靠 / 透明叠层三形态，Alt+D 开合 */}
+      {!isHome && <Scratchpad hasTopBar={showTopBar} />}
     </div>
   );
 }

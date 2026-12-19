@@ -115,3 +115,32 @@ npm run build
 
 **题目答案发现错了？**
 改 `qNN.json` 的 `answer` 与 `paper.json` 的 `choiceAnswerKey`，然后 `npm run check:content` 确认两者一致。成绩页的「报错」按钮只是本地记录，不会自动改题。
+
+---
+
+## 七、文本 / LaTeX 真题卷（无需裁图）
+
+除了图片卷，也支持纯文本真题卷：题干、选项、答案、解析直接存 Markdown + LaTeX（`$...$` 行内、`$$...$$` 块级），由 `src/components/Markdown.tsx` 统一渲染。目前内置 4 套 GAOKAO-Bench 卷（物理、化学、政治、数学），由 `scripts/fetch_gaokao_papers.mjs` 从公开数据生成。
+
+### `qNN.json` 文本卷字段
+
+- `stemText`：题干（Markdown / LaTeX）
+- `options`：`[{ "key": "A", "text": "..." }]`，单选 4 项 A–D
+- `answerText`：官方答案全文（填空/解答题用；单选可留空，用 `answer`）
+- `analysisText`：官方解析全文
+- `stemImage` / `analysisImage` / `answerImage`：文本卷留空或不写
+- `answerKind: "official"`、`reviewStatus: "crop-ok"`、`difficulty` 1–5、`kpIds` 非空
+
+`paper.json` 里 `source.type` 写 `"text-latex"`；`choiceAnswerKey` 仍可选（单选判分优先用它）。题号不必连续（数学卷按原卷题号 1–7、9–12、14、16、17、18、21、22、23）。
+
+### 校验与生成
+
+- `npm run check:content`：文本卷校验 `stemText` 必填、单选 4 选项 A–D 且 `answer` ∈ A–D、答案/解析必填、分值与板块题号一致、`kpIds` 存在于知识库；图片卷仍按原规则要求题干图。
+- `node scripts/fetch_gaokao_papers.mjs`：重新生成 4 套卷（`content/papers/gk-2017-phy`、`gk-2016-chem`、`gk-2015-pol`、`gk-2020-math`）；数据源为 `work/gaokao-cache/` 或 `work/gaokao-bench/`，缺失时会用 `gh auth token` / `GITHUB_TOKEN` 或 `git clone --depth=1` 拉取 `OpenLMLab/GAOKAO-Bench`。源数据里的 `\begin{tabular}` 会自动转成 `$$\begin{array}...$$`，OCR 错字由 `TEXT_FIXES` 修正。
+- `node scripts/check-content.mjs` 只校验内容，不校验 KaTeX；KaTeX 全量渲染由 `work/validate-gk.mjs`（`node work/validate-gk.mjs`）完成。
+
+### 预览 / 考试 / 结果页
+
+- 预览：题干/选项/答案/解析全部按 Markdown 渲染（`.paper-option` 逐项列出选项），图片卷保持原样。
+- 考试：单选选项为文本按钮（`exam-options--text`）；填空题按解答题（自评）处理。
+- 结果：逐题回顾里的「看答案解析」展开后渲染答案与解析 Markdown。

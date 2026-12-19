@@ -66,6 +66,9 @@ export const DEFAULT_SETTINGS: Settings = {
   audioPack: 'quiet',
   muted: false,
   entropyAlertThreshold: 0.6,
+  examTargetLabel: '一诊',
+  examTargetDate: '',
+  showCountdown: true,
 };
 
 export function defaultData(now: number = Date.now()): AppData {

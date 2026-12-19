@@ -11,7 +11,28 @@ import { dateKey, pct, relativeTime } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { PageHeader, Ring, Sheet } from '../components/ui';
+import { CompanionBar } from '../components/CompanionBar';
+import { AUDIO_CUES, AUDIO_PACKS, playAudioCue, type AudioCue, type AudioPackId } from '../engine/audio';
 import type { Settings as SettingsType } from '../types';
+
+const AUDIO_PACK_LABELS: Record<AudioPackId, string> = {
+  quiet: '静默',
+  tactical: '战术',
+  meme: '搞怪',
+  custom: '自定义',
+};
+
+const AUDIO_CUE_LABELS: Record<AudioCue, string> = {
+  next_question: '切题',
+  correct: '答对',
+  combo_3: '三连',
+  emergent_revenge: '回炉',
+  error_lag: '答错',
+  ult_3cost: '终推',
+  cause_tagged: '归因',
+  session_complete: '收尾',
+  entropy_alert: '熵增',
+};
 
 function Stepper({
   label,
@@ -201,6 +222,12 @@ export function Settings() {
   const account = sync.user;
   const authBusy = !sync.authChecked || logoutBusy;
   const authError = logoutError || sync.authError;
+
+  // v0.9: 星伴工作台与声学预设
+  const workspaceMode = data.settings.workspaceMode ?? 'joint';
+  const audioPack = data.settings.audioPack ?? 'quiet';
+  const muted = data.settings.muted === true;
+  const previewSubjectId = data.settings.examSubjects?.[0] ?? content.subjects[0]?.id ?? null;
 
   const logout = async () => {
     setLogoutBusy(true);
@@ -449,6 +476,87 @@ export function Settings() {
                 onChange={(vals) => patch({ selectedSubjects: vals })}
               />
             ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* Companion & acoustics */}
+      <section className="obs-section">
+        <div className="obs-section-head">
+          <div>
+            <span className="obs-section-code">COMPANION</span>
+            <h2>星伴与声学</h2>
+          </div>
+        </div>
+        <div className="obs-panel">
+          <div className="obs-table">
+            <Segmented
+              label="工作台模式"
+              hint="常规测算：安静低干扰，只留一个小徽章；联合观测：星伴立绘、台词与连击全程陪跑"
+              value={workspaceMode}
+              options={[
+                { value: 'routine', label: '常规测算' },
+                { value: 'joint', label: '联合观测' },
+              ]}
+              onChange={(workspaceMode) => patch({ workspaceMode })}
+            />
+            <Segmented
+              label="音效包"
+              hint="九槽位声学：切题 / 答对 / 三连 / 回炉 / 答错 / 终推 / 归因 / 收尾 / 熵增"
+              value={audioPack}
+              options={AUDIO_PACKS.map((id) => ({ value: id, label: AUDIO_PACK_LABELS[id] }))}
+              onChange={(audioPack) => patch({ audioPack })}
+            />
+            <Toggle
+              label="静音陪伴音效"
+              hint="只关闭音效，星伴台词与立绘不受影响"
+              value={muted}
+              onChange={(muted) => patch({ muted })}
+            />
+            <div
+              className="obs-table-row"
+              style={{ cursor: 'default', flexWrap: 'wrap', gap: '12px' }}
+            >
+              <div className="obs-row-main" style={{ flex: '1 1 auto', minWidth: 0 }}>
+                <strong style={{ fontSize: '0.88rem', color: 'var(--obs-ink)' }}>音效试听</strong>
+                <span style={{ fontSize: '0.76rem', color: 'var(--obs-ink-3)', marginTop: '2px', display: 'block' }}>
+                  按当前音效包逐个试听九个槽位，试听不受静音开关限制
+                </span>
+              </div>
+              <div className="cue-chips">
+                {AUDIO_CUES.map((cueId) => (
+                  <button
+                    key={cueId}
+                    type="button"
+                    className="cue-chip"
+                    aria-label={`试听${AUDIO_CUE_LABELS[cueId]}音效`}
+                    onClick={() => {
+                      void playAudioCue(cueId, { pack: audioPack, volume: 0.7 });
+                    }}
+                  >
+                    {AUDIO_CUE_LABELS[cueId]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="companion-preview">
+            <CompanionBar
+              subjectId={previewSubjectId}
+              activeCrewId={data.settings.activeCrewId}
+              workspaceMode={workspaceMode}
+              onToggleWorkspaceMode={() =>
+                patch({ workspaceMode: workspaceMode === 'routine' ? 'joint' : 'routine' })
+              }
+              audioPack={audioPack}
+              muted={muted}
+              onToggleMute={() => patch({ muted: !muted })}
+              mood="praise"
+              streak={3}
+            />
+            <p className="companion-preview__hint">
+              预览：刷题页顶部通讯栏的真实形态，随上面的模式与音效包即时变化。
+            </p>
           </div>
         </div>
       </section>

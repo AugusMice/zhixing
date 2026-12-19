@@ -1,0 +1,1004 @@
+/* ==========================================================================
+   全站悬浮草稿板（Scratchpad）
+   - 三形态：悬浮 float / 停靠 dock / 透明叠层 overlay
+   - 双主题：随 html[data-theme] 切换墨色与纸面；移动优先，≥720px 切桌面布局
+   - 所有交互控件触控可达；叠层模式下仅画布与浮条接收指针，其余区域可操作页面
+   ========================================================================== */
+
+.scratch {
+  /* 深色（默认）：深石板靛 + 暖黄铜，纸面为微点阵深空 */
+  --sc-panel: rgba(13, 18, 28, 0.94);
+  --sc-paper: #0c111a;
+  --sc-paper-dot: rgba(160, 180, 210, 0.1);
+  --sc-hair: rgba(214, 224, 240, 0.16);
+  --sc-hair-strong: rgba(214, 224, 240, 0.28);
+  --sc-ink: #f0f4fa;
+  --sc-ink-2: #c5d0e2;
+  --sc-ink-3: #93a2ba;
+  --sc-brass: #d8b884;
+  --sc-brass-soft: rgba(216, 184, 132, 0.16);
+  --sc-brass-line: rgba(216, 184, 132, 0.44);
+  --sc-hover: rgba(255, 255, 255, 0.07);
+  --sc-shadow: 0 18px 50px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.36);
+  --sc-glow: radial-gradient(120% 80% at 100% 0%, rgba(216, 184, 132, 0.1), transparent 62%);
+  --sc-r: 10px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  color: var(--sc-ink);
+  font-family: var(--font-ui, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif);
+}
+
+:root[data-theme='light'] .scratch {
+  /* 浅色：宣纸白 + 赭金 */
+  --sc-panel: rgba(255, 254, 250, 0.95);
+  --sc-paper: #fffdf8;
+  --sc-paper-dot: rgba(40, 55, 80, 0.12);
+  --sc-hair: rgba(24, 34, 52, 0.16);
+  --sc-hair-strong: rgba(24, 34, 52, 0.28);
+  --sc-ink: #161f30;
+  --sc-ink-2: #364359;
+  --sc-ink-3: #5a687f;
+  --sc-brass: #a1712d;
+  --sc-brass-soft: rgba(161, 113, 45, 0.13);
+  --sc-brass-line: rgba(161, 113, 45, 0.42);
+  --sc-hover: rgba(24, 34, 52, 0.06);
+  --sc-shadow: 0 18px 44px rgba(38, 30, 16, 0.18), 0 2px 6px rgba(38, 30, 16, 0.1);
+  --sc-glow: radial-gradient(120% 80% at 100% 0%, rgba(161, 113, 45, 0.08), transparent 62%);
+}
+
+.scratch--overlay {
+  z-index: 150;
+}
+
+/* ------------------------------ 启动按钮（收起态） ------------------------------ */
+
+.scratch__launcher {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 12px;
+  margin: 0;
+  border: 1px solid var(--sc-hair);
+  border-radius: 999px;
+  background: var(--sc-glow), var(--sc-panel);
+  color: var(--sc-ink);
+  box-shadow: var(--sc-shadow);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.scratch__launcher:hover {
+  border-color: var(--sc-brass-line);
+  transform: translateY(-1px);
+}
+
+.scratch__launcher:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.scratch__launcher:focus-visible,
+.scratch__btn:focus-visible,
+.scratch__mode:focus-visible,
+.scratch__close:focus-visible,
+.scratch__swatch:focus-visible,
+.scratch__range:focus-visible {
+  outline: 2px solid var(--sc-brass);
+  outline-offset: 2px;
+}
+
+.scratch__launcher-label {
+  line-height: 1;
+}
+
+.scratch__launcher .scratch__kbd {
+  margin-left: 2px;
+}
+
+.scratch__launcher-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sc-brass);
+  color: #14110b;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ------------------------------ 面板 ------------------------------ */
+
+.scratch__panel {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sc-hair);
+  border-radius: var(--sc-r);
+  background: var(--sc-glow), var(--sc-panel);
+  box-shadow: var(--sc-shadow);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  pointer-events: auto;
+  animation: scratch-rise 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.scratch__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sc-brass-line), transparent);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@keyframes scratch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 悬浮：默认右下角；拖动后由内联 left/top 接管 */
+.scratch--float .scratch__panel {
+  right: 10px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(360px, calc(100vw - 20px));
+  max-height: calc(100dvh - 24px);
+}
+
+.scratch--float .scratch__stage {
+  height: clamp(170px, 32dvh, 280px);
+}
+
+/* 停靠（移动端）：底部整宽面板，置于底栏之上 */
+.scratch--dock .scratch__panel {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: auto;
+  height: min(68dvh, 540px);
+  border-radius: 14px 14px 0 0;
+  border-bottom: none;
+  animation-name: scratch-slide-up;
+}
+
+@keyframes scratch-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scratch--dock .scratch__stage {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
+
+.app--tabbed .scratch--dock .scratch__panel {
+  bottom: calc(var(--nav-h, 70px) + env(safe-area-inset-bottom));
+}
+
+/* 叠层（移动端）：整页透明画布 + 悬浮工具条 */
+.scratch--overlay .scratch__panel {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  animation: none;
+}
+
+.scratch--overlay .scratch__panel::before {
+  display: none;
+}
+
+.scratch--overlay .scratch__stage {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: auto;
+  z-index: 0;
+}
+
+.scratch--overlay .scratch__head,
+.scratch--overlay .scratch__tools {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(600px, calc(100vw - 16px));
+  z-index: 2;
+  border: 1px solid var(--sc-hair);
+  border-radius: 12px;
+  background: var(--sc-glow), var(--sc-panel);
+  box-shadow: var(--sc-shadow);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.scratch--overlay .scratch__head {
+  top: 12px;
+  padding: 6px 8px;
+}
+
+.scratch--overlay .scratch__tools {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  padding: 8px 10px;
+}
+
+.scratch--overlay .scratch__foot {
+  display: none;
+}
+
+.scratch--overlay .scratch__empty {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--sc-hair);
+  border-radius: 999px;
+  background: var(--sc-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--sc-ink-3);
+  white-space: nowrap;
+}
+
+.scratch__overlay-hint {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--sc-brass-line);
+  border-radius: 999px;
+  background: var(--sc-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--sc-ink-2);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.scratch--overlay.scratch--topbar .scratch__overlay-hint {
+  top: 118px;
+}
+
+/* 顶栏（52px）存在时，叠层浮条与停靠面板下移，避免盖住返回/主题按钮 */
+.scratch--overlay.scratch--topbar .scratch__head {
+  top: 64px;
+}
+
+.app--tabbed .scratch--overlay .scratch__tools {
+  bottom: calc(var(--nav-h, 70px) + 10px + env(safe-area-inset-bottom));
+}
+
+/* 底栏（70px）存在时，悬浮窗与启动按钮抬高 */
+.app--tabbed .scratch--float .scratch__panel {
+  bottom: calc(var(--nav-h, 70px) + 14px + env(safe-area-inset-bottom));
+}
+
+.app--tabbed .scratch__launcher {
+  bottom: calc(var(--nav-h, 70px) + 12px + env(safe-area-inset-bottom));
+}
+
+/* ------------------------------ 标题栏 ------------------------------ */
+
+.scratch__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 8px 8px 8px 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.scratch--float .scratch__head {
+  cursor: grab;
+  touch-action: none;
+}
+
+.scratch--float .scratch__head:active {
+  cursor: grabbing;
+}
+
+.scratch__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 26px;
+  color: var(--sc-ink-3);
+  opacity: 0.7;
+  flex: none;
+}
+
+.scratch--dock .scratch__grip,
+.scratch--overlay .scratch__grip {
+  opacity: 0.38;
+}
+
+.scratch__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.scratch__title b {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--sc-ink);
+}
+
+.scratch__title small {
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--sc-brass);
+  opacity: 0.86;
+}
+
+/* 悬浮（360px）与停靠（380px）放不下英文副标题：隐藏，避免与形态切换重叠 */
+.scratch--float .scratch__title small,
+.scratch--dock .scratch__title small {
+  display: none;
+}
+
+.scratch__modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--sc-hair);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme='light'] .scratch__modes {
+  background: rgba(24, 34, 52, 0.04);
+}
+
+.scratch__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 7px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sc-ink-3);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.scratch__mode:hover {
+  color: var(--sc-ink);
+  background: var(--sc-hover);
+}
+
+.scratch__mode.is-on {
+  color: var(--sc-brass);
+  background: var(--sc-brass-soft);
+  border-color: var(--sc-brass-line);
+}
+
+.scratch__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sc-ink-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.scratch__close:hover {
+  color: var(--sc-ink);
+  background: var(--sc-hover);
+  border-color: var(--sc-hair);
+}
+
+/* ------------------------------ 画布区 ------------------------------ */
+
+.scratch__stage {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--sc-hair);
+  border-radius: 6px;
+  background-color: var(--sc-paper);
+  background-image: radial-gradient(var(--sc-paper-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  box-shadow: inset 0 1px 10px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='light'] .scratch__stage {
+  box-shadow: inset 0 1px 8px rgba(38, 30, 16, 0.06);
+}
+
+.scratch__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scratch__canvas[data-tool='eraser'] {
+  cursor: cell;
+}
+
+.scratch__empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  color: var(--sc-ink-3);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  opacity: 0.78;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ------------------------------ 工具区 ------------------------------ */
+
+.scratch__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 10px 6px;
+}
+
+.scratch__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scratch__seg {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--sc-hair);
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme='light'] .scratch__seg {
+  background: rgba(24, 34, 52, 0.04);
+}
+
+.scratch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-width: 32px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--sc-hair);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sc-ink-2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.scratch__seg .scratch__btn {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 10px;
+}
+
+.scratch__btn:hover:not(:disabled) {
+  color: var(--sc-ink);
+  background: var(--sc-hover);
+  border-color: var(--sc-hair-strong);
+}
+
+.scratch__seg .scratch__btn:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.scratch__btn.is-on {
+  color: var(--sc-brass);
+  background: var(--sc-brass-soft);
+}
+
+.scratch__seg .scratch__btn.is-on {
+  box-shadow: inset 0 0 0 1px var(--sc-brass-line);
+}
+
+.scratch__btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.scratch__btn--icon {
+  padding: 0;
+  width: 32px;
+}
+
+.scratch__btn--danger:hover:not(:disabled) {
+  color: #ff8a95;
+  border-color: rgba(255, 125, 140, 0.45);
+  background: rgba(255, 125, 140, 0.1);
+}
+
+:root[data-theme='light'] .scratch__btn--danger:hover:not(:disabled) {
+  color: #c22c45;
+  border-color: rgba(194, 44, 69, 0.35);
+  background: rgba(194, 44, 69, 0.08);
+}
+
+.scratch__divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 1px;
+  background: var(--sc-hair);
+}
+
+.scratch__row--palette {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.scratch__swatch {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: var(--swatch, #f2f5fb);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+:root[data-theme='light'] .scratch__swatch {
+  border-color: rgba(24, 34, 52, 0.22);
+}
+
+.scratch__swatch:hover {
+  transform: scale(1.1);
+}
+
+.scratch__swatch.is-on {
+  box-shadow: 0 0 0 2px var(--sc-paper), 0 0 0 3.5px var(--sc-brass);
+}
+
+.scratch__color-name {
+  margin-left: auto;
+  color: var(--sc-ink-3);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.scratch__size-label {
+  flex: none;
+  color: var(--sc-ink-3);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+
+.scratch__range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--sc-brass);
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.scratch__size-value {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  color: var(--sc-ink-2);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scratch__dot {
+  flex: none;
+  display: inline-block;
+  border: 1px solid var(--sc-brass);
+  border-radius: 50%;
+  box-sizing: border-box;
+  transition: width 0.12s ease, height 0.12s ease, background-color 0.14s ease;
+}
+
+.scratch__dot.is-eraser {
+  border-style: dashed;
+}
+
+/* ------------------------------ 底栏 ------------------------------ */
+
+.scratch__foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 3px 12px 9px;
+  color: var(--sc-ink-3);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scratch__foot-dot {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--sc-ink-3);
+  opacity: 0.55;
+}
+
+.scratch__kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--sc-hair);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--sc-ink-2);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Consolas, monospace);
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+:root[data-theme='light'] .scratch__kbd {
+  background: rgba(24, 34, 52, 0.05);
+}
+
+.scratch__foot .scratch__kbd {
+  margin-right: 2px;
+}
+
+/* ==========================================================================
+   桌面端（≥720px）
+   ========================================================================== */
+
+@media (min-width: 720px) {
+  .scratch__launcher {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .app--tabbed .scratch__launcher {
+    bottom: calc(var(--nav-h, 70px) + 18px);
+  }
+
+  .scratch--float .scratch__panel {
+    right: 24px;
+    bottom: 24px;
+    width: 360px;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .app--tabbed .scratch--float .scratch__panel {
+    bottom: calc(var(--nav-h, 70px) + 20px);
+  }
+
+  .scratch--float .scratch__stage {
+    height: 250px;
+  }
+
+  /* 停靠：右侧整列，顶栏之下、底栏之上 */
+  .scratch--dock .scratch__panel {
+    left: auto;
+    right: 12px;
+    top: 12px;
+    bottom: 12px;
+    width: min(380px, 40vw);
+    height: auto;
+    border-radius: var(--sc-r);
+    border-bottom: 1px solid var(--sc-hair);
+    animation-name: scratch-rise;
+  }
+
+  .scratch--dock.scratch--topbar .scratch__panel {
+    top: 64px;
+  }
+
+  .app--tabbed .scratch--dock .scratch__panel {
+    bottom: calc(var(--nav-h, 70px) + 12px);
+  }
+
+  .scratch--dock .scratch__stage {
+    min-height: 160px;
+  }
+
+  .scratch__head {
+    gap: 8px;
+    padding: 9px 10px 9px 12px;
+  }
+
+  .scratch__mode {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .scratch__close {
+    width: 28px;
+    height: 28px;
+  }
+
+  .scratch__tools {
+    padding: 9px 12px 7px;
+    gap: 9px;
+  }
+
+  .scratch__btn {
+    height: 32px;
+    font-size: 11.5px;
+  }
+
+  .scratch__btn--icon {
+    width: 32px;
+  }
+
+  .scratch__swatch {
+    width: 22px;
+    height: 22px;
+  }
+
+  .scratch__foot {
+    padding: 3px 14px 10px;
+  }
+}
+
+/* ==========================================================================
+   触屏 / 小屏（<720px）：保证可点按尺寸，隐藏次要提示
+   ========================================================================== */
+
+@media (max-width: 719px) {
+  .scratch__btn {
+    height: 44px;
+    min-width: 44px;
+    font-size: 12px;
+  }
+
+  .scratch__btn--icon {
+    width: 44px;
+  }
+
+  .scratch__seg .scratch__btn {
+    padding: 0 12px;
+  }
+
+  .scratch__mode {
+    height: 36px;
+    padding: 0 8px;
+  }
+
+  .scratch__close {
+    width: 40px;
+    height: 40px;
+  }
+
+  .scratch__swatch {
+    width: 30px;
+    height: 30px;
+  }
+
+  .scratch__row--palette {
+    gap: 8px;
+  }
+
+  .scratch__range {
+    height: 34px;
+  }
+
+  .scratch__title small {
+    display: none;
+  }
+
+  .scratch__grip {
+    display: none;
+  }
+
+  .scratch--overlay .scratch__head {
+    top: 8px;
+    width: calc(100vw - 12px);
+    padding: 5px 6px;
+  }
+
+  .scratch--overlay.scratch--topbar .scratch__head {
+    top: 60px;
+  }
+
+  .scratch__overlay-hint {
+    top: 62px;
+    font-size: 10px;
+  }
+
+  .scratch--overlay.scratch--topbar .scratch__overlay-hint {
+    top: 114px;
+  }
+
+  .scratch--overlay .scratch__tools {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: calc(100vw - 12px);
+    padding: 7px 8px;
+    gap: 7px;
+  }
+
+  .app--tabbed .scratch--overlay .scratch__tools {
+    bottom: calc(var(--nav-h, 70px) + 8px + env(safe-area-inset-bottom));
+  }
+
+  .scratch__foot {
+    font-size: 9.5px;
+    gap: 5px;
+    padding: 2px 10px 8px;
+  }
+
+  .scratch__launcher {
+    right: 10px;
+    height: 44px;
+    padding: 0 12px 0 10px;
+  }
+}
+
+/* 极窄屏：隐藏浮条上的快捷键提示与计数文字，避免挤压 */
+@media (max-width: 380px) {
+  .scratch__title small,
+  .scratch__launcher .scratch__kbd {
+    display: none;
+  }
+
+  .scratch__mode span {
+    display: none;
+  }
+
+  .scratch__mode {
+    padding: 0 8px;
+  }
+}
+
+/* 横屏手机：压缩画布高度 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .scratch--float .scratch__stage {
+    height: 140px;
+  }
+
+  .scratch--dock .scratch__panel {
+    height: min(84dvh, 420px);
+  }
+
+  .scratch__foot {
+    display: none;
+  }
+}
+
+/* 无障碍：减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .scratch__panel,
+  .scratch__launcher,
+  .scratch__btn,
+  .scratch__mode,
+  .scratch__swatch,
+  .scratch__dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------ 考试页：为底部操作栏让位 ------------------------------ */
+/* PaperExam 底部固定「上一题 / 答题卡 / 下一题·交卷」操作栏（高 --exam-bar-h，见 styles-exam.css）；
+   草稿板启动按钮与悬浮窗抬到操作栏上方，保证「下一题/交卷」零遮挡（桌面与移动端均生效）。 */
+.app--exam .scratch__launcher {
+  bottom: calc(var(--exam-bar-h, 70px) + 12px + env(safe-area-inset-bottom));
+}
+
+.app--exam .scratch--float .scratch__panel {
+  bottom: calc(var(--exam-bar-h, 70px) + 12px + env(safe-area-inset-bottom));
+  max-height: calc(100dvh - var(--exam-bar-h, 70px) - 28px - env(safe-area-inset-bottom));
+}
+
+.app--exam .scratch--dock .scratch__panel {
+  bottom: calc(var(--exam-bar-h, 70px) + 12px + env(safe-area-inset-bottom));
+}

@@ -245,6 +245,19 @@ export function Subjects() {
             </div>
           </button>
 
+          <button type="button" className="obs-subject-card" onClick={() => navigate('/papers')}>
+            <div className="obs-subject-top">
+              <span className="obs-subject-seat">真题</span>
+              <Icon name="target" size={14} />
+            </div>
+            <div className="obs-subject-mid">
+              <strong>真题中心</strong>
+            </div>
+            <div className="obs-subject-foot">
+              <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-2)' }}>近两年置顶、旧卷折叠、按标签组卷</span>
+            </div>
+          </button>
+
           <button type="button" className="obs-subject-card" onClick={() => navigate('/paper-import')}>
             <div className="obs-subject-top">
               <span className="obs-subject-seat">录入</span>

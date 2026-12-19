@@ -38,6 +38,7 @@ import {
   type RoundResolution,
 } from './battleEngine';
 import { ScopePicker } from './ScopePicker';
+import { ExpeditionView } from './expedition/ExpeditionView';
 import './battle.css';
 
 /* ------------------------------ 场景常量 ------------------------------ */
@@ -156,7 +157,29 @@ function EnemyShipArt() {
 
 /* ------------------------------ 主组件 ------------------------------ */
 
+/** `/battle` 的两种玩法：默认「远星勘探」肉鸽主模式，可一键切回经典舰炮对决。 */
+export type BattleMode = 'expedition' | 'classic';
+
+/**
+ * `/battle` 路由入口。
+ * v0.9 起默认进入远星勘探（ExpeditionView）；经典舰炮对决完整保留在
+ * `ClassicBattleView` 中，作为向后兼容的旧版入口。
+ */
 export function BattleView() {
+  const [mode, setMode] = useState<BattleMode>('expedition');
+
+  if (mode === 'classic') {
+    return <ClassicBattleView onSwitchExpedition={() => setMode('expedition')} />;
+  }
+  return <ExpeditionView onSwitchLegacy={() => setMode('classic')} />;
+}
+
+interface ClassicBattleViewProps {
+  /** 切回远星勘探主模式 */
+  onSwitchExpedition: () => void;
+}
+
+function ClassicBattleView({ onSwitchExpedition }: ClassicBattleViewProps) {
   const { content, questions, kpStats, toast } = useApp();
 
   const [phase, setPhase] = useState<Phase>('setup');
@@ -625,8 +648,15 @@ export function BattleView() {
           </button>
           <div className="bt-top-main">
             <h1 className="bt-title">星域演武</h1>
-            <p className="bt-sub">答题即开火</p>
+            <p className="bt-sub">经典舰炮对决 · 答题即开火</p>
           </div>
+          <button
+            className="bt-ghost-btn"
+            onClick={onSwitchExpedition}
+            title="切回远星勘探主模式"
+          >
+            <Icon name="sparkles" size={14} /> 远星勘探
+          </button>
           <button className="bt-ghost-btn" onClick={() => setRulesOpen(true)}>
             <Icon name="book" size={14} /> 规则
           </button>
@@ -959,6 +989,13 @@ export function BattleView() {
               {summary.subjectName} · {summary.difficultyLabel}
             </p>
           </div>
+          <button
+            className="bt-ghost-btn"
+            onClick={onSwitchExpedition}
+            title="切回远星勘探主模式"
+          >
+            <Icon name="sparkles" size={14} /> 远星勘探
+          </button>
           <span className={`bt-result-badge is-${summary.kind}`}>
             {summary.kind === 'victory' ? '胜利' : summary.kind === 'defeat' ? '失败' : '撤离'}
           </span>
@@ -1094,6 +1131,14 @@ export function BattleView() {
             {runtime.scopeName} · {runtime.difficulty.label}
           </span>
         </div>
+        <button
+          className="icon-btn"
+          onClick={onSwitchExpedition}
+          aria-label="切换到远星勘探"
+          title="切换到远星勘探"
+        >
+          <Icon name="sparkles" />
+        </button>
         <div className={`bt-combo ${runtime.combo > 0 ? 'is-on' : ''}`}>
           <Icon name="flame" size={14} />
           <b>×{runtime.combo}</b>

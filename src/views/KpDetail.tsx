@@ -9,6 +9,7 @@ import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { Markdown } from '../components/Markdown';
+import { StudyCardView } from '../components/StudyCardView';
 import {
   DifficultyDots,
   EmptyState,
@@ -55,6 +56,16 @@ export function KpDetail({ kpId }: { kpId: string }) {
       label: kp.name,
       kpId: kp.id,
       count: 5,
+      reveal: 'immediate',
+    });
+    if (!ok) toast('这个知识点还没有题目');
+  };
+
+  const practice3 = () => {
+    const ok = startSession('kp', {
+      label: kp.name,
+      kpId: kp.id,
+      count: 3,
       reveal: 'immediate',
     });
     if (!ok) toast('这个知识点还没有题目');
@@ -126,7 +137,34 @@ export function KpDetail({ kpId }: { kpId: string }) {
         </div>
       </section>
 
-      {kp.description && (
+      {kp.studyCard ? (
+        <>
+          <section className="obs-panel kp-studycard-panel">
+            <div className="obs-panel-head">
+              <div className="obs-panel-tag">微讲义 · 30 秒速览</div>
+              <div className="obs-panel-meta">
+                {kp.studyCard.kind === 'concept' ? '一句话本质 / 易混辨析 / 板块脉络' : '公式边界 / 起手式 / 计算雷区'}
+              </div>
+            </div>
+            <div className="kp-studycard-body">
+              <StudyCardView card={kp.studyCard} kpName={kp.name} mode="full" />
+              <div className="kp-studycard-cta">
+                <button className="obs-btn obs-btn--primary kp-studycard-go" onClick={practice3}>
+                  <Icon name="play" size={15} filled /> 我看懂了 → 立刻刷 3 题验证
+                </button>
+              </div>
+            </div>
+          </section>
+          {kp.description && (
+            <details className="obs-panel kp-desc-details">
+              <summary>文字版理论补充</summary>
+              <div className="prose">
+                <Markdown source={kp.description} />
+              </div>
+            </details>
+          )}
+        </>
+      ) : kp.description && (
         <section className="obs-panel">
           <div className="obs-panel-head">
             <div className="obs-panel-tag">理论速览</div>

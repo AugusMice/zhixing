@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { Markdown } from '../components/Markdown';
 import { Sheet } from '../components/ui';
 import { navigate } from '../lib/router';
 import { assetUrl, getPaper, paperQuestions } from '../papers';
 import {
-  choiceQuestions,
+  CHOICE_EXAM_MINUTES,
   formatRemaining,
   gradePaperExam,
   loadPaperExam,
   makePaperExam,
+  normalizeMultiAnswer,
+  objectiveQuestions,
   remainingMs,
   savePaperExam,
   type PaperExamSession,
@@ -18,7 +21,12 @@ import { useApp } from '../state/AppState';
 import { PaperImage } from './PaperPreview';
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D'] as const;
-const CHOICE_EXAM_MINUTES = 30;
+const TYPE_LABEL: Record<string, string> = {
+  single: '单选',
+  multi: '多选',
+  fill: '填空',
+  short: '综合',
+};
 
 export function PaperExam({ paperId }: { paperId: string }) {
   const { data, update, toast } = useApp();
@@ -27,7 +35,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
 
   const paper = getPaper(paperId);
   const questions = useMemo(
-    () => (paper ? choiceQuestions(paperQuestions(paper)) : []),
+    () => (paper ? objectiveQuestions(paperQuestions(paper)) : []),
     [paper],
   );
 
@@ -43,6 +51,23 @@ export function PaperExam({ paperId }: { paperId: string }) {
   const finishingRef = useRef(false);
   sessionRef.current = session;
 
+  // 单题真实耗时：仅在题目可见且没有弹层/交卷确认时累计；切题、交卷时落账。
+  const timingsRef = useRef<Record<string, number>>({});
+  const activeRef = useRef<{ id: string; since: number } | null>(null);
+
+  const flushActive = () => {
+    const active = activeRef.current;
+    if (!active) return;
+    const now = Date.now();
+    const delta = Math.max(0, now - active.since);
+    activeRef.current = { id: active.id, since: now };
+    if (delta <= 0) return;
+    timingsRef.current = {
+      ...timingsRef.current,
+      [active.id]: (timingsRef.current[active.id] ?? 0) + delta,
+    };
+  };
+
   useEffect(() => {
     if (!paper) {
       setLoading(false);
@@ -57,6 +82,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
         return;
       }
       if (stored && stored.endsAt > Date.now()) {
+        timingsRef.current = { ...(stored.questionTimingsMs ?? {}) };
         setSession(stored);
         setRemaining(remainingMs(stored));
         setLoading(false);
@@ -72,6 +98,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
       const fresh = makePaperExam(paper, questions, CHOICE_EXAM_MINUTES);
       await savePaperExam(fresh);
       if (!alive) return;
+      timingsRef.current = {};
       setSession(fresh);
       setRemaining(remainingMs(fresh));
       setLoading(false);
@@ -85,12 +112,42 @@ export function PaperExam({ paperId }: { paperId: string }) {
     if (session?.status === 'doing') void savePaperExam(session);
   }, [session]);
 
+  const current = questions[index];
+
+  // 单题计时：题目可见且无弹层时开始计；切题 / 弹层 / 交卷 / 卸载时结算到 timingsRef 并同步 session。
+  useEffect(() => {
+    if (!session || session.status !== 'doing' || !current) return;
+    if (sheetOpen || confirmOpen) return;
+    const id = current.id;
+    activeRef.current = { id, since: Date.now() };
+    return () => {
+      const active = activeRef.current;
+      if (!active || active.id !== id) return;
+      activeRef.current = null;
+      const delta = Math.max(0, Date.now() - active.since);
+      if (delta <= 0) return;
+      timingsRef.current = {
+        ...timingsRef.current,
+        [id]: (timingsRef.current[id] ?? 0) + delta,
+      };
+      setSession((value) =>
+        value ? { ...value, questionTimingsMs: { ...timingsRef.current } } : value,
+      );
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id, session?.status, sheetOpen, confirmOpen]);
+
   const finish = async () => {
-    const current = sessionRef.current;
-    if (!current || current.status !== 'doing' || finishingRef.current) return;
+    const currentSession = sessionRef.current;
+    if (!currentSession || currentSession.status !== 'doing' || finishingRef.current) return;
     finishingRef.current = true;
     setFinishing(true);
-    const graded = gradePaperExam(current, questions, paper?.choiceAnswerKey);
+    flushActive();
+    const timed: PaperExamSession = {
+      ...currentSession,
+      questionTimingsMs: { ...timingsRef.current },
+    };
+    const graded = gradePaperExam(timed, questions, paper?.choiceAnswerKey);
     if (paper) {
       const { data: synced, summary } = applyPaperSession(dataRef.current, paper, graded);
       graded.applied = true;
@@ -116,15 +173,24 @@ export function PaperExam({ paperId }: { paperId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.id, session?.endsAt, session?.status]);
 
-  const current = questions[index];
+  const setAnswer = (value: string) => {
+    if (!current || session?.status !== 'doing') return;
+    setSession((value2) =>
+      value2
+        ? { ...value2, answers: { ...value2.answers, [current.id]: value } }
+        : value2,
+    );
+  };
 
   const select = (key: string) => {
-    if (!current || session?.status !== 'doing') return;
-    setSession((value) =>
-      value
-        ? { ...value, answers: { ...value.answers, [current.id]: key } }
-        : value,
-    );
+    if (!current) return;
+    if (current.type === 'multi') {
+      const prev = normalizeMultiAnswer(sessionRef.current?.answers[current.id] ?? '');
+      const next = prev.includes(key) ? prev.replace(key, '') : normalizeMultiAnswer(prev + key);
+      setAnswer(next);
+      return;
+    }
+    setAnswer(key);
   };
 
   const go = (delta: number) => {
@@ -141,16 +207,18 @@ export function PaperExam({ paperId }: { paperId: string }) {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
+      const question = questions[index];
+      const objectiveChoice = question && (question.type === 'single' || question.type === 'multi');
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
         go(-1);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         go(1);
-      } else if (/^[1-4]$/.test(event.key)) {
+      } else if (objectiveChoice && /^[1-4]$/.test(event.key)) {
         event.preventDefault();
         select(OPTION_KEYS[Number(event.key) - 1]);
-      } else if (/^[a-dA-D]$/.test(event.key)) {
+      } else if (objectiveChoice && /^[a-dA-D]$/.test(event.key)) {
         event.preventDefault();
         select(event.key.toUpperCase());
       }
@@ -167,7 +235,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
           <div>
             <span className="obs-kicker">
               <Icon name="target" size={13} />
-              <span>选择题模拟</span>
+              <span>真题模拟</span>
             </span>
             <h1 className="obs-page-h1">没有找到这套卷子</h1>
           </div>
@@ -191,8 +259,14 @@ export function PaperExam({ paperId }: { paperId: string }) {
     );
   }
 
-  const answeredCount = Object.keys(session.answers).length;
-  const selected = session.answers[current.id];
+  const answeredCount = Object.values(session.answers).filter(
+    (value) => typeof value === 'string' && value.trim() !== '',
+  ).length;
+  const selected = session.answers[current.id] ?? '';
+  const selectedLetters = current.type === 'multi' ? normalizeMultiAnswer(selected) : selected;
+  const optionText = (key: string) =>
+    current.options?.find((option) => option.key === key)?.text ?? '';
+  const isChoiceQuestion = current.type === 'single' || current.type === 'multi';
 
   return (
     <div className="obs-view exam-view">
@@ -207,7 +281,7 @@ export function PaperExam({ paperId }: { paperId: string }) {
           <Icon name="arrow-left" size={18} />
         </button>
         <div className="exam-title">
-          <strong>选择题模拟</strong>
+          <strong>真题模拟</strong>
           <span>{paper.shortTitle} · {questions.length} 题 · 满分 {session.maxScore ?? 42}</span>
         </div>
         <div className={`exam-clock ${remaining < 5 * 60_000 ? 'is-warn' : ''}`}>
@@ -228,27 +302,61 @@ export function PaperExam({ paperId }: { paperId: string }) {
         <div className="exam-q-head">
           <span className="exam-q-no">第 {current.number} 题</span>
           <span className="exam-q-meta">
-            {current.section} · 单选 · {current.score} 分
+            {current.section} · {TYPE_LABEL[current.type] ?? '单选'} · {current.score} 分
           </span>
           <span className="exam-progress">{index + 1} / {questions.length}</span>
         </div>
 
-        <PaperImage src={assetUrl(current.stemImage)} alt={`第 ${current.number} 题题干`} />
+        {current.stemText ? (
+          <div className="paper-text paper-text--stem exam-text-stem">
+            <Markdown source={current.stemText} />
+          </div>
+        ) : current.stemImage ? (
+          <PaperImage src={assetUrl(current.stemImage)} alt={`第 ${current.number} 题题干`} />
+        ) : null}
 
-        <div className="exam-options" role="group" aria-label="选择答案">
-          {OPTION_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              className={`exam-option ${selected === key ? 'is-selected' : ''}`}
-              onClick={() => select(key)}
-              aria-pressed={selected === key}
-            >
-              <span>{key}</span>
-              <em>{['A', 'B', 'C', 'D'].includes(key) ? `选项 ${key}` : ''}</em>
-            </button>
-          ))}
-        </div>
+        {isChoiceQuestion ? (
+          <div
+            className={`exam-options ${current.options?.length ? 'exam-options--text' : ''}`}
+            role="group"
+            aria-label={current.type === 'multi' ? '选择答案（多选）' : '选择答案'}
+          >
+            {OPTION_KEYS.map((key) => {
+              const text = optionText(key);
+              const isSelected = current.type === 'multi'
+                ? selectedLetters.includes(key)
+                : selected === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`exam-option ${isSelected ? 'is-selected' : ''} ${text ? 'exam-option--text' : ''}`}
+                  onClick={() => select(key)}
+                  aria-pressed={isSelected}
+                >
+                  <span>{key}</span>
+                  <em>{text ? <Markdown inline source={text} /> : `选项 ${key}`}</em>
+                </button>
+              );
+            })}
+          </div>
+        ) : current.type === 'fill' ? (
+          <div className="exam-fill">
+            <textarea
+              className="exam-fill-input"
+              rows={2}
+              value={selected}
+              onChange={(event) => setAnswer(event.target.value)}
+              placeholder="在此填写答案（数字 / 表达式 / 文本）"
+              aria-label={`第 ${current.number} 题作答`}
+            />
+            <p className="exam-hint">填空题按规范化文本比对自动判分，数字或公式写法均可。</p>
+          </div>
+        ) : null}
+
+        {current.type === 'multi' && (
+          <p className="exam-hint">多选题：选出全部正确选项；全对得满分，漏选得一半分，错选不得分。</p>
+        )}
 
         <div className="exam-actions">
           <button
