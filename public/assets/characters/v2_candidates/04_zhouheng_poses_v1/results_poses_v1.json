@@ -1,0 +1,26 @@
+[
+  {
+    "id": "praise",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_praise_v1.png",
+    "seconds": 44.9
+  },
+  {
+    "id": "guide",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_guide_v1.png",
+    "seconds": 71.3
+  },
+  {
+    "id": "focus",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_focus_v1.png",
+    "seconds": 42.1
+  }
+]

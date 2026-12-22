@@ -1,0 +1,146 @@
+{
+  "praise": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_praise_v1.png",
+    "raw_backup": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\raw\\04_zhouheng_pose_praise_v1_raw.png",
+    "src_samples_bgr": [
+      [
+        67.0,
+        39.0,
+        28.0
+      ],
+      [
+        247.0,
+        244.0,
+        245.0
+      ],
+      [
+        89.5,
+        100.0,
+        192.0
+      ]
+    ],
+    "dst_samples_bgr": [
+      [
+        66.0,
+        42.0,
+        31.0
+      ],
+      [
+        246.0,
+        244.0,
+        244.0
+      ],
+      [
+        65.5,
+        73.0,
+        208.0
+      ]
+    ],
+    "color_a": [
+      1.053801169590643,
+      1.0217051231912397,
+      1.0047269317915464
+    ],
+    "color_b": [
+      -15.902923976608117,
+      -10.77102072741495,
+      5.267325572310337
+    ]
+  },
+  "guide": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_guide_v1.png",
+    "raw_backup": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\raw\\04_zhouheng_pose_guide_v1_raw.png",
+    "src_samples_bgr": [
+      [
+        67.0,
+        39.0,
+        28.0
+      ],
+      [
+        247.0,
+        244.0,
+        245.0
+      ],
+      [
+        89.5,
+        100.0,
+        192.0
+      ]
+    ],
+    "dst_samples_bgr": [
+      [
+        75.0,
+        45.0,
+        30.5
+      ],
+      [
+        253.0,
+        251.0,
+        252.0
+      ],
+      [
+        83.0,
+        90.0,
+        210.0
+      ]
+    ],
+    "color_a": [
+      1.022222222222222,
+      1.0252248728979276,
+      1.0382256426283305
+    ],
+    "color_b": [
+      -0.4888888888888525,
+      -2.220375439968721,
+      3.2416920592754064
+    ]
+  },
+  "focus": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\04_zhouheng_pose_focus_v1.png",
+    "raw_backup": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses_v1\\raw\\04_zhouheng_pose_focus_v1_raw.png",
+    "src_samples_bgr": [
+      [
+        67.0,
+        39.0,
+        28.0
+      ],
+      [
+        247.0,
+        244.0,
+        245.0
+      ],
+      [
+        89.5,
+        100.0,
+        192.0
+      ]
+    ],
+    "dst_samples_bgr": [
+      [
+        71.0,
+        46.0,
+        33.0
+      ],
+      [
+        245.0,
+        242.0,
+        242.0
+      ],
+      [
+        112.0,
+        114.5,
+        206.0
+      ]
+    ],
+    "color_a": [
+      0.9216374269005847,
+      0.9433906922174424,
+      0.9848816313774515
+    ],
+    "color_b": [
+      18.706432748538017,
+      13.727121626906552,
+      7.676680469828313
+    ]
+  }
+}
