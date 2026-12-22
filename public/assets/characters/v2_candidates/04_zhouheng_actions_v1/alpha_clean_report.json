@@ -1,0 +1,38 @@
+{
+  "happy": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_happy_v1.png",
+    "size": [
+      2730,
+      4096
+    ],
+    "kept_components": 4,
+    "removed_components": 37,
+    "removed_component_px": 161,
+    "removed_low_alpha_px": 0,
+    "alpha_bbox": [
+      399,
+      18,
+      2619,
+      4019
+    ],
+    "bottom_max_y": 4018
+  },
+  "shy": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_shy_v1.png",
+    "size": [
+      2730,
+      4096
+    ],
+    "kept_components": 1,
+    "removed_components": 43,
+    "removed_component_px": 210,
+    "removed_low_alpha_px": 0,
+    "alpha_bbox": [
+      775,
+      2,
+      2031,
+      4052
+    ],
+    "bottom_max_y": 4051
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "happy_v2a": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_happy_v2a.png",
+    "quad": [
+      [
+        1328.0,
+        1393.0
+      ],
+      [
+        1452.0,
+        1406.0
+      ],
+      [
+        1434.0,
+        1581.0
+      ],
+      [
+        1307.0,
+        1564.0
+      ]
+    ],
+    "samples_bgr": [
+      [
+        72.0,
+        51.0,
+        40.0
+      ],
+      [
+        250.0,
+        248.0,
+        249.0
+      ],
+      [
+        67.0,
+        82.0,
+        216.0
+      ]
+    ],
+    "color_a": [
+      1.0526315789473684,
+      0.9954574170452153,
+      0.9892179076490352
+    ],
+    "color_b": [
+      -11.912280701754336,
+      -0.08673024277246355,
+      15.004557647732845
+    ]
+  },
+  "happy_v2b": {
+    "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_happy_v2b.png",
+    "quad": [
+      [
+        1353.0,
+        1246.0
+      ],
+      [
+        1483.0,
+        1261.0
+      ],
+      [
+        1464.0,
+        1440.0
+      ],
+      [
+        1334.0,
+        1422.0
+      ]
+    ],
+    "samples_bgr": [
+      [
+        65.0,
+        39.0,
+        27.0
+      ],
+      [
+        251.0,
+        249.5,
+        251.0
+      ],
+      [
+        79.5,
+        89.0,
+        209.0
+      ]
+    ],
+    "color_a": [
+      1.053801169590643,
+      1.0426055172828737,
+      1.0506289553871397
+    ],
+    "color_b": [
+      -9.90292397660816,
+      -7.272637706446917,
+      -0.5141547516733502
+    ]
+  }
+}
