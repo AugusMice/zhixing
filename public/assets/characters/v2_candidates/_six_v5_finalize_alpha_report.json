@@ -1,0 +1,549 @@
+{
+  "01_shenyan": {
+    "kept_comps": [
+      3676251
+    ],
+    "scale": 0.9921,
+    "raw_bbox": [
+      557,
+      14,
+      2185,
+      4084
+    ],
+    "final_bbox": [
+      557,
+      32,
+      2172,
+      4070
+    ],
+    "margins": [
+      557,
+      32,
+      558,
+      26
+    ],
+    "halo1_7": 3154,
+    "alpha0": 7561453,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 2000887,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      557,
+      14,
+      2185,
+      4088
+    ],
+    "raw_alpha_gt8": 3676356,
+    "raw_components": 21,
+    "dropped_specks": 20,
+    "dropped_area": 105,
+    "dropped_max_area": 31,
+    "crop_size": [
+      1628,
+      4070
+    ],
+    "resized": true,
+    "pasted_size": [
+      1615,
+      4038
+    ],
+    "paste_origin": [
+      557,
+      32
+    ],
+    "final_components": 31,
+    "final_comp_areas": [
+      3616258,
+      5,
+      4,
+      3,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "semi_transparent": 1619740,
+    "total_pixels": 11182080,
+    "id": "01_shenyan",
+    "source": "public/assets/characters/v2_candidates/01_shenyan/01_shenyan_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/01_shenyan/raw_pre_alpha_v5/01_shenyan_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "1a12b787c9093b1a83359d8ab405f09de46ff57de26a4e1dd62e4941f7a1852e",
+    "final_sha256": "ae97e1a746bd7e856658f5a0217625f0c243a1fc0d472cdc2344f1be4751ee82",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 7561453,
+    "size": 6150901
+  },
+  "02_luwei": {
+    "kept_comps": [
+      2499508,
+      43348
+    ],
+    "scale": 0.9914,
+    "raw_bbox": [
+      662,
+      23,
+      2299,
+      4096
+    ],
+    "final_bbox": [
+      553,
+      32,
+      2176,
+      4070
+    ],
+    "margins": [
+      553,
+      32,
+      554,
+      26
+    ],
+    "halo1_7": 4368,
+    "alpha0": 8679250,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 1239345,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      662,
+      23,
+      2299,
+      4096
+    ],
+    "raw_alpha_gt8": 2543287,
+    "raw_components": 76,
+    "dropped_specks": 74,
+    "dropped_area": 431,
+    "dropped_max_area": 40,
+    "crop_size": [
+      1637,
+      4073
+    ],
+    "resized": true,
+    "pasted_size": [
+      1623,
+      4038
+    ],
+    "paste_origin": [
+      553,
+      32
+    ],
+    "final_components": 73,
+    "final_comp_areas": [
+      2454826,
+      41578,
+      5,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2
+    ],
+    "semi_transparent": 1263485,
+    "total_pixels": 11182080,
+    "id": "02_luwei",
+    "source": "public/assets/characters/v2_candidates/02_luwei/02_luwei_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/02_luwei/raw_pre_alpha_v5/02_luwei_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "ff154c54750674eeb107c52b754f24846d218584a92dcb1b19da0c0fc93db986",
+    "final_sha256": "5a6a225d8adde9625b9718157209affc3b7f5d09f2ed9c30d80e4d5052633106",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 8679250,
+    "size": 4641189
+  },
+  "03_jianglan": {
+    "kept_comps": [
+      3775283
+    ],
+    "scale": 1.0,
+    "raw_bbox": [
+      234,
+      27,
+      2428,
+      4050
+    ],
+    "final_bbox": [
+      268,
+      39,
+      2462,
+      4062
+    ],
+    "margins": [
+      268,
+      39,
+      268,
+      34
+    ],
+    "halo1_7": 0,
+    "alpha0": 7402173,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 3289125,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      234,
+      27,
+      2428,
+      4050
+    ],
+    "raw_alpha_gt8": 3775504,
+    "raw_components": 63,
+    "dropped_specks": 62,
+    "dropped_area": 221,
+    "dropped_max_area": 12,
+    "crop_size": [
+      2194,
+      4023
+    ],
+    "resized": false,
+    "pasted_size": [
+      2194,
+      4023
+    ],
+    "paste_origin": [
+      268,
+      39
+    ],
+    "final_components": 32,
+    "final_comp_areas": [
+      3775283,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "semi_transparent": 490782,
+    "total_pixels": 11182080,
+    "id": "03_jianglan",
+    "source": "public/assets/characters/v2_candidates/03_jianglan/03_jianglan_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/03_jianglan/raw_pre_alpha_v5/03_jianglan_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "c2f53c08ecb139a7b7e74069e848d0de0030321d4dd9c6f5fd096b7b73a7227d",
+    "final_sha256": "d3c2078de046d4784c6feed04a4c097318926efb22b414c2ecfbef893e2cfac0",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 7402173,
+    "size": 6205072
+  },
+  "05_qinxian": {
+    "kept_comps": [
+      2775056
+    ],
+    "scale": 1.0,
+    "raw_bbox": [
+      420,
+      5,
+      2229,
+      4039
+    ],
+    "final_bbox": [
+      460,
+      34,
+      2269,
+      4068
+    ],
+    "margins": [
+      460,
+      34,
+      461,
+      28
+    ],
+    "halo1_7": 0,
+    "alpha0": 8404690,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 2474673,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      420,
+      5,
+      2229,
+      4039
+    ],
+    "raw_alpha_gt8": 2775246,
+    "raw_components": 44,
+    "dropped_specks": 43,
+    "dropped_area": 190,
+    "dropped_max_area": 26,
+    "crop_size": [
+      1809,
+      4034
+    ],
+    "resized": false,
+    "pasted_size": [
+      1809,
+      4034
+    ],
+    "paste_origin": [
+      460,
+      34
+    ],
+    "final_components": 26,
+    "final_comp_areas": [
+      2775056,
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "semi_transparent": 302717,
+    "total_pixels": 11182080,
+    "id": "05_qinxian",
+    "source": "public/assets/characters/v2_candidates/05_qinxian/05_qinxian_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/05_qinxian/raw_pre_alpha_v5/05_qinxian_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "9125636153d7f87fa3ca1a4ae12d72ac2e1392c2adff55ed9a1ef8643fbeacc4",
+    "final_sha256": "7242830c746b3f0527ca1cb11e6d5b8601112648d84e6306406835b2d152a024",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 8404690,
+    "size": 4518523
+  },
+  "06_suli": {
+    "kept_comps": [
+      3031306
+    ],
+    "scale": 0.9934,
+    "raw_bbox": [
+      436,
+      0,
+      2292,
+      4065
+    ],
+    "final_bbox": [
+      443,
+      32,
+      2287,
+      4070
+    ],
+    "margins": [
+      443,
+      32,
+      443,
+      26
+    ],
+    "halo1_7": 4430,
+    "alpha0": 8186876,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 1655365,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      436,
+      0,
+      2292,
+      4065
+    ],
+    "raw_alpha_gt8": 3031428,
+    "raw_components": 29,
+    "dropped_specks": 28,
+    "dropped_area": 122,
+    "dropped_max_area": 24,
+    "crop_size": [
+      1856,
+      4065
+    ],
+    "resized": true,
+    "pasted_size": [
+      1844,
+      4038
+    ],
+    "paste_origin": [
+      443,
+      32
+    ],
+    "final_components": 67,
+    "final_comp_areas": [
+      2988689,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "semi_transparent": 1339839,
+    "total_pixels": 11182080,
+    "id": "06_suli",
+    "source": "public/assets/characters/v2_candidates/06_suli/06_suli_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/06_suli/raw_pre_alpha_v5/06_suli_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "142aea54123d75e75b4b28525c0ef1f1ed9b3555f00f9a4bdd0d2350e224d4bf",
+    "final_sha256": "64fba697da71180fc5c8a146476d3e2e4dc4b12678958865322f719c2d1bf45a",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 8186876,
+    "size": 5625358
+  },
+  "07_linyu": {
+    "kept_comps": [
+      4203523
+    ],
+    "scale": 1.0,
+    "raw_bbox": [
+      230,
+      15,
+      2540,
+      4044
+    ],
+    "final_bbox": [
+      210,
+      36,
+      2520,
+      4065
+    ],
+    "margins": [
+      210,
+      36,
+      210,
+      31
+    ],
+    "halo1_7": 0,
+    "alpha0": 6975931,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 3855116,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      230,
+      14,
+      2540,
+      4044
+    ],
+    "raw_alpha_gt8": 4203580,
+    "raw_components": 20,
+    "dropped_specks": 19,
+    "dropped_area": 57,
+    "dropped_max_area": 9,
+    "crop_size": [
+      2310,
+      4029
+    ],
+    "resized": false,
+    "pasted_size": [
+      2310,
+      4029
+    ],
+    "paste_origin": [
+      210,
+      36
+    ],
+    "final_components": 12,
+    "final_comp_areas": [
+      4203523,
+      4,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1
+    ],
+    "semi_transparent": 351033,
+    "total_pixels": 11182080,
+    "id": "07_linyu",
+    "source": "public/assets/characters/v2_candidates/07_linyu/07_linyu_base_v5.png",
+    "raw_backup": "public/assets/characters/v2_candidates/07_linyu/raw_pre_alpha_v5/07_linyu_base_v5_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "a5cc09fa89c9f5e0bc443d0e5042807ee36861949bc9d4067d2aa92e7c00331c",
+    "final_sha256": "c51f9aa51356d5556763526a19064b0938e63001c5e2c3c8c115a8d635bd0765",
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_rgb_nonzero_at_a0": 0,
+    "disk_alpha0": 6975931,
+    "size": 6392786
+  }
+}
