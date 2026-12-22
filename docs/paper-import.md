@@ -1,7 +1,7 @@
 # 录入一套新真题
 
-知星是纯前端应用，题库以 JSON 文件的形式**打包进构建产物**。所以「加一套卷子」的本质是：
-把图片和 JSON 放进仓库 → 重新构建 → 部署。应用内不能凭空变出新内容，这一点向导也会明确提示。
+知星的题库 JSON 以文件形式**打包进构建产物**；原卷图片则放在**私有卷库** `paper-bank/papers/`，由 `server.mjs`（生产）或 Vite 开发中间件（开发）按需读取，不进入前端公开目录，也不打进 `dist/`。所以「加一套卷子」的本质是：
+把图片放进私有卷库、JSON 放进 `content/papers/` → 校验 → 重新构建 → 部署。应用内不能凭空变出新内容，这一点向导也会明确提示。
 
 ## 两条路
 
@@ -17,9 +17,33 @@
 1. 把原卷转成图片（PDF 可以直接截长图，或按页导出）。
 2. **按题裁图**：每道题一张 `qNN-stem.png`，解析一张 `qNN-analysis.png`，综合题再加 `qNN-answer.png`。
 3. 文件名固定为两位题号：`q01-stem.png`、`q01-analysis.png`…顺序错了会错位。
-4. 图片放在 `public/papers/<paperId>/`，构建后可通过 `/papers/<paperId>/q01-stem.png` 访问。
+4. 图片放在 `paper-bank/papers/<paperId>/`（**私有卷库，不要放 `public/papers/`**）。JSON 里仍写逻辑路径 `papers/<paperId>/qNN-stem.png`；运行时由服务端通过 `/api/paper-bank/asset/<paperId>/qNN-stem.png` 读取，旧地址 `/papers/<paperId>/qNN-stem.png` 也兼容。
 
 > 裁图时宁可多留一点边距，也不要切掉题号或选项；小题之间的分隔线可以保留。
+
+### 私有卷库（paper-bank）
+
+- 目录约定：`paper-bank/papers/<paperId>/<file>`（`<bankRoot>/papers/...`）。它是私有运行资产，已在 `.gitignore` 中忽略；公开仓库只保留导入工具、JSON 与文档。
+- `paper-bank/manifest.json` 记录每张图的 `path`、`bytes`、`sha256` 以及每卷/总字节数。`GET /api/paper-bank/manifest` 返回同一结构：`{ ok: true, papers: [{ id, files: [{ path, bytes, sha256 }], totalBytes }], totalBytes }`，并按目录 mtime/文件数在内存中缓存。
+- 图片接口只接受 `GET`/`HEAD`，仅白名单内的 `png/jpg/jpeg/webp/svg`；响应带 `Cache-Control: public, max-age=31536000, immutable` 与 `ETag`（支持 `If-None-Match` 304）。
+- 若部署环境设置了 `ZHIXING_PAPER_BANK_REMOTE`（另一部署的根 URL），本地缺失的合法图片会由服务端回源 `GET <remote>/api/paper-bank/asset/<paperId>/<file>`：超时 30 秒、最大 20 MB、要求非空且 `Content-Type: image/*`，原子写入私有卷库后再返回；远端 404 则返回 404。回源由服务端完成，不会把远端地址暴露给浏览器。
+- 若设置了 `ZHIXING_BANK_TOKEN`，`/api/paper-bank/*` 需要请求头 `x-zx-bank-token: <token>` 或 `?token=<token>`，否则 401；未设置 token 时按同源策略校验 `Origin`。
+- 其他环境变量：`ZHIXING_PAPER_BANK_DIR`（覆盖卷库根目录，默认 `./paper-bank`）、`ZHIXING_PAPER_BANK_TIMEOUT_MS`（回源超时毫秒，默认 `30000`）。
+- 开发服务器 `npm run dev` 的 `/papers/...` 由 Vite 中间件只读地从同一私有卷库提供（不依赖 `public/papers`，不存在时直接 404，不回退到 `index.html`）；生产由 `node server.mjs` 提供。纯静态托管（只有 `dist/`）不能读取私有卷库。
+
+```bash
+# 查看卷数 / 文件数 / 字节数 / 各卷明细（--json 供脚本消费）
+node scripts/paper-bank.mjs status
+node scripts/paper-bank.mjs status --json
+
+# 按 manifest 核对磁盘文件大小与 sha256（缺失/篡改时退出码 1）
+node scripts/paper-bank.mjs verify
+
+# 从公开目录幂等迁移到私有卷库（相同字节跳过，不同字节记为冲突且不覆盖；默认保留源文件）
+node scripts/paper-bank.mjs migrate --from public/papers --to paper-bank/papers
+# 确认迁移无误后才清理源文件（冲突源文件始终保留）
+node scripts/paper-bank.mjs migrate --from public/papers --to paper-bank/papers --prune
+```
 
 ## 二、确定答案
 
@@ -111,7 +135,7 @@ npm run build
 裁图时把宽度控制在 1400px 左右，PNG 转 JPEG 或 WebP 可显著减小体积（注意 `assetBase` 与文件名后缀要一致）。
 
 **想加第二套卷子？**
-复制 `content/papers/cq-2026-chem` 为 `content/papers/<新 id>`，改 `paper.json` 的 `id`、`subjectId`、题号与 `kpIds`，图片放进 `public/papers/<新 id>/`。`src/papers/index.ts` 会自动发现新目录。
+复制 `content/papers/cq-2026-chem` 为 `content/papers/<新 id>`，改 `paper.json` 的 `id`、`subjectId`、题号与 `kpIds`，图片放进 `paper-bank/papers/<新 id>/` 并运行一次 `node scripts/paper-bank.mjs status` 核对；`src/papers/index.ts` 会自动发现新目录。
 
 **题目答案发现错了？**
 改 `qNN.json` 的 `answer` 与 `paper.json` 的 `choiceAnswerKey`，然后 `npm run check:content` 确认两者一致。成绩页的「报错」按钮只是本地记录，不会自动改题。

@@ -296,8 +296,9 @@ test('questionPool.ts：真题 + 题库去重合并、题型归一化、51test �
   assert.equal(pool.byId.get('gk-2025-math-q12').playability, 'text-auto');
   assert.equal(pool.byId.get('cq-2025-phy-q11').type, 'short');
   assert.equal(pool.byId.get('cq-2025-phy-q11').playability, 'text-short');
-  assert.equal(pool.byId.get('cq2026-chem-q01').playability, 'image-auto');
-  assert.equal(pool.byId.get('cq2026-chem-q15').playability, 'image-short');
+  // cq-2026-chem 现在 18 题都带文字化题干（stemText 非空），因此由图片兜底转为文字优先。
+  assert.equal(pool.byId.get('cq2026-chem-q01').playability, 'text-auto');
+  assert.equal(pool.byId.get('cq2026-chem-q15').playability, 'text-short');
   assert.equal(pool.byId.get('t51-cq-2025-math-q01').playability, 'skeleton-locked');
 
   // 骨架卷默认过滤，共 4 卷 × 7 题 = 28 题

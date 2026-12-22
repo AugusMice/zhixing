@@ -10,13 +10,21 @@ import callbackHandler from './api/auth/callback.js';
 import meHandler from './api/auth/me.js';
 import logoutHandler from './api/auth/logout.js';
 import syncHandler from './api/sync.js';
+import gradeHandler from './api/grade.js';
 import { getAppOrigin, getAuthOrigin, getBridgeUrl, getRedirectUri, json } from './api/auth/shared.js';
+import paperBankHandler, {
+  createPaperBank,
+  isLegacyPaperPath,
+  isPaperBankAssetPath,
+  isPaperBankManifestPath,
+} from './api/paper-bank.js';
 
 const gzipAsync = promisify(gzip);
 const brotliAsync = promisify(brotliCompress);
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DIST_DIR = path.join(ROOT_DIR, 'dist');
+const DEFAULT_PAPER_BANK_DIR = path.join(ROOT_DIR, 'paper-bank');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -47,6 +55,10 @@ const API_ROUTES = {
   '/api/auth/me': meHandler,
   '/api/auth/logout': logoutHandler,
   '/api/sync': syncHandler,
+  '/api/grade': gradeHandler,
+  '/api/paper-bank/manifest': paperBankHandler,
+  '/api/paper-bank/asset': paperBankHandler,
+  '/api/paper-bank/asset/': paperBankHandler,
 };
 
 /**
@@ -200,12 +212,43 @@ function resolveStaticTarget(distDir, pathname) {
 /**
  * Create an HTTP server serving built static files from distDir and /api/auth/* routes.
  */
-export function createZhixingServer({ distDir = DEFAULT_DIST_DIR } = {}) {
+export function createZhixingServer({
+  distDir = DEFAULT_DIST_DIR,
+  paperBankDir,
+  paperBankRemote,
+  fetchImpl,
+  paperBankTimeoutMs,
+  paperBankLogger,
+  paperBankToken,
+  paperBankMaxAssetBytes,
+} = {}) {
   const resolvedDist = path.resolve(distDir);
+  const resolvedBankDir = path.resolve(
+    paperBankDir ?? (process.env.ZHIXING_PAPER_BANK_DIR?.trim() || DEFAULT_PAPER_BANK_DIR),
+  );
+  const resolvedBankRemote = paperBankRemote !== undefined
+    ? paperBankRemote
+    : (process.env.ZHIXING_PAPER_BANK_REMOTE || '');
+  const paperBank = createPaperBank({
+    bankRoot: resolvedBankDir,
+    remote: resolvedBankRemote,
+    token: paperBankToken !== undefined ? paperBankToken : process.env.ZHIXING_BANK_TOKEN,
+    fetchImpl,
+    timeoutMs: paperBankTimeoutMs ?? process.env.ZHIXING_PAPER_BANK_TIMEOUT_MS,
+    maxAssetBytes: paperBankMaxAssetBytes,
+    logger: paperBankLogger,
+  });
 
   return http.createServer(async (req, res) => {
     try {
-      const parsedUrl = new URL(req.url || '/', 'http://localhost');
+      const rawTarget = String(req.url || '/');
+      const queryIndex = rawTarget.indexOf('?');
+      const rawPathname = queryIndex === -1 ? rawTarget : rawTarget.slice(0, queryIndex);
+      // `/papers/%2e%2e/...` is normalized to `/...` by WHATWG URL parsing.
+      // Recognize the raw legacy prefix first so those requests are rejected by
+      // the bank's whitelist instead of escaping into static/SPA handling.
+      const rawPaperRequest = rawPathname === '/papers' || rawPathname.startsWith('/papers/');
+      const parsedUrl = new URL(rawTarget, 'http://localhost');
       const { pathname } = parsedUrl;
 
       if (pathname === '/healthz') {
@@ -219,7 +262,25 @@ export function createZhixingServer({ distDir = DEFAULT_DIST_DIR } = {}) {
         return res.end(JSON.stringify({ ok: true, service: 'zhixing', origin: getAppOrigin() }));
       }
 
-      const apiHandler = API_ROUTES[pathname];
+      if (isPaperBankManifestPath(pathname)) {
+        await paperBank.handleManifest(req, res);
+        return;
+      }
+
+      if (isPaperBankAssetPath(pathname)) {
+        await paperBank.handleAssetApi(req, res, parsedUrl);
+        return;
+      }
+
+      let apiHandler = API_ROUTES[pathname];
+      if (!apiHandler) {
+        for (const [route, candidate] of Object.entries(API_ROUTES)) {
+          if (route.endsWith('/') && pathname.startsWith(route)) {
+            apiHandler = candidate;
+            break;
+          }
+        }
+      }
       if (apiHandler) {
         await apiHandler(req, res);
         return;
@@ -233,6 +294,16 @@ export function createZhixingServer({ distDir = DEFAULT_DIST_DIR } = {}) {
         res.statusCode = 405;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.end('Method Not Allowed');
+        return;
+      }
+
+      // Paper scans used to live in public/papers (and therefore dist/papers).
+      // They are now served from the private bank, downloading missing files
+      // from the configured remote mirror on first request.
+      if (rawPaperRequest || isLegacyPaperPath(pathname)) {
+        // Keep the undecoded pathname for raw `/papers/...` requests: URL
+        // normalization would otherwise erase dot-segments before validation.
+        await paperBank.handleLegacy(req, res, rawPaperRequest ? { pathname: rawPathname } : parsedUrl);
         return;
       }
 
@@ -278,6 +349,9 @@ if (isMainModule()) {
       '      --host <host>   绑定地址（默认: process.env.HOST || 0.0.0.0）',
       '      --dist <dir>    静态构建目录（默认: ./dist）',
       '      --env <file>    指定 .env 文件路径（默认: ./.env）',
+      '  环境变量 ZHIXING_PAPER_BANK_DIR    私有卷库根目录（默认: ./paper-bank，图片在 papers/ 下）',
+      '  环境变量 ZHIXING_PAPER_BANK_REMOTE 另一部署的根 URL（缺失图片走它的 /api/paper-bank/asset/...）',
+      '  环境变量 ZHIXING_BANK_TOKEN         设置后 API 需带 x-zx-bank-token 或 ?token=（可选）',
       '  -h, --help          显示帮助',
     ].join('\n'));
     process.exit(0);
@@ -301,6 +375,9 @@ if (isMainModule()) {
     console.log(`[zhixing] Server listening on http://${host}:${port}`);
     console.log(`[zhixing] Origin: ${getAppOrigin()} | Auth: ${getAuthOrigin()} | Bridge: ${getBridgeUrl()}`);
     console.log(`[zhixing] Callback: ${getRedirectUri()} | .env: ${loadedEnv ? 'loaded' : 'not found (using process.env)'}`);
+    const bankDir = path.resolve(process.env.ZHIXING_PAPER_BANK_DIR?.trim() || DEFAULT_PAPER_BANK_DIR);
+    const remoteConfigured = Boolean(process.env.ZHIXING_PAPER_BANK_REMOTE);
+    console.log(`[zhixing] Paper bank: ${bankDir} | remote ${remoteConfigured ? 'configured' : 'not configured'} | token ${process.env.ZHIXING_BANK_TOKEN ? 'required' : 'not set'}`);
     if (!hasSessionSecret || !hasExchangeSecret) {
       console.warn('[zhixing] WARNING: ZHIXING_SESSION_SECRET 或 ZHIXING_EXCHANGE_SECRET 未配置（需 >= 32 字符），登录功能将返回错误。');
     }

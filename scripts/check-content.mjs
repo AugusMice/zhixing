@@ -133,10 +133,11 @@ for (const paperId of papers) {
     for (const key of ['stemImage', 'analysisImage', 'answerImage']) {
       const value = q[key];
       if (!value) continue;
+      const bankRel = String(value).replace(/^papers[\\/]/, '');
       try {
-        readFileSync(join(root, 'public', value));
+        readFileSync(join(root, 'paper-bank', 'papers', bankRel));
       } catch {
-        errors.push(`${tag}: 图片不存在 public/${value}`);
+        errors.push(`${tag}: 图片不存在 paper-bank/papers/${bankRel}`);
       }
     }
     if (isText) {

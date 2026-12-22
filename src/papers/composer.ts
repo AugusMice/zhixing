@@ -2,6 +2,7 @@ import {
   getAllPaperQuestions,
   inferQuestionTier,
   isRecentPaper,
+  isSkeletonPaperQuestion,
   type Paper,
   type PaperQuestion,
   type PaperQuestionEntry,
@@ -267,6 +268,8 @@ export function paperSortWeight(
 
 function matchesCriteria(entry: PaperQuestionEntry, criteria: NormalizedCriteria): boolean {
   const { paper, question } = entry;
+  // 骨架卷 / 骨架题（整页图片抓取、待人工核验）一律不进入组卷池
+  if (isSkeletonPaperQuestion(question, paper) || paper.reviewStatus === 'needs-review') return false;
   if (!(COMPOSER_TYPES as readonly string[]).includes(question.type)) return false;
   if (criteria.subjectIds.length > 0 && !criteria.subjectIds.includes(paper.subjectId)) return false;
   if (criteria.types.length > 0 && !criteria.types.includes(question.type)) return false;

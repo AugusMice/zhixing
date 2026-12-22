@@ -28,8 +28,10 @@ export interface PaperExamSession {
   questionTimingsMs?: Record<string, number>;
   /** 综合题整题自评得分：questionId -> 得分 */
   selfScores?: Record<string, number>;
-  /** Phase 2 AI 参考打分预留槽位：questionId -> 结果（当前只读展示） */
+  /** Phase 2 AI 参考打分槽位：questionId -> 结果（Phase 2 起由 /api/grade 写入） */
   aiGradings?: Record<string, AiGradingResult>;
+  /** Phase 2：已被用户采纳的 AI 遗漏采分点（questionId -> 文本数组） */
+  aiAdoptedMissed?: Record<string, string[]>;
   /** 是否已写入学习数据（attempts/cards/wrong） */
   applied?: boolean;
   submittedAt?: number;

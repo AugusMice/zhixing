@@ -24,6 +24,13 @@ import {
   type PaperExamSession,
 } from '../papers/exam';
 import { applyPaperQuestion, applyPaperSession, buildShortResult, resolveQuestionElapsed } from '../papers/sync';
+import {
+  applyAdoptedMissedRubrics,
+  aiGradingSummary,
+  buildGradePayload,
+  mergeAiGradingResult,
+  requestAiGrading,
+} from '../papers/grading';
 import { addPaperReport } from '../papers/reports';
 import { useApp } from '../state/AppState';
 import { PaperImage } from './PaperPreview';
@@ -330,26 +337,49 @@ function SelfGradeCard({
   );
 }
 
-/** AI 评卷槽位：Phase 2 接入后读取 session.aiGradings；未接入时展示预留占位。 */
+/** AI 参考打分卡（Phase 2）：未评卷时可发起评卷；已评卷可重试、并把遗漏采分点采纳进漏采分点本。 */
 function AiGradingCard({
   question,
   ai,
+  busy,
+  adoptedPoints,
+  onGrade,
+  onAdoptMissed,
+  aiCount,
 }: {
   question: PaperQuestion;
   ai?: AiGradingResult;
+  busy?: boolean;
+  adoptedPoints?: string[];
+  onGrade: () => void;
+  onAdoptMissed: (points: string[]) => void;
+  aiCount?: number;
 }) {
+  const adopted = adoptedPoints ?? [];
+  const canAdopt = Boolean(ai && ai.status === 'ready' && ai.missedPoints.length > 0);
+  const pendingAdopt = ai?.status === 'ready' ? ai.missedPoints.filter((text) => !adopted.includes(text)) : [];
   if (!ai) {
     return (
-      <article className="ai-grading-card ai-grading-card--placeholder" aria-label={`第 ${question.number} 题 AI 评卷预留`}>
+      <article className="ai-grading-card ai-grading-card--placeholder" aria-label={`第 ${question.number} 题 AI 评卷`}>
         <header className="ai-grading-head">
           <span className="ai-grading-title">
-            <Icon name="target" size={13} /> AI 评卷 · 第 {question.number} 题
+            <Icon name="target" size={13} /> AI 参考打分 · 第 {question.number} 题
           </span>
-          <span className="ai-grading-badge">Phase 2 预留</span>
+          <span className="ai-grading-badge">Phase 2</span>
         </header>
         <p className="ai-grading-hint">
-          槽位已就绪（<code>session.aiGradings[questionId]</code>）：接入评卷模型后，将按采分点自动给出得分、命中 / 遗漏点与讲评。
+          AI 按采分点给出参考分、命中 / 遗漏点与讲评；结果存入 <code>session.aiGradings[questionId]</code>，最终得分仍以你自评为准。
         </p>
+        <div className="ai-grading-actions">
+          <button
+            type="button"
+            className="ai-grading-btn ai-grading-btn--primary"
+            disabled={Boolean(busy)}
+            onClick={onGrade}
+          >
+            {busy ? 'AI 评卷中…' : 'AI 参考打分'}
+          </button>
+        </div>
       </article>
     );
   }
@@ -357,14 +387,16 @@ function AiGradingCard({
     <article className={`ai-grading-card ai-grading-card--${ai.status}`} aria-label={`第 ${question.number} 题 AI 评卷`}>
       <header className="ai-grading-head">
         <span className="ai-grading-title">
-          <Icon name="target" size={13} /> AI 评卷 · 第 {question.number} 题
+          <Icon name="target" size={13} /> AI 参考打分 · 第 {question.number} 题
         </span>
         <span className="ai-grading-score">
           {ai.score} <em>/ {ai.maxScore}</em>
         </span>
       </header>
       {ai.status === 'pending' && <p className="ai-grading-hint">AI 正在评卷…</p>}
-      {ai.status === 'error' && <p className="ai-grading-hint">AI 评卷暂时失败，可稍后重试或先按采分点自评。</p>}
+      {ai.status === 'error' && (
+        <p className="ai-grading-hint">{ai.feedback || 'AI 评卷暂时失败，可稍后重试或先按采分点自评。'}</p>
+      )}
       {ai.status === 'ready' && (
         <>
           {ai.matchedPoints.length > 0 && (
@@ -373,17 +405,46 @@ function AiGradingCard({
             </p>
           )}
           {ai.missedPoints.length > 0 && (
-            <p className="ai-grading-points ai-grading-points--missed">
-              <strong>遗漏：</strong>{ai.missedPoints.join('；')}
-            </p>
+            <div className="ai-grading-missed" aria-label={`第 ${question.number} 题 AI 遗漏采分点`}>
+              <span className="ai-grading-missed-label"><strong>遗漏：</strong></span>
+              <ul className="ai-grading-missed-list">
+                {ai.missedPoints.map((text) => (
+                  <li key={text} className={adopted.includes(text) ? 'is-adopted' : undefined}>
+                    <span>{text}</span>
+                    {adopted.includes(text) && <em className="ai-grading-adopted">已采纳</em>}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {ai.feedback && <p className="ai-grading-feedback">{ai.feedback}</p>}
           <p className="ai-grading-meta">
             {ai.model ? `模型 ${ai.model}` : 'AI 评卷'}
             {typeof ai.confidence === 'number' ? ` · 置信度 ${Math.round(ai.confidence * 100)}%` : ''}
+            {typeof aiCount === 'number' && aiCount > 0 ? ` · 已评卷 ${aiCount} 次` : ''}
           </p>
         </>
       )}
+      <div className="ai-grading-actions">
+        {canAdopt && (
+          <button
+            type="button"
+            className="ai-grading-btn ai-grading-btn--primary"
+            disabled={pendingAdopt.length === 0 || Boolean(busy)}
+            onClick={() => onAdoptMissed(ai.missedPoints)}
+          >
+            {pendingAdopt.length === 0 ? '遗漏点已采纳' : `采纳 ${pendingAdopt.length} 个遗漏点`}
+          </button>
+        )}
+        <button
+          type="button"
+          className="ai-grading-btn"
+          disabled={Boolean(busy)}
+          onClick={onGrade}
+        >
+          {busy ? 'AI 评卷中…' : ai.status === 'ready' ? '重新评卷' : '重试 AI 评卷'}
+        </button>
+      </div>
     </article>
   );
 }
@@ -413,6 +474,9 @@ export function PaperResult({ paperId }: { paperId: string }) {
 
   const [session, setSession] = useState<PaperExamSession | null>(null);
   const [loading, setLoading] = useState(true);
+  const [aiBusy, setAiBusy] = useState<Record<string, boolean>>({});
+  const sessionRef = useRef<PaperExamSession | null>(null);
+  sessionRef.current = session;
 
   const paperDeltas = useMemo(
     () =>
@@ -494,6 +558,67 @@ export function PaperResult({ paperId }: { paperId: string }) {
     void savePaperExam(next);
     setSession(next);
     toast(`第 ${question.number} 题已记入 ${score} 分`);
+  };
+
+  /** 发起 AI 参考打分（Phase 2）：失败不阻塞，写入 error 结果后可重试。 */
+  const requestGrade = async (question: PaperQuestion) => {
+    const current = sessionRef.current;
+    if (!paper || !current || aiBusy[question.id]) return;
+    setAiBusy((busy) => ({ ...busy, [question.id]: true }));
+    const pending: AiGradingResult = {
+      score: 0,
+      maxScore: question.score,
+      matchedPoints: [],
+      missedPoints: [],
+      feedback: '',
+      gradedAt: Date.now(),
+      status: 'pending',
+    };
+    const withPending = mergeAiGradingResult(current, question.id, pending);
+    setSession(withPending);
+    const payload = buildGradePayload(current.id, paper, question);
+    const result = await requestAiGrading(payload);
+    const latest = sessionRef.current ?? withPending;
+    const next = mergeAiGradingResult(latest, question.id, result);
+    setSession(next);
+    void savePaperExam(next);
+    setAiBusy((busy) => {
+      const copy = { ...busy };
+      delete copy[question.id];
+      return copy;
+    });
+    if (result.status === 'ready') {
+      toast(`第 ${question.number} 题 AI 参考分 ${result.score} 分（仅供参考，以自评为准）`);
+    } else {
+      toast('AI 评卷未完成：' + (result.feedback || '请稍后重试'));
+    }
+  };
+
+  /** 采纳 AI 遗漏的采分点 → 沉淀到 data.missedRubrics 词库。 */
+  const adoptMissedPoints = (question: PaperQuestion, points: string[]) => {
+    const current = sessionRef.current;
+    if (!paper || !current || points.length === 0) return;
+    const { data: nextData, added } = applyAdoptedMissedRubrics(
+      dataRef.current,
+      paper,
+      question,
+      points,
+      Date.now(),
+    );
+    dataRef.current = nextData;
+    update(() => nextData);
+    const nextSession: PaperExamSession = {
+      ...current,
+      aiAdoptedMissed: {
+        ...(current.aiAdoptedMissed ?? {}),
+        [question.id]: Array.from(
+          new Set([...(current.aiAdoptedMissed?.[question.id] ?? []), ...points]),
+        ),
+      },
+    };
+    setSession(nextSession);
+    void savePaperExam(nextSession);
+    toast(`已采纳 ${added} 个遗漏采分点，加入错题本待复习`);
   };
 
   if (!paper) {
@@ -681,7 +806,15 @@ export function PaperResult({ paperId }: { paperId: string }) {
                   )}
                   onSave={(value, missed) => saveSelfScore(question, value, missed)}
                 />
-                <AiGradingCard question={question} ai={session.aiGradings?.[question.id]} />
+                <AiGradingCard
+                  question={question}
+                  ai={session.aiGradings?.[question.id]}
+                  busy={Boolean(aiBusy[question.id])}
+                  adoptedPoints={session.aiAdoptedMissed?.[question.id]}
+                  aiCount={aiGradingSummary(session.aiGradings, [question.id]).attemptedCount}
+                  onGrade={() => void requestGrade(question)}
+                  onAdoptMissed={(points) => adoptMissedPoints(question, points)}
+                />
               </div>
             ))}
           </div>

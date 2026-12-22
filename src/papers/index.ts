@@ -231,13 +231,38 @@ export interface PaperQuestionEntry {
 }
 
 /**
+ * 骨架卷判定：整卷复核状态为 needs-review（整页图片抓取，题型/答案尚未人工核验）。
+ * 骨架卷不参与智能组卷、个人战绩与知识点统计，也不支持自动判分。
+ */
+export function isSkeletonPaper(paper: Pick<Paper, 'reviewStatus'>): boolean {
+  return paper.reviewStatus === 'needs-review';
+}
+
+/**
+ * 骨架题判定（与 questionPool 的 skeleton-locked 同一口径）：
+ * 题型 unknown、所属整卷 needs-review，或题目标签含「待人工核验」。
+ */
+export function isSkeletonPaperQuestion(
+  question: Pick<PaperQuestion, 'type' | 'tags'>,
+  paper?: Pick<Paper, 'reviewStatus'> | null,
+): boolean {
+  if (question.type === 'unknown') return true;
+  if (paper && isSkeletonPaper(paper)) return true;
+  return Boolean(question.tags?.includes('待人工核验'));
+}
+
+/**
  * 全库真题扁平列表（仅内置整卷；自定义组卷只是原题的重新组合，不重复入池）。
  * 供 /papers 真题中心「按标签随机组卷」与标签统计使用。
+ * 默认剔除骨架卷/骨架题（includeSkeleton=true 仅供诊断/展示核对）。
  */
-export function getAllPaperQuestions(): PaperQuestionEntry[] {
+export function getAllPaperQuestions(includeSkeleton = false): PaperQuestionEntry[] {
   const entries: PaperQuestionEntry[] = [];
   for (const paper of PAPERS) {
-    for (const question of paperQuestions(paper)) entries.push({ paper, question });
+    for (const question of paperQuestions(paper)) {
+      if (!includeSkeleton && isSkeletonPaperQuestion(question, paper)) continue;
+      entries.push({ paper, question });
+    }
   }
   return entries;
 }

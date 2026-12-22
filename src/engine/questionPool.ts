@@ -7,7 +7,14 @@ import type {
   QuestionType,
   ShortQuestion,
 } from '../types';
-import { PAPERS, assetUrl, paperQuestions, type Paper, type PaperQuestion } from '../papers/index.ts';
+import {
+  PAPERS,
+  assetUrl,
+  isSkeletonPaperQuestion,
+  paperQuestions,
+  type Paper,
+  type PaperQuestion,
+} from '../papers/index.ts';
 import { paperQuestionToQuestion } from '../papers/adapt.ts';
 import { paperSortWeight } from '../papers/composer.ts';
 import type { TaxonomyIndex } from './taxonomy';
@@ -185,13 +192,6 @@ function emptyTypeCounts(): Record<QuestionType, number> {
     fill: 0,
     short: 0,
   };
-}
-
-function isSkeletonPaperQuestion(pq: PaperQuestion, paper: Paper): boolean {
-  if (pq.type === 'unknown') return true;
-  if (paper.reviewStatus === 'needs-review') return true;
-  if (pq.tags?.includes('待人工核验')) return true;
-  return false;
 }
 
 function classifyPaperQuestionPlayability(

@@ -42,6 +42,7 @@ work/
 # 真题卷（扫描图体积大且有版权考虑，不进仓库；本地自行放置，见 docs/paper-import.md）
 /content/papers/
 /public/papers/
+/paper-bank/
 
 # 一次性的修复脚本，留本地不入库
 scripts/repair_canvas*.py
