@@ -1,0 +1,836 @@
+{
+  "02_luwei": {
+    "kept_comps": [
+      2787534
+    ],
+    "scale": 1.0,
+    "raw_bbox": [
+      503,
+      44,
+      2178,
+      4036
+    ],
+    "final_bbox": [
+      527,
+      55,
+      2202,
+      4047
+    ],
+    "margins": [
+      527,
+      55,
+      528,
+      49
+    ],
+    "halo1_7": 0,
+    "alpha0": 8394546,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 2471866,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      503,
+      44,
+      2178,
+      4036
+    ],
+    "raw_alpha_gt8": 2787584,
+    "raw_components": 17,
+    "dropped_specks": 16,
+    "dropped_area": 50,
+    "dropped_max_area": 9,
+    "crop_size": [
+      1675,
+      3992
+    ],
+    "resized": false,
+    "pasted_size": [
+      1675,
+      3992
+    ],
+    "paste_origin": [
+      527,
+      55
+    ],
+    "final_components": 1,
+    "final_comp_areas": [
+      2787534
+    ],
+    "semi_transparent": 315668,
+    "total_pixels": 11182080,
+    "alpha8_exact": 0,
+    "v5_core_alpha0": 8392897,
+    "v5_core_final_components": 11,
+    "v5_core_final_comp_areas": [
+      2787534,
+      4,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "residual_components_before": 11,
+    "residual_kept_areas": [
+      2787534
+    ],
+    "residual_removed_components": 10,
+    "residual_removed_pixels": 15,
+    "residual_removed_max_area": 4,
+    "residual_alpha0_gain": 1649,
+    "id": "02_luwei",
+    "name": "02 陆微",
+    "manifest_role": "V6 先锋打样（高挑档）",
+    "source": "public/assets/characters/v2_candidates/02_luwei/02_luwei_base_v6.png",
+    "raw_backup": "public/assets/characters/v2_candidates/02_luwei/raw_pre_alpha_v6/02_luwei_base_v6_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "c3968b1639aa8efa9cf90caf0ade40bf923d971d62830dd6c12e0e5e950cff80",
+    "final_sha256": "982bab24bf909973b2542e13833cef507e8f87831373352b80161ccf7701fdcd",
+    "elapsed_s": 2.975,
+    "size": 3990859,
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_alpha0": 8394546,
+    "disk_rgb_nonzero_at_a0": 0
+  },
+  "06_suli": {
+    "kept_comps": [
+      2905455
+    ],
+    "scale": 1.0,
+    "raw_bbox": [
+      540,
+      205,
+      2189,
+      3932
+    ],
+    "final_bbox": [
+      540,
+      187,
+      2189,
+      3914
+    ],
+    "margins": [
+      540,
+      187,
+      541,
+      182
+    ],
+    "halo1_7": 0,
+    "alpha0": 8276625,
+    "rgb_nonzero_at_a0": 0,
+    "full255": 2522581,
+    "canvas": [
+      2730,
+      4096
+    ],
+    "raw_dims": [
+      2730,
+      4096
+    ],
+    "raw_original_bbox": [
+      540,
+      205,
+      2189,
+      3932
+    ],
+    "raw_alpha_gt8": 2905556,
+    "raw_components": 42,
+    "dropped_specks": 41,
+    "dropped_area": 101,
+    "dropped_max_area": 9,
+    "crop_size": [
+      1649,
+      3727
+    ],
+    "resized": false,
+    "pasted_size": [
+      1649,
+      3727
+    ],
+    "paste_origin": [
+      540,
+      187
+    ],
+    "final_components": 1,
+    "final_comp_areas": [
+      2905455
+    ],
+    "semi_transparent": 382874,
+    "total_pixels": 11182080,
+    "alpha8_exact": 0,
+    "v5_core_alpha0": 8275114,
+    "v5_core_final_components": 24,
+    "v5_core_final_comp_areas": [
+      2905455,
+      5,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1
+    ],
+    "residual_components_before": 24,
+    "residual_kept_areas": [
+      2905455
+    ],
+    "residual_removed_components": 23,
+    "residual_removed_pixels": 35,
+    "residual_removed_max_area": 5,
+    "residual_alpha0_gain": 1511,
+    "id": "06_suli",
+    "name": "06 苏璃",
+    "manifest_role": "V6 先锋打样（中等档）",
+    "source": "public/assets/characters/v2_candidates/06_suli/06_suli_base_v6.png",
+    "raw_backup": "public/assets/characters/v2_candidates/06_suli/raw_pre_alpha_v6/06_suli_base_v6_raw.png",
+    "raw_backup_created_this_run": true,
+    "raw_backup_sha256": "7e0c1af2e22dafb08f5eac5ebce2d68a3753d1867635599949f39362d7a483f7",
+    "final_sha256": "a79e3e6e25a1e1ddb29037e32ba705ee445ee6f72039ad0da85eef226061cd6b",
+    "elapsed_s": 2.687,
+    "size": 5036368,
+    "disk_mode": "RGBA",
+    "disk_dims": [
+      2730,
+      4096
+    ],
+    "disk_alpha0": 8276625,
+    "disk_rgb_nonzero_at_a0": 0
+  },
+  "_meta": {
+    "tool": "scripts/finalize_v6_pilot_and_qa.py",
+    "generated_at": "2026-12-22 19:05:17",
+    "canvas": [
+      2730,
+      4096
+    ],
+    "color": "RGBA 8-bit PNG (cv2 BGRA)",
+    "pipeline": [
+      "v5.finalize_core: alpha>8 连通域>=60px 去飞点；按 alpha>8 内容框缩放置中于 (48,32,2634,4038) 安全框；后清 threshold=30 带 5x5 膨胀",
+      "v6.strict_residual_clean: alpha>8 连通域只保留面积>=30px 的域，不膨胀，其余像素整像素清零",
+      "alpha=0 -> RGB=(0,0,0)，重算最终 alpha/bbox/连通域并落盘回读校验"
+    ],
+    "backup_policy": "首次运行备份原始成品字节到 raw_pre_alpha_v6/<id>_base_v6_raw.png；重跑从备份恢复计算，不覆写首次备份",
+    "alpha_report_keys": "顶层每个角色为指标字典，另含 _meta（含 sheets 验收图信息）",
+    "sheets_updated_at": "2026-12-22 19:05:43",
+    "sheets": {
+      "lineup_dark_light": {
+        "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\_v6_pilot_lineup_dark_light.png",
+        "rel": "public/assets/characters/v2_candidates/_v6_pilot_lineup_dark_light.png",
+        "size": [
+          4096,
+          3070
+        ],
+        "bytes": 3409104,
+        "sha256": "91cd07851cddb1442d8c4b85f252efeee64d167d7396620b21c5cb24e96b1de0",
+        "title": "知星 V6 先锋打样 · 四人身高阶梯深浅底合照",
+        "layout": {
+          "slot": [
+            990,
+            1320
+          ],
+          "pad_x": 20,
+          "pad_y": 20,
+          "usable_h": 1280,
+          "baseline": 1300,
+          "tall_target_h": 1203,
+          "medium_target_h": 1088,
+          "dark_bg": [
+            10,
+            13,
+            20
+          ],
+          "light_bg": [
+            246,
+            244,
+            238
+          ],
+          "dark_stage_y": 284,
+          "light_stage_y": 1686,
+          "title_h": 120,
+          "header_y": 120,
+          "footer_y": 3006,
+          "stamp": "2026-12-22 19:05:36"
+        },
+        "columns": [
+          {
+            "source": "public/assets/characters/v2_candidates/01_shenyan/01_shenyan_base_v5.png",
+            "source_content_bbox": [
+              557,
+              32,
+              2172,
+              4070
+            ],
+            "source_content_size": [
+              1615,
+              4038
+            ],
+            "requested_frac": 0.94,
+            "slot": [
+              990,
+              1320
+            ],
+            "usable_h": 1280,
+            "target_h": 1203,
+            "scaled_size": [
+              481,
+              1203
+            ],
+            "top": 97,
+            "bottom": 1300,
+            "baseline": 1300,
+            "x": 44,
+            "actual_frac": 0.9398,
+            "shown_top": 97,
+            "shown_bottom": 1300,
+            "bottom_aligned": true,
+            "id": "01_shenyan",
+            "name": "01 沈砚",
+            "tier": "高挑档",
+            "frac": 0.94,
+            "stage": "dark",
+            "baseline_y": 1584
+          },
+          {
+            "source": "public/assets/characters/v2_candidates/02_luwei/02_luwei_base_v6.png",
+            "source_content_bbox": [
+              527,
+              55,
+              2202,
+              4047
+            ],
+            "source_content_size": [
+              1675,
+              3992
+            ],
+            "requested_frac": 0.94,
+            "slot": [
+              990,
+              1320
+            ],
+            "usable_h": 1280,
+            "target_h": 1203,
+            "scaled_size": [
+              505,
+              1203
+            ],
+            "top": 97,
+            "bottom": 1300,
+            "baseline": 1300,
+            "x": 1050,
+            "actual_frac": 0.9398,
+            "shown_top": 97,
+            "shown_bottom": 1300,
+            "bottom_aligned": true,
+            "id": "02_luwei",
+            "name": "02 陆微",
+            "tier": "高挑档",
+            "frac": 0.94,
+            "stage": "dark",
+            "baseline_y": 1584
+          },
+          {
+            "source": "public/assets/characters/final_v2/04_zhouheng/base.png",
+            "source_content_bbox": [
+              678,
+              3,
+              2017,
+              4044
+            ],
+            "source_content_size": [
+              1339,
+              4041
+            ],
+            "requested_frac": 0.85,
+            "slot": [
+              990,
+              1320
+            ],
+            "usable_h": 1280,
+            "target_h": 1088,
+            "scaled_size": [
+              361,
+              1088
+            ],
+            "top": 212,
+            "bottom": 1300,
+            "baseline": 1300,
+            "x": 2056,
+            "actual_frac": 0.85,
+            "shown_top": 212,
+            "shown_bottom": 1300,
+            "bottom_aligned": true,
+            "id": "04_zhouheng",
+            "name": "04 周衡 REF",
+            "tier": "中等档",
+            "frac": 0.85,
+            "stage": "dark",
+            "baseline_y": 1584
+          },
+          {
+            "source": "public/assets/characters/v2_candidates/06_suli/06_suli_base_v6.png",
+            "source_content_bbox": [
+              540,
+              187,
+              2189,
+              3914
+            ],
+            "source_content_size": [
+              1649,
+              3727
+            ],
+            "requested_frac": 0.85,
+            "slot": [
+              990,
+              1320
+            ],
+            "usable_h": 1280,
+            "target_h": 1088,
+            "scaled_size": [
+              481,
+              1088
+            ],
+            "top": 212,
+            "bottom": 1300,
+            "baseline": 1300,
+            "x": 3062,
+            "actual_frac": 0.85,
+            "shown_top": 212,
+            "shown_bottom": 1300,
+            "bottom_aligned": true,
+            "id": "06_suli",
+            "name": "06 苏璃",
+            "tier": "中等档",
+            "frac": 0.85,
+            "stage": "dark",
+            "baseline_y": 1584
+          }
+        ]
+      },
+      "compare_and_closeup": {
+        "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\_v6_pilot_compare_and_closeup.png",
+        "rel": "public/assets/characters/v2_candidates/_v6_pilot_compare_and_closeup.png",
+        "size": [
+          4096,
+          2572
+        ],
+        "bytes": 4533127,
+        "sha256": "c7810e9db4579254887c8b871a1d66b47de5313504453f844ee91e12a59a0404",
+        "title": "知星 V6 先锋打样 · 02 陆微 / 06 苏璃 V5→V6 全身 + 特写对照",
+        "layout": {
+          "title_h": 120,
+          "col_header_y": 120,
+          "row_y": [
+            176,
+            1350
+          ],
+          "row_h": 1150,
+          "footer_y": 2500,
+          "x": {
+            "label": 44,
+            "v5_full": 364,
+            "v6_full": 924,
+            "v6_detail": 1484,
+            "notes": 3144
+          },
+          "widths": {
+            "label": 300,
+            "full": 540,
+            "detail": 1640,
+            "notes": 908
+          },
+          "full_target_h": 1110,
+          "full_baseline": 1130,
+          "stamp": "2026-12-22 19:05:39"
+        },
+        "rows": [
+          {
+            "id": "02_luwei",
+            "name": "陆微",
+            "row_y": 176,
+            "label": {
+              "x": 44,
+              "y": 176,
+              "w": 300,
+              "h": 1150
+            },
+            "v5_full": {
+              "source": "public/assets/characters/v2_candidates/02_luwei/02_luwei_base_v5.png",
+              "source_content_bbox": [
+                553,
+                32,
+                2176,
+                4070
+              ],
+              "source_content_size": [
+                1623,
+                4038
+              ],
+              "requested_frac": 1.0,
+              "slot": [
+                540,
+                1150
+              ],
+              "usable_h": 1110,
+              "target_h": 1110,
+              "scaled_size": [
+                446,
+                1110
+              ],
+              "top": 20,
+              "bottom": 1130,
+              "baseline": 1130,
+              "x": 47,
+              "actual_frac": 1.0,
+              "shown_top": 20,
+              "shown_bottom": 1130,
+              "bottom_aligned": true,
+              "baseline_y": 1306
+            },
+            "v6_full": {
+              "source": "public/assets/characters/v2_candidates/02_luwei/02_luwei_base_v6.png",
+              "source_content_bbox": [
+                527,
+                55,
+                2202,
+                4047
+              ],
+              "source_content_size": [
+                1675,
+                3992
+              ],
+              "requested_frac": 1.0,
+              "slot": [
+                540,
+                1150
+              ],
+              "usable_h": 1110,
+              "target_h": 1110,
+              "scaled_size": [
+                466,
+                1110
+              ],
+              "top": 20,
+              "bottom": 1130,
+              "baseline": 1130,
+              "x": 37,
+              "actual_frac": 1.0,
+              "shown_top": 20,
+              "shown_bottom": 1130,
+              "bottom_aligned": true,
+              "baseline_y": 1306
+            },
+            "detail": {
+              "panel": [
+                1640,
+                1150
+              ],
+              "bg": [
+                246,
+                244,
+                238
+              ],
+              "zooms": [
+                {
+                  "label": "金丝眼镜",
+                  "caption": "镜框 / 鼻托 / 推镜手势",
+                  "crop_box": [
+                    1274,
+                    311,
+                    1724,
+                    631
+                  ],
+                  "source_crop_size": [
+                    450,
+                    320
+                  ],
+                  "scaled_size": [
+                    306,
+                    218
+                  ],
+                  "origin": [
+                    1310,
+                    142
+                  ],
+                  "caption_color": "#706658"
+                },
+                {
+                  "label": "ZS-02 胸牌",
+                  "caption": "ZHISTAR · ZS-02 · 蓝底条",
+                  "crop_box": [
+                    1584,
+                    851,
+                    1834,
+                    1051
+                  ],
+                  "source_crop_size": [
+                    250,
+                    200
+                  ],
+                  "scaled_size": [
+                    306,
+                    245
+                  ],
+                  "origin": [
+                    1310,
+                    449
+                  ],
+                  "caption_color": "#706658"
+                }
+              ],
+              "main": {
+                "crop_meta": {
+                  "content_bbox": [
+                    527,
+                    55,
+                    2202,
+                    4047
+                  ],
+                  "content_size": [
+                    1675,
+                    3992
+                  ],
+                  "crop_box": [
+                    694,
+                    55,
+                    2118,
+                    1252
+                  ],
+                  "crop_size": [
+                    1424,
+                    1197
+                  ]
+                },
+                "fh": 1064,
+                "scaled_size": [
+                  1266,
+                  1064
+                ],
+                "origin": [
+                  16,
+                  43
+                ]
+              },
+              "side_x": 1304,
+              "side_w": 318,
+              "bottom_y": 747
+            },
+            "notes_bottom_y": 918
+          },
+          {
+            "id": "06_suli",
+            "name": "苏璃",
+            "row_y": 1350,
+            "label": {
+              "x": 44,
+              "y": 1350,
+              "w": 300,
+              "h": 1150
+            },
+            "v5_full": {
+              "source": "public/assets/characters/v2_candidates/06_suli/06_suli_base_v5.png",
+              "source_content_bbox": [
+                443,
+                32,
+                2287,
+                4070
+              ],
+              "source_content_size": [
+                1844,
+                4038
+              ],
+              "requested_frac": 1.0,
+              "slot": [
+                540,
+                1150
+              ],
+              "usable_h": 1110,
+              "target_h": 1110,
+              "scaled_size": [
+                507,
+                1110
+              ],
+              "top": 20,
+              "bottom": 1130,
+              "baseline": 1130,
+              "x": 16,
+              "actual_frac": 1.0,
+              "shown_top": 20,
+              "shown_bottom": 1130,
+              "bottom_aligned": true,
+              "baseline_y": 2480
+            },
+            "v6_full": {
+              "source": "public/assets/characters/v2_candidates/06_suli/06_suli_base_v6.png",
+              "source_content_bbox": [
+                540,
+                187,
+                2189,
+                3914
+              ],
+              "source_content_size": [
+                1649,
+                3727
+              ],
+              "requested_frac": 1.0,
+              "slot": [
+                540,
+                1150
+              ],
+              "usable_h": 1110,
+              "target_h": 1110,
+              "scaled_size": [
+                491,
+                1110
+              ],
+              "top": 20,
+              "bottom": 1130,
+              "baseline": 1130,
+              "x": 24,
+              "actual_frac": 1.0,
+              "shown_top": 20,
+              "shown_bottom": 1130,
+              "bottom_aligned": true,
+              "baseline_y": 2480
+            },
+            "detail": {
+              "panel": [
+                1640,
+                1150
+              ],
+              "bg": [
+                246,
+                244,
+                238
+              ],
+              "zooms": [
+                {
+                  "label": "脸部 ｜ 小虎牙",
+                  "caption": "紫晶瞳 · 小虎牙 · 点颊手势",
+                  "crop_box": [
+                    1150,
+                    682,
+                    1600,
+                    1082
+                  ],
+                  "source_crop_size": [
+                    450,
+                    400
+                  ],
+                  "scaled_size": [
+                    360,
+                    320
+                  ],
+                  "origin": [
+                    828,
+                    118
+                  ],
+                  "caption_color": "#706658"
+                },
+                {
+                  "label": "胸前 ｜ ZS-05 胸牌",
+                  "caption": "ZHISTAR · ZS-05 · 紫色底条",
+                  "crop_box": [
+                    1500,
+                    1132,
+                    1900,
+                    1532
+                  ],
+                  "source_crop_size": [
+                    400,
+                    400
+                  ],
+                  "scaled_size": [
+                    360,
+                    360
+                  ],
+                  "origin": [
+                    1212,
+                    118
+                  ],
+                  "caption_color": "#706658"
+                },
+                {
+                  "label": "三支试管腿环",
+                  "caption": "裙摆 · 腰带 · 腿环",
+                  "crop_box": [
+                    540,
+                    1677,
+                    1529,
+                    2721
+                  ],
+                  "source_crop_size": [
+                    989,
+                    1044
+                  ],
+                  "scaled_size": [
+                    540,
+                    570
+                  ],
+                  "origin": [
+                    930,
+                    556
+                  ]
+                }
+              ],
+              "main": {
+                "crop_meta": {
+                  "content_bbox": [
+                    540,
+                    187,
+                    2189,
+                    3914
+                  ],
+                  "content_size": [
+                    1649,
+                    3727
+                  ],
+                  "crop_box": [
+                    540,
+                    187,
+                    2189,
+                    2646
+                  ],
+                  "crop_size": [
+                    1649,
+                    2459
+                  ]
+                },
+                "fh": 1100,
+                "scaled_size": [
+                  738,
+                  1100
+                ],
+                "origin": [
+                  16,
+                  25
+                ]
+              },
+              "side_x": 778,
+              "side_w": 844,
+              "bottom_y": 1140
+            },
+            "notes_bottom_y": 2092
+          }
+        ]
+      }
+    }
+  }
+}
