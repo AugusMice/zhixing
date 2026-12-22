@@ -1,0 +1,20 @@
+[
+  {
+    "key": "01",
+    "id": "01_shenyan",
+    "ok": true,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\01_shenyan\\01_shenyan_base_v5.png",
+    "ref": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\01_shenyan\\01_shenyan_base_v1.png",
+    "bytes": 3402840,
+    "format": "PNG",
+    "width": 2730,
+    "height": 4096,
+    "bitDepth": 8,
+    "colorType": 6,
+    "elapsedSec": 51.6,
+    "model": "gpt-image-2.6-sunburst",
+    "requestedSize": "2730x4096",
+    "quality": "high",
+    "background": "transparent"
+  }
+]

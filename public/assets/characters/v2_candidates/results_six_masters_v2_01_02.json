@@ -1,0 +1,22 @@
+[
+  {
+    "key": "02",
+    "id": "02_luwei",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\02_luwei\\02_luwei_base_v2.png",
+    "tag": "luwei",
+    "wid": 1
+  },
+  {
+    "key": "01",
+    "id": "01_shenyan",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\01_shenyan\\01_shenyan_base_v2.png",
+    "tag": "shenyan",
+    "wid": 0
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "key": "05",
+    "id": "05_qinxian",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\05_qinxian\\05_qinxian_base_v3.png",
+    "tag": "qinxian",
+    "wid": 1
+  },
+  {
+    "key": "06",
+    "id": "06_suli",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\06_suli\\06_suli_base_v3.png",
+    "tag": "suli",
+    "wid": 2
+  },
+  {
+    "key": "03",
+    "id": "03_jianglan",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\03_jianglan\\03_jianglan_base_v3.png",
+    "tag": "jianglan",
+    "wid": 0
+  },
+  {
+    "key": "07",
+    "id": "07_linyu",
+    "ok": true,
+    "w": 2730,
+    "h": 4096,
+    "path": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\07_linyu\\07_linyu_base_v3.png",
+    "tag": "linyu",
+    "wid": 1
+  }
+]
