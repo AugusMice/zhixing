@@ -11,6 +11,7 @@ import type {
   WrongEntry,
 } from '../types';
 import { DAY_MS, dateKey, uid } from '../lib/format.ts';
+import { normalizeCustomTheme } from '../lib/themeStudio.ts';
 import { gradeFromResult, newCard, reviewCard } from './srs.ts';
 import { attemptCoins, attemptXp } from './game.ts';
 
@@ -68,6 +69,13 @@ export const DEFAULT_SETTINGS: Settings = {
   audioFadeIn: false,
   audioFadeOut: false,
   muted: false,
+  observatoryWarp: {
+    preset: 'screen_center',
+    x: 0.5,
+    y: 0.5,
+    angle: 0,
+    spin: 0,
+  },
   entropyAlertThreshold: 0.6,
   examTargetLabel: '一诊',
   examTargetDate: '',
@@ -104,7 +112,17 @@ function migrate(raw: Partial<AppData>): AppData {
     favorites: raw.favorites ?? [],
     wrong: raw.wrong ?? {},
     dailyLog: raw.dailyLog ?? {},
-    settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...(raw.settings ?? {}),
+      observatoryWarp: {
+        ...DEFAULT_SETTINGS.observatoryWarp!,
+        ...(raw.settings?.observatoryWarp ?? {}),
+      },
+      ...(raw.settings?.customTheme
+        ? { customTheme: normalizeCustomTheme(raw.settings.customTheme) }
+        : {}),
+    },
     session: raw.session ?? null,
     userQuestions: raw.userQuestions ?? [],
     missedRubrics: raw.missedRubrics ?? {},

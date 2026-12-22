@@ -1,68 +1,80 @@
-/* ============================================================
- * 知星 · 微讲义 StudyCard + 刷题页联动（前置微讲义 / 解析对照 / 草稿板入口）
- * 全部颜色走 obs 设计令牌，深色夜幕与浅色晨曦自动适配。
- * ============================================================ */
+/* ============================================================================
+ * 知星 · 微讲义 StudyCard + 知识点详情页 KpDetail + 刷题页联动
+ * Museum-grade Editorial Monograph & Instrumentation Surface
+ * 完整同构适配空夜（Obsidian Dark）与晨曦（Warm Porcelain Light）双主题
+ * ============================================================================ */
 
 .studycard {
   --sc-accent: var(--obs-brass, #c4b79e);
   --sc-accent-soft: var(--obs-brass-soft, rgba(196, 183, 158, 0.10));
   --sc-accent-line: var(--obs-brass-line, rgba(196, 183, 158, 0.26));
-  --sc-ink: var(--obs-ink, #f0f4fa);
-  --sc-ink-2: var(--obs-ink-2, #c5d0e2);
-  --sc-ink-3: var(--obs-ink-3, #95a4bd);
-  --sc-surface: var(--obs-surface, rgba(11, 16, 28, 0.56));
-  --sc-surface-raise: var(--obs-surface-raise, rgba(23, 31, 46, 0.66));
-  --sc-hair: var(--obs-hair, rgba(186, 204, 235, 0.12));
-  --sc-hair-strong: var(--obs-hair-strong, rgba(186, 204, 235, 0.2));
-  --sc-warn: var(--warn, #ffc46b);
-  --sc-b: #8fb0dc;
-  --sc-glass-bg: rgba(14, 20, 34, 0.62);
-  --sc-glass-top: rgba(24, 33, 50, 0.56);
-  --sc-glass-border: rgba(214, 224, 240, 0.16);
+  --sc-ink: var(--obs-ink, #eff1f5);
+  --sc-ink-2: var(--obs-ink-2, #b6bfcc);
+  --sc-ink-3: var(--obs-ink-3, #808b9e);
+  --sc-surface: var(--obs-surface, rgba(13, 17, 26, 0.72));
+  --sc-surface-raise: var(--obs-surface-raise, rgba(24, 28, 38, 0.78));
+  --sc-hair: var(--obs-hair, rgba(255, 255, 255, 0.085));
+  --sc-hair-strong: var(--obs-hair-strong, rgba(255, 255, 255, 0.16));
+  --sc-ok: var(--ok, #6eb89a);
+  --sc-warn: var(--warn, #d4ad75);
+  --sc-b: #82a4cc;
+
+  /* Wave 1 Warm Obsidian Glass Tokens */
+  --sc-glass-bg: rgba(13, 17, 26, 0.72);
+  --sc-glass-top: rgba(21, 25, 35, 0.76);
+  --sc-glass-border: rgba(255, 255, 255, 0.10);
   --sc-specular: rgba(255, 255, 255, 0.14);
-  --sc-rim-bottom: rgba(0, 0, 0, 0.26);
+  --sc-rim-bottom: rgba(0, 0, 0, 0.30);
   --sc-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 var(--sc-rim-bottom),
-    0 14px 34px -18px rgba(0, 0, 0, 0.68),
+    0 16px 36px -18px rgba(0, 0, 0, 0.66),
     0 4px 12px -4px rgba(0, 0, 0, 0.36);
   --sc-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.19),
     inset 0 -1px 0 var(--sc-rim-bottom),
-    0 18px 40px -18px rgba(0, 0, 0, 0.76),
+    0 20px 42px -18px rgba(0, 0, 0, 0.74),
     0 6px 16px -6px rgba(0, 0, 0, 0.42);
-  --sc-block-bg: rgba(10, 15, 26, 0.36);
-  --sc-block-border: rgba(214, 224, 240, 0.11);
+
+  --sc-block-bg: rgba(9, 12, 19, 0.48);
+  --sc-block-border: rgba(255, 255, 255, 0.08);
   --sc-block-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 22px -16px rgba(0, 0, 0, 0.62);
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 8px 22px -16px rgba(0, 0, 0, 0.56);
   --sc-block-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 12px 26px -16px rgba(0, 0, 0, 0.72),
-    0 3px 8px -3px rgba(0, 0, 0, 0.3);
-  --sc-formula-bg: rgba(21, 30, 46, 0.56);
-  --sc-formula-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
-    0 8px 20px -14px rgba(0, 0, 0, 0.66),
-    0 2px 6px -2px rgba(0, 0, 0, 0.28);
-  --sc-formula-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 26px -16px rgba(0, 0, 0, 0.66);
+
+  --sc-formula-bg: rgba(16, 20, 29, 0.74);
+  --sc-formula-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 12px 26px -14px rgba(0, 0, 0, 0.74),
-    0 4px 10px -3px rgba(0, 0, 0, 0.34);
+    0 8px 20px -14px rgba(0, 0, 0, 0.60);
+  --sc-formula-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    0 12px 26px -14px rgba(0, 0, 0, 0.70);
+
+  /* Recessed Optical Equation Well */
+  --sc-well-bg: rgba(6, 9, 15, 0.62);
+  --sc-well-border: rgba(255, 255, 255, 0.075);
+  --sc-well-shadow:
+    inset 0 1.5px 3.5px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  padding: 18px 20px 20px;
+  padding: 20px 22px 22px;
   color: var(--sc-ink-2);
   background:
-    radial-gradient(120% 150% at 0% 0%, var(--sc-accent-soft), transparent 48%),
+    radial-gradient(110% 130% at 0% 0%, color-mix(in srgb, var(--sc-accent) 7%, transparent), transparent 46%),
     linear-gradient(180deg, var(--sc-glass-top), var(--sc-glass-bg));
   border: 1px solid var(--sc-glass-border);
-  border-radius: 14px;
+  border-radius: 15px;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: var(--sc-shadow);
@@ -71,69 +83,79 @@
 }
 
 .studycard:hover {
-  border-color: color-mix(in srgb, var(--sc-accent) 28%, var(--sc-glass-border));
+  border-color: color-mix(in srgb, var(--sc-accent) 26%, var(--sc-glass-border));
   box-shadow: var(--sc-shadow-hover);
 }
 
 :root[data-theme='light'] .studycard {
-  --sc-b: #4f6f9e;
-  --sc-glass-bg: rgba(252, 250, 244, 0.74);
-  --sc-glass-top: rgba(255, 254, 250, 0.84);
-  --sc-glass-border: rgba(24, 34, 52, 0.12);
+  --sc-ok: #2f7d60;
+  --sc-warn: #9a6d2e;
+  --sc-b: #44648f;
+
+  /* Wave 1 Warm Porcelain Glass Tokens */
+  --sc-glass-bg: rgba(255, 254, 250, 0.88);
+  --sc-glass-top: rgba(255, 255, 253, 0.96);
+  --sc-glass-border: rgba(15, 23, 42, 0.09);
   --sc-specular: rgba(255, 255, 255, 0.88);
-  --sc-rim-bottom: rgba(24, 34, 52, 0.05);
+  --sc-rim-bottom: rgba(15, 23, 42, 0.045);
   --sc-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
     inset 0 -1px 0 var(--sc-rim-bottom),
-    0 14px 32px -18px rgba(24, 34, 56, 0.22),
-    0 4px 10px -4px rgba(24, 34, 56, 0.1);
+    0 14px 32px -18px rgba(15, 23, 42, 0.16),
+    0 4px 10px -4px rgba(15, 23, 42, 0.07);
   --sc-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     inset 0 -1px 0 var(--sc-rim-bottom),
-    0 18px 38px -18px rgba(24, 34, 56, 0.26),
-    0 6px 14px -5px rgba(24, 34, 56, 0.13);
-  --sc-block-bg: rgba(255, 253, 248, 0.56);
-  --sc-block-border: rgba(24, 34, 52, 0.09);
+    0 18px 38px -18px rgba(15, 23, 42, 0.20),
+    0 6px 14px -5px rgba(15, 23, 42, 0.09);
+
+  --sc-block-bg: rgba(248, 246, 240, 0.72);
+  --sc-block-border: rgba(15, 23, 42, 0.075);
   --sc-block-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 8px 20px -16px rgba(24, 34, 56, 0.16);
+    0 6px 18px -14px rgba(15, 23, 42, 0.12);
   --sc-block-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 12px 24px -15px rgba(24, 34, 56, 0.2),
-    0 3px 8px -3px rgba(24, 34, 56, 0.08);
-  --sc-formula-bg: rgba(255, 254, 250, 0.78);
-  --sc-formula-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.04),
-    0 8px 18px -13px rgba(24, 34, 56, 0.18),
-    0 2px 6px -2px rgba(24, 34, 56, 0.08);
-  --sc-formula-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
-    0 12px 24px -13px rgba(24, 34, 56, 0.22),
-    0 4px 10px -3px rgba(24, 34, 56, 0.1);
+    0 10px 22px -14px rgba(15, 23, 42, 0.16);
+
+  --sc-formula-bg: rgba(255, 255, 253, 0.94);
+  --sc-formula-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 6px 16px -12px rgba(15, 23, 42, 0.13);
+  --sc-formula-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
+    0 10px 22px -12px rgba(15, 23, 42, 0.17);
+
+  --sc-well-bg: rgba(240, 238, 231, 0.72);
+  --sc-well-border: rgba(15, 23, 42, 0.075);
+  --sc-well-shadow:
+    inset 0 1.5px 3px rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.025),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.90);
 }
 
-/* 左侧黄铜导轨 + 右上角微光 */
+/* 左侧精密黄铜装订导轨 + 右上角微漫射 */
 .studycard::before {
   content: '';
   position: absolute;
-  top: 16px;
-  bottom: 16px;
+  top: 18px;
+  bottom: 18px;
   left: 0;
   width: 2.5px;
-  background: linear-gradient(180deg, var(--sc-accent), transparent 88%);
-  border-radius: 2px;
+  background: linear-gradient(180deg, var(--sc-accent), color-mix(in srgb, var(--sc-accent) 18%, transparent) 84%, transparent);
+  border-radius: 0 2px 2px 0;
 }
 
 .studycard::after {
   content: '';
   position: absolute;
-  top: -46px;
-  right: -30px;
-  width: 150px;
-  height: 150px;
-  background: radial-gradient(circle, var(--sc-accent-soft), transparent 68%);
+  top: -54px;
+  right: -36px;
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sc-accent) 8%, transparent), transparent 68%);
   pointer-events: none;
 }
 
@@ -152,7 +174,7 @@
 
 .studycard .md strong {
   color: var(--sc-ink);
-  font-weight: 700;
+  font-weight: 680;
 }
 
 .studycard .md ul,
@@ -163,19 +185,22 @@
 
 .studycard .md code {
   padding: 1px 5px;
-  font-size: 0.92em;
+  font-size: 0.9em;
   background: var(--sc-accent-soft);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--sc-accent) 18%, transparent);
+  border-radius: 4px;
 }
 
-/* ---------- 眉标 ---------- */
+/* ---------- 眉标（Monograph Folio Header） ---------- */
 
 .studycard-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sc-hair);
 }
 
 .studycard-badge {
@@ -183,12 +208,12 @@
   align-items: center;
   gap: 7px;
   flex: none;
-  padding: 4px 10px;
+  padding: 4px 11px;
   color: var(--sc-accent);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  line-height: 1.2;
+  line-height: 1.25;
   background: var(--sc-accent-soft);
   border: 1px solid var(--sc-accent-line);
   border-radius: 999px;
@@ -200,26 +225,30 @@
   height: 5px;
   background: var(--sc-accent);
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--sc-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc-accent) 22%, transparent);
 }
 
 .studycard-kp {
   overflow: hidden;
   color: var(--sc-ink-3);
   font-size: 11.5px;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ---------- 一句话本质 ---------- */
+/* ---------- 一句话本质（Editorial Monograph Spotlight） ---------- */
 
 .studycard-essence {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--sc-accent-line);
+  gap: 8px;
+  padding: 13px 16px 14px 18px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc-accent) 7.5%, transparent), transparent 82%);
+  border-left: 2.5px solid var(--sc-accent);
+  border-radius: 0 11px 11px 0;
 }
 
 .studycard-essence-tag,
@@ -230,17 +259,24 @@
   color: var(--sc-accent);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .studycard-essence-text {
   color: var(--sc-ink);
-  font-size: 14.5px;
+  font-family: 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', var(--font-sans);
+  font-size: 15.5px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.72;
+  letter-spacing: 0.01em;
 }
 
-/* ---------- 分块 ---------- */
+.studycard-essence-text .katex {
+  font-size: 1.02em;
+}
+
+/* ---------- 分块（Architectural Section Panels） ---------- */
 
 .studycard-body {
   display: flex;
@@ -251,31 +287,30 @@
 
 .studycard-block {
   min-width: 0;
-  padding: 12px 14px 13px;
+  padding: 15px 16px 16px;
   background: var(--sc-block-bg);
   border: 1px solid var(--sc-block-border);
   border-radius: 12px;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: var(--sc-block-shadow);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .studycard-block:hover {
-  border-color: color-mix(in srgb, var(--sc-accent) 26%, var(--sc-block-border));
+  border-color: color-mix(in srgb, var(--sc-accent) 22%, var(--sc-block-border));
   box-shadow: var(--sc-block-shadow-hover);
-  transform: translateY(-1px);
 }
 
 .studycard-block-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 9px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--sc-ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   line-height: 1.3;
 }
 
@@ -288,67 +323,92 @@
   content: '';
   flex: 1 1 auto;
   height: 1px;
-  margin-left: 4px;
-  background: linear-gradient(90deg, var(--sc-hair-strong), transparent);
+  margin-left: 6px;
+  background: linear-gradient(90deg, var(--sc-hair-strong), transparent 85%);
 }
 
-/* ---------- 公式模板 ---------- */
+/* ---------- 公式模板（Optical Equation Showcase Well） ---------- */
 
 .studycard-formulas {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 11px;
 }
 
 .studycard-formula {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 11px 13px 12px;
+  gap: 10px;
+  padding: 13px 15px 14px;
   background: var(--sc-formula-bg);
   border: 1px solid var(--sc-glass-border);
-  border-radius: 10px;
+  border-radius: 11px;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: var(--sc-formula-shadow);
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .studycard-formula:hover {
   border-color: var(--sc-accent-line);
   box-shadow: var(--sc-formula-shadow-hover);
-  transform: translateY(-1px);
 }
 
 .studycard-formula-head {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: stretch;
+  gap: 10px;
   min-width: 0;
 }
 
 .studycard-formula-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  align-self: flex-start;
+  min-width: 28px;
+  height: 24px;
   margin-top: 2px;
+  padding: 0 6px;
   color: var(--sc-accent);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  opacity: 0.9;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  background: var(--sc-accent-soft);
+  border: 1px solid var(--sc-accent-line);
+  border-radius: 6px;
 }
 
 .studycard-formula-expr {
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
+  padding: 12px 16px;
   color: var(--sc-ink);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.75;
+  background: var(--sc-well-bg);
+  border: 1px solid var(--sc-well-border);
+  border-radius: 9px;
+  box-shadow: var(--sc-well-shadow);
   scrollbar-width: thin;
 }
 
-.studycard-formula-expr .katex-display {
+.studycard-formula-expr .katex {
+  color: var(--sc-ink);
+  font-size: 1.08em;
+}
+
+.studycard-formula-expr .katex-display,
+.studycard-formula-expr .md .katex-display {
   margin: 2px 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: left;
@@ -362,95 +422,128 @@
 .studycard-formula-pitfall,
 .studycard-confusion-diff {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 11px;
   align-items: start;
   min-width: 0;
 }
 
 .studycard-formula-cond {
-  padding-top: 8px;
-  border-top: 1px dashed var(--sc-hair);
+  padding-top: 10px;
+  border-top: 1px solid var(--sc-hair);
+}
+
+.studycard-formula-cond .studycard-field-tag {
+  color: color-mix(in srgb, var(--sc-ok) 62%, var(--sc-accent));
+  background: color-mix(in srgb, var(--sc-ok) 8%, var(--sc-accent-soft));
+  border-color: color-mix(in srgb, var(--sc-ok) 26%, var(--sc-accent-line));
 }
 
 .studycard-formula-pitfall {
-  padding: 8px 10px;
-  background: color-mix(in srgb, var(--sc-warn) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sc-warn) 26%, transparent);
-  border-radius: var(--obs-r, 3px);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--sc-warn) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc-warn) 22%, transparent);
+  border-left: 2.5px solid var(--sc-warn);
+  border-radius: 0 8px 8px 0;
 }
 
 .studycard-field-tag {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 2px 7px;
-  color: var(--sc-ink-3);
+  padding: 2px 8px;
+  color: var(--sc-ink-2);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-  background: color-mix(in srgb, var(--sc-hair) 55%, transparent);
-  border: 1px solid var(--sc-hair);
-  border-radius: 3px;
+  letter-spacing: 0.07em;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--sc-hair) 65%, transparent);
+  border: 1px solid var(--sc-hair-strong);
+  border-radius: 5px;
   white-space: nowrap;
 }
 
 .studycard-field-tag--warn {
   color: var(--sc-warn);
-  background: color-mix(in srgb, var(--sc-warn) 12%, transparent);
-  border-color: color-mix(in srgb, var(--sc-warn) 32%, transparent);
+  background: color-mix(in srgb, var(--sc-warn) 11%, transparent);
+  border-color: color-mix(in srgb, var(--sc-warn) 30%, transparent);
 }
 
 .studycard-field-body {
   min-width: 0;
   color: var(--sc-ink-2);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.68;
 }
 
-/* 起手式步骤 */
+/* ---------- 起手式步骤（Architectural Step Sequence） ---------- */
 
 .studycard-steps {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .studycard-step {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+  padding-bottom: 13px;
+}
+
+.studycard-step:last-child {
+  padding-bottom: 0;
+}
+
+.studycard-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12.5px;
+  top: 28px;
+  bottom: 2px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--sc-accent-line) 0%,
+    color-mix(in srgb, var(--sc-accent) 16%, transparent) 100%
+  );
+  pointer-events: none;
 }
 
 .studycard-step-no {
+  position: relative;
+  z-index: 1;
   display: grid;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   margin-top: 1px;
   place-items: center;
   color: var(--sc-accent);
   font-size: 10px;
   font-weight: 700;
-  background: var(--sc-accent-soft);
+  font-variant-numeric: tabular-nums;
+  background: var(--sc-formula-bg);
   border: 1px solid var(--sc-accent-line);
   border-radius: 50%;
+  box-shadow: inset 0 1px 0 var(--sc-specular);
 }
 
 .studycard-step-text {
   flex: 1 1 auto;
   min-width: 0;
+  padding-top: 2px;
   color: var(--sc-ink-2);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 13.5px;
+  line-height: 1.68;
 }
 
-/* 计算雷区 / 陷阱词 */
+/* ---------- 计算雷区 / 陷阱词 ---------- */
 
 .studycard-traps {
   margin: 0;
@@ -461,171 +554,186 @@
 .studycard-traps--calc {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .studycard-trap-item {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
+  padding: 7px 10px;
+  background: color-mix(in srgb, var(--sc-warn) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc-warn) 16%, transparent);
+  border-radius: 8px;
 }
 
 .studycard-trap-bullet {
   flex: none;
   width: 6px;
   height: 6px;
-  margin-top: 7px;
+  margin-top: 8px;
   background: var(--sc-warn);
   border-radius: 1px;
   transform: rotate(45deg);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--sc-warn) 55%, transparent);
 }
 
 .studycard-trap-text {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--sc-ink-2);
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.65;
 }
 
 .studycard-traps--chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .studycard-chip {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  padding: 4px 11px;
+  padding: 5px 12px;
   color: var(--sc-ink);
   font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.5;
-  background: color-mix(in srgb, var(--sc-warn) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sc-warn) 30%, transparent);
+  line-height: 1.48;
+  background: color-mix(in srgb, var(--sc-warn) 8%, var(--sc-formula-bg));
+  border: 1px solid color-mix(in srgb, var(--sc-warn) 28%, transparent);
   border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--sc-specular);
 }
 
 .studycard-chip .md {
   min-width: 0;
 }
 
-/* 易混辨析 */
+/* ---------- 易混辨析（Balanced A vs B Glass Monograph） ---------- */
 
 .studycard-confusions {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 11px;
 }
 
 .studycard-confusion {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 11px;
+  gap: 10px;
+  padding: 13px 14px 13px;
   background: var(--sc-formula-bg);
   border: 1px solid var(--sc-glass-border);
-  border-radius: 10px;
+  border-radius: 11px;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: var(--sc-formula-shadow);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .studycard-confusion:hover {
   border-color: var(--sc-accent-line);
   box-shadow: var(--sc-formula-shadow-hover);
-  transform: translateY(-1px);
 }
 
 .studycard-confusion-pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
+  gap: 10px;
   align-items: stretch;
 }
 
 .studycard-confusion-side {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  padding: 8px 10px;
-  border-radius: var(--obs-r, 3px);
+  padding: 10px 12px;
+  border-radius: 9px;
 }
 
 .studycard-confusion-side--a {
-  background: color-mix(in srgb, var(--sc-accent) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sc-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--sc-accent) 6.5%, var(--sc-well-bg));
+  border: 1px solid color-mix(in srgb, var(--sc-accent) 22%, var(--sc-well-border));
 }
 
 .studycard-confusion-side--b {
-  background: color-mix(in srgb, var(--sc-b) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sc-b) 26%, transparent);
+  padding-right: 26px;
+  background: color-mix(in srgb, var(--sc-b) 7%, var(--sc-well-bg));
+  border: 1px solid color-mix(in srgb, var(--sc-b) 24%, var(--sc-well-border));
 }
 
 .studycard-side-tag {
   display: grid;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   margin-top: 1px;
   place-items: center;
   color: var(--sc-accent);
   font-size: 10px;
   font-weight: 700;
   background: color-mix(in srgb, var(--sc-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc-accent) 28%, transparent);
   border-radius: 50%;
 }
 
 .studycard-side-tag--b {
   color: var(--sc-b);
-  background: color-mix(in srgb, var(--sc-b) 16%, transparent);
+  background: color-mix(in srgb, var(--sc-b) 14%, transparent);
+  border-color: color-mix(in srgb, var(--sc-b) 30%, transparent);
 }
 
 .studycard-side-text {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--sc-ink);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .studycard-vs {
+  display: grid;
+  place-items: center;
   align-self: center;
-  padding: 3px 5px;
-  color: var(--sc-ink-3);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--sc-ink-2);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  background: var(--sc-surface);
-  border: 1px solid var(--sc-hair);
-  border-radius: 999px;
+  letter-spacing: 0.06em;
+  background: var(--sc-formula-bg);
+  border: 1px solid var(--sc-glass-border);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 var(--sc-specular), 0 2px 6px -2px rgba(0, 0, 0, 0.22);
 }
 
 .studycard-confusion-diff {
-  padding-top: 8px;
-  border-top: 1px dashed var(--sc-hair);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--sc-accent) 4.5%, var(--sc-well-bg));
+  border: 1px solid var(--sc-well-border);
+  border-radius: 8px;
 }
 
 .studycard-confusion-no {
   position: absolute;
-  top: 10px;
-  right: 12px;
+  top: 12px;
+  right: 14px;
   color: var(--sc-ink-3);
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
   opacity: 0.55;
+  pointer-events: none;
 }
 
-/* 板块联系脉络 */
+/* ---------- 板块联系脉络 ---------- */
 
 .studycard-links {
   display: flex;
@@ -638,15 +746,16 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  padding: 7px 12px;
+  padding: 7px 13px;
   color: var(--sc-ink);
   font-size: 12.5px;
-  line-height: 1.4;
+  line-height: 1.45;
   text-align: left;
-  background: var(--sc-accent-soft);
+  background: color-mix(in srgb, var(--sc-accent) 7%, var(--sc-formula-bg));
   border: 1px solid var(--sc-accent-line);
   border-radius: 999px;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  box-shadow: inset 0 1px 0 var(--sc-specular);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
 }
 
 .studycard-link--go {
@@ -654,7 +763,7 @@
 }
 
 .studycard-link--go:hover {
-  background: color-mix(in srgb, var(--sc-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--sc-accent) 16%, var(--sc-formula-bg));
   border-color: var(--sc-accent);
   transform: translateY(-1px);
 }
@@ -670,9 +779,10 @@
 
 .studycard-link--static {
   cursor: default;
-  background: color-mix(in srgb, var(--sc-hair) 40%, transparent);
-  border-color: var(--sc-hair);
+  background: var(--sc-well-bg);
+  border-color: var(--sc-hair-strong);
   border-style: dashed;
+  box-shadow: none;
 }
 
 .studycard-link-label {
@@ -696,24 +806,44 @@
   color: var(--sc-accent);
 }
 
-/* 5 秒口诀 */
+/* ---------- 5 秒口诀（Embossed Champagne Bookmark Ribbon） ---------- */
 
-.studycard-microtip {
+.studycard-microtip,
+.studycard-tip {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 18px;
   background:
-    linear-gradient(90deg, var(--sc-accent-soft), transparent 72%),
+    linear-gradient(96deg, color-mix(in srgb, var(--sc-accent) 12%, transparent), transparent 68%),
     var(--sc-formula-bg);
   border: 1px solid var(--sc-accent-line);
-  border-radius: 10px;
-  box-shadow: var(--sc-formula-shadow);
+  border-radius: 11px;
+  box-shadow:
+    inset 0 1px 0 var(--sc-specular),
+    inset 0 -1px 0 color-mix(in srgb, var(--sc-accent) 12%, transparent),
+    0 8px 20px -14px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+.studycard-microtip::before,
+.studycard-tip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sc-accent), color-mix(in srgb, var(--sc-accent) 42%, transparent));
 }
 
 .studycard-microtip-tag {
   flex: none;
-  padding-top: 1px;
+  padding: 3px 9px;
+  background: var(--sc-accent-soft);
+  border: 1px solid var(--sc-accent-line);
+  border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -721,45 +851,80 @@
   flex: 1 1 auto;
   min-width: 0;
   color: var(--sc-ink);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
+  font-size: 13.5px;
+  font-weight: 620;
+  line-height: 1.62;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- compact 密度：刷题前置 / 解析折叠 ---------- */
 
 .studycard--compact {
-  gap: 10px;
-  padding: 13px 14px 14px;
+  gap: 11px;
+  padding: 14px 15px 15px;
+  border-radius: 12px;
+}
+
+.studycard--compact .studycard-top {
+  padding-bottom: 9px;
+}
+
+.studycard--compact .studycard-essence {
+  gap: 5px;
+  padding: 9px 12px 10px 14px;
 }
 
 .studycard--compact .studycard-essence-text {
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 
 .studycard--compact .studycard-body {
-  gap: 10px;
+  gap: 11px;
 }
 
 .studycard--compact .studycard-block {
-  padding: 10px 11px 11px;
+  padding: 11px 12px 12px;
   border-radius: 10px;
 }
 
 .studycard--compact .studycard-block-title {
-  margin-bottom: 7px;
+  margin-bottom: 8px;
   font-size: 11.5px;
 }
 
 .studycard--compact .studycard-formula,
 .studycard--compact .studycard-confusion {
-  gap: 7px;
-  padding: 9px 10px 10px;
+  gap: 8px;
+  padding: 10px 11px 11px;
+  border-radius: 9px;
 }
 
 .studycard--compact .studycard-formula-expr {
+  padding: 8px 11px;
   font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.studycard--compact .studycard-step {
+  padding-bottom: 9px;
+}
+
+.studycard--compact .studycard-step-no {
+  width: 22px;
+  height: 22px;
+  font-size: 9.5px;
+}
+
+.studycard--compact .studycard-step:not(:last-child)::before {
+  left: 10.5px;
+  top: 24px;
+}
+
+.studycard--compact .studycard-vs {
+  width: 24px;
+  height: 24px;
+  font-size: 8.5px;
 }
 
 .studycard--compact .studycard-field-body,
@@ -774,18 +939,23 @@
 .studycard--compact .studycard-formula-pitfall,
 .studycard--compact .studycard-confusion-diff {
   grid-template-columns: 1fr;
-  gap: 4px;
+  gap: 5px;
 }
 
 .studycard--compact .studycard-formula-cond {
-  padding-top: 7px;
+  padding-top: 8px;
+}
+
+.studycard--compact .studycard-microtip,
+.studycard--compact .studycard-tip {
+  padding: 9px 12px 9px 14px;
 }
 
 /* ---------- 刷题页：前置微讲义（默认原位折叠条 + 平滑展开） ---------- */
 
 .study-intro {
-  --si-bg: rgba(16, 20, 29, 0.62);
-  --si-bg-top: rgba(20, 25, 36, 0.58);
+  --si-bg: rgba(13, 17, 26, 0.72);
+  --si-bg-top: rgba(20, 24, 34, 0.74);
   --si-border: rgba(255, 255, 255, 0.10);
   --si-specular: rgba(255, 255, 255, 0.14);
   --si-pill-ink: var(--obs-brass, #c4b79e);
@@ -793,13 +963,13 @@
   --si-pill-line: rgba(196, 183, 158, 0.26);
   --si-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 10px 26px -18px rgba(0, 0, 0, 0.60);
+    0 10px 26px -18px rgba(0, 0, 0, 0.62);
   --si-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 14px 32px -18px rgba(0, 0, 0, 0.66);
+    0 14px 32px -18px rgba(0, 0, 0, 0.68);
   position: relative;
   margin: 0 0 14px;
-  background: var(--si-bg);
+  background: linear-gradient(180deg, var(--si-bg-top), var(--si-bg));
   border: 1px solid var(--si-border);
   border-radius: 14px;
   backdrop-filter: blur(18px) saturate(150%);
@@ -810,19 +980,19 @@
 }
 
 :root[data-theme='light'] .study-intro {
-  --si-bg: rgba(255, 255, 255, 0.74);
-  --si-bg-top: rgba(255, 255, 255, 0.86);
-  --si-border: rgba(18, 24, 36, 0.10);
+  --si-bg: rgba(255, 254, 250, 0.88);
+  --si-bg-top: rgba(255, 255, 253, 0.96);
+  --si-border: rgba(15, 23, 42, 0.09);
   --si-specular: rgba(255, 255, 255, 0.88);
   --si-pill-ink: #4e473b;
-  --si-pill-bg: rgba(94, 86, 72, 0.08);
+  --si-pill-bg: rgba(94, 86, 72, 0.085);
   --si-pill-line: rgba(94, 86, 72, 0.24);
   --si-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 10px 24px -18px rgba(18, 24, 36, 0.14);
+    0 10px 24px -18px rgba(15, 23, 42, 0.14);
   --si-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 14px 30px -18px rgba(18, 24, 36, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 14px 30px -18px rgba(15, 23, 42, 0.18);
 }
 
 .study-intro::before {
@@ -833,7 +1003,7 @@
   left: 0;
   width: 2.5px;
   background: linear-gradient(180deg, var(--obs-brass), color-mix(in srgb, var(--obs-brass) 18%, transparent));
-  border-radius: 2px;
+  border-radius: 0 2px 2px 0;
   pointer-events: none;
 }
 
@@ -853,11 +1023,11 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 2px 10px 2px 4px;
+  padding: 3px 10px 3px 5px;
 }
 
 .study-intro.is-collapsed .study-intro-head {
-  padding-right: 4px;
+  padding-right: 5px;
 }
 
 .study-intro-toggle {
@@ -872,7 +1042,7 @@
   text-align: left;
   background: transparent;
   border: 0;
-  border-radius: 11px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease;
 }
@@ -969,11 +1139,11 @@
   border-radius: 999px;
   box-shadow: inset 0 1px 0 var(--si-specular);
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 }
 
 .study-intro-dismiss:hover {
-  background: color-mix(in srgb, var(--obs-brass) 22%, transparent);
+  background: color-mix(in srgb, var(--obs-brass) 20%, transparent);
   border-color: var(--obs-brass);
   transform: translateY(-1px);
 }
@@ -1015,7 +1185,7 @@
 
 .study-intro-body {
   padding: 2px 12px 12px;
-  border-top: 1px solid color-mix(in srgb, var(--si-border) 75%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--si-border) 80%, transparent);
 }
 
 .study-intro-body .studycard {
@@ -1028,25 +1198,23 @@
 :root[data-theme='light'] .study-intro-body .studycard {
   box-shadow:
     inset 0 1px 0 var(--sc-specular),
-    0 6px 16px -14px rgba(24, 34, 56, 0.16);
+    0 6px 16px -14px rgba(15, 23, 42, 0.12);
 }
 
 /* ---------- 解析区：对照本题微讲义 ---------- */
 
 .study-compare {
-  --cm-bg: rgba(14, 20, 34, 0.58);
-  --cm-bg-top: rgba(24, 33, 50, 0.5);
-  --cm-border: rgba(214, 224, 240, 0.15);
+  --cm-bg: rgba(13, 17, 26, 0.72);
+  --cm-bg-top: rgba(20, 24, 34, 0.74);
+  --cm-border: rgba(255, 255, 255, 0.10);
   --cm-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 12px 28px -18px rgba(0, 0, 0, 0.62),
-    0 3px 10px -4px rgba(0, 0, 0, 0.3);
-  --cm-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 -1px 0 rgba(0, 0, 0, 0.26),
-    0 16px 34px -18px rgba(0, 0, 0, 0.72),
-    0 5px 12px -5px rgba(0, 0, 0, 0.38);
+    0 12px 28px -18px rgba(0, 0, 0, 0.62);
+  --cm-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.19),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 16px 34px -18px rgba(0, 0, 0, 0.70);
   margin-top: 12px;
   background: linear-gradient(180deg, var(--cm-bg-top), var(--cm-bg));
   border: 1px solid var(--cm-border);
@@ -1059,19 +1227,17 @@
 }
 
 :root[data-theme='light'] .study-compare {
-  --cm-bg: rgba(252, 250, 244, 0.74);
-  --cm-bg-top: rgba(255, 254, 250, 0.85);
-  --cm-border: rgba(24, 34, 52, 0.12);
+  --cm-bg: rgba(255, 254, 250, 0.88);
+  --cm-bg-top: rgba(255, 255, 253, 0.96);
+  --cm-border: rgba(15, 23, 42, 0.09);
   --cm-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
-    0 12px 26px -18px rgba(24, 34, 56, 0.18),
-    0 3px 9px -4px rgba(24, 34, 56, 0.08);
+    inset 0 -1px 0 rgba(15, 23, 42, 0.045),
+    0 12px 26px -18px rgba(15, 23, 42, 0.15);
   --cm-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.06),
-    0 15px 30px -18px rgba(24, 34, 56, 0.24),
-    0 5px 12px -5px rgba(24, 34, 56, 0.11);
+    inset 0 -1px 0 rgba(15, 23, 42, 0.055),
+    0 15px 30px -18px rgba(15, 23, 42, 0.19);
 }
 
 .study-compare:not([open]):hover {
@@ -1088,7 +1254,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 13px;
+  padding: 11px 14px;
   color: var(--obs-ink-2);
   font-size: 12.5px;
   font-weight: 700;
@@ -1121,7 +1287,7 @@
 .study-compare-caret {
   margin-left: auto;
   color: var(--obs-ink-3) !important;
-  transition: transform 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .study-compare[open] .study-compare-caret {
@@ -1141,7 +1307,7 @@
 }
 
 .study-compare-body {
-  padding: 0 10px 10px;
+  padding: 0 11px 11px;
 }
 
 .study-compare-body .studycard {
@@ -1154,23 +1320,191 @@
 :root[data-theme='light'] .study-compare-body .studycard {
   box-shadow:
     inset 0 1px 0 var(--sc-specular),
-    0 6px 16px -14px rgba(24, 34, 56, 0.16);
+    0 6px 16px -14px rgba(15, 23, 42, 0.12);
+}
+
+/* ---------- 知识点详情页 KpDetail：Hero、通用面板节律与相关题目 ---------- */
+
+.obs-panel.kp-hero {
+  padding: 0;
+  overflow: hidden;
+}
+
+.kp-hero-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 22px 22px;
+}
+
+.kp-hero-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kp-hero .kp-hero-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  color: var(--obs-ink);
+}
+
+.kp-hero .kp-hero-desc {
+  margin: 8px 0 0;
+  max-width: 44em;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--obs-ink-2);
+}
+
+.kp-hero .kp-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.kp-hero-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.obs-panel.kp-hero .kp-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+  padding: 13px 22px 15px;
+  background: var(--glass-bg-recessed);
+  border-top: 1px solid var(--obs-hair-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme='light'] .obs-panel.kp-hero .kp-hero-stats {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.obs-panel.kp-hero .kp-hero-stats .stat-tile {
+  padding: 2px 16px;
+  border-left: 1px solid var(--obs-hair-subtle);
+  background: transparent;
+  box-shadow: none;
+}
+
+.obs-panel.kp-hero .kp-hero-stats .stat-tile:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.kp-panel-body {
+  padding: 18px 20px;
+}
+
+.kp-panel-body--empty {
+  padding: 26px 20px;
+}
+
+.kp-mastery-note {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+/* 相关题目行内 KaTeX 精排与两行裁剪 */
+
+.kp-q-table .obs-table-row {
+  padding: 14px 20px;
+  gap: 14px;
+  align-items: center;
+  cursor: default;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kp-q-table .obs-table-row:hover {
+  background: color-mix(in srgb, var(--obs-brass) 4.5%, transparent);
+  box-shadow: inset 2.5px 0 0 var(--obs-brass);
+}
+
+:root[data-theme='light'] .kp-q-table .obs-table-row:hover {
+  background: rgba(94, 86, 72, 0.045);
+}
+
+.kp-q-table .obs-row-stripe {
+  height: 32px;
+  opacity: 0.85;
+}
+
+.kp-q-table .obs-row-main {
+  gap: 6px;
+}
+
+.kp-q-table .obs-row-title {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.obs-row-title strong.kp-q-stem,
+.kp-q-stem {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  font-size: 0.91rem;
+  font-weight: 520;
+  line-height: 1.65;
+  color: var(--obs-ink);
+  word-break: break-word;
+}
+
+.kp-q-stem .md--inline,
+.kp-q-stem .md--inline p {
+  display: inline;
+  margin: 0;
+  line-height: inherit;
+}
+
+.kp-q-stem .katex {
+  font-size: 1em;
+  line-height: 1.15;
+  vertical-align: baseline;
+  padding: 0 0.06em;
+  color: var(--obs-ink);
+}
+
+.kp-q-stem .katex .mfrac {
+  font-size: 0.92em;
+}
+
+.kp-q-table .obs-row-subj {
+  padding: 2px 8px;
+  margin-top: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--obs-hair);
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-2);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 /* ---------- 知识点详情页：微讲义面板与 CTA ---------- */
 
-.kp-studycard-panel {
-  padding: 16px 18px 18px;
-}
-
-.kp-studycard-panel .obs-panel-head {
-  margin-bottom: 12px;
+.obs-panel.kp-studycard-panel {
+  padding: 0;
 }
 
 .kp-studycard-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  padding: 18px 20px 20px;
 }
 
 .kp-studycard-cta {
@@ -1185,11 +1519,11 @@
   justify-content: center;
   gap: 9px;
   min-height: 44px;
-  padding: 0 26px;
+  padding: 0 28px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 680;
   letter-spacing: 0.03em;
-  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--obs-brass) 70%, transparent);
+  border-radius: 11px;
 }
 
 .kp-studycard-go:active {
@@ -1204,12 +1538,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 13px 20px;
   color: var(--obs-ink-2);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.kp-desc-details > summary:hover {
+  color: var(--obs-ink);
+  background: color-mix(in srgb, var(--obs-ink) 3%, transparent);
 }
 
 .kp-desc-details > summary::-webkit-details-marker {
@@ -1231,8 +1571,10 @@
   outline-offset: -2px;
 }
 
+.kp-desc-details > .prose,
 .kp-desc-details > .md {
-  padding: 0 16px 16px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--obs-hair-subtle);
 }
 
 /* 理论弹层里的微讲义 */
@@ -1285,18 +1627,16 @@
 /* ---------- 刷题页头部：草稿板 (Alt+D) 入口 ---------- */
 
 .obs-scratch-trigger {
-  --st-bg: rgba(16, 22, 36, 0.58);
-  --st-border: rgba(214, 224, 240, 0.16);
+  --st-bg: rgba(13, 17, 26, 0.72);
+  --st-border: rgba(255, 255, 255, 0.11);
   --st-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 8px 20px -12px rgba(0, 0, 0, 0.64),
-    0 2px 6px -2px rgba(0, 0, 0, 0.28);
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    0 8px 20px -12px rgba(0, 0, 0, 0.62);
   --st-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 12px 24px -12px rgba(0, 0, 0, 0.72),
-    0 4px 10px -3px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    0 12px 24px -12px rgba(0, 0, 0, 0.70);
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1316,22 +1656,20 @@
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: var(--st-shadow);
   cursor: pointer;
-  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
 }
 
 :root[data-theme='light'] .obs-scratch-trigger {
-  --st-bg: rgba(252, 250, 244, 0.76);
-  --st-border: rgba(24, 34, 52, 0.13);
+  --st-bg: rgba(255, 254, 250, 0.88);
+  --st-border: rgba(15, 23, 42, 0.10);
   --st-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.05),
-    0 8px 18px -12px rgba(24, 34, 56, 0.2),
-    0 2px 6px -2px rgba(24, 34, 56, 0.08);
+    inset 0 -1px 0 rgba(15, 23, 42, 0.045),
+    0 8px 18px -12px rgba(15, 23, 42, 0.16);
   --st-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(24, 34, 52, 0.06),
-    0 12px 22px -12px rgba(24, 34, 56, 0.24),
-    0 4px 10px -3px rgba(24, 34, 56, 0.11);
+    inset 0 -1px 0 rgba(15, 23, 42, 0.055),
+    0 12px 22px -12px rgba(15, 23, 42, 0.20);
 }
 
 .obs-scratch-trigger svg {
@@ -1362,27 +1700,36 @@
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1;
-  background: var(--obs-surface-raise);
+  background: var(--glass-bg-recessed);
   border: 1px solid var(--obs-hair);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 720px) {
   .studycard {
-    gap: 12px;
-    padding: 14px 14px 16px;
-    border-radius: 12px;
+    gap: 13px;
+    padding: 15px 15px 17px;
+    border-radius: 13px;
   }
 
-  .studycard-block {
-    padding: 10px 11px 11px;
-    border-radius: 10px;
+  .studycard-essence {
+    padding: 10px 12px 11px 14px;
   }
 
   .studycard-essence-text {
-    font-size: 13.5px;
+    font-size: 14px;
+  }
+
+  .studycard-block {
+    padding: 12px 12px 13px;
+    border-radius: 10px;
+  }
+
+  .studycard-formula-expr {
+    padding: 10px 12px;
+    font-size: 14px;
   }
 
   .studycard-formula-cond,
@@ -1394,7 +1741,11 @@
 
   .studycard-confusion-pair {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 7px;
+  }
+
+  .studycard-confusion-side--b {
+    padding-right: 12px;
   }
 
   .studycard-vs {
@@ -1407,9 +1758,11 @@
     border-radius: 14px;
   }
 
-  .studycard-microtip {
+  .studycard-microtip,
+  .studycard-tip {
     flex-direction: column;
-    gap: 5px;
+    align-items: flex-start;
+    gap: 7px;
   }
 
   .study-intro {
@@ -1442,13 +1795,37 @@
     padding: 7px 13px;
   }
 
-  .kp-studycard-panel {
-    padding: 13px 12px 15px;
+  .kp-hero-body {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 16px 18px;
+  }
+
+  .obs-panel.kp-hero .kp-hero-stats {
+    padding: 12px 16px 14px;
+  }
+
+  .obs-panel.kp-hero .kp-hero-stats .stat-tile {
+    padding: 2px 10px;
+  }
+
+  .kp-panel-body {
+    padding: 14px 16px;
+  }
+
+  .kp-studycard-body {
+    padding: 14px 14px 16px;
   }
 
   .kp-studycard-go {
     width: 100%;
     padding: 0 16px;
+  }
+
+  .kp-q-table .obs-table-row {
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .obs-scratch-trigger {
@@ -1465,7 +1842,7 @@
 
 @media (max-width: 420px) {
   .studycard {
-    padding: 12px 11px 14px;
+    padding: 13px 12px 15px;
   }
 
   .studycard-kp {
@@ -1473,8 +1850,8 @@
   }
 
   .studycard-side-tag {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
   }
 }
 
@@ -1492,7 +1869,8 @@
   .study-intro-panel,
   .study-compare,
   .study-compare-caret,
-  .obs-scratch-trigger {
+  .obs-scratch-trigger,
+  .kp-q-table .obs-table-row {
     transition: none;
   }
 }

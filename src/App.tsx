@@ -4,6 +4,7 @@ import { BottomNav } from './components/BottomNav';
 import { TopBar } from './components/TopBar';
 import { LoadingScreen } from './components/LoadingScreen';
 import { Scratchpad } from './components/Scratchpad';
+import { DebugInspector } from './components/DebugInspector';
 
 // 非首页路由按需加载：把视图代码与课文等重数据切出主 chunk
 const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
@@ -176,7 +177,7 @@ export function App() {
   else if (path === '/wrong') page = <WrongBook />;
   else if (path === '/stats') page = <Stats />;
   else if (path === '/advisor') page = <Advisor />;
-  else if (path === '/settings') page = <Settings />;
+  else if (path === '/settings') page = <Settings query={query} />;
   else if (path === '/session') page = <SessionView />;
   else if (path === '/drill') page = <QuickDrill query={query} />;
   else if (path === '/papers') page = <PaperHub />;
@@ -213,6 +214,7 @@ export function App() {
   return (
     <div
       className={`app ${full ? 'app--full' : 'app--shell'} ${showNav ? 'app--tabbed' : ''} ${examRoute ? 'app--exam' : ''}`}
+      data-route={path}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -231,12 +233,17 @@ export function App() {
           </div>
         )}
         {path !== '/' && (
-          <div className="route-shell" key={`${path}?${query.toString()}`}>
+          <div
+            className="route-shell route-shell--sub"
+            key={path === '/settings' ? '/settings' : `${path}?${query.toString()}`}
+          >
             <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>{page}</Suspense>
           </div>
         )}
       </div>
       {showNav && <BottomNav active={path} />}
+      {/* 全站悬浮实时调试与溯源仪：由设置开关控制，Alt+I 展开/收起 */}
+      <DebugInspector path={path} segments={segments} hasTopBar={showTopBar} />
       {/* 全站标配悬浮草稿板：悬浮 / 停靠 / 透明叠层三形态，Alt+D 开合 */}
       {!isHome && <Scratchpad hasTopBar={showTopBar} />}
     </div>

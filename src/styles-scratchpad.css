@@ -1,63 +1,208 @@
 /* ==========================================================================
    全站悬浮草稿板（Scratchpad）
+   Apple Freeform / GoodNotes / iPadOS PencilKit 级磨砂建筑制图仪
    - 三形态：悬浮 float / 停靠 dock / 透明叠层 overlay
-   - 双主题：随 html[data-theme] 切换墨色与纸面；移动优先，≥720px 切桌面布局
-   - 所有交互控件触控可达；叠层模式下仅画布与浮条接收指针，其余区域可操作页面
+   - 双主题：空夜（4-Layer Frosted Obsidian）× 晨曦（Warm Porcelain）
+   - 移动优先，≥720px 切桌面布局；所有交互控件触控可达
+   - 叠层模式下仅画布与悬浮玻璃胶囊接收指针，其余区域可操作页面
    ========================================================================== */
 
 .scratch {
-  /* 深色（默认）：极简通透磨砂石板玻璃 + 雾灰香槟刻度 */
-  --sc-panel: rgba(16, 20, 29, 0.72);
-  --sc-paper: rgba(10, 13, 20, 0.88);
-  --sc-paper-dot: rgba(206, 214, 228, 0.12);
-  --sc-hair: rgba(226, 232, 240, 0.11);
-  --sc-hair-strong: rgba(226, 232, 240, 0.20);
-  --sc-ink: #eff1f5;
-  --sc-ink-2: #b6bfcc;
-  --sc-ink-3: #808b9e;
+  /* 空夜（默认）：4 层磨砂黑曜石深度标尺 + 雾灰香槟刻度 */
+  --sc-panel: rgba(13, 17, 26, 0.84);
+  --sc-glow: linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.014) 100%);
+  --sc-paper: #090d16;
+  --sc-paper-dot: rgba(214, 224, 240, 0.14);
+  --sc-hair: rgba(255, 255, 255, 0.09);
+  --sc-hair-strong: rgba(255, 255, 255, 0.155);
+  --sc-ink: #f3f5f8;
+  --sc-ink-2: rgba(235, 240, 248, 0.78);
+  --sc-ink-3: rgba(196, 207, 224, 0.56);
   --sc-brass: #c4b79e;
-  --sc-brass-soft: rgba(196, 183, 158, 0.12);
-  --sc-brass-line: rgba(196, 183, 158, 0.30);
-  --sc-hover: rgba(255, 255, 255, 0.06);
-  --sc-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --sc-inset: inset 0 1px 4px rgba(0, 0, 0, 0.30);
-  --sc-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.64), 0 6px 16px -6px rgba(0, 0, 0, 0.40);
-  --sc-glow: none;
-  --sc-r: 14px;
+  --sc-brass-soft: rgba(196, 183, 158, 0.14);
+  --sc-brass-line: rgba(196, 183, 158, 0.34);
+  --sc-hover: rgba(255, 255, 255, 0.065);
+  --sc-bevel:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.30);
+  --sc-inset:
+    inset 0 1.5px 3.5px 0 rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.16),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.055);
+  --sc-stage-inset:
+    inset 0 1px 0 0 rgba(0, 0, 0, 0.58),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 2px 10px -3px rgba(0, 0, 0, 0.48);
+  --sc-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.42),
+    0 4px 12px -2px rgba(0, 0, 0, 0.50),
+    0 24px 56px -14px rgba(0, 0, 0, 0.72);
+  --sc-shadow-hover:
+    0 0 0 1px rgba(0, 0, 0, 0.46),
+    0 8px 20px -4px rgba(0, 0, 0, 0.54),
+    0 28px 60px -12px rgba(0, 0, 0, 0.78);
+  --sc-hint-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.36),
+    0 8px 24px -10px rgba(0, 0, 0, 0.56);
+
+  /* Wave 1 凹槽滑道 & 磨砂镜面高亮胶囊 */
+  --sc-track-bg: rgba(5, 8, 14, 0.54);
+  --sc-track-border: rgba(255, 255, 255, 0.075);
+  --sc-capsule-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.145) 0%, rgba(255, 255, 255, 0.055) 100%),
+    rgba(24, 31, 46, 0.88);
+  --sc-capsule-border: rgba(255, 255, 255, 0.185);
+  --sc-capsule-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.26),
+    0 1px 3px 0 rgba(0, 0, 0, 0.44),
+    0 4px 10px -3px rgba(0, 0, 0, 0.48);
+
+  /* 触感微按钮 / 键帽 / 计数徽章 */
+  --sc-btn-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.064) 0%, rgba(255, 255, 255, 0.020) 100%),
+    rgba(22, 28, 41, 0.52);
+  --sc-btn-hover-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.042) 100%),
+    rgba(28, 35, 50, 0.74);
+  --sc-btn-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --sc-kbd-bg: rgba(5, 8, 14, 0.50);
+  --sc-kbd-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.44),
+    0 1px 1.5px rgba(0, 0, 0, 0.28);
+  --sc-badge-bg: linear-gradient(180deg, #dcd1ba 0%, #bfb296 100%);
+  --sc-badge-ink: #11151e;
+  --sc-badge-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 1px 3px rgba(0, 0, 0, 0.40);
+
+  /* 色井 & 精密滑块 */
+  --sc-swatch-border: rgba(255, 255, 255, 0.26);
+  --sc-swatch-shadow:
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.34),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.34),
+    0 2px 5px -1px rgba(0, 0, 0, 0.38);
+  --sc-range-track: rgba(255, 255, 255, 0.11);
+  --sc-range-track-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.46),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+  --sc-thumb-bg: linear-gradient(180deg, #ffffff 0%, #e7e9ef 100%);
+  --sc-thumb-border: rgba(15, 23, 42, 0.28);
+  --sc-thumb-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1.5px 4px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(0, 0, 0, 0.22);
+  --sc-danger-ink: #ff8e99;
+  --sc-danger-border: rgba(255, 125, 140, 0.42);
+  --sc-danger-bg: rgba(255, 115, 134, 0.12);
+  --sc-danger-shadow:
+    inset 0 1px 0 rgba(255, 190, 198, 0.14),
+    0 2px 8px -2px rgba(255, 90, 112, 0.24);
+  --sc-r: 18px;
 
   position: fixed;
   inset: 0;
   z-index: 85;
   pointer-events: none;
   color: var(--sc-ink);
-  font-family: var(--font-ui, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif);
+  font-family: var(--font-ui, var(--font-sans, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif));
 }
 
 :root[data-theme='light'] .scratch {
-  /* 浅色：极简哑光白瓷磨砂 + 低饱和雾灰棕 */
-  --sc-panel: rgba(255, 255, 255, 0.84);
-  --sc-paper: rgba(255, 255, 255, 0.94);
-  --sc-paper-dot: rgba(24, 34, 52, 0.11);
-  --sc-hair: rgba(18, 24, 36, 0.10);
-  --sc-hair-strong: rgba(18, 24, 36, 0.18);
+  /* 晨曦：4 层温润白瓷磨砂 + 档案级暖棉制图纸 */
+  --sc-panel: rgba(251, 250, 246, 0.88);
+  --sc-glow: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 245, 240, 0.16) 100%);
+  --sc-paper: #fbfaf6;
+  --sc-paper-dot: rgba(20, 26, 38, 0.12);
+  --sc-hair: rgba(15, 23, 42, 0.085);
+  --sc-hair-strong: rgba(15, 23, 42, 0.135);
   --sc-ink: #141821;
-  --sc-ink-2: #3e4656;
-  --sc-ink-3: #626b7c;
+  --sc-ink-2: #3b4455;
+  --sc-ink-3: #646f82;
   --sc-brass: #5e5648;
-  --sc-brass-soft: rgba(94, 86, 72, 0.09);
-  --sc-brass-line: rgba(94, 86, 72, 0.26);
-  --sc-hover: rgba(18, 24, 36, 0.05);
-  --sc-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --sc-inset: inset 0 1px 3px rgba(18, 24, 36, 0.06);
-  --sc-shadow: 0 20px 46px -18px rgba(18, 24, 36, 0.18), 0 4px 12px -6px rgba(18, 24, 36, 0.08);
-  --sc-glow: none;
+  --sc-brass-soft: rgba(94, 86, 72, 0.10);
+  --sc-brass-line: rgba(94, 86, 72, 0.28);
+  --sc-hover: rgba(15, 23, 42, 0.05);
+  --sc-bevel:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.045);
+  --sc-inset:
+    inset 0 1.5px 3px 0 rgba(15, 23, 42, 0.075),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.03),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.88);
+  --sc-stage-inset:
+    inset 0 1px 0 0 rgba(15, 23, 42, 0.085),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 2px 7px -2px rgba(15, 23, 42, 0.065);
+  --sc-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.045),
+    0 4px 14px -4px rgba(15, 23, 42, 0.09),
+    0 22px 48px -14px rgba(15, 23, 42, 0.17);
+  --sc-shadow-hover:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 8px 20px -4px rgba(15, 23, 42, 0.11),
+    0 26px 52px -12px rgba(15, 23, 42, 0.21);
+  --sc-hint-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.045),
+    0 8px 22px -10px rgba(15, 23, 42, 0.16);
+
+  --sc-track-bg: rgba(15, 23, 42, 0.052);
+  --sc-track-border: rgba(15, 23, 42, 0.08);
+  --sc-capsule-bg: linear-gradient(180deg, #ffffff 0%, #f6f5f0 100%);
+  --sc-capsule-border: rgba(15, 23, 42, 0.11);
+  --sc-capsule-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.04),
+    0 1px 2px 0 rgba(15, 23, 42, 0.08),
+    0 4px 10px -4px rgba(15, 23, 42, 0.11);
+
+  --sc-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 245, 240, 0.72) 100%);
+  --sc-btn-hover-bg: linear-gradient(180deg, #ffffff 0%, #f4f3ee 100%);
+  --sc-btn-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --sc-kbd-bg: rgba(255, 255, 255, 0.76);
+  --sc-kbd-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.10),
+    0 1px 1.5px rgba(15, 23, 42, 0.06);
+  --sc-badge-bg: linear-gradient(180deg, #252c3b 0%, #141821 100%);
+  --sc-badge-ink: #f8f7f3;
+  --sc-badge-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 1px 3px rgba(15, 23, 42, 0.22);
+
+  --sc-swatch-border: rgba(15, 23, 42, 0.18);
+  --sc-swatch-shadow:
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.48),
+    inset 0 -1.5px 2.5px rgba(15, 23, 42, 0.18),
+    0 1.5px 4px -1px rgba(15, 23, 42, 0.18);
+  --sc-range-track: rgba(15, 23, 42, 0.12);
+  --sc-range-track-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.16),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.85);
+  --sc-thumb-bg: linear-gradient(180deg, #ffffff 0%, #f3f2ed 100%);
+  --sc-thumb-border: rgba(15, 23, 42, 0.24);
+  --sc-thumb-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1.5px 4px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+  --sc-danger-ink: #c22c45;
+  --sc-danger-border: rgba(194, 44, 69, 0.34);
+  --sc-danger-bg: rgba(194, 44, 69, 0.08);
+  --sc-danger-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2px 6px -2px rgba(194, 44, 69, 0.16);
 }
 
 .scratch--overlay {
   z-index: 150;
 }
 
-/* ------------------------------ 启动按钮（收起态） ------------------------------ */
+/* ------------------------------ 启动胶囊（收起态） ------------------------------ */
 
 .scratch__launcher {
   position: fixed;
@@ -75,8 +220,8 @@
   background: var(--sc-glow), var(--sc-panel);
   color: var(--sc-ink);
   box-shadow: var(--sc-bevel), var(--sc-shadow);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -84,20 +229,50 @@
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease, background-color 0.16s ease;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.2s ease,
+    background-color 0.18s ease;
+}
+
+.scratch__launcher::before {
+  content: '';
+  position: absolute;
+  inset: 0 18px auto 18px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 65%, transparent) 50%,
+    transparent
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.scratch__launcher svg {
+  color: var(--sc-brass);
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
 }
 
 .scratch__launcher:hover {
-  border-color: var(--sc-brass-line);
+  border-color: color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 76%, var(--sc-hair-strong));
   transform: translateY(-2px);
   box-shadow:
     var(--sc-bevel),
-    0 24px 52px -12px rgba(0, 0, 0, 0.68),
-    0 0 0 1px color-mix(in srgb, var(--sc-brass) 24%, transparent);
+    var(--sc-shadow-hover),
+    0 0 18px -4px color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 42%, transparent);
+}
+
+.scratch__launcher:hover svg {
+  color: var(--sc-ink);
+  transform: rotate(-7deg) scale(1.04);
 }
 
 .scratch__launcher:active {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(0.5px) scale(0.975);
 }
 
 .scratch__launcher:focus-visible,
@@ -115,25 +290,28 @@
 }
 
 .scratch__launcher .scratch__kbd {
-  margin-left: 2px;
+  margin-left: 1px;
 }
 
 .scratch__launcher-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5.5px;
   border-radius: 999px;
-  background: var(--sc-brass);
-  color: #14110b;
+  background: var(--sc-badge-bg);
+  color: var(--sc-badge-ink);
+  box-shadow: var(--sc-badge-shadow);
   font-size: 10px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  letter-spacing: 0.01em;
 }
 
-/* ------------------------------ 面板 ------------------------------ */
+/* ------------------------------ 主面板 ------------------------------ */
 
 .scratch__panel {
   position: fixed;
@@ -144,27 +322,45 @@
   border-radius: var(--sc-r);
   background: var(--sc-glow), var(--sc-panel);
   box-shadow: var(--sc-bevel), var(--sc-shadow);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
   pointer-events: auto;
-  animation: scratch-rise 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: scratch-rise 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* 场景联动顶部高光折边 */
 .scratch__panel::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 10% auto 10%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--sc-brass-line), transparent);
-  opacity: 0.9;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 65%, transparent) 30%,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 88%, rgba(255, 255, 255, 0.30)) 50%,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 65%, transparent) 70%,
+    transparent
+  );
+  opacity: 0.92;
   pointer-events: none;
   z-index: 3;
+}
+
+:root[data-theme='light'] .scratch__panel::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 65%, transparent) 50%,
+    transparent
+  );
+  opacity: 0.70;
 }
 
 @keyframes scratch-rise {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -184,7 +380,7 @@
   height: clamp(170px, 32dvh, 280px);
 }
 
-/* 停靠（移动端）：底部整宽面板，置于底栏之上 */
+/* 停靠（移动端）：底部整宽抽屉面板，置于底栏之上 */
 .scratch--dock .scratch__panel {
   left: 0;
   right: 0;
@@ -192,7 +388,7 @@
   top: auto;
   width: auto;
   height: min(68dvh, 540px);
-  border-radius: 14px 14px 0 0;
+  border-radius: 20px 20px 0 0;
   border-bottom: none;
   animation-name: scratch-slide-up;
 }
@@ -217,7 +413,7 @@
   bottom: calc(var(--nav-h, 70px) + env(safe-area-inset-bottom));
 }
 
-/* 叠层（移动端）：整页透明画布 + 悬浮工具条 */
+/* 叠层：整页透明批注画布 + 失重 iPadOS 悬浮玻璃胶囊 */
 .scratch--overlay .scratch__panel {
   inset: 0;
   width: auto;
@@ -245,6 +441,7 @@
   border: none;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
   overflow: visible;
   pointer-events: auto;
   z-index: 0;
@@ -255,24 +452,44 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  width: min(600px, calc(100vw - 16px));
+  width: min(468px, calc(100vw - 16px));
   z-index: 2;
   border: 1px solid var(--sc-hair-strong);
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--sc-glow), var(--sc-panel);
   box-shadow: var(--sc-bevel), var(--sc-shadow);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+}
+
+.scratch--overlay .scratch__head::before,
+.scratch--overlay .scratch__tools::before {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto 18%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 65%, transparent) 50%,
+    transparent
+  );
+  opacity: 0.86;
+  pointer-events: none;
 }
 
 .scratch--overlay .scratch__head {
   top: 12px;
-  padding: 6px 8px;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
 }
 
 .scratch--overlay .scratch__tools {
   bottom: calc(14px + env(safe-area-inset-bottom));
-  padding: 8px 10px;
+  padding: 9px 12px;
+  border-radius: 22px;
 }
 
 .scratch--overlay .scratch__foot {
@@ -285,13 +502,14 @@
   left: 50%;
   transform: translate(-50%, -50%);
   margin: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--sc-hair);
+  padding: 8px 16px;
+  border: 1px solid var(--sc-hair-strong);
   border-radius: 999px;
-  background: var(--sc-panel);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--sc-ink-3);
+  background: var(--sc-glow), var(--sc-panel);
+  box-shadow: var(--sc-bevel), var(--sc-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  color: var(--sc-ink-2);
   white-space: nowrap;
 }
 
@@ -302,15 +520,17 @@
   transform: translateX(-50%);
   z-index: 1;
   margin: 0;
-  padding: 4px 12px;
-  border: 1px solid var(--sc-brass-line);
+  padding: 4.5px 13px;
+  border: 1px solid var(--sc-hair-strong);
   border-radius: 999px;
-  background: var(--sc-panel);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--sc-glow), var(--sc-panel);
+  box-shadow: var(--sc-bevel), var(--sc-hint-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   color: var(--sc-ink-2);
   font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -337,14 +557,14 @@
   bottom: calc(var(--nav-h, 70px) + 12px + env(safe-area-inset-bottom));
 }
 
-/* ------------------------------ 标题栏 ------------------------------ */
+/* ------------------------------ 标题栏与分段形态通道 ------------------------------ */
 
 .scratch__head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex: 0 0 auto;
-  padding: 8px 8px 8px 10px;
+  padding: 9px 9px 9px 11px;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -363,16 +583,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 26px;
+  width: 14px;
+  height: 24px;
   color: var(--sc-ink-3);
-  opacity: 0.7;
+  opacity: 0.62;
   flex: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.scratch--float .scratch__head:hover .scratch__grip {
+  opacity: 0.96;
+  color: var(--sc-ink-2);
 }
 
 .scratch--dock .scratch__grip,
 .scratch--overlay .scratch__grip {
-  opacity: 0.38;
+  opacity: 0.34;
 }
 
 .scratch__title {
@@ -386,13 +612,14 @@
 
 .scratch__title b {
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--sc-ink);
 }
 
 .scratch__title small {
   font-size: 8.5px;
+  font-weight: 500;
   letter-spacing: 0.18em;
   color: var(--sc-brass);
   opacity: 0.86;
@@ -404,41 +631,44 @@
   display: none;
 }
 
+/* Wave 1 风格：凹陷哑光胶囊分段通道 */
 .scratch__modes {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  padding: 2px;
-  border: 1px solid var(--sc-hair);
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.22);
+  padding: 2.5px;
+  border: 1px solid var(--sc-track-border);
+  border-radius: 999px;
+  background: var(--sc-track-bg);
   box-shadow: var(--sc-inset);
-}
-
-:root[data-theme='light'] .scratch__modes {
-  background: rgba(24, 34, 52, 0.06);
 }
 
 .scratch__mode {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   height: 26px;
-  padding: 0 7px;
+  padding: 0 8.5px;
   margin: 0;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 999px;
   background: transparent;
   color: var(--sc-ink-3);
   font: inherit;
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.03em;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
 }
 
 .scratch__mode:hover {
@@ -446,11 +676,22 @@
   background: var(--sc-hover);
 }
 
+.scratch__mode:active {
+  transform: scale(0.96);
+}
+
 .scratch__mode.is-on {
   color: var(--sc-ink);
-  background: var(--sc-brass-soft);
-  border-color: var(--sc-brass-line);
-  box-shadow: none;
+  font-weight: 600;
+  background: var(--sc-capsule-bg);
+  border-color: var(--sc-capsule-border);
+  box-shadow: var(--sc-capsule-shadow);
+}
+
+.scratch__mode.is-on:hover {
+  color: var(--sc-ink);
+  background: var(--sc-capsule-bg);
+  border-color: var(--sc-capsule-border);
 }
 
 .scratch__close {
@@ -458,26 +699,36 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   margin: 0;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 50%;
   background: transparent;
   color: var(--sc-ink-3);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
 }
 
 .scratch__close:hover {
   color: var(--sc-ink);
-  background: var(--sc-hover);
-  border-color: var(--sc-hair);
+  background: var(--sc-btn-hover-bg);
+  border-color: var(--sc-hair-strong);
+  box-shadow: var(--sc-btn-shadow);
 }
 
-/* ------------------------------ 画布区 ------------------------------ */
+.scratch__close:active {
+  transform: scale(0.92);
+}
+
+/* ------------------------------ 建筑点阵制图画布 ------------------------------ */
 
 .scratch__stage {
   position: relative;
@@ -485,15 +736,17 @@
   margin: 0 10px;
   overflow: hidden;
   border: 1px solid var(--sc-hair);
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--sc-paper);
-  background-image: radial-gradient(var(--sc-paper-dot) 1px, transparent 1px);
-  background-size: 18px 18px;
-  box-shadow: var(--sc-inset);
+  background-image: radial-gradient(circle, var(--sc-paper-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+  box-shadow: var(--sc-stage-inset);
+  transition: border-color 0.18s ease;
 }
 
-:root[data-theme='light'] .scratch__stage {
-  box-shadow: var(--sc-inset);
+.scratch.is-drawing .scratch__stage {
+  border-color: var(--sc-hair-strong);
 }
 
 .scratch__canvas {
@@ -523,21 +776,22 @@
   padding: 0;
   color: var(--sc-ink-3);
   font-size: 11px;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   white-space: nowrap;
-  opacity: 0.78;
+  opacity: 0.72;
   pointer-events: none;
   user-select: none;
 }
 
-/* ------------------------------ 工具区 ------------------------------ */
+/* ------------------------------ Apple Freeform / PencilKit 工具区 ------------------------------ */
 
 .scratch__tools {
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex: 0 0 auto;
-  padding: 8px 10px 6px;
+  padding: 9px 10px 7px;
 }
 
 .scratch__row {
@@ -550,16 +804,13 @@
 .scratch__seg {
   display: inline-flex;
   align-items: center;
+  gap: 2px;
   flex: none;
-  border: 1px solid var(--sc-hair);
-  border-radius: 9px;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.22);
+  padding: 2.5px;
+  border: 1px solid var(--sc-track-border);
+  border-radius: 11px;
+  background: var(--sc-track-bg);
   box-shadow: var(--sc-inset);
-}
-
-:root[data-theme='light'] .scratch__seg {
-  background: rgba(24, 34, 52, 0.06);
 }
 
 .scratch__btn {
@@ -567,28 +818,36 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 32px;
-  min-width: 32px;
+  height: 33px;
+  min-width: 33px;
   margin: 0;
-  padding: 0 9px;
+  padding: 0 10px;
   border: 1px solid var(--sc-hair);
-  border-radius: 8px;
-  background: var(--btn-3d-ghost-bg, rgba(255, 255, 255, 0.045));
-  box-shadow: none;
+  border-radius: 10px;
+  background: var(--sc-btn-bg);
+  box-shadow: var(--sc-btn-shadow);
   color: var(--sc-ink-2);
   font: inherit;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.12s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scratch__seg .scratch__btn {
-  border: none;
-  border-radius: 0;
+  height: 27px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   box-shadow: none;
   padding: 0 10px;
@@ -596,98 +855,133 @@
 
 .scratch__btn:hover:not(:disabled) {
   color: var(--sc-ink);
-  background: var(--sc-hover);
+  background: var(--sc-btn-hover-bg);
   border-color: var(--sc-hair-strong);
+  transform: translateY(-0.5px);
 }
 
 .scratch__seg .scratch__btn:hover:not(:disabled) {
+  background: var(--sc-hover);
   border-color: transparent;
+  transform: none;
+}
+
+.scratch__btn:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.96);
 }
 
 .scratch__btn.is-on {
   color: var(--sc-ink);
-  background: var(--sc-brass-soft);
+  background: var(--sc-capsule-bg);
+  border-color: var(--sc-capsule-border);
+  box-shadow: var(--sc-capsule-shadow);
 }
 
 .scratch__seg .scratch__btn.is-on {
-  box-shadow: inset 0 0 0 1px var(--sc-brass-line);
+  color: var(--sc-ink);
+  background: var(--sc-capsule-bg);
+  border-color: var(--sc-capsule-border);
+  box-shadow: var(--sc-capsule-shadow);
+}
+
+.scratch__seg .scratch__btn.is-on:hover:not(:disabled) {
+  background: var(--sc-capsule-bg);
+  border-color: var(--sc-capsule-border);
 }
 
 .scratch__btn:disabled {
   opacity: 0.34;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .scratch__btn--icon {
   padding: 0;
-  width: 32px;
+  width: 33px;
 }
 
 .scratch__btn--danger:hover:not(:disabled) {
-  color: #ff8a95;
-  border-color: rgba(255, 125, 140, 0.45);
-  background: rgba(255, 125, 140, 0.1);
-}
-
-:root[data-theme='light'] .scratch__btn--danger:hover:not(:disabled) {
-  color: #c22c45;
-  border-color: rgba(194, 44, 69, 0.35);
-  background: rgba(194, 44, 69, 0.08);
+  color: var(--sc-danger-ink);
+  border-color: var(--sc-danger-border);
+  background: var(--sc-danger-bg);
+  box-shadow: var(--sc-danger-shadow);
 }
 
 .scratch__divider {
   flex: none;
   width: 1px;
   height: 18px;
-  margin: 0 1px;
+  margin: 0 2px;
   background: var(--sc-hair);
 }
 
+/* Freeform 圆形色井与双环激活光晕 */
 .scratch__row--palette {
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
+  padding: 3px 2px;
 }
 
 .scratch__swatch {
+  position: relative;
   flex: none;
   width: 22px;
   height: 22px;
   margin: 0;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.30);
+  border: 1px solid var(--sc-swatch-border);
   border-radius: 50%;
-  background: var(--swatch, #f2f5fb);
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.3);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 40%, transparent 64%),
+    var(--swatch, #f2f5fb);
+  box-shadow: var(--sc-swatch-shadow);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-}
-
-:root[data-theme='light'] .scratch__swatch {
-  border-color: rgba(24, 34, 52, 0.22);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease,
+    border-color 0.16s ease;
 }
 
 .scratch__swatch:hover {
   transform: scale(1.1);
 }
 
+.scratch__swatch:active {
+  transform: scale(0.96);
+}
+
 .scratch__swatch.is-on {
-  box-shadow: 0 0 0 2px var(--sc-paper), 0 0 0 3.5px var(--sc-brass);
+  border-color: transparent;
+  transform: scale(1.12);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.34),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.24),
+    0 0 0 2px var(--sc-panel),
+    0 0 0 3.5px var(--sc-ink);
 }
 
 .scratch__color-name {
   margin-left: auto;
   color: var(--sc-ink-3);
   font-size: 10.5px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+/* 精密笔刷粗细滑块 */
+.scratch__row--size {
+  gap: 8px;
+  min-height: 24px;
 }
 
 .scratch__size-label {
   flex: none;
   color: var(--sc-ink-3);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 .scratch__range {
@@ -696,10 +990,67 @@
   height: 24px;
   margin: 0;
   padding: 0;
-  accent-color: var(--sc-brass);
+  appearance: none;
+  -webkit-appearance: none;
   background: transparent;
   cursor: pointer;
   touch-action: pan-y;
+}
+
+.scratch__range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sc-range-track);
+  box-shadow: var(--sc-range-track-shadow);
+}
+
+.scratch__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--sc-thumb-bg);
+  border: 1px solid var(--sc-thumb-border);
+  box-shadow: var(--sc-thumb-shadow);
+  cursor: grab;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+}
+
+.scratch__range:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+.scratch__range:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.20);
+}
+
+.scratch__range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sc-range-track);
+  box-shadow: var(--sc-range-track-shadow);
+}
+
+.scratch__range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sc-thumb-bg);
+  border: 1px solid var(--sc-thumb-border);
+  box-shadow: var(--sc-thumb-shadow);
+  cursor: grab;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+}
+
+.scratch__range:hover::-moz-range-thumb {
+  transform: scale(1.14);
+}
+
+.scratch__range:active::-moz-range-thumb {
+  cursor: grabbing;
+  transform: scale(1.20);
 }
 
 .scratch__size-value {
@@ -708,23 +1059,28 @@
   text-align: right;
   color: var(--sc-ink-2);
   font-size: 10.5px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .scratch__dot {
   flex: none;
   display: inline-block;
-  border: 1px solid var(--sc-brass);
+  border: 1.5px solid var(--sc-brass);
   border-radius: 50%;
   box-sizing: border-box;
-  transition: width 0.12s ease, height 0.12s ease, background-color 0.14s ease;
+  box-shadow:
+    0 0 0 1px var(--sc-hair),
+    0 1.5px 4px rgba(0, 0, 0, 0.24);
+  transition: width 0.12s ease, height 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .scratch__dot.is-eraser {
   border-style: dashed;
+  box-shadow: none;
 }
 
-/* ------------------------------ 底栏 ------------------------------ */
+/* ------------------------------ 底栏状态条 ------------------------------ */
 
 .scratch__foot {
   display: flex;
@@ -732,42 +1088,47 @@
   flex-wrap: wrap;
   gap: 7px;
   flex: 0 0 auto;
-  padding: 3px 12px 9px;
+  padding: 6px 12px 9px;
+  border-top: 1px solid color-mix(in srgb, var(--sc-hair) 72%, transparent);
   color: var(--sc-ink-3);
   font-size: 10px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.scratch__foot-dot {
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--sc-ink-3);
-  opacity: 0.55;
+.scratch__foot .mono {
+  font-variant-numeric: tabular-nums;
 }
 
+.scratch__foot-dot {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: var(--sc-ink-3);
+  opacity: 0.50;
+}
+
+/* 凹刻微键帽 */
 .scratch__kbd {
-  display: inline-block;
-  padding: 1px 5px;
-  border: 1px solid var(--sc-hair);
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.14);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5.5px;
+  border: 1px solid var(--sc-hair-strong);
+  border-radius: 5px;
+  background: var(--sc-kbd-bg);
+  box-shadow: var(--sc-kbd-shadow);
   color: var(--sc-ink-2);
   font-family: var(--font-mono, ui-monospace, 'SF Mono', Consolas, monospace);
   font-size: 9px;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
-:root[data-theme='light'] .scratch__kbd {
-  background: rgba(24, 34, 52, 0.05);
-}
-
 .scratch__foot .scratch__kbd {
-  margin-right: 2px;
+  margin-right: 3px;
 }
 
 /* ==========================================================================
@@ -787,7 +1148,7 @@
   .scratch--float .scratch__panel {
     right: 24px;
     bottom: 24px;
-    width: 360px;
+    width: 364px;
     max-height: calc(100dvh - 32px);
   }
 
@@ -796,7 +1157,7 @@
   }
 
   .scratch--float .scratch__stage {
-    height: 250px;
+    height: 254px;
   }
 
   /* 停靠：右侧整列，顶栏之下、底栏之上 */
@@ -805,10 +1166,10 @@
     right: 12px;
     top: 12px;
     bottom: 12px;
-    width: min(380px, 40vw);
+    width: min(384px, 40vw);
     height: auto;
     border-radius: var(--sc-r);
-    border-bottom: 1px solid var(--sc-hair);
+    border-bottom: 1px solid var(--sc-hair-strong);
     animation-name: scratch-rise;
   }
 
@@ -826,12 +1187,12 @@
 
   .scratch__head {
     gap: 8px;
-    padding: 9px 10px 9px 12px;
+    padding: 10px 10px 9px 12px;
   }
 
   .scratch__mode {
     height: 26px;
-    padding: 0 9px;
+    padding: 0 9.5px;
     font-size: 11px;
   }
 
@@ -841,17 +1202,21 @@
   }
 
   .scratch__tools {
-    padding: 9px 12px 7px;
+    padding: 10px 12px 8px;
     gap: 9px;
   }
 
   .scratch__btn {
-    height: 32px;
+    height: 33px;
     font-size: 11.5px;
   }
 
+  .scratch__seg .scratch__btn {
+    height: 27px;
+  }
+
   .scratch__btn--icon {
-    width: 32px;
+    width: 33px;
   }
 
   .scratch__swatch {
@@ -860,7 +1225,7 @@
   }
 
   .scratch__foot {
-    padding: 3px 14px 10px;
+    padding: 6px 14px 10px;
   }
 }
 
@@ -880,30 +1245,42 @@
   }
 
   .scratch__seg .scratch__btn {
-    padding: 0 12px;
+    height: 38px;
+    padding: 0 11px;
   }
 
   .scratch__mode {
-    height: 36px;
-    padding: 0 8px;
+    height: 34px;
+    padding: 0 9px;
   }
 
   .scratch__close {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .scratch__swatch {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .scratch__row--palette {
-    gap: 8px;
+    gap: 9px;
   }
 
   .scratch__range {
     height: 34px;
+  }
+
+  .scratch__range::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+  }
+
+  .scratch__range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
   }
 
   .scratch__title small {
@@ -917,7 +1294,8 @@
   .scratch--overlay .scratch__head {
     top: 8px;
     width: calc(100vw - 12px);
-    padding: 5px 6px;
+    padding: 5px 6px 5px 11px;
+    border-radius: 999px;
   }
 
   .scratch--overlay.scratch--topbar .scratch__head {
@@ -925,19 +1303,20 @@
   }
 
   .scratch__overlay-hint {
-    top: 62px;
+    top: 68px;
     font-size: 10px;
   }
 
   .scratch--overlay.scratch--topbar .scratch__overlay-hint {
-    top: 114px;
+    top: 120px;
   }
 
   .scratch--overlay .scratch__tools {
     bottom: calc(8px + env(safe-area-inset-bottom));
     width: calc(100vw - 12px);
-    padding: 7px 8px;
-    gap: 7px;
+    padding: 8px 9px;
+    gap: 8px;
+    border-radius: 20px;
   }
 
   .app--tabbed .scratch--overlay .scratch__tools {
@@ -947,17 +1326,17 @@
   .scratch__foot {
     font-size: 9.5px;
     gap: 5px;
-    padding: 2px 10px 8px;
+    padding: 5px 10px 8px;
   }
 
   .scratch__launcher {
     right: 10px;
     height: 44px;
-    padding: 0 12px 0 10px;
+    padding: 0 13px 0 11px;
   }
 }
 
-/* 极窄屏：隐藏浮条上的快捷键提示与计数文字，避免挤压 */
+/* 极窄屏：隐藏浮条上的快捷键提示与形态文字，避免挤压 */
 @media (max-width: 380px) {
   .scratch__title small,
   .scratch__launcher .scratch__kbd {
@@ -969,7 +1348,7 @@
   }
 
   .scratch__mode {
-    padding: 0 8px;
+    padding: 0 9px;
   }
 }
 
@@ -992,16 +1371,32 @@
 @media (prefers-reduced-motion: reduce) {
   .scratch__panel,
   .scratch__launcher,
+  .scratch__launcher svg,
   .scratch__btn,
   .scratch__mode,
+  .scratch__close,
   .scratch__swatch,
-  .scratch__dot {
+  .scratch__dot,
+  .scratch__stage,
+  .scratch__grip,
+  .scratch__range::-webkit-slider-thumb,
+  .scratch__range::-moz-range-thumb {
     animation: none !important;
     transition: none !important;
   }
   .scratch__launcher:hover,
+  .scratch__launcher:hover svg,
   .scratch__launcher:active,
-  .scratch__swatch:hover {
+  .scratch__btn:hover:not(:disabled),
+  .scratch__btn:active:not(:disabled),
+  .scratch__mode:active,
+  .scratch__close:active,
+  .scratch__swatch:hover,
+  .scratch__swatch:active,
+  .scratch__range:hover::-webkit-slider-thumb,
+  .scratch__range:active::-webkit-slider-thumb,
+  .scratch__range:hover::-moz-range-thumb,
+  .scratch__range:active::-moz-range-thumb {
     transform: none !important;
   }
 }

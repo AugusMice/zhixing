@@ -10,10 +10,10 @@
  *  - 场景 4: 星云深处（辐射电离空腔 + 金色亮边暗尘柱 + O/B 型年轻星团与衍射星芒）
  *  - 场景 5: 黑洞视界（3D 史瓦西测地线光线弯曲 + 多普勒相对论吸积盘 + 光子环与星场透镜）
  *
- * Pass 2（全幅电影光学景深 + 极简磨砂半漫反射石材地板 + 1.55s 零黑幕星舰曲率折跃）：
- *  - 上部天穹 100% 全幅无顶梁，5-tap 旋转圆盘光学散景柔化右侧指令区，保留左中主天体锐度；
- *  - 底部以极细无框门槛衔接广角透视大尺度石板地板，借 Pass 1 硬件 Mipmap 实现双瓣磨砂倒影与实时 Radiosity；
- *  - 切景时执行 1.55s 零黑幕「星舰曲率折跃」（8-tap 径向速度模糊 + 棱镜 RGB 色散 + 针尖星光细丝 + 变形宽银幕水平折跃光带 + 地板倒影与缝隙光波）。
+ * Pass 2（全幅电影光学景深 + 建筑级磨砂半漫反射石材地板 + 双 FBO 1.55s 零黑幕曲面引力滑移折跃）：
+ *  - 上部天穹 100% 全幅无顶梁，3 平面阻尼云台视差 + 5-tap 旋转圆盘光学散景柔化右侧指令区，保留左中主天体锐度；
+ *  - 底部以极细无框门槛衔接宽幅工字缝建筑精磨石板地板，借双 FBO 硬件 Mipmap 实现双瓣磨砂倒影与实时 Radiosity；
+ *  - 切景时执行双 FBO 1.55s 零黑幕「曲面引力滑移折跃」（曲面折射波前无缝融景 + 8-tap 径向/螺旋速度模糊 + 棱镜色散 + 针尖星光细丝 + 可调轴倾角宽银幕折跃光带 + 减速弹性锁焦）。
  */
 
 import { useEffect, useRef } from 'react';
@@ -32,6 +32,12 @@ interface Props {
   transitSeq?: number;
   /** 页面是否可见：切到其他标签页时为 false，暂停渲染循环但保留 WebGL 上下文 */
   active?: boolean;
+  /** 曲率折跃灭点归一化视口坐标 [x, y]（默认 [0.5, 0.5]，限幅至 [0.08, 0.92] x [0.08, 0.88]） */
+  warpCenter?: [number, number];
+  /** 宽银幕折跃滑移轴倾角（度，-90..90，默认 0） */
+  warpAngle?: number;
+  /** 螺旋涡旋旋度（-1..1，默认 0：0 为径向直跃，正值为顺时针螺旋涡旋，负值为逆时针） */
+  warpSpin?: number;
 }
 
 const VERTEX_SHADER = `#version 300 es
@@ -1642,7 +1648,7 @@ void main() {
 `;
 
 // ============================================================================
-// Pass 2: 全幅光学景深合成器 + 极简无框磨砂反光甲板地板 + 1.55s 星舰曲率折跃
+// Pass 2: 全幅光学景深合成器 + 建筑级磨砂反光石材地板 + 双 FBO 1.55s 曲面引力滑移折跃
 // ============================================================================
 const SHADER_OBSERVATORY_COMPOSITE = `#version 300 es
 precision highp float;
@@ -1651,12 +1657,24 @@ in vec2 vTexCoord;
 out vec4 outColor;
 
 uniform sampler2D uSceneTex;
+uniform sampler2D uPrevSceneTex;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uDaylight;
 uniform float uWarp;
 uniform float uWarpFlash;
 uniform float uWarpDir;
+uniform float uWarpMix;
+uniform vec2 uWarpCenter;
+uniform float uWarpAngle;
+uniform float uWarpSpin;
+uniform vec2 uParallax;
+
+// 屏幕空间（+X 向右、+Y 向下）顺时针旋转矩阵，与 CSS rotate(+deg) 旋向严格一致
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, s, -s, c);
+}
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -1691,6 +1709,24 @@ vec3 sampleSceneLin(vec2 suv, float lod) {
   return pow(max(srgb, 0.0), vec3(2.2));
 }
 
+vec3 samplePrevLin(vec2 suv, float lod) {
+  vec2 c = clamp(suv, vec2(0.002, 0.002), vec2(0.998, 0.998));
+  vec3 srgb = textureLod(uPrevSceneTex, vec2(c.x, 1.0 - c.y), lod).rgb;
+  return pow(max(srgb, 0.0), vec3(2.2));
+}
+
+vec3 sampleBlendedLin(vec2 suv, float lod, float mixT) {
+  vec3 res = vec3(0.0);
+  if (mixT >= 0.999) {
+    res = sampleSceneLin(suv, lod);
+  } else if (mixT <= 0.001) {
+    res = samplePrevLin(suv, lod);
+  } else {
+    res = mix(samplePrevLin(suv, lod), sampleSceneLin(suv, lod), mixT);
+  }
+  return res;
+}
+
 vec3 sampleScenePrismaticLin(vec2 suv, vec2 cOff, float lod) {
   vec2 cR = clamp(suv - cOff, vec2(0.002, 0.002), vec2(0.998, 0.998));
   vec2 cG = clamp(suv,        vec2(0.002, 0.002), vec2(0.998, 0.998));
@@ -1698,6 +1734,16 @@ vec3 sampleScenePrismaticLin(vec2 suv, vec2 cOff, float lod) {
   float r = textureLod(uSceneTex, vec2(cR.x, 1.0 - cR.y), lod).r;
   float g = textureLod(uSceneTex, vec2(cG.x, 1.0 - cG.y), lod).g;
   float b = textureLod(uSceneTex, vec2(cB.x, 1.0 - cB.y), lod).b;
+  return pow(max(vec3(r, g, b), 0.0), vec3(2.2));
+}
+
+vec3 samplePrevPrismaticLin(vec2 suv, vec2 cOff, float lod) {
+  vec2 cR = clamp(suv - cOff, vec2(0.002, 0.002), vec2(0.998, 0.998));
+  vec2 cG = clamp(suv,        vec2(0.002, 0.002), vec2(0.998, 0.998));
+  vec2 cB = clamp(suv + cOff, vec2(0.002, 0.002), vec2(0.998, 0.998));
+  float r = textureLod(uPrevSceneTex, vec2(cR.x, 1.0 - cR.y), lod).r;
+  float g = textureLod(uPrevSceneTex, vec2(cG.x, 1.0 - cG.y), lod).g;
+  float b = textureLod(uPrevSceneTex, vec2(cB.x, 1.0 - cB.y), lod).b;
   return pow(max(vec3(r, g, b), 0.0), vec3(2.2));
 }
 
@@ -1714,6 +1760,21 @@ vec3 sampleBokehLin(vec2 suv, float lod, float aspect) {
   vec3 c2 = sampleSceneLin(suv - o1, tapLod);
   vec3 c3 = sampleSceneLin(suv + o2, tapLod);
   vec3 c4 = sampleSceneLin(suv - o2, tapLod);
+  return c0 * 0.32 + (c1 + c2 + c3 + c4) * 0.17;
+}
+
+vec3 samplePrevBokehLin(vec2 suv, float lod, float aspect) {
+  float r = max(0.0, lod - 0.35) * 0.0030;
+  float invAspect = 1.0 / max(aspect, 0.5);
+  vec2 o1 = vec2(0.9239 * invAspect, 0.3827) * r;
+  vec2 o2 = vec2(-0.3827 * invAspect, 0.9239) * r;
+  float tapLod = max(0.0, lod - 0.22 * smoothstep(0.35, 1.15, lod));
+
+  vec3 c0 = samplePrevLin(suv, lod);
+  vec3 c1 = samplePrevLin(suv + o1, tapLod);
+  vec3 c2 = samplePrevLin(suv - o1, tapLod);
+  vec3 c3 = samplePrevLin(suv + o2, tapLod);
+  vec3 c4 = samplePrevLin(suv - o2, tapLod);
   return c0 * 0.32 + (c1 + c2 + c3 + c4) * 0.17;
 }
 
@@ -1756,9 +1817,13 @@ vec3 softHighlightRoll(vec3 c) {
 void main() {
   vec2 uv = vTexCoord;
   float aspect = uResolution.x / max(1.0, uResolution.y);
+  float invAspect = 1.0 / max(aspect, 0.5);
   float isDay = step(0.5, uDaylight);
   float warp = clamp(uWarp, 0.0, 1.0);
   float warpFlash = clamp(uWarpFlash, 0.0, 1.0);
+  float warpMix = clamp(uWarpMix, 0.0, 1.0);
+  float morphEase = smoothstep(0.0, 1.0, warpMix);
+  vec2 vp = uWarpCenter;
 
   // 极简无框全景落地窗分界线（上方 100% 全幅无顶梁，底部为极细无框门槛与磨砂反光石材甲板）
   float floorY = 0.785;
@@ -1772,9 +1837,15 @@ void main() {
 
   if (uv.y < seamTop) {
     // ==========================================================
-    // A. 上部全幅全景天穹视窗（无顶梁 + 5-tap 散景 DoF + 曲率折跃引擎）
+    // A. 上部全幅全景天穹视窗（无顶梁 + 3平面阻尼视差 + 5-tap 散景 + 双 FBO 曲面引力滑移折跃）
     // ==========================================================
     applyTopScrim = 1.0;
+
+    vec2 uvSky = clamp(
+      (uv - 0.5) * 0.984 + 0.5 + vec2(uParallax.x * 0.007, uParallax.y * 0.0045),
+      vec2(0.002),
+      vec2(0.998)
+    );
 
     vec2 focusDelta = vec2((uv.x - 0.38) * 1.15, (uv.y - 0.38) * 1.35);
     float radialSoft = smoothstep(0.18, 0.78, length(focusDelta));
@@ -1786,50 +1857,115 @@ void main() {
     float dofLod = mix(baseLod, 2.05, clamp(bokehField, 0.0, 1.0));
 
     vec3 sceneLin;
-    vec2 bloomUv = uv;
+    vec2 bloomUv = uvSky;
+    float bloomMix = morphEase;
 
-    if (warp > 0.001 || warpFlash > 0.001) {
-      vec2 vp = vec2(0.42, 0.44);
-      vec2 rel = uv - vp;
+    if (warp > 0.001 || warpFlash > 0.001 || warpMix < 0.999) {
+      vec2 rel = uvSky - vp;
       vec2 relAsp = rel * vec2(aspect, 1.0);
       float dist = length(relAsp);
+      float ang = (abs(relAsp.x) + abs(relAsp.y) > 1e-6) ? atan(relAsp.y, relAsp.x) : 0.0;
+      float swirl = uWarpSpin * warp * 0.78 * smoothstep(0.04, 0.85, dist);
+      bool hasSpin = abs(uWarpSpin) > 0.001;
 
       float zoomAmt = (uWarpDir > 0.0) ? 0.095 : 0.055;
       float zoom = 1.0 - warp * zoomAmt * smoothstep(0.05, 0.85, dist);
       vec2 baseUv = vp + rel * zoom;
       bloomUv = baseUv;
 
+      // 曲面引力滑移波前（双 FBO 无缝折跃：波前内揭示新宇宙，波前外滑出旧宇宙，波锋附带折射与棱镜玻璃边）
+      float newReveal = 1.0;
+      float waveEdge = 0.0;
+      vec2 waveRefract = vec2(0.0);
+      vec2 radDirUv = (dist > 1e-4) ? ((relAsp / dist) * vec2(invAspect, 1.0)) : vec2(0.0);
+      float centerSafe = smoothstep(0.02, 0.14, dist);
+
+      if (warpMix < 0.999) {
+        float waveCurl = hasSpin
+          ? sin(ang * 2.0 - swirl * 1.6) * 0.042 * abs(uWarpSpin) * warp * smoothstep(0.04, 0.28, dist)
+          : 0.0;
+        float rWave = max(0.0, dist + waveCurl);
+        float maxCornerR = max(
+          1.45,
+          length(vec2(max(vp.x, 1.0 - vp.x) * aspect, max(vp.y, 1.0 - vp.y))) + 0.24
+        );
+        float waveR = mix(-0.18, maxCornerR, morphEase);
+        float rawReveal = 1.0 - smoothstep(waveR - 0.16, waveR + 0.16, rWave);
+        newReveal = mix(rawReveal, 1.0, smoothstep(0.90, 1.0, warpMix));
+        float waveEnv = smoothstep(0.0, 0.08, warpMix) * (1.0 - smoothstep(0.90, 1.0, warpMix));
+        waveEdge = exp(-pow((rWave - waveR) / 0.14, 2.0)) * waveEnv;
+        waveRefract = radDirUv * (waveEdge * 0.024 * centerSafe);
+        bloomMix = newReveal;
+      }
+
       if (warp > 0.001) {
-        // 8-tap 径向速度模糊 + 棱镜横向 RGB 色散
+        // 8-tap 径向/螺旋速度模糊 + 棱镜横向 RGB 色散 + 减速期弹性对焦锁焦
         float radialSpan = warp * (0.042 + 0.115 * smoothstep(0.06, 0.92, dist));
         float chroma = warp * 0.014 * smoothstep(0.12, 0.95, dist);
-        vec2 cOff = rel * chroma;
-        float warpLod = mix(dofLod, max(dofLod, 1.05), warp * 0.55);
+        vec2 cOff = rel * chroma + radDirUv * (waveEdge * 0.0085 * centerSafe);
+
+        // 减速弹性对焦凝焦（uWarpDir < 0 时从高光速柔焦弹性回拉至锐利清晰，再无缝归位至 dofLod）
+        float decelSoft = mix(dofLod, max(dofLod, 1.42), pow(max(warp, 1e-4), 1.35) * 0.72);
+        float snapPulse = smoothstep(0.0, 0.14, warp) * (1.0 - smoothstep(0.14, 0.38, warp));
+        float warpLod = (uWarpDir < 0.0)
+          ? max(0.0, decelSoft - snapPulse * 0.18)
+          : mix(dofLod, max(dofLod, 1.08), warp * 0.56);
         float trailOffset = (uWarpDir >= 0.0) ? 0.06 : 0.18;
 
-        vec3 accum = vec3(0.0);
+        vec3 accumNew = vec3(0.0);
+        vec3 accumPrev = vec3(0.0);
         float wSum = 0.0;
+        bool needNew = newReveal > 0.001;
+        bool needPrev = newReveal < 0.999;
+
         for (int i = 0; i < 8; i++) {
           float fi = float(i) / 7.0;
           float frac = fi - trailOffset;
-          vec2 tapUv = baseUv - rel * (radialSpan * frac);
+          vec2 tapRel = hasSpin
+            ? (rot2(-swirl * frac) * relAsp) * vec2(invAspect, 1.0)
+            : rel;
+          vec2 tapUv = vp + tapRel * (zoom - radialSpan * frac);
           float w = 1.0 - 0.52 * abs(fi - 0.28);
-          accum += sampleScenePrismaticLin(tapUv, cOff, warpLod) * w;
+          if (needNew) {
+            accumNew += sampleScenePrismaticLin(tapUv + waveRefract * 0.75, cOff, warpLod) * w;
+          }
+          if (needPrev) {
+            accumPrev += samplePrevPrismaticLin(tapUv - waveRefract, cOff, warpLod) * w;
+          }
           wSum += w;
         }
-        vec3 warpLin = accum / max(wSum, 1e-4);
+        float invWSum = 1.0 / max(wSum, 1e-4);
+        vec3 warpLin;
+        if (!needPrev) {
+          warpLin = accumNew * invWSum;
+        } else if (!needNew) {
+          warpLin = accumPrev * invWSum;
+        } else {
+          warpLin = mix(accumPrev * invWSum, accumNew * invWSum, newReveal);
+        }
 
         float warpBlend = smoothstep(0.0, 0.12, warp);
         if (warpBlend < 0.999) {
-          vec3 idleLin = sampleBokehLin(baseUv, dofLod, aspect);
+          vec3 idleLin;
+          if (!needPrev) {
+            idleLin = sampleBokehLin(baseUv, dofLod, aspect);
+          } else if (!needNew) {
+            idleLin = samplePrevBokehLin(baseUv, dofLod, aspect);
+          } else {
+            idleLin = mix(
+              samplePrevBokehLin(baseUv - waveRefract, dofLod, aspect),
+              sampleBokehLin(baseUv + waveRefract * 0.75, dofLod, aspect),
+              newReveal
+            );
+          }
           sceneLin = mix(idleLin, warpLin, warpBlend);
         } else {
           sceneLin = warpLin;
         }
 
-        // 针尖级超光速星光细丝
-        float ang = (abs(relAsp.x) + abs(relAsp.y) > 1e-6) ? atan(relAsp.y, relAsp.x) : 0.0;
-        float uAng = fract(ang / 6.28318530718);
+        // 针尖级超光速星光细丝（支持 uWarpSpin 螺旋扭曲，与 8-tap 螺旋速度模糊旋向一致）
+        float angTwisted = ang - swirl * 0.65;
+        float uAng = fract(angTwisted / 6.28318530718);
         float logR = log(max(dist, 0.04));
         float f1 = evalFilamentLayer(uAng, dist, logR, 108.0, 7.1, warp, uTime);
         float f2 = evalFilamentLayer(uAng, dist, logR, 176.0, 43.9, warp, uTime);
@@ -1844,18 +1980,37 @@ void main() {
         float warpCurve = warp * mix(0.85, 1.0, warp);
         sceneLin += filaCol * filamentAmt * warpCurve * mix(0.42, 0.32, isDay);
       } else {
-        sceneLin = sampleBokehLin(baseUv, dofLod, aspect);
+        if (newReveal >= 0.999) {
+          sceneLin = sampleBokehLin(baseUv, dofLod, aspect);
+        } else if (newReveal <= 0.001) {
+          sceneLin = samplePrevBokehLin(baseUv, dofLod, aspect);
+        } else {
+          sceneLin = mix(
+            samplePrevBokehLin(baseUv - waveRefract, dofLod, aspect),
+            sampleBokehLin(baseUv + waveRefract * 0.75, dofLod, aspect),
+            newReveal
+          );
+        }
       }
 
-      // 克制变形宽银幕水平折跃光带（峰值精确落于 t=0.55s 场景切换瞬时，零黑幕、不过曝）
+      // 曲面引力波前棱镜玻璃亮边（克制高雅的曲率光学折射光弧）
+      if (waveEdge > 0.001) {
+        vec3 waveFringeNight = mix(vec3(0.48, 0.76, 1.00), vec3(0.94, 0.97, 1.00), waveEdge);
+        vec3 waveFringeDay = mix(vec3(0.72, 0.90, 1.00), vec3(1.00, 0.96, 0.88), waveEdge);
+        vec3 waveFringeCol = mix(waveFringeNight, waveFringeDay, isDay);
+        sceneLin += waveFringeCol * waveEdge * (0.12 + 0.16 * warp) * mix(1.0, 0.56, isDay);
+      }
+
+      // 克制变形宽银幕折跃光带（支持 uWarpCenter 偏移与 uWarpAngle 轴倾角旋转，零黑幕、不过曝）
       if (warpFlash > 0.001) {
-        float dyRibbon = uv.y - 0.44;
+        vec2 relRot = rot2(-uWarpAngle) * relAsp;
+        float dyRibbon = relRot.y;
         float rWide = dyRibbon / 0.055;
         float rCore = dyRibbon / 0.007;
         float ribbonWide = exp(-(rWide * rWide));
         float ribbonCore = exp(-(rCore * rCore));
 
-        float dxVp = (uv.x - 0.42) / 0.62;
+        float dxVp = relRot.x / 0.92;
         float horizEnv = 0.32 + 0.68 * exp(-(dxVp * dxVp));
 
         vec3 flareHaloCol = mix(vec3(0.56, 0.78, 1.00), vec3(0.76, 0.90, 1.00), isDay);
@@ -1869,11 +2024,11 @@ void main() {
         sceneLin += liftCol * (0.35 + 0.65 * liftEnv) * warpFlash * 0.42;
       }
     } else {
-      sceneLin = sampleBokehLin(uv, dofLod, aspect);
+      sceneLin = sampleBokehLin(uvSky, dofLod, aspect);
     }
 
     // 天体光学泛光（白昼按感知亮度克制，确保晴昼蓝天清澈通透不发灰）
-    vec3 bloomSample = sampleSceneLin(bloomUv, 3.6);
+    vec3 bloomSample = sampleBlendedLin(bloomUv, 3.6, bloomMix);
     float bloomLum = dot(bloomSample, vec3(0.2126, 0.7152, 0.0722));
     float bloomPeak = max(bloomSample.r, max(bloomSample.g, bloomSample.b));
     float nightHighlight = smoothstep(0.24, 0.90, mix(bloomLum, bloomPeak, 0.45));
@@ -1884,14 +2039,14 @@ void main() {
     sceneLin += bloomSample * mix(nightBloom, dayBloom, isDay);
 
     if (isDay < 0.5) {
-      vec3 airScatter = sampleSceneLin(bloomUv, 5.2);
+      vec3 airScatter = sampleBlendedLin(bloomUv, 5.2, bloomMix);
       sceneLin += airScatter * (0.022 * nightHighlight);
     }
 
     // 厚玻璃落地底缘（floorY 上方 ~12px）微弱折射色边，让无框巨幕玻璃真实嵌入石材地面
     float distAboveFloor = max(floorY - uv.y, 0.0);
     if (distAboveFloor < 0.055) {
-      vec3 sillEnvSky = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+      vec3 sillEnvSky = sampleBlendedLin(vec2(uvSky.x, min(seamTop - 0.035, 0.74)), 4.2, morphEase);
       float glassEdgeTint = exp(-distAboveFloor / 0.009);
       vec3 glassTint = mix(vec3(0.028, 0.052, 0.068), vec3(0.06, 0.09, 0.11), isDay);
       sceneLin += (sillEnvSky * mix(0.36, 0.16, isDay) + glassTint) * glassEdgeTint * 0.34;
@@ -1913,7 +2068,8 @@ void main() {
     // B. 极简无框玻璃-石材嵌入式门槛细缝（~2px 暗槽 + 天光微掠高光 + 折跃细脉冲）
     // ==========================================================
     float tSeam = clamp((uv.y - seamTop) / max(seamBot - seamTop, 1e-4), 0.0, 1.0);
-    vec3 sillEnv = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+    float sillX = clamp((uv.x - 0.5) * 0.984 + 0.5 + uParallax.x * 0.007, 0.002, 0.998);
+    vec3 sillEnv = sampleBlendedLin(vec2(sillX, min(seamTop - 0.035, 0.74)), 4.2, morphEase);
 
     float dSlot = (tSeam - 0.45) / 0.24;
     float recess = exp(-(dSlot * dSlot));
@@ -1927,7 +2083,7 @@ void main() {
     seamLin += (sillEnv * 0.22 + mix(vec3(0.025, 0.032, 0.044), vec3(0.12, 0.12, 0.115), isDay)) * botLip * 0.55;
 
     if (warp > 0.001 || warpFlash > 0.001) {
-      float dxPulse = (uv.x - 0.42) / 0.58;
+      float dxPulse = (uv.x - vp.x) / 0.58;
       float pulseArc = 0.42 + 0.58 * exp(-(dxPulse * dxPulse));
       float dPulse = (tSeam - 0.45) / 0.22;
       float pulseCore = exp(-(dPulse * dPulse));
@@ -1938,82 +2094,101 @@ void main() {
     finalLin = seamLin;
   } else {
     // ==========================================================
-    // C. 极简建筑磨砂半漫反射观测甲板地板（真实广角透视 + 双瓣倒影 + 实时 Radiosity）
+    // C. 整块建筑级磨砂半漫反射观测石材甲板（宽幅工字缝大石板 + 丝绸拉丝质感 + 双 FBO 倒影融合）
     // ==========================================================
     float dyFromSill = max(uv.y - floorY, 0.001);
     float distFromSill = clamp((uv.y - seamBot) / max(1.0 - seamBot, 0.01), 0.0, 1.0);
+    float distFade = smoothstep(0.0, 0.22, distFromSill);
 
     float eyeH = max(uv.y - 0.48, 0.05);
     float zWorld = 2.05 / eyeH;
-    vec2 floorPos = vec2((uv.x - 0.5) * aspect * zWorld, zWorld);
+    vec2 floorPos = vec2((uv.x - 0.5) * aspect * zWorld + uParallax.x * 0.14, zWorld);
 
-    // 大尺度整石板（宽阔舒展、无通风栅格）
-    vec2 slabCoord = floorPos * vec2(0.62, 0.72);
+    // 宽幅建筑级工字错缝大石板（消除棋盘格砖块感，呈现整石馆藏大厅尺度）
+    vec2 slabScale = vec2(0.34, 0.44);
+    vec2 slabCoord = floorPos * slabScale;
+    slabCoord.x += 0.5 * mod(floor(slabCoord.y), 2.0);
     vec2 slabId = floor(slabCoord);
     vec2 slabF = fract(slabCoord);
     float slabRnd = hash12(slabId);
     float slabRnd2 = hash12(slabId + 41.7);
 
-    float seamW = clamp(0.0062 * (1.0 + zWorld * 0.065), 0.0062, 0.022);
-    float sx = smoothstep(0.0, seamW, slabF.x) * smoothstep(0.0, seamW, 1.0 - slabF.x);
-    float sy = smoothstep(0.0, seamW, slabF.y) * smoothstep(0.0, seamW, 1.0 - slabF.y);
-    float seamMask = sx * sy;
+    // 极细发丝建筑伸缩嵌缝（远景随 distFade 平滑融化无摩尔纹，绝无粗黑沟槽）
+    float seamWx = clamp(0.0036 * (1.0 + zWorld * 0.045), 0.0036, 0.013);
+    float seamWy = clamp(0.0042 * (1.0 + zWorld * 0.075), 0.0042, 0.018);
+    float sx = smoothstep(0.0, seamWx, slabF.x) * smoothstep(0.0, seamWx, 1.0 - slabF.x);
+    float sy = smoothstep(0.0, seamWy, slabF.y) * smoothstep(0.0, seamWy, 1.0 - slabF.y);
+    float rawSeamMask = sx * sy;
+    float seamMask = mix(1.0, rawSeamMask, distFade);
 
-    float dBevel = (slabF.y - seamW * 1.45) / max(seamW * 0.85, 1e-4);
-    float seamBevel = exp(-(dBevel * dBevel));
+    // 极微拉丝钛金倒角微光（兼顾横向 slabF.y 主边与克制纵向 slabF.x 副边）
+    float dBevelY = (slabF.y - seamWy * 1.45) / max(seamWy * 0.85, 1e-4);
+    float dBevelX = (slabF.x - seamWx * 1.45) / max(seamWx * 0.85, 1e-4);
+    float seamBevel = (exp(-(dBevelY * dBevelY)) + exp(-(dBevelX * dBevelX)) * 0.42) * distFade;
 
-    // 哑光打磨石纹 + 精细喷砂微粒（半哑光粗糙度 0.26..0.54）
-    float stoneMacro = fbm2(floorPos * 2.0 + slabRnd * 9.0);
-    float frostGrain = noise2(floorPos * 38.0 + vec2(slabRnd2 * 13.0, 2.7));
+    // 宏观石脉 + 横向微拉丝缎面各向异性 + 细矿物霜粒（奶油级磨砂半漫反射粗糙度 0.28..0.50）
+    float stoneMacro = fbm2(floorPos * 1.65 + vec2(slabRnd * 3.2, slabRnd2 * 2.4));
+    float satinBrush = noise2(floorPos * vec2(14.0, 62.0) + vec2(slabRnd * 7.0, 1.3));
+    float frostGrain = noise2(floorPos * 46.0 + vec2(slabRnd2 * 13.0, 2.7));
     float roughness = clamp(
-      0.38 + (slabRnd - 0.5) * 0.14 + (stoneMacro - 0.5) * 0.16 + (frostGrain - 0.5) * 0.08,
-      0.26,
-      0.54
+      0.38
+      + (slabRnd - 0.5) * 0.08
+      + (stoneMacro - 0.5) * 0.12
+      + (satinBrush - 0.5) * 0.06
+      + (frostGrain - 0.5) * 0.05,
+      0.28,
+      0.50
     );
 
-    // 实时窗外宇宙天光环境照度
-    vec3 globalEnv = sampleSceneLin(vec2(0.50, 0.42), 7.5);
-    vec3 colEnv = sampleSceneLin(vec2(uv.x, 0.44), 5.8);
-    vec3 sillEnv = sampleSceneLin(vec2(uv.x, min(seamTop - 0.035, 0.74)), 4.2);
+    // 实时窗外宇宙天光环境照度（双 FBO 折跃期间随 morphEase 平滑融合）
+    float envX = clamp((uv.x - 0.5) * 0.984 + 0.5 + uParallax.x * 0.007, 0.002, 0.998);
+    vec3 globalEnv = sampleBlendedLin(vec2(0.50, 0.42), 7.5, morphEase);
+    vec3 colEnv = sampleBlendedLin(vec2(envX, 0.44), 5.8, morphEase);
+    vec3 sillEnv = sampleBlendedLin(vec2(envX, min(seamTop - 0.035, 0.74)), 4.2, morphEase);
 
     // 右侧指令列下方轻微柔化倒影，保证底部胶囊/抽屉清晰轻盈
     float rightSoft = smoothstep(0.54, 0.88, uv.x);
 
-    // 1. 双瓣磨砂镜面反射（紧致半哑光瓣 + 纵向拉丝漫展瓣）
+    // 1. 双瓣磨砂镜面反射（紧致缎面瓣 + 纵向拉丝漫展瓣 + 双 FBO 丝滑融合）
     float refY = floorY - dyFromSill * 1.48 - 0.018;
-    vec2 microJitter = vec2(frostGrain - 0.5, (stoneMacro - 0.5) * 2.1) * (0.0055 + distFromSill * 0.016) * roughness;
-    vec2 refUV = vec2(uv.x, refY) + microJitter;
+    vec2 microJitter = vec2(
+      (frostGrain - 0.5) * 0.72 + (satinBrush - 0.5) * 0.35,
+      (stoneMacro - 0.5) * 1.65 + (satinBrush - 0.5) * 0.95
+    ) * (0.0046 + distFromSill * 0.0135) * roughness;
+    vec2 refUV = vec2(uv.x + uParallax.x * 0.0085, refY) + microJitter;
 
-    float lodTight = mix(1.45, 3.65, pow(max(distFromSill, 1e-4), 0.62))
-                   + (roughness - 0.38) * 2.2
+    float lodTight = mix(1.42, 3.55, pow(max(distFromSill, 1e-4), 0.62))
+                   + (roughness - 0.38) * 2.1
                    + rightSoft * 0.95;
     float stretch = (0.018 + distFromSill * 0.052) * (0.72 + roughness);
 
     vec3 reflTight;
     vec3 reflBroad;
     if (warp > 0.001) {
-      vec2 refVp = vec2(0.42, 0.44);
-      vec2 refRel = refUV - refVp;
-      vec2 warpPull = vec2(refRel.x * 0.055, -0.055 - distFromSill * 0.075) * warp;
+      vec2 refRel = refUV - vp;
+      float refSwirl = uWarpSpin * warp * 0.042;
+      vec2 warpPull = vec2(refRel.x * 0.055 + refSwirl, -0.055 - distFromSill * 0.075) * warp;
       float warpStreak = stretch * (1.0 + warp * 1.55);
-      float warpRefLod = lodTight + warp * 0.85;
+      float warpRefLod = lodTight + warp * 0.82;
 
-      reflTight = sampleSceneLin(refUV, warpRefLod) * mix(1.0, 0.55, warp)
-                + sampleSceneLin(refUV + warpPull * 0.65, warpRefLod + 0.45 * warp) * (0.45 * warp);
-      reflBroad = sampleSceneLin(refUV + vec2(warpPull.x, -warpStreak), warpRefLod + 1.05 + 0.25 * warp) * 0.60
-                + sampleSceneLin(refUV + vec2(-warpPull.x * 0.45, warpStreak * 0.85), warpRefLod + 0.90 + 0.20 * warp) * 0.40;
+      reflTight = sampleBlendedLin(refUV, warpRefLod, morphEase) * mix(1.0, 0.55, warp)
+                + sampleBlendedLin(refUV + warpPull * 0.65, warpRefLod + 0.45 * warp, morphEase) * (0.45 * warp);
+      reflBroad = sampleBlendedLin(refUV + vec2(warpPull.x, -warpStreak), warpRefLod + 1.05 + 0.25 * warp, morphEase) * 0.60
+                + sampleBlendedLin(refUV + vec2(-warpPull.x * 0.45, warpStreak * 0.85), warpRefLod + 0.90 + 0.20 * warp, morphEase) * 0.40;
     } else {
-      reflTight = sampleSceneLin(refUV, lodTight);
-      reflBroad = sampleSceneLin(refUV + vec2(0.0, -stretch), lodTight + 1.05) * 0.60
-                + sampleSceneLin(refUV + vec2(0.0,  stretch * 0.85), lodTight + 0.90) * 0.40;
+      reflTight = sampleBlendedLin(refUV, lodTight, morphEase);
+      reflBroad = sampleBlendedLin(refUV + vec2(0.0, -stretch), lodTight + 1.05, morphEase) * 0.60
+                + sampleBlendedLin(refUV + vec2(0.0,  stretch * 0.85), lodTight + 0.90, morphEase) * 0.40;
     }
     vec3 refl = mix(reflTight, reflBroad, clamp(0.46 + roughness * 0.32 + warp * 0.16, 0.0, 0.94));
 
-    // 曲率折跃光带在磨砂石面上的真实宽银幕倒影
+    // 曲率折跃光带在磨砂石面上的真实宽银幕倒影（联动 uWarpCenter 与 uWarpAngle）
     if (warp > 0.001 || warpFlash > 0.001) {
-      float dxRef = (uv.x - 0.42) / 0.65;
+      vec2 refRibbonRel = vec2((uv.x - vp.x) * aspect, refY - vp.y);
+      vec2 refRibbonRot = rot2(-uWarpAngle) * refRibbonRel;
+      float dxRef = refRibbonRot.x / 0.96;
       float horizRef = 0.35 + 0.65 * exp(-(dxRef * dxRef));
-      float dyRefRibbon = (refY - 0.44) / (0.16 + roughness * 0.28 + distFromSill * 0.14);
+      float dyRefRibbon = refRibbonRot.y / (0.16 + roughness * 0.28 + distFromSill * 0.14);
       float ribbonRefl = exp(-(dyRefRibbon * dyRefRibbon));
       float sillWash = exp(-distFromSill * 3.8) * 0.55;
       vec3 warpReflCol = mix(vec3(0.74, 0.88, 1.00), vec3(0.98, 0.96, 0.92), isDay);
@@ -2026,37 +2201,41 @@ void main() {
       vec3 flashAmb = mix(vec3(0.32, 0.44, 0.62), vec3(0.45, 0.48, 0.52), isDay);
       diffuseLight += flashAmb * warpFlash * 0.35;
     }
-    float windowReach = mix(1.20, 0.36, pow(max(distFromSill, 1e-4), 0.68));
+    float windowReach = mix(1.22, 0.38, pow(max(distFromSill, 1e-4), 0.68));
 
-    // 3. 石材本色（夜间深邃哑光黑曜石板；白昼温润浅石灰岩/洞石）
-    float slabMix = clamp(stoneMacro * 0.65 + slabRnd * 0.35, 0.0, 1.0);
-    vec3 darkSlab = mix(vec3(0.036, 0.044, 0.058), vec3(0.068, 0.076, 0.094), slabMix);
-    vec3 lightSlab = mix(vec3(0.36, 0.37, 0.38), vec3(0.46, 0.45, 0.44), slabMix);
+    // 3. 建筑精磨石材本色（夜间深邃哑光黑曜玄武岩；白昼温润浅米洞石/石灰岩）
+    float slabMix = clamp(stoneMacro * 0.64 + satinBrush * 0.22 + slabRnd * 0.14, 0.0, 1.0);
+    vec3 darkSlab = mix(vec3(0.034, 0.041, 0.054), vec3(0.058, 0.066, 0.082), slabMix);
+    vec3 lightSlab = mix(vec3(0.39, 0.39, 0.385), vec3(0.49, 0.475, 0.455), slabMix);
     vec3 floorAlbedo = mix(darkSlab, lightSlab, isDay);
 
-    // 4. 物理菲涅尔项 + 磨砂粗糙度调制 + 接缝环境光遮蔽
-    float grazing = pow(max(1.0 - distFromSill, 1e-4), 2.2);
-    float fresnel = mix(0.14, 0.72, grazing) * (1.14 - roughness * 0.72);
-    float reflGain = mix(0.92, 0.62, isDay) * mix(1.0, 0.82, rightSoft);
+    // 4. 物理菲涅尔项 + 缎面各向异性微光泽 + 克制发丝嵌缝遮蔽（绝不黑断倒影）
+    float grazing = pow(max(1.0 - distFromSill, 1e-4), 2.15);
+    float satinAniso = 0.94 + 0.12 * satinBrush;
+    float fresnel = mix(0.15, 0.74, grazing) * (1.16 - roughness * 0.74) * satinAniso;
+    float reflGain = mix(0.94, 0.64, isDay) * mix(1.0, 0.82, rightSoft);
 
     float contactAO = smoothstep(0.0, 0.042, distFromSill);
-    float grooveAO = mix(0.38, 1.0, seamMask);
-    vec3 roomFill = mix(vec3(0.0032, 0.0050, 0.0095), vec3(0.14, 0.145, 0.15), isDay);
+    float grooveAO = mix(0.76, 1.0, seamMask);
+    float seamSpecAtten = mix(0.66, 1.0, seamMask);
+    vec3 roomFill = mix(vec3(0.0036, 0.0054, 0.010), vec3(0.145, 0.148, 0.15), isDay);
 
-    vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * mix(1.70, 0.84, isDay));
-    vec3 specularPart = refl * fresnel * reflGain * seamMask;
-    vec3 bevelPart = diffuseLight * seamBevel * 0.16 * windowReach;
+    vec3 diffusePart = floorAlbedo * (roomFill + diffuseLight * windowReach * mix(1.72, 0.86, isDay));
+    vec3 specularPart = refl * fresnel * reflGain * seamSpecAtten;
+    vec3 titaniumTint = mix(vec3(0.78, 0.84, 0.94), vec3(0.96, 0.95, 0.92), isDay);
+    vec3 bevelPart = (diffuseLight * 0.72 + sillEnv * 0.28) * titaniumTint * seamBevel * mix(0.12, 0.085, isDay) * windowReach;
 
-    vec3 floorLin = (diffusePart + specularPart + bevelPart) * grooveAO * mix(0.42, 1.0, contactAO);
-    floorLin *= mix(1.0, mix(0.74, 0.84, isDay), smoothstep(0.56, 1.0, distFromSill));
+    vec3 floorLin = (diffusePart + specularPart + bevelPart) * grooveAO * mix(0.46, 1.0, contactAO);
+    floorLin *= mix(1.0, mix(0.76, 0.86, isDay), smoothstep(0.56, 1.0, distFromSill));
 
-    // 5. 曲率折跃期地板拼缝克制能量波纹（自窗台向观测者平滑荡漾）
+    // 5. 曲率折跃期地板嵌缝克制能量波纹（自窗台向观测者平滑荡漾）
     if (warp > 0.001 || warpFlash > 0.001) {
       float gapCore = 1.0 - seamMask;
-      float haloW = seamW * 4.8;
-      float hx = smoothstep(0.0, haloW, slabF.x) * smoothstep(0.0, haloW, 1.0 - slabF.x);
-      float hy = smoothstep(0.0, haloW, slabF.y) * smoothstep(0.0, haloW, 1.0 - slabF.y);
-      float gapHalo = (1.0 - hx * hy) * seamMask;
+      float haloWx = seamWx * 4.8;
+      float haloWy = seamWy * 4.8;
+      float hx = smoothstep(0.0, haloWx, slabF.x) * smoothstep(0.0, haloWx, 1.0 - slabF.x);
+      float hy = smoothstep(0.0, haloWy, slabF.y) * smoothstep(0.0, haloWy, 1.0 - slabF.y);
+      float gapHalo = (1.0 - hx * hy) * rawSeamMask * distFade;
 
       float wavePhase = (distFromSill * 1.15 - uTime * 1.15) * 6.28318530718;
       float waveC = max(0.5 + 0.5 * cos(wavePhase), 0.0);
@@ -2118,12 +2297,42 @@ interface CompiledScene {
 interface CompiledComposite {
   program: WebGLProgram;
   sceneTex: WebGLUniformLocation | null;
+  prevSceneTex: WebGLUniformLocation | null;
   resolution: WebGLUniformLocation | null;
   time: WebGLUniformLocation | null;
   daylight: WebGLUniformLocation | null;
   warp: WebGLUniformLocation | null;
   warpFlash: WebGLUniformLocation | null;
   warpDir: WebGLUniformLocation | null;
+  warpMix: WebGLUniformLocation | null;
+  warpCenter: WebGLUniformLocation | null;
+  warpAngle: WebGLUniformLocation | null;
+  warpSpin: WebGLUniformLocation | null;
+  parallax: WebGLUniformLocation | null;
+}
+
+function clampFinite(value: number | undefined, fallback: number, min: number, max: number): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function extractCompositeUniforms(gl: WebGL2RenderingContext, program: WebGLProgram): CompiledComposite {
+  return {
+    program,
+    sceneTex: gl.getUniformLocation(program, 'uSceneTex'),
+    prevSceneTex: gl.getUniformLocation(program, 'uPrevSceneTex'),
+    resolution: gl.getUniformLocation(program, 'uResolution'),
+    time: gl.getUniformLocation(program, 'uTime'),
+    daylight: gl.getUniformLocation(program, 'uDaylight'),
+    warp: gl.getUniformLocation(program, 'uWarp'),
+    warpFlash: gl.getUniformLocation(program, 'uWarpFlash'),
+    warpDir: gl.getUniformLocation(program, 'uWarpDir'),
+    warpMix: gl.getUniformLocation(program, 'uWarpMix'),
+    warpCenter: gl.getUniformLocation(program, 'uWarpCenter'),
+    warpAngle: gl.getUniformLocation(program, 'uWarpAngle'),
+    warpSpin: gl.getUniformLocation(program, 'uWarpSpin'),
+    parallax: gl.getUniformLocation(program, 'uParallax'),
+  };
 }
 
 function compileShader(gl: WebGL2RenderingContext, source: string, type: number): WebGLShader {
@@ -2172,28 +2381,42 @@ function buildSceneProgram(gl: WebGL2RenderingContext, vs: WebGLShader, fsSource
 
 function buildCompositeProgram(gl: WebGL2RenderingContext, vs: WebGLShader): CompiledComposite {
   const program = linkProgram(gl, vs, SHADER_OBSERVATORY_COMPOSITE);
-  return {
-    program,
-    sceneTex: gl.getUniformLocation(program, 'uSceneTex'),
-    resolution: gl.getUniformLocation(program, 'uResolution'),
-    time: gl.getUniformLocation(program, 'uTime'),
-    daylight: gl.getUniformLocation(program, 'uDaylight'),
-    warp: gl.getUniformLocation(program, 'uWarp'),
-    warpFlash: gl.getUniformLocation(program, 'uWarpFlash'),
-    warpDir: gl.getUniformLocation(program, 'uWarpDir'),
-  };
+  return extractCompositeUniforms(gl, program);
 }
 
-export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onReady, className, transitSeq = 0, active = true }: Props) {
+export function ObservatoryViewport({
+  scene,
+  theme = 'dark',
+  opacity = 0.94,
+  onReady,
+  className,
+  transitSeq = 0,
+  active = true,
+  warpCenter,
+  warpAngle = 0,
+  warpSpin = 0,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const startTimeRef = useRef<number | null>(null);
   const sceneRef = useRef<ObservatoryScene>(scene);
   const themeRef = useRef<'dark' | 'light'>(theme);
   const transitStartRef = useRef<number | null>(null);
+  const transitSeqRef = useRef<number>(transitSeq);
   const redrawRef = useRef<(() => void) | null>(null);
   const readySentRef = useRef(false);
   const activeRef = useRef(active);
   const resumeRef = useRef<(() => void) | null>(null);
+
+  const clampedCenterX = clampFinite(warpCenter?.[0], 0.5, 0.08, 0.92);
+  const clampedCenterY = clampFinite(warpCenter?.[1], 0.5, 0.08, 0.88);
+  const clampedAngle = clampFinite(warpAngle, 0, -90, 90);
+  const clampedSpin = clampFinite(warpSpin, 0, -1, 1);
+
+  const warpCenterRef = useRef<[number, number]>([clampedCenterX, clampedCenterY]);
+  const warpAngleRef = useRef<number>(clampedAngle);
+  const warpSpinRef = useRef<number>(clampedSpin);
+  const targetParallaxRef = useRef<[number, number]>([0, 0]);
+  const currParallaxRef = useRef<[number, number]>([0, 0]);
 
   useEffect(() => {
     sceneRef.current = scene;
@@ -2206,6 +2429,22 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
   }, [theme]);
 
   useEffect(() => {
+    warpCenterRef.current = [clampedCenterX, clampedCenterY];
+    redrawRef.current?.();
+  }, [clampedCenterX, clampedCenterY]);
+
+  useEffect(() => {
+    warpAngleRef.current = clampedAngle;
+    redrawRef.current?.();
+  }, [clampedAngle]);
+
+  useEffect(() => {
+    warpSpinRef.current = clampedSpin;
+    redrawRef.current?.();
+  }, [clampedSpin]);
+
+  useEffect(() => {
+    transitSeqRef.current = transitSeq;
     if (transitSeq > 0) {
       transitStartRef.current = performance.now();
     }
@@ -2292,16 +2531,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           daylight: gl.getUniformLocation(entry.program, 'uDaylight'),
         });
       } else {
-        composite = {
-          program: entry.program,
-          sceneTex: gl.getUniformLocation(entry.program, 'uSceneTex'),
-          resolution: gl.getUniformLocation(entry.program, 'uResolution'),
-          time: gl.getUniformLocation(entry.program, 'uTime'),
-          daylight: gl.getUniformLocation(entry.program, 'uDaylight'),
-          warp: gl.getUniformLocation(entry.program, 'uWarp'),
-          warpFlash: gl.getUniformLocation(entry.program, 'uWarpFlash'),
-          warpDir: gl.getUniformLocation(entry.program, 'uWarpDir'),
-        };
+        composite = extractCompositeUniforms(gl, entry.program);
       }
     };
 
@@ -2400,19 +2630,43 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       gl.bindBuffer(gl.ARRAY_BUFFER, texCoordBuffer);
       gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
 
-      // 离屏 FBO 与支持硬件 Mipmap 的场景纹理（供 Pass 2 磨砂地板粗糙度反射与漫反射采样）
-      const fbo = gl.createFramebuffer();
-      const sceneTex = gl.createTexture();
-      if (!fbo || !sceneTex) throw new Error('Failed to create FBO/texture');
+      // 双离屏 FBO 与支持硬件 Mipmap 的场景纹理对（Pass 2 磨砂地板反射 + 双 FBO 曲面引力滑移无缝折跃）
+      const fboA = gl.createFramebuffer();
+      const texA = gl.createTexture();
+      const fboB = gl.createFramebuffer();
+      const texB = gl.createTexture();
+      if (!fboA || !texA || !fboB || !texB) {
+        if (fboA) gl.deleteFramebuffer(fboA);
+        if (texA) gl.deleteTexture(texA);
+        if (fboB) gl.deleteFramebuffer(fboB);
+        if (texB) gl.deleteTexture(texB);
+        throw new Error('Failed to create dual FBO/texture');
+      }
 
-      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const slots = [
+        { fbo: fboA, tex: texA },
+        { fbo: fboB, tex: texB },
+      ] as const;
+
+      for (const slot of slots) {
+        gl.bindTexture(gl.TEXTURE_2D, slot.tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, null);
 
       let fboW = 0;
       let fboH = 0;
+      let activeSlot: 0 | 1 = 0;
+      let activeSlotPopulated = false;
+      let renderedScene: ObservatoryScene | null = null;
+      let hasPrevSnapshot = false;
+      let morphStart: number | null = null;
+      let lockedFlightCenter: [number, number] | null = null;
+      let lastTransitSeq = transitSeqRef.current;
+      let lastFrameNow = 0;
 
       const ensureFboSize = (w: number, h: number) => {
         // Pass 1 离屏天体以 0.78x 渲染（像素量降约 40%），Pass 2 窗框与地板保持 1.0x 原生锐度
@@ -2421,11 +2675,18 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         if (fboW === rw && fboH === rh) return;
         fboW = rw;
         fboH = rh;
-        gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, rw, rh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
+        // 尺寸重建会清空纹理与 Mipmap，重置快照标记防止采样未初始化纹理
+        activeSlotPopulated = false;
+        hasPrevSnapshot = false;
+        morphStart = null;
+        for (const slot of slots) {
+          gl.bindTexture(gl.TEXTURE_2D, slot.tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, rw, rh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, slot.fbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, slot.tex, 0);
+        }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindTexture(gl.TEXTURE_2D, null);
       };
 
       // 同步编译：只在驱动不支持并行编译、且场景尚未进入异步队列时作为兜底
@@ -2465,16 +2726,51 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         const elapsed = (now - startTimeRef.current) / 1000;
         const time = reduced ? 12 : elapsed;
 
+        const dt = lastFrameNow > 0 ? Math.min(0.1, Math.max(0, (now - lastFrameNow) / 1000)) : 1 / 60;
+        lastFrameNow = now;
+        if (reduced) {
+          currParallaxRef.current[0] = 0;
+          currParallaxRef.current[1] = 0;
+        } else {
+          const damp = 1 - Math.exp(-dt * 5.5);
+          currParallaxRef.current[0] += (targetParallaxRef.current[0] - currParallaxRef.current[0]) * damp;
+          currParallaxRef.current[1] += (targetParallaxRef.current[1] - currParallaxRef.current[1]) * damp;
+          if (Math.abs(currParallaxRef.current[0]) < 1e-5 && targetParallaxRef.current[0] === 0) {
+            currParallaxRef.current[0] = 0;
+          }
+          if (Math.abs(currParallaxRef.current[1]) < 1e-5 && targetParallaxRef.current[1] === 0) {
+            currParallaxRef.current[1] = 0;
+          }
+        }
+
         if (canvas.width === 0 || canvas.height === 0 || fboW === 0) resize();
+
+        if (transitSeqRef.current !== lastTransitSeq) {
+          lastTransitSeq = transitSeqRef.current;
+          hasPrevSnapshot = false;
+          morphStart = null;
+          // 跃迁启动瞬时锁死当前灭点，1.55s 全程绝不发生偏移或跳变
+          lockedFlightCenter = [warpCenterRef.current[0], warpCenterRef.current[1]];
+        }
 
         let warp = 0;
         let warpFlash = 0;
         let warpDir = 0;
-        if (!reduced && transitStartRef.current !== null) {
+        let activeWarpCenter: [number, number] = warpCenterRef.current;
+        if (reduced) {
+          transitStartRef.current = null;
+          hasPrevSnapshot = false;
+          morphStart = null;
+          lockedFlightCenter = null;
+        } else if (transitStartRef.current !== null) {
           const t = (now - transitStartRef.current) / 1000;
           if (t >= 1.55) {
             transitStartRef.current = null;
+            hasPrevSnapshot = false;
+            morphStart = null;
+            lockedFlightCenter = null;
           } else if (t >= 0) {
+            if (lockedFlightCenter) activeWarpCenter = lockedFlightCenter;
             if (t < 0.55) {
               // Phase 1 (0..0.55s): Outbound Spool & Slip Acceleration
               const p = t / 0.55;
@@ -2486,7 +2782,7 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
               warp = Math.pow(Math.max(0, 1.0 - q), 2.4);
               warpDir = -1.0;
             }
-            // Peak Anamorphic Horizon Slip centered exactly on scene swap (t = 0.55s)
+            // Peak Anamorphic Horizon Slip centered on scene swap (t = 0.55s)
             warpFlash = Math.exp(-Math.pow((t - 0.55) / 0.13, 2.0));
           }
         }
@@ -2502,10 +2798,32 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         const comp = composite;
         const drewScene = !!(sceneProg && comp && fboW > 0 && fboH > 0);
         if (drewScene && sceneProg && comp) {
+          if (sceneRef.current !== renderedScene) {
+            if (renderedScene !== null && activeSlotPopulated && transitStartRef.current !== null && !reduced) {
+              // 旧槽位已保有上一帧最新场景及其完整 Mipmap，切换活动槽零额外 Pass 1 开销
+              activeSlot = activeSlot === 0 ? 1 : 0;
+              hasPrevSnapshot = true;
+              morphStart = now;
+            }
+            renderedScene = sceneRef.current;
+          }
+
+          let warpMix = 1.0;
+          if (hasPrevSnapshot && morphStart !== null) {
+            const morphT = Math.min(1, Math.max(0, (now - morphStart) / 420));
+            warpMix = morphT;
+            if (morphT >= 1.0) {
+              hasPrevSnapshot = false;
+              morphStart = null;
+            }
+          }
+
+          const activeFboSlot = slots[activeSlot];
+          const prevFboSlot = slots[activeSlot === 0 ? 1 : 0];
           const daylight = themeRef.current === 'light' ? 1.0 : 0.0;
 
-          // Pass 1: 将宇宙天体场景渲染至离屏 FBO
-          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          // Pass 1: 将当前宇宙天体场景渲染至活动离屏 FBO
+          gl.bindFramebuffer(gl.FRAMEBUFFER, activeFboSlot.fbo);
           gl.viewport(0, 0, fboW, fboH);
           gl.useProgram(sceneProg.program);
           gl.bindVertexArray(vao);
@@ -2515,23 +2833,33 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
           // 硬件生成全套 Mipmap 金字塔，供 Pass 2 磨砂地板做粗糙度模糊反射与动态全局漫反射
-          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, activeFboSlot.tex);
           gl.generateMipmap(gl.TEXTURE_2D);
+          activeSlotPopulated = true;
 
-          // Pass 2: 合成全幅光学景深、极简无框门槛、磨砂反光甲板地板与 1.55s 曲率折跃特效
+          // Pass 2: 合成全幅光学景深、极简无框门槛、建筑磨砂石材地板与双 FBO 1.55s 曲面引力滑移折跃
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.useProgram(comp.program);
           gl.bindVertexArray(vao);
           gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.bindTexture(gl.TEXTURE_2D, activeFboSlot.tex);
           gl.uniform1i(comp.sceneTex, 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, hasPrevSnapshot ? prevFboSlot.tex : activeFboSlot.tex);
+          gl.uniform1i(comp.prevSceneTex, 1);
           gl.uniform2f(comp.resolution, canvas.width, canvas.height);
           gl.uniform1f(comp.time, time);
           gl.uniform1f(comp.daylight, daylight);
           gl.uniform1f(comp.warp, warp);
           gl.uniform1f(comp.warpFlash, warpFlash);
           gl.uniform1f(comp.warpDir, warpDir);
+          gl.uniform1f(comp.warpMix, warpMix);
+          gl.uniform2f(comp.warpCenter, activeWarpCenter[0], activeWarpCenter[1]);
+          gl.uniform1f(comp.warpAngle, (warpAngleRef.current * Math.PI) / 180);
+          gl.uniform1f(comp.warpSpin, warpSpinRef.current);
+          gl.uniform2f(comp.parallax, currParallaxRef.current[0], currParallaxRef.current[1]);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 
@@ -2583,6 +2911,24 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
       };
       document.addEventListener('visibilitychange', onVisibilityChange);
 
+      const onPointerMove = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        targetParallaxRef.current[0] = Math.min(1, Math.max(-1, (e.clientX / w - 0.5) * 2));
+        targetParallaxRef.current[1] = Math.min(1, Math.max(-1, (e.clientY / h - 0.5) * 2));
+      };
+      const onPointerLeave = () => {
+        targetParallaxRef.current[0] = 0;
+        targetParallaxRef.current[1] = 0;
+      };
+      if (!reduced) {
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+        document.documentElement.addEventListener('pointerleave', onPointerLeave, { passive: true });
+        window.addEventListener('blur', onPointerLeave);
+      }
+
       const syncResizeAndDraw = () => {
         if (resize()) {
           drawFrame(performance.now());
@@ -2617,6 +2963,12 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         if (idleHandle !== null) window.clearTimeout(idleHandle);
         if (rafStart) cancelAnimationFrame(rafStart);
         redrawRef.current = null;
+        if (!reduced) {
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerleave', onPointerLeave);
+          document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+          window.removeEventListener('blur', onPointerLeave);
+        }
         window.removeEventListener('obs:porthole-resize', syncResizeAndDraw);
         document.removeEventListener('visibilitychange', onVisibilityChange);
         if (frame) cancelAnimationFrame(frame);
@@ -2628,8 +2980,10 @@ export function ObservatoryViewport({ scene, theme = 'dark', opacity = 0.94, onR
         for (const entry of pending) gl.deleteProgram(entry.program);
         pending.length = 0;
         if (composite) gl.deleteProgram(composite.program);
-        gl.deleteFramebuffer(fbo);
-        gl.deleteTexture(sceneTex);
+        gl.deleteFramebuffer(fboA);
+        gl.deleteTexture(texA);
+        gl.deleteFramebuffer(fboB);
+        gl.deleteTexture(texB);
         if (vs) gl.deleteShader(vs);
         gl.deleteVertexArray(vao);
         gl.deleteBuffer(positionBuffer);

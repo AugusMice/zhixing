@@ -173,7 +173,7 @@ test('新增 7 张公开源文本卷：逐题结构化（题干/选项/答案/�
 });
 
 test('全库卷级标签：examTier 合法、paperTags 含学科/地区/年份/卷型且与 examTier 一致', () => {
-  assert.equal(ALL.length, 16, '真题整卷应为 16 张');
+  assert.equal(ALL.length, 52, '真题整卷应为 52 张');
   const tierBySubject = new Map();
   for (const { id, paper } of ALL) {
     assert.ok(EXAM_TIERS.includes(paper.examTier), `${id} examTier 非法：${paper.examTier}`);
@@ -243,7 +243,7 @@ test('全库题级标签：tier 与难度一致、tags 为题目级主题标签�
       for (const kpId of q.kpIds) assert.ok(kpIds.has(kpId), `${q.id} 引用了不存在的知识点 ${kpId}`);
     }
   }
-  assert.equal(totalQuestions, 215, '真题题目总数应为 215');
+  assert.equal(totalQuestions, 514, '真题题目总数应为 514');
 });
 
 test('近两年卷的答案状态：新增文本卷全为官方答案，t51 待核验卷保持 needs-review', () => {

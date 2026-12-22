@@ -39,12 +39,14 @@ const COLOR_LABEL: Record<KnowledgeColorMode, string> = {
 };
 
 const COLOR_HEX: Record<KnowledgeColorMode, string> = {
-  mastery: '#6ea8fe',
+  mastery: '#7da4e0',
   strength: '#34d399',
   weakness: '#fb7185',
-  exam: '#fbbf24',
-  weight: '#a78bfa',
+  exam: '#e6b85c',
+  weight: '#a68ce6',
 };
+
+const THEME_UPDATED_EVENT = 'zx:theme-updated';
 
 const FORCE_STORAGE = 'zhixing.graph.forces';
 const MOTE_STORAGE = 'zhixing.mote.settings';
@@ -161,10 +163,17 @@ export function StarMapView({
   const [devourLines, setDevourLines] = useState<string[]>(() => loadGiantPhrases('devour'));
   const [dieLines, setDieLines] = useState<string[]>(() => loadGiantPhrases('die'));
   const [feed, setFeed] = useState<{ id: number; text: string; kind: string }[]>([]);
+  const [themeRev, setThemeRev] = useState(0);
   const feedId = useRef(0);
   const feedTimers = useRef<number[]>([]);
   const graphRef = useRef<ForceGraphHandle>(null);
   const selectedSubjects = new Set(data.settings.selectedSubjects ?? []);
+
+  useEffect(() => {
+    const onThemeUpdate = () => setThemeRev((r) => r + 1);
+    window.addEventListener(THEME_UPDATED_EVENT, onThemeUpdate);
+    return () => window.removeEventListener(THEME_UPDATED_EVENT, onThemeUpdate);
+  }, []);
 
   useEffect(() => {
     saveGiantNames(giantNames);
@@ -371,6 +380,24 @@ export function StarMapView({
     [scopeKps, planCtx.questions, data.attempts, kpStats],
   );
 
+  const colorHexMap = useMemo<Record<KnowledgeColorMode, string>>(() => {
+    if (typeof document === 'undefined' || document.documentElement.dataset.customTheme !== 'on') {
+      return COLOR_HEX;
+    }
+    const cs = getComputedStyle(document.documentElement);
+    const read = (token: string, fallback: string) => {
+      const value = cs.getPropertyValue(token).trim();
+      return value || fallback;
+    };
+    return {
+      mastery: read('--accent', COLOR_HEX.mastery),
+      strength: read('--ok', COLOR_HEX.strength),
+      weakness: read('--bad', COLOR_HEX.weakness),
+      exam: read('--warn', COLOR_HEX.exam),
+      weight: read('--mastered', COLOR_HEX.weight),
+    };
+  }, [resolvedTheme, themeRev]);
+
   const colors = useMemo(() => {
     const map = new Map<string, string>();
     for (const node of graph.nodes) {
@@ -379,10 +406,10 @@ export function StarMapView({
         all && colorMode === 'mastery'
           ? content.subjectsById.get(node.kp.subjectId)?.color
           : undefined;
-      map.set(node.id, subjectColor ?? colorOf(metric, colorMode));
+      map.set(node.id, subjectColor ?? colorOf(metric, colorMode, colorHexMap));
     }
     return map;
-  }, [graph.nodes, metrics, colorMode, all, content.subjectsById]);
+  }, [graph.nodes, metrics, colorMode, all, content.subjectsById, colorHexMap]);
 
   const opacities = useMemo(() => {
     const map = new Map<string, number>();
@@ -516,13 +543,13 @@ export function StarMapView({
             <span>{all ? '全学科知识巡天' : subject?.name}</span>
           </div>
           <div className="kmap-title">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button className="icon-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总星图'}>
-                <Icon name="arrow-left" />
+            <div className="kmap-title-row">
+              <button className="icon-btn kmap-back-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总星图'}>
+                <Icon name="arrow-left" size={16} />
               </button>
               <h1 className="obs-page-h1">{all ? '知识总星图' : subject?.name}</h1>
             </div>
-            <p>
+            <p className="kmap-subtitle">
               {all
                 ? `${content.subjects.length} 个学科 · ${content.kps.length} 颗星球 · 已点亮 ${scopeLit}`
                 : `${groupId ? `${shortGroup(groupId)} · ` : ''}${scopeKps.length} 颗星球 · 已点亮 ${scopeLit}${
@@ -533,12 +560,13 @@ export function StarMapView({
         </div>
         <div className="obs-topbar-telemetry">
           <button
-            className="obs-btn obs-btn--ghost"
+            className="obs-btn obs-btn--ghost kmap-nav-btn"
             onClick={() => navigate(all ? '/subjects' : '/star')}
             aria-label={all ? '科目列表' : '总星图'}
             title={all ? '科目列表' : '总星图'}
           >
-            <Icon name={all ? 'grid' : 'star'} size={16} />
+            <Icon name={all ? 'grid' : 'star'} size={15} />
+            <span className="kmap-nav-btn-label">{all ? '科目总览' : '返回总图'}</span>
           </button>
         </div>
       </header>
@@ -600,7 +628,7 @@ export function StarMapView({
               role="tab"
               aria-selected={colorMode === m}
               className={`kmap-mode ${colorMode === m ? 'is-on' : ''}`}
-              style={{ ['--mode-color' as string]: COLOR_HEX[m] }}
+              style={{ ['--mode-color' as string]: colorHexMap[m] }}
               onClick={() => setColorMode(m)}
             >
               <i />
@@ -608,8 +636,8 @@ export function StarMapView({
             </button>
           ))}
         </div>
-        <label className="kmap-search obs-btn obs-btn--ghost">
-          <Icon name="search" size={15} />
+        <label className="kmap-search">
+          <Icon name="search" size={14} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -622,7 +650,12 @@ export function StarMapView({
             }}
           />
           {query && (
-            <button className="icon-btn icon-btn--tiny" onClick={() => setQuery('')} aria-label="清空">
+            <button
+              type="button"
+              className="icon-btn icon-btn--tiny kmap-search-clear"
+              onClick={() => setQuery('')}
+              aria-label="清空"
+            >
               <Icon name="close" size={13} />
             </button>
           )}
@@ -686,17 +719,17 @@ export function StarMapView({
           </div>
         )}
 
-        <div className="kmap-zoom">
-          <button onClick={() => setForceOpen(true)} aria-label="力参数" title="力参数">
+        <div className="kmap-zoom" role="toolbar" aria-label="画布控制">
+          <button type="button" onClick={() => setForceOpen(true)} aria-label="力参数" title="力参数">
             <Icon name="sliders" size={15} />
           </button>
-          <button onClick={() => graphRef.current?.zoom(1.25)} aria-label="放大">
-            ＋
+          <button type="button" onClick={() => graphRef.current?.zoom(1.25)} aria-label="放大" title="放大">
+            <Icon name="plus" size={15} />
           </button>
-          <button onClick={() => graphRef.current?.zoom(0.8)} aria-label="缩小">
-            −
+          <button type="button" onClick={() => graphRef.current?.zoom(0.8)} aria-label="缩小" title="缩小">
+            <span className="kmap-zoom-glyph" aria-hidden="true">−</span>
           </button>
-          <button onClick={() => graphRef.current?.resetView()} aria-label="重置视图">
+          <button type="button" onClick={() => graphRef.current?.resetView()} aria-label="重置视图" title="重置视图">
             <Icon name="target" size={15} />
           </button>
         </div>
@@ -704,13 +737,13 @@ export function StarMapView({
         <div className="kmap-hint">
           {layoutMode === 'tree' ? (
             <>
-              树状 · 固定层级
+              <b>树状 · 固定层级</b>
               <span>从上到下分枝 · 滚轮缩放 · 点击星球看理论</span>
             </>
           ) : (
             <>
-              原子图 · 实时引力
-              <span>拖动/滚轮/双指缩放 · 节点越大，联系与考频越高</span>
+              <b>原子图 · 实时引力</b>
+              <span>拖动 / 滚轮缩放 · 星体越大，联系与考频越高</span>
             </>
           )}
         </div>
@@ -723,6 +756,7 @@ export function StarMapView({
           >
             <div
               className="kp-drawer-top"
+              title="按住拖动面板"
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest('button')) return;
                 const panel = (e.currentTarget as HTMLElement).parentElement;
@@ -749,91 +783,99 @@ export function StarMapView({
                 e.preventDefault();
               }}
             >
-              <SubjectTag subject={activeSubject} size="sm" />
-              <h2>{activeKp.name}</h2>
-              <button className="icon-btn icon-btn--tiny" onClick={() => setSelectedId(null)} aria-label="关闭">
-                <Icon name="close" size={15} />
-              </button>
-            </div>
-            <div className="kp-drawer-sub">
-              {activeKp.group && <span>{activeKp.group}</span>}
-              <MasteryBadge mastery={activeMetric.mastery} />
-            </div>
-            <div className="kp-drawer-metrics">
-              <div>
-                <b>{activeMetric.questionCount}</b>
-                <span>关联题量</span>
-              </div>
-              <div>
-                <b>{pct(activeMetric.exam)}</b>
-                <span>考频信号</span>
-              </div>
-              <div>
-                <b>{pct(activeMetric.weight)}</b>
-                <span>重难信号</span>
-              </div>
-              <div>
-                <b>{activeMetric.attempts}</b>
-                <span>作答次数</span>
+              <span className="kp-drawer-grip" aria-hidden="true" />
+              <div className="kp-drawer-top-row">
+                <SubjectTag subject={activeSubject} size="sm" />
+                <h2>{activeKp.name}</h2>
+                <button type="button" className="icon-btn icon-btn--tiny" onClick={() => setSelectedId(null)} aria-label="关闭">
+                  <Icon name="close" size={15} />
+                </button>
               </div>
             </div>
-            <div className="kp-drawer-memory">
-              <button className="kp-drawer-memory-label" onClick={() => navigate(`/kp/${activeKp.id}`)}>
-                记忆状态 · 查看完整曲线
-              </button>
-              <KpMemoryChart stat={activeMemory} />
-            </div>
-            {activeKp.description && (
-              <div className="kp-drawer-desc">
-                <Markdown source={activeKp.description} />
+            <div className="kp-drawer-body">
+              <div className="kp-drawer-sub">
+                {activeKp.group && <span className="kp-drawer-group">{activeKp.group}</span>}
+                <MasteryBadge mastery={activeMetric.mastery} />
               </div>
-            )}
-            {(activeKp.parents.length > 0 || childrenOfActive.length > 0 || relatedOfActive.length > 0) && (
-              <div className="kp-drawer-links">
-                {activeKp.parents.length > 0 && (
-                  <div>
-                    <span>上游</span>
-                    {activeKp.parents.map((id) => {
-                      const kp = content.kpsById.get(id);
-                      return kp ? (
-                        <button key={id} onClick={() => selectNodeById(id)}>
+              <div className="kp-drawer-metrics">
+                <div>
+                  <b>{activeMetric.questionCount}</b>
+                  <span>关联题量</span>
+                </div>
+                <div>
+                  <b>{pct(activeMetric.exam)}</b>
+                  <span>考频信号</span>
+                </div>
+                <div>
+                  <b>{pct(activeMetric.weight)}</b>
+                  <span>重难信号</span>
+                </div>
+                <div>
+                  <b>{activeMetric.attempts}</b>
+                  <span>作答次数</span>
+                </div>
+              </div>
+              <div className="kp-drawer-memory">
+                <button type="button" className="kp-drawer-memory-label" onClick={() => navigate(`/kp/${activeKp.id}`)}>
+                  <span>记忆状态</span>
+                  <span className="kp-drawer-memory-go">
+                    完整曲线 <Icon name="chevron-right" size={12} />
+                  </span>
+                </button>
+                <KpMemoryChart stat={activeMemory} />
+              </div>
+              {activeKp.description && (
+                <div className="kp-drawer-desc">
+                  <Markdown source={activeKp.description} />
+                </div>
+              )}
+              {(activeKp.parents.length > 0 || childrenOfActive.length > 0 || relatedOfActive.length > 0) && (
+                <div className="kp-drawer-links">
+                  {activeKp.parents.length > 0 && (
+                    <div>
+                      <span>上游</span>
+                      {activeKp.parents.map((id) => {
+                        const kp = content.kpsById.get(id);
+                        return kp ? (
+                          <button type="button" key={id} onClick={() => selectNodeById(id)}>
+                            {kp.name}
+                          </button>
+                        ) : null;
+                      })}
+                    </div>
+                  )}
+                  {childrenOfActive.length > 0 && (
+                    <div>
+                      <span>下游</span>
+                      {childrenOfActive.map((kp) => (
+                        <button type="button" key={kp.id} onClick={() => selectNodeById(kp.id)}>
                           {kp.name}
                         </button>
-                      ) : null;
-                    })}
-                  </div>
-                )}
-                {childrenOfActive.length > 0 && (
-                  <div>
-                    <span>下游</span>
-                    {childrenOfActive.map((kp) => (
-                      <button key={kp.id} onClick={() => selectNodeById(kp.id)}>
-                        {kp.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {relatedOfActive.length > 0 && (
-                  <div>
-                    <span>相关</span>
-                    {relatedOfActive.map((kp) =>
-                      kp ? (
-                        <button key={kp.id} onClick={() => selectNodeById(kp.id)}>
-                          {kp.name}
-                        </button>
-                      ) : null,
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="obs-console-actions">
-              <button className="obs-btn obs-btn--primary" onClick={() => practice(activeKp.id, activeKp.name)}>
-                <Icon name="play" size={15} />
-                {canPractice ? '练 5 题' : '查看理论'}
+                      ))}
+                    </div>
+                  )}
+                  {relatedOfActive.length > 0 && (
+                    <div>
+                      <span>相关</span>
+                      {relatedOfActive.map((kp) =>
+                        kp ? (
+                          <button type="button" key={kp.id} onClick={() => selectNodeById(kp.id)}>
+                            {kp.name}
+                          </button>
+                        ) : null,
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="obs-console-actions kp-drawer-footer">
+              <button type="button" className="obs-btn obs-btn--primary" onClick={() => practice(activeKp.id, activeKp.name)}>
+                <Icon name="play" size={14} filled />
+                {canPractice ? '开始练习' : '查看理论'}
               </button>
-              <button className="obs-btn obs-btn--ghost" onClick={() => navigate(`/kp/${activeKp.id}`)}>
-                知识点详情
+              <button type="button" className="obs-btn obs-btn--ghost" onClick={() => navigate(`/kp/${activeKp.id}`)}>
+                查看详情
               </button>
             </div>
           </aside>
@@ -855,7 +897,7 @@ export function StarMapView({
           </button>
         }
       >
-        <div className="force-settings">
+        <div className="force-settings kmap-force-sheet">
           <p className="force-settings-note">
             参考 Obsidian 默认：向心力 0.52 · 斥力 10 · 连杆力 1 · 连杆距离 250。
             原子图会实时响应；树状图保持固定结构。滑块范围有限，右侧可输入任意数值。
@@ -1046,7 +1088,7 @@ export function StarMapView({
 
       <div className="kmap-legend">
         <span className="kmap-legend-title">{COLOR_LABEL[colorMode]}</span>
-        <span className="kmap-legend-bar" style={{ ['--legend' as string]: COLOR_HEX[colorMode] }} />
+        <span className="kmap-legend-bar" style={{ ['--legend' as string]: colorHexMap[colorMode] }} />
         <span>低</span>
         <span>高</span>
         <span className="kmap-legend-tip">
@@ -1057,7 +1099,7 @@ export function StarMapView({
               : colorMode === 'weight'
                 ? '由重要性 × 难度归一化'
                 : all
-                  ? `${content.subjects.length} 个学科 · 335 颗星球`
+                  ? `${content.subjects.length} 个学科 · ${content.kps.length} 颗星球`
                   : '由你的作答与掌握度计算'}
         </span>
       </div>
@@ -1184,11 +1226,15 @@ function PhraseEditor({
   );
 }
 
-function colorOf(metric: KpMetric | undefined, mode: KnowledgeColorMode): string {
+function colorOf(
+  metric: KpMetric | undefined,
+  mode: KnowledgeColorMode,
+  hexMap: Record<KnowledgeColorMode, string> = COLOR_HEX,
+): string {
   if (!metric) return '#5d6b86';
   if (!metricApplicable(metric, mode)) return '#43506a';
   metricValue(metric, mode);
-  return COLOR_HEX[mode];
+  return hexMap[mode];
 }
 
 function opacityOf(metric: KpMetric | undefined, mode: KnowledgeColorMode): number {

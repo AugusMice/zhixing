@@ -84,14 +84,151 @@ type InternalApi = ForceGraphHandle & {
   setMode: (mode: 'tree' | 'net') => void;
 };
 
-function withAlpha(color: string, alpha: number): string {
-  if (color.startsWith('#') && (color.length === 7 || color.length === 4)) {
-    const hex = color.length === 4
-      ? color.slice(1).split('').map((c) => c + c).join('')
-      : color.slice(1);
-    const n = parseInt(hex, 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+const THEME_UPDATED_EVENT = 'zx:theme-updated';
+
+type Rgb = [number, number, number];
+
+interface CanvasPalette {
+  ringColor: string;
+  brassRingColor: string;
+  axisColor: string;
+  tickColor: string;
+  relRgb: string;
+  relActRgb: string;
+  baseRgb: string;
+  actRgb: string;
+  pillBg: string;
+  pillBorder: string;
+  pillSelectedBorder: string;
+  pillInk: string;
+  ambientHalo: string;
+  ambientInk: string;
+  giantBg: string;
+  giantBorder: string;
+  giantShadow: string;
+  giantInk: string;
+  subjectPillBg: string;
+  subjectPillInk: string;
+  nodeRingStroke: string;
+  reticleAccent: string;
+  emptyInk: string;
+}
+
+function parseCssRgb(raw: string): Rgb | null {
+  const s = raw.trim();
+  if (!s) return null;
+  if (s.startsWith('#')) {
+    const hex = s.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      const r = parseInt(hex[0] + hex[0], 16);
+      const g = parseInt(hex[1] + hex[1], 16);
+      const b = parseInt(hex[2] + hex[2], 16);
+      return Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) ? null : [r, g, b];
+    }
+    if (hex.length === 6 || hex.length === 8) {
+      const n = parseInt(hex.slice(0, 6), 16);
+      return Number.isNaN(n) ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    return null;
   }
+  const m = s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  if (m) {
+    const r = Math.max(0, Math.min(255, Math.round(Number(m[1]))));
+    const g = Math.max(0, Math.min(255, Math.round(Number(m[2]))));
+    const b = Math.max(0, Math.min(255, Math.round(Number(m[3]))));
+    return [r, g, b];
+  }
+  return null;
+}
+
+function rgbaOf(rgb: Rgb, alpha: number): string {
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+function rgbStr(rgb: Rgb): string {
+  return `${rgb[0]}, ${rgb[1]}, ${rgb[2]}`;
+}
+
+function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ];
+}
+
+function readCanvasPalette(isLight: boolean): CanvasPalette {
+  const customOn =
+    typeof document !== 'undefined' && document.documentElement.dataset.customTheme === 'on';
+  if (!customOn) {
+    return {
+      ringColor: isLight ? 'rgba(20, 28, 42, 0.05)' : 'rgba(226, 232, 240, 0.055)',
+      brassRingColor: isLight ? 'rgba(94, 86, 72, 0.068)' : 'rgba(196, 183, 158, 0.072)',
+      axisColor: isLight ? 'rgba(20, 28, 42, 0.042)' : 'rgba(226, 232, 240, 0.046)',
+      tickColor: isLight ? 'rgba(94, 86, 72, 0.13)' : 'rgba(196, 183, 158, 0.14)',
+      relRgb: isLight ? '118, 100, 74' : '196, 183, 158',
+      relActRgb: isLight ? '94, 76, 50' : '224, 208, 176',
+      baseRgb: isLight ? '58, 72, 94' : '202, 212, 228',
+      actRgb: isLight ? '26, 38, 58' : '232, 224, 206',
+      pillBg: isLight ? 'rgba(255, 254, 250, 0.92)' : 'rgba(11, 15, 24, 0.84)',
+      pillBorder: isLight ? 'rgba(15, 23, 42, 0.13)' : 'rgba(226, 232, 240, 0.16)',
+      pillSelectedBorder: isLight ? 'rgba(94, 86, 72, 0.42)' : 'rgba(196, 183, 158, 0.56)',
+      pillInk: isLight ? '#141b29' : '#f4f6fa',
+      ambientHalo: isLight ? 'rgba(244, 244, 240, 0.94)' : 'rgba(8, 11, 18, 0.88)',
+      ambientInk: isLight ? 'rgba(28, 37, 52, 0.82)' : 'rgba(214, 224, 238, 0.80)',
+      giantBg: isLight ? 'rgba(255, 254, 250, 0.90)' : 'rgba(11, 15, 24, 0.78)',
+      giantBorder: isLight ? 'rgba(94, 86, 72, 0.24)' : 'rgba(196, 183, 158, 0.30)',
+      giantShadow: isLight ? 'rgba(94, 86, 72, 0.22)' : 'rgba(196, 183, 158, 0.42)',
+      giantInk: isLight ? '#1b2433' : '#f1efe8',
+      subjectPillBg: isLight ? 'rgba(255, 254, 250, 0.88)' : 'rgba(11, 15, 24, 0.78)',
+      subjectPillInk: isLight ? '#192130' : '#eff2f7',
+      nodeRingStroke: isLight ? '#1a2232' : '#eef1f7',
+      reticleAccent: isLight ? '#3f382e' : '#dcd0b8',
+      emptyInk: isLight ? 'rgba(75, 88, 110, 0.72)' : 'rgba(170, 190, 220, 0.65)',
+    };
+  }
+
+  const cs = getComputedStyle(document.documentElement);
+  const bgRgb = parseCssRgb(cs.getPropertyValue('--obs-bg')) ?? (isLight ? [244, 244, 240] : [9, 12, 18]);
+  const inkRgb = parseCssRgb(cs.getPropertyValue('--obs-ink')) ?? (isLight ? [20, 24, 33] : [239, 241, 245]);
+  const ink2Rgb = parseCssRgb(cs.getPropertyValue('--obs-ink-2')) ?? (isLight ? [59, 68, 84] : [182, 191, 204]);
+  const brassRgb = parseCssRgb(cs.getPropertyValue('--obs-brass')) ?? (isLight ? [94, 86, 72] : [196, 183, 158]);
+  const hairRgb = parseCssRgb(cs.getPropertyValue('--obs-hair-strong')) ?? inkRgb;
+
+  const pillSurface = mixRgb(bgRgb, isLight ? [255, 255, 255] : inkRgb, isLight ? 0.45 : 0.05);
+  const relAct = mixRgb(brassRgb, isLight ? [16, 20, 28] : [255, 255, 255], 0.22);
+  const actEdge = mixRgb(inkRgb, brassRgb, 0.32);
+
+  return {
+    ringColor: rgbaOf(hairRgb, isLight ? 0.075 : 0.07),
+    brassRingColor: rgbaOf(brassRgb, isLight ? 0.11 : 0.105),
+    axisColor: rgbaOf(hairRgb, isLight ? 0.055 : 0.055),
+    tickColor: rgbaOf(brassRgb, isLight ? 0.21 : 0.21),
+    relRgb: rgbStr(brassRgb),
+    relActRgb: rgbStr(relAct),
+    baseRgb: rgbStr(ink2Rgb),
+    actRgb: rgbStr(actEdge),
+    pillBg: rgbaOf(pillSurface, isLight ? 0.92 : 0.86),
+    pillBorder: rgbaOf(hairRgb, isLight ? 0.18 : 0.20),
+    pillSelectedBorder: rgbaOf(brassRgb, isLight ? 0.54 : 0.62),
+    pillInk: rgbaOf(inkRgb, 0.96),
+    ambientHalo: rgbaOf(bgRgb, isLight ? 0.94 : 0.90),
+    ambientInk: rgbaOf(ink2Rgb, isLight ? 0.86 : 0.84),
+    giantBg: rgbaOf(pillSurface, isLight ? 0.90 : 0.82),
+    giantBorder: rgbaOf(brassRgb, isLight ? 0.30 : 0.36),
+    giantShadow: rgbaOf(brassRgb, isLight ? 0.24 : 0.44),
+    giantInk: rgbaOf(inkRgb, 0.95),
+    subjectPillBg: rgbaOf(pillSurface, isLight ? 0.90 : 0.82),
+    subjectPillInk: rgbaOf(inkRgb, 0.95),
+    nodeRingStroke: rgbaOf(inkRgb, 0.92),
+    reticleAccent: rgbaOf(brassRgb, 0.95),
+    emptyInk: rgbaOf(ink2Rgb, 0.72),
+  };
+}
+
+function withAlpha(color: string, alpha: number): string {
+  const rgb = parseCssRgb(color);
+  if (rgb) return rgbaOf(rgb, alpha);
   return color;
 }
 
@@ -238,10 +375,10 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       const sctx = sprite.getContext('2d');
       if (!sctx) return sprite;
       const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, withAlpha(color, 1));
-      grad.addColorStop(0.18, withAlpha(color, 0.95));
-      grad.addColorStop(0.42, withAlpha(color, 0.45));
-      grad.addColorStop(0.68, withAlpha(color, 0.14));
+      grad.addColorStop(0, withAlpha(color, 0.92));
+      grad.addColorStop(0.2, withAlpha(color, 0.62));
+      grad.addColorStop(0.45, withAlpha(color, 0.24));
+      grad.addColorStop(0.72, withAlpha(color, 0.07));
       grad.addColorStop(1, withAlpha(color, 0));
       sctx.fillStyle = grad;
       sctx.fillRect(0, 0, 64, 64);
@@ -252,6 +389,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let palette: CanvasPalette = readCanvasPalette(themeRef.current === 'light');
     let view: Box = { ...initialView };
     const motes: Mote[] = [];
     const giants: Giant[] = [];
@@ -269,8 +407,8 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         y: cy + Math.sin(angle) * radius,
         vx: (Math.random() - 0.5) * 8,
         vy: (Math.random() - 0.5) * 8,
-        r: 0.9 + Math.random() * 2.2,
-        hue: 205 + Math.random() * 70,
+        r: 0.9 + Math.random() * 2.1,
+        hue: 34 + (Math.random() > 0.45 ? 176 + Math.random() * 22 : Math.random() * 14),
         age: seed ? 700 : 0,
         fade: seed ? 1 : 0,
         life: Math.max(240, lifeLo + Math.random() * Math.max(1, lifeHi - lifeLo)),
@@ -518,13 +656,108 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       }
     };
 
+    const drawBackdrop = (scaleValue: number) => {
+      let cx = initialView.x + initialView.w / 2;
+      let cy = initialView.y + initialView.h / 2;
+      let baseR = Math.max(180, Math.min(initialView.w, initialView.h) * 0.36);
+      if (blocksRef.current && blocksRef.current.length > 0) {
+        cx = blocksRef.current.reduce((s, b) => s + b.cx, 0) / blocksRef.current.length;
+        cy = blocksRef.current.reduce((s, b) => s + b.cy, 0) / blocksRef.current.length;
+        let maxDist = 0;
+        for (const b of blocksRef.current) {
+          maxDist = Math.max(maxDist, Math.hypot(b.cx - cx, b.cy - cy));
+        }
+        baseR = Math.max(240, maxDist * 0.92);
+      }
+      const center = toScreen(cx, cy);
+      const { ringColor, brassRingColor, axisColor, tickColor } = palette;
+
+      ctx.save();
+      ctx.lineWidth = 1;
+
+      const rings = [
+        { mult: 0.36, dash: [] as number[], color: ringColor },
+        { mult: 0.68, dash: [3, 6], color: brassRingColor },
+        { mult: 1.0, dash: [] as number[], color: ringColor },
+        { mult: 1.38, dash: [2, 8], color: ringColor },
+      ];
+      for (const ring of rings) {
+        const sr = baseR * ring.mult * scaleValue;
+        if (sr < 18 || sr > Math.max(width, height) * 4.5) continue;
+        ctx.beginPath();
+        ctx.setLineDash(ring.dash);
+        ctx.strokeStyle = ring.color;
+        ctx.arc(center.x, center.y, sr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      const arm = Math.min(Math.max(width, height) * 1.4, baseR * 1.56 * scaleValue);
+      if (arm > 32) {
+        ctx.strokeStyle = axisColor;
+        ctx.beginPath();
+        ctx.moveTo(center.x - arm, center.y);
+        ctx.lineTo(center.x + arm, center.y);
+        ctx.moveTo(center.x, center.y - arm);
+        ctx.lineTo(center.x, center.y + arm);
+        ctx.stroke();
+
+        const primeR = baseR * scaleValue;
+        if (primeR >= 40 && primeR <= Math.max(width, height) * 2.4) {
+          ctx.strokeStyle = tickColor;
+          ctx.beginPath();
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = (deg * Math.PI) / 180;
+            const isCardinal = deg % 90 === 0;
+            const tickLen = isCardinal ? 7 : 3.5;
+            const r0 = primeR - tickLen * 0.5;
+            const r1 = primeR + tickLen * 0.5;
+            ctx.moveTo(center.x + Math.cos(rad) * r0, center.y + Math.sin(rad) * r0);
+            ctx.lineTo(center.x + Math.cos(rad) * r1, center.y + Math.sin(rad) * r1);
+          }
+          ctx.stroke();
+        }
+
+        if (center.x > -20 && center.x < width + 20 && center.y > -20 && center.y < height + 20) {
+          ctx.strokeStyle = tickColor;
+          ctx.beginPath();
+          ctx.moveTo(center.x - 5, center.y);
+          ctx.lineTo(center.x + 5, center.y);
+          ctx.moveTo(center.x, center.y - 5);
+          ctx.lineTo(center.x, center.y + 5);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    };
+
     const drawLabels = (scaleValue: number, forcedIds: Set<string>) => {
       if (!ctx) return;
       const total = nodesRef.current.length > 100;
       const showAll = !total && scaleValue > 0.55;
       const occupied: { x: number; y: number; w: number; h: number }[] = [];
       let rootIndex = 0;
-      const sorted = [...sim].sort((a, b) => b.childCount - a.childCount || a.depth - b.depth);
+      const sorted = [...sim].sort((a, b) => {
+        const ap = a.id === selected ? 3 : a.id === hoverId ? 2 : forcedIds.has(a.id) ? 1 : 0;
+        const bp = b.id === selected ? 3 : b.id === hoverId ? 2 : forcedIds.has(b.id) ? 1 : 0;
+        if (ap !== bp) return bp - ap;
+        return b.childCount - a.childCount || a.depth - b.depth;
+      });
+      const pendingAmbient: {
+        lines: string[];
+        tx: number;
+        by: number;
+      }[] = [];
+      const pendingPills: {
+        lines: string[];
+        bx: number;
+        by: number;
+        boxW: number;
+        boxH: number;
+        tx: number;
+        isSelected: boolean;
+      }[] = [];
+
       ctx.font = '600 11px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
       ctx.textBaseline = 'top';
       for (const node of sorted) {
@@ -532,36 +765,68 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         const mustShow = !total && node.depth === 0;
         if (!showAll && !mustShow && !hit) continue;
         const p = toScreen(node.x, node.y);
-        const radius = Math.max(2.2, node.radius * scaleValue);
+        if (p.x < -80 || p.x > width + 80 || p.y < -40 || p.y > height + 40) continue;
+        const radius = Math.max(2.6, node.radius * scaleValue);
         const lines = splitText(node.kp.name);
         const widths = lines.map((line) => ctx.measureText(line).width);
-        const boxW = Math.max(...widths) + 10;
-        const boxH = lines.length * 14 + 4;
-        const rootStagger = mustShow ? (rootIndex++ % 2) * 18 : 0;
+        const padX = hit ? 14 : 10;
+        const boxW = Math.max(...widths) + padX;
+        const boxH = lines.length * 14 + (hit ? 8 : 4);
+        const rootStagger = mustShow && !hit ? (rootIndex++ % 2) * 18 : 0;
         const bx = Math.min(width - boxW - 6, Math.max(6, p.x - boxW / 2));
-        const by = Math.min(height - boxH - 6, Math.max(6, p.y + radius + 7 + rootStagger));
-        if (!hit && occupied.some((r) => bx < r.x + r.w && bx + boxW > r.x && by < r.y + r.h && by + boxH > r.y)) {
+        const by = Math.min(height - boxH - 6, Math.max(6, p.y + radius + (hit ? 10 : 7) + rootStagger));
+        if (
+          node.id !== selected &&
+          node.id !== hoverId &&
+          occupied.some((r) => bx < r.x + r.w && bx + boxW > r.x && by < r.y + r.h && by + boxH > r.y)
+        ) {
           continue;
         }
         occupied.push({ x: bx, y: by, w: boxW, h: boxH });
         const tx = bx + boxW / 2;
-        ctx.textAlign = 'center';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 3.5;
-        const light = themeRef.current === 'light';
-        ctx.strokeStyle = light ? 'rgba(246, 244, 238, 0.92)' : 'rgba(5, 9, 18, 0.86)';
-        ctx.fillStyle = light
-          ? hit
-            ? '#141c2c'
-            : 'rgba(27, 36, 54, 0.82)'
-          : hit
-            ? '#ffffff'
-            : 'rgba(203, 216, 238, 0.78)';
-        lines.forEach((line, i) => {
-          const ty = by + i * 14;
-          ctx.strokeText(line, tx, ty);
-          ctx.fillText(line, tx, ty);
+        if (hit) {
+          pendingPills.push({
+            lines,
+            bx,
+            by,
+            boxW,
+            boxH,
+            tx,
+            isSelected: node.id === selected || node.id === hoverId,
+          });
+        } else {
+          pendingAmbient.push({ lines, tx, by });
+        }
+      }
+
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = palette.ambientHalo;
+      ctx.fillStyle = palette.ambientInk;
+      for (const item of pendingAmbient) {
+        item.lines.forEach((line, i) => {
+          const ty = item.by + i * 14;
+          ctx.strokeText(line, item.tx, ty);
+          ctx.fillText(line, item.tx, ty);
         });
+      }
+
+      for (const pill of pendingPills) {
+        ctx.save();
+        ctx.fillStyle = palette.pillBg;
+        ctx.strokeStyle = pill.isSelected ? palette.pillSelectedBorder : palette.pillBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pill.bx, pill.by, pill.boxW, pill.boxH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = palette.pillInk;
+        pill.lines.forEach((line, i) => {
+          ctx.fillText(line, pill.tx, pill.by + 4 + i * 14);
+        });
+        ctx.restore();
       }
     };
 
@@ -784,13 +1049,16 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
         const y = p.y - 20;
         ctx.globalAlpha = fade;
         const light = themeRef.current === 'light';
-        ctx.fillStyle = light ? 'rgba(255, 254, 250, 0.88)' : 'rgba(7, 11, 22, 0.62)';
+        ctx.fillStyle = palette.giantBg;
+        ctx.strokeStyle = palette.giantBorder;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(labelX - textWidth / 2 - 9, y - 19, textWidth + 18, 22, 11);
+        ctx.roundRect(labelX - textWidth / 2 - 10, y - 19, textWidth + 20, 22, 11);
         ctx.fill();
-        ctx.shadowColor = light ? 'rgba(154, 110, 47, 0.35)' : 'rgba(167, 139, 250, 0.75)';
-        ctx.shadowBlur = light ? 4 : 10;
-        ctx.fillStyle = light ? '#1b2433' : '#eef3ff';
+        ctx.stroke();
+        ctx.shadowColor = palette.giantShadow;
+        ctx.shadowBlur = light ? 3 : 8;
+        ctx.fillStyle = palette.giantInk;
         ctx.fillText(label, labelX, y - 2);
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
@@ -811,12 +1079,12 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
           if (d > 230 && !bonded) continue;
           ctx.beginPath();
           ctx.setLineDash(bonded ? [] : a.m.dashed ? [2, 6] : []);
-          const lBond = light ? 46 : 78;
-          const lFree = light ? 48 : 72;
+          const lBond = light ? 42 : 76;
+          const lFree = light ? 46 : 70;
           ctx.strokeStyle = bonded
-            ? `hsla(${a.m.hue}, 72%, ${lBond}%, ${(light ? 0.36 : 0.42) * a.m.fade * b.m.fade})`
-            : `hsla(${a.m.hue}, 60%, ${lFree}%, ${(light ? 0.16 : 0.14) * a.m.fade * b.m.fade})`;
-          ctx.lineWidth = bonded ? 1.4 : 0.7;
+            ? `hsla(${a.m.hue}, 34%, ${lBond}%, ${(light ? 0.30 : 0.34) * a.m.fade * b.m.fade})`
+            : `hsla(${a.m.hue}, 26%, ${lFree}%, ${(light ? 0.13 : 0.11) * a.m.fade * b.m.fade})`;
+          ctx.lineWidth = bonded ? 1.25 : 0.65;
           ctx.moveTo(a.p.x, a.p.y);
           ctx.lineTo(b.p.x, b.p.y);
           ctx.stroke();
@@ -825,17 +1093,17 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       ctx.setLineDash([]);
       for (const { m, p } of pts) {
         const overshoot = m.age < 480 ? Math.min(1.18, (m.age / 480) * 1.35) : 1;
-        const r = Math.max(2.1, m.r * scale() * 5.2) * overshoot;
-        const alpha = m.fade * (light ? 0.44 : 0.55);
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.6);
-        const lum = light ? 48 : 76;
-        grad.addColorStop(0, `hsla(${m.hue}, 66%, ${lum}%, ${alpha})`);
-        grad.addColorStop(0.35, `hsla(${m.hue}, 64%, ${lum - 4}%, ${alpha * 0.38})`);
-        grad.addColorStop(0.72, `hsla(${m.hue}, 60%, ${lum - 8}%, ${alpha * 0.1})`);
-        grad.addColorStop(1, `hsla(${m.hue}, 60%, ${lum - 12}%, 0)`);
+        const r = Math.max(2.0, m.r * scale() * 4.8) * overshoot;
+        const alpha = m.fade * (light ? 0.38 : 0.46);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.5);
+        const lum = light ? 44 : 76;
+        grad.addColorStop(0, `hsla(${m.hue}, 34%, ${lum}%, ${alpha})`);
+        grad.addColorStop(0.35, `hsla(${m.hue}, 30%, ${lum - 4}%, ${alpha * 0.36})`);
+        grad.addColorStop(0.72, `hsla(${m.hue}, 26%, ${lum - 8}%, ${alpha * 0.09})`);
+        grad.addColorStop(1, `hsla(${m.hue}, 24%, ${lum - 12}%, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r * 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -855,6 +1123,11 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       if (highlightSet) for (const id of highlightSet) forced.add(id);
       if (focus) for (const [id, level] of focus) if (level <= 1) forced.add(id);
 
+      drawBackdrop(scaleValue);
+
+      const light = themeRef.current === 'light';
+      const { relRgb, relActRgb, baseRgb, actRgb } = palette;
+
       for (const edge of edgesRef.current) {
         const a = nodeById.get(edge.from);
         const b = nodeById.get(edge.to);
@@ -868,35 +1141,30 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
           ? Math.min(focus.get(edge.from) ?? 3, focus.get(edge.to) ?? 3)
           : null;
         let stroke: string;
-        let width = 1;
-        const light = themeRef.current === 'light';
-        const relRgb = light ? '122, 88, 198' : '167, 139, 250';
-        const relActRgb = light ? '110, 74, 192' : '190, 160, 255';
-        const baseRgb = light ? '64, 96, 158' : '126, 160, 220';
-        const actRgb = light ? '48, 86, 164' : '126, 170, 255';
+        let lineW = 0.95;
         if (edge.kind === 'related') {
           ctx.setLineDash([3, 5]);
-          stroke = active ? `rgba(${relActRgb}, 0.72)` : `rgba(${relRgb}, ${light ? 0.24 : 0.18})`;
+          stroke = active ? `rgba(${relActRgb}, 0.78)` : `rgba(${relRgb}, ${light ? 0.24 : 0.18})`;
         } else {
           ctx.setLineDash([]);
-          stroke = active ? `rgba(${actRgb}, 0.74)` : `rgba(${baseRgb}, ${light ? 0.24 : 0.16})`;
+          stroke = active ? `rgba(${actRgb}, 0.80)` : `rgba(${baseRgb}, ${light ? 0.20 : 0.14})`;
         }
         if (level != null) {
           if (level <= 1) {
-            stroke = edge.kind === 'related' ? `rgba(${relActRgb}, 0.78)` : `rgba(${actRgb}, 0.74)`;
-            width = 1.8;
+            stroke = edge.kind === 'related' ? `rgba(${relActRgb}, 0.82)` : `rgba(${actRgb}, 0.82)`;
+            lineW = 1.85;
           } else if (level === 2) {
-            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.34)` : `rgba(${baseRgb}, 0.34)`;
-            width = 1.25;
+            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.34)` : `rgba(${baseRgb}, 0.30)`;
+            lineW = 1.2;
           } else {
-            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.1)` : `rgba(${baseRgb}, 0.09)`;
-            width = 0.85;
+            stroke = edge.kind === 'related' ? `rgba(${relRgb}, 0.085)` : `rgba(${baseRgb}, 0.075)`;
+            lineW = 0.8;
           }
         } else if (active) {
-          width = 1.5;
+          lineW = 1.65;
         }
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = width;
+        ctx.lineWidth = lineW;
         ctx.beginPath();
         ctx.moveTo(pa.x, pa.y);
         if (graphMode === 'tree') {
@@ -909,17 +1177,39 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       }
       ctx.setLineDash([]);
 
+      const drawSubjectPill = (label: string, color: string, x: number, y: number, align: 'left' | 'center') => {
+        ctx.save();
+        ctx.font = '600 12px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const h = 23;
+        const w = tw + 26;
+        const bx = align === 'center' ? x - w / 2 : x;
+        const by = y - h / 2;
+        ctx.fillStyle = palette.subjectPillBg;
+        ctx.strokeStyle = withAlpha(color, light ? 0.36 : 0.42);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, w, h, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(bx + 11, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = palette.subjectPillInk;
+        ctx.fillText(label, bx + 19, y + 0.5);
+        ctx.restore();
+      };
+
       if (blocksRef.current && blocksRef.current.length > 0) {
         if (graphMode === 'tree') {
-          ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
           for (const block of blocksRef.current) {
-            const p = toScreen(block.x + 18, block.y + 22);
-            ctx.fillStyle = block.color;
-            ctx.globalAlpha = 0.92;
-            ctx.fillText(block.name, p.x, p.y);
-            ctx.globalAlpha = 1;
+            const p = toScreen(block.x + 14, block.y + 22);
+            drawSubjectPill(block.name, block.color, p.x, p.y, 'left');
           }
         } else {
           const groups = new Map<string, SimNode[]>();
@@ -928,26 +1218,20 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
             list.push(node);
             groups.set(node.subjectId, list);
           }
-          ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'bottom';
           for (const block of blocksRef.current) {
             const list = groups.get(block.id) ?? [];
             if (list.length === 0) continue;
             const cx = list.reduce((s, n) => s + n.x, 0) / list.length;
             const top = Math.min(...list.map((n) => n.y));
             const p = toScreen(cx, top);
-            ctx.fillStyle = block.color;
-            ctx.globalAlpha = 0.9;
-            ctx.fillText(block.name, p.x, p.y - 18);
-            ctx.globalAlpha = 1;
+            drawSubjectPill(block.name, block.color, p.x, p.y - 24, 'center');
           }
         }
       }
 
       for (const node of sim) {
         const p = toScreen(node.x, node.y);
-        const color = colorRef.current.get(node.id) ?? '#6b7fa8';
+        const color = colorRef.current.get(node.id) ?? '#7a8ea8';
         const opacity = opacityRef.current.get(node.id) ?? 0.25;
         const r = Math.max(3.2, node.radius * scaleValue);
         const active = node.id === selectedNow;
@@ -957,28 +1241,69 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
           level == null ? (focus ? 0.16 : 1) : level === 0 ? 1 : level === 1 ? 0.92 : level === 2 ? 0.4 : 0.16;
         const strong =
           (node.kp.id === selectedNow || hot || forced.has(node.id)) && (level == null || level <= 1);
-        ctx.fillStyle = color;
-        // 电子云：用径向渐变 sprite 一次绘制，边缘连续衰减。
+
+        // Soft radial nebula halo
         const cloud = cloudSprite(color);
-        const size = r * 6.2;
-        ctx.globalAlpha = opacity * focusAlpha;
+        const size = r * 5.8;
+        ctx.globalAlpha = opacity * focusAlpha * (light ? 0.84 : 0.94);
         ctx.drawImage(cloud, p.x - size / 2, p.y - size / 2, size, size);
-        if (strong) {
-          ctx.globalAlpha = 0.8;
-          ctx.lineWidth = 1.2;
-          ctx.strokeStyle = themeRef.current === 'light' ? '#1c2638' : '#dce9ff';
+
+        // Crisp optical star core nucleus
+        const coreR = Math.max(1.5, r * 0.42);
+        ctx.globalAlpha = Math.min(1, (light ? opacity + 0.24 : opacity + 0.18)) * focusAlpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Photosphere highlight pinpoint
+        const pinR = Math.max(0.85, coreR * (light ? 0.44 : 0.56));
+        ctx.globalAlpha = Math.min(1, Math.max(0.35, opacity) * (light ? 0.72 : 0.92)) * focusAlpha;
+        ctx.fillStyle = light ? '#fffef9' : '#fbf8f0';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, pinR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (strong || hot) {
+          ctx.globalAlpha = active ? 0.92 : hot ? 0.85 : 0.58;
+          ctx.lineWidth = active ? 1.35 : 1.1;
+          ctx.strokeStyle = palette.nodeRingStroke;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, r * 0.95, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, Math.max(coreR + 2.4, r * 1.08), 0, Math.PI * 2);
           ctx.stroke();
         }
         if (active) {
-          ctx.globalAlpha = 0.55;
-          ctx.beginPath();
-          ctx.setLineDash([2, 4]);
-          ctx.arc(p.x, p.y, r * 1.8 + 6, 0, Math.PI * 2);
+          const reticleR = Math.max(12, r * 1.82 + 5);
+          ctx.save();
+          ctx.globalAlpha = light ? 0.28 : 0.34;
+          ctx.lineWidth = 0.9;
           ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, reticleR, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.setLineDash([]);
+
+          ctx.globalAlpha = light ? 0.82 : 0.88;
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = palette.reticleAccent;
+          for (let q = 0; q < 4; q++) {
+            const mid = (q * Math.PI) / 2 + Math.PI / 4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, reticleR, mid - 0.32, mid + 0.32);
+            ctx.stroke();
+          }
+
+          ctx.lineWidth = 1.15;
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          for (let q = 0; q < 4; q++) {
+            const ang = (q * Math.PI) / 2;
+            const rIn = reticleR - 2;
+            const rOut = reticleR + 4.5;
+            ctx.moveTo(p.x + Math.cos(ang) * rIn, p.y + Math.sin(ang) * rIn);
+            ctx.lineTo(p.x + Math.cos(ang) * rOut, p.y + Math.sin(ang) * rOut);
+          }
+          ctx.stroke();
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
       }
@@ -989,7 +1314,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
 
       if (sim.length === 0) {
         ctx.textAlign = 'center';
-        ctx.fillStyle = themeRef.current === 'light' ? 'rgba(75, 88, 110, 0.72)' : 'rgba(170, 190, 220, 0.65)';
+        ctx.fillStyle = palette.emptyInk;
         ctx.font = '13px system-ui';
         ctx.fillText('这个范围还没有知识点', width / 2, height / 2);
       }
@@ -1281,6 +1606,13 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
 
     const onRedraw = () => {
       selected = selectedRef.current;
+      palette = readCanvasPalette(themeRef.current === 'light');
+      draw();
+    };
+
+    const onThemeUpdated = () => {
+      palette = readCanvasPalette(themeRef.current === 'light');
+      cloudCache.clear();
       draw();
     };
 
@@ -1293,6 +1625,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('dblclick', onDoubleClick);
     canvas.addEventListener('kmap-redraw', onRedraw);
+    window.addEventListener(THEME_UPDATED_EVENT, onThemeUpdated);
     const initialFitTimer = window.setTimeout(() => {
       if (width <= 2) return;
       if (graphMode === 'net') {
@@ -1429,6 +1762,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('dblclick', onDoubleClick);
       canvas.removeEventListener('kmap-redraw', onRedraw);
+      window.removeEventListener(THEME_UPDATED_EVENT, onThemeUpdated);
       apiRef.current = null;
     };
     // 鍙寜鎸傝浇鍒濆鍖栵紱鐫€鑹?閫変腑鍙樺寲閫氳繃 ref 璇诲彇骞堕噸缁樸€?    // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1464,7 +1798,7 @@ export const ForceGraphCanvas = forwardRef<ForceGraphHandle, Props>(function For
     // 触发一次轻量重绘：模拟静止时修改 selected 不会自动跑 RAF。
     const ev = new Event('kmap-redraw');
     canvas.dispatchEvent(ev);
-  }, [selectedId, highlightIds, theme]);
+  }, [selectedId, highlightIds, focusLevels, colors, opacities, theme]);
 
   return (
     <div className="kmap-canvas-wrap" ref={wrapRef}>

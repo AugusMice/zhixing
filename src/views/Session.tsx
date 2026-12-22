@@ -530,7 +530,7 @@ export function SessionView() {
             </span>
           </div>
           <div className="session-bar">
-            <span style={{ width: `${(session.index / Math.max(1, total)) * 100}%` }} />
+            <span style={{ width: `${((session.index + (feedback ? 1 : 0)) / Math.max(1, total)) * 100}%` }} />
           </div>
         </div>
 
@@ -650,6 +650,7 @@ export function SessionView() {
             </section>
           )}
           <form
+            key={question.id}
             className="q-card card obs-q-card"
             onSubmit={(e) => {
               e.preventDefault();

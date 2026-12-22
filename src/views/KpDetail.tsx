@@ -5,7 +5,6 @@ import { masteryBand } from '../engine/mastery';
 import { computeKpMemoryStats } from '../engine/kpMemory';
 import { KpMemoryChart } from '../components/KpMemoryChart';
 import { pct } from '../lib/format';
-import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { Markdown } from '../components/Markdown';
@@ -20,6 +19,101 @@ import {
   StatTile,
   SubjectTag,
 } from '../components/ui';
+
+/**
+ * 将题干整理为适合列表行内展示的紧凑 Markdown：
+ * - 图片替换为 [附图]
+ * - 块级公式 $$...$$ 转为行内公式 $...$，避免撑破列表行
+ * - 折叠多行与多余空白，并仅在 $...$ 公式边界之外安全截断，避免劈断 KaTeX 公式
+ */
+function previewStemMarkdown(stem: string, maxChars = 140): string {
+  if (!stem) return '';
+  const text = stem
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' [附图] ')
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_m, tex: string) => {
+      const clean = tex.replace(/\s+/g, ' ').trim();
+      return clean ? `$${clean}$` : '';
+    })
+    .replace(/^\s*(?:#{1,6}\s+|>\s*)/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+
+  type Token = { kind: 'text' | 'math'; raw: string; weight: number };
+  const tokens: Token[] = [];
+  let i = 0;
+  let buf = '';
+
+  const flushText = () => {
+    if (buf) {
+      tokens.push({ kind: 'text', raw: buf, weight: buf.length });
+      buf = '';
+    }
+  };
+
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length && text[i + 1] === '$') {
+      buf += '\\$';
+      i += 2;
+      continue;
+    }
+    if (text[i] === '$') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === '\\' && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '$') break;
+        j += 1;
+      }
+      if (j < text.length && j > i + 1) {
+        flushText();
+        const raw = text.slice(i, j + 1);
+        const inner = text.slice(i + 1, j);
+        const approxVisible = inner
+          .replace(/\\[a-zA-Z]+/g, 'x')
+          .replace(/[{}^_\\,\s]/g, '').length;
+        const weight = Math.max(2, Math.min(24, approxVisible || 2));
+        tokens.push({ kind: 'math', raw, weight });
+        i = j + 1;
+        continue;
+      }
+    }
+    buf += text[i];
+    i += 1;
+  }
+  flushText();
+
+  let out = '';
+  let used = 0;
+  let truncated = false;
+
+  for (const tok of tokens) {
+    if (tok.kind === 'math') {
+      if (used + tok.weight <= maxChars || out.length === 0) {
+        out += tok.raw;
+        used += tok.weight;
+      } else {
+        truncated = true;
+        break;
+      }
+    } else if (used + tok.weight <= maxChars) {
+      out += tok.raw;
+      used += tok.weight;
+    } else {
+      const remain = Math.max(0, maxChars - used);
+      if (remain > 0) {
+        out += tok.raw.slice(0, remain).replace(/[*`_\\]+$/, '');
+      }
+      truncated = true;
+      break;
+    }
+  }
+
+  return truncated ? `${out.trimEnd()}…` : out;
+}
 
 export function KpDetail({ kpId }: { kpId: string }) {
   const { data, content, questions, kpStats, startSession, startQueue, toast } = useApp();
@@ -72,7 +166,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
   };
 
   return (
-    <div className="obs-view">
+    <div className="obs-view kp-detail-view">
       <PageHeader
         title={kp.name}
         subtitle={subject ? `${subject.name} · ${related.length} 道题` : undefined}
@@ -93,6 +187,9 @@ export function KpDetail({ kpId }: { kpId: string }) {
           <div className="kp-hero-tags">
             <SubjectTag subject={subject} size="sm" />
             <MasteryBadge mastery={stat?.mastery ?? null} />
+          </div>
+          <div className="obs-panel-meta mono">
+            {related.length} 题{due > 0 ? ` · ${due} 待复习` : ''}
           </div>
         </div>
         <div className="kp-hero-body">
@@ -117,7 +214,9 @@ export function KpDetail({ kpId }: { kpId: string }) {
               </button>
             </div>
           </div>
-          <Ring value={stat?.mastery ?? null} size={92} stroke={7} color={subject?.color ?? 'var(--obs-brass)'} label={band.label} />
+          <div className="kp-hero-ring">
+            <Ring value={stat?.mastery ?? null} size={94} stroke={7} color={subject?.color ?? 'var(--obs-brass)'} label={band.label} />
+          </div>
         </div>
 
         <div className="kp-hero-stats">
@@ -132,7 +231,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
           <div className="obs-panel-tag">记忆曲线 · 熵增回流</div>
           <div className="obs-panel-meta">过去 14 天回放 · 未来 42 天估算</div>
         </div>
-        <div style={{ padding: '16px' }}>
+        <div className="kp-panel-body">
           <KpMemoryChart stat={memory} />
         </div>
       </section>
@@ -170,7 +269,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
             <div className="obs-panel-tag">理论速览</div>
             <div className="obs-panel-meta">来自内容库的 Markdown / 公式</div>
           </div>
-          <div style={{ padding: '16px' }} className="prose">
+          <div className="kp-panel-body prose">
             <Markdown source={kp.description} />
           </div>
         </section>
@@ -182,7 +281,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
             <div className="obs-panel-tag">知识航道</div>
             <div className="obs-panel-meta">从哪来，往哪去</div>
           </div>
-          <div style={{ padding: '16px' }} className="link-panel">
+          <div className="kp-panel-body link-panel">
             {parents.length > 0 && (
               <div className="link-group">
                 <span className="link-label">前置</span>
@@ -217,7 +316,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
           <div className="obs-panel-meta">{related.length} 道 · 按掌握度与到期排序</div>
         </div>
         {related.length === 0 ? (
-          <div style={{ padding: '24px' }}>
+          <div className="kp-panel-body kp-panel-body--empty">
             <EmptyState
               icon="book"
               title="还没有配题"
@@ -225,7 +324,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
             />
           </div>
         ) : (
-          <div className="obs-table">
+          <div className="obs-table kp-q-table">
             {related.map((q) => {
               const card = data.cards[q.id];
               const stage = cardStage(card);
@@ -234,7 +333,9 @@ export function KpDetail({ kpId }: { kpId: string }) {
                   <div className="obs-row-stripe" style={{ background: subject?.color ?? 'var(--obs-brass)' }} />
                   <div className="obs-row-main">
                     <div className="obs-row-title">
-                      <strong>{plainText(q.stem, 110)}</strong>
+                      <strong className="kp-q-stem">
+                        <Markdown source={previewStemMarkdown(q.stem)} inline />
+                      </strong>
                       <span className="obs-row-subj">{q.type === 'short' ? '大题' : q.type === 'fill' ? '填空' : q.type === 'judge' ? '判断' : q.type === 'multiple' ? '多选' : '单选'}</span>
                     </div>
                     <div className="obs-row-sub">
@@ -263,9 +364,9 @@ export function KpDetail({ kpId }: { kpId: string }) {
           <div className="obs-panel-tag">掌握度</div>
           <div className="obs-panel-meta">最近 21 天加权，越近的作答权重越高</div>
         </div>
-        <div style={{ padding: '16px' }}>
+        <div className="kp-panel-body">
           <Meter value={stat?.mastery ?? null} height={8} />
-          <p className="quiet small" style={{ marginTop: 10 }}>
+          <p className="quiet small kp-mastery-note">
             掌握度按「题目难度 × 时间衰减」累计，并做了贝叶斯平滑；刚接触时会偏保守。
           </p>
         </div>

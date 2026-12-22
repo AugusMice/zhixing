@@ -52,8 +52,8 @@ export async function fetchPaper({ url, id, subject, year, region }) {
     for (const img of extractImages(body, pageUrl)) pages.push({ pageUrl, img });
   }
   if (!pages.length) throw new Error(`No paper images found at ${url}`);
-  const publicDir = path.join(ROOT, 'public', 'papers', id);
-  await fs.mkdir(publicDir, { recursive: true });
+  const bankDir = path.join(ROOT, 'paper-bank', 'papers', id);
+  await fs.mkdir(bankDir, { recursive: true });
   const localPages = [];
   for (const [i, item] of pages.entries()) {
     const ext = /\.(png|jpe?g|webp)(?:[?#]|$)/i.exec(new URL(item.img).pathname)?.[1]?.replace('jpeg', 'jpg') || 'jpg';
@@ -62,7 +62,7 @@ export async function fetchPaper({ url, id, subject, year, region }) {
     if (!r.ok) throw new Error(`Image HTTP ${r.status}: ${item.img}`);
     const bytes = Buffer.from(await r.arrayBuffer());
     if (!bytes.length || !(bytes[0] === 0xff && bytes[1] === 0xd8 || bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' || bytes.toString('ascii',0,4) === 'RIFF')) throw new Error(`Invalid/empty image: ${item.img}`);
-    await fs.writeFile(path.join(publicDir, name), bytes);
+    await fs.writeFile(path.join(bankDir, name), bytes);
     localPages.push({ name, url: item.img });
   }
   const defaultKp = DEFAULT_KP[subject];
@@ -94,6 +94,6 @@ async function main(argv) {
   }
   if (!args.url || !args.id || !args.subject || !args.year || !args.region) throw new Error('Usage: --url URL --id ID --subject math|physics|chemistry|politics --year YYYY --region REGION');
   const result = await fetchPaper({ url: args.url, id: args.id, subject: args.subject, year: args.year, region: args.region });
-  console.log(JSON.stringify({ id: result.paper.id, pages: result.pages.length, paperPath: `content/papers/${args.id}/paper.json`, assetPath: `public/papers/${args.id}` }, null, 2));
+  console.log(JSON.stringify({ id: result.paper.id, pages: result.pages.length, paperPath: `content/papers/${args.id}/paper.json`, assetPath: `paper-bank/papers/${args.id}` }, null, 2));
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv).catch(e => { console.error(e.message); process.exitCode = 1; });

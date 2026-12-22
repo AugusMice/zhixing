@@ -6,6 +6,15 @@ import './styles-texts.css';
 import './styles-memory.css';
 import './styles-observatory.css';
 import './styles-lobby.css';
+import './styles-typography.css';
+import './styles-shell.css';
+import './styles-session.css';
+import './styles-starmap.css';
+import './styles-telemetry.css';
+import './styles-papers-hub.css';
+import './styles-settings.css';
+import './styles-debug.css';
+import './styles-theme-bridge.css';
 import { App } from './App';
 import { AppProvider } from './state/AppState';
 

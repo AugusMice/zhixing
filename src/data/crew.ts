@@ -223,16 +223,131 @@ export type ObservatoryScene =
   | 'nebula_core'
   | 'event_horizon';
 
+export type WarpPresetId =
+  | 'screen_center'
+  | 'behind_crew'
+  | 'sky_center'
+  | 'celestial_focus'
+  | 'custom';
+
+export interface WarpOriginInput {
+  preset?: WarpPresetId;
+  x?: number;
+  y?: number;
+  angle?: number;
+  spin?: number;
+}
+
+export interface ResolvedWarpOrigin {
+  preset: WarpPresetId;
+  x: number;
+  y: number;
+  angle: number;
+  spin: number;
+}
+
 export interface SceneMeta {
   id: ObservatoryScene;
+  index: string;
   label: string;
   hint: string;
+  sector: string;
+  swatch: string;
+  /** 该场景主天体在视窗中的归一化焦点 [x, y] */
+  celestialCenter: [number, number];
 }
 
 export const OBSERVATORY_SCENES: SceneMeta[] = [
-  { id: 'planet_orbit', label: '行星轨道', hint: '行星弧面 · 晨昏线 · 星尘' },
-  { id: 'stellar_corona', label: '恒星日冕', hint: '日珥脉动 · 等离子流 · 耀斑' },
-  { id: 'asteroid_belt', label: '小行星带', hint: '碎岩视差 · 航标闪烁' },
-  { id: 'nebula_core', label: '星云深处', hint: '多层色带 · 暗尘遮挡' },
-  { id: 'event_horizon', label: '黑洞视界', hint: '引力透镜 · 吸积盘' },
+  {
+    id: 'planet_orbit',
+    index: '01',
+    label: '行星轨道',
+    hint: '行星弧面 · 晨昏线 · 星尘',
+    sector: 'ORBIT · 3.4 AU',
+    swatch: '#7fb8ff',
+    celestialCenter: [0.74, 0.515],
+  },
+  {
+    id: 'stellar_corona',
+    index: '02',
+    label: '恒星日冕',
+    hint: '日珥脉动 · 等离子流 · 耀斑',
+    sector: 'CORONA · 0.18 AU',
+    swatch: '#f6ba67',
+    celestialCenter: [0.5, 0.41],
+  },
+  {
+    id: 'asteroid_belt',
+    index: '03',
+    label: '小行星带',
+    hint: '碎岩视差 · 航标闪烁',
+    sector: 'RING · 9.5 AU',
+    swatch: '#d6c3a1',
+    celestialCenter: [0.65, 0.43],
+  },
+  {
+    id: 'nebula_core',
+    index: '04',
+    label: '星云深处',
+    hint: '多层色带 · 暗尘遮挡',
+    sector: 'NEBULA · 1.4 kLY',
+    swatch: '#b695f8',
+    celestialCenter: [0.5, 0.41],
+  },
+  {
+    id: 'event_horizon',
+    index: '05',
+    label: '黑洞视界',
+    hint: '引力透镜 · 吸积盘',
+    sector: 'SINGULARITY · 4.2 Rs',
+    swatch: '#f49c5a',
+    celestialCenter: [0.5, 0.41],
+  },
 ];
+
+export const DEFAULT_WARP_ORIGIN: ResolvedWarpOrigin = {
+  preset: 'screen_center',
+  x: 0.5,
+  y: 0.5,
+  angle: 0,
+  spin: 0,
+};
+
+export const WARP_PRESET_COORDS: Record<Exclude<WarpPresetId, 'celestial_focus' | 'custom'>, [number, number]> = {
+  screen_center: [0.5, 0.5],
+  behind_crew: [0.33, 0.42],
+  sky_center: [0.5, 0.39],
+};
+
+function clampNumber(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.max(min, Math.min(max, value));
+}
+
+export function resolveWarpOrigin(
+  input: WarpOriginInput | undefined,
+  scene: ObservatoryScene,
+): ResolvedWarpOrigin {
+  const preset: WarpPresetId = input?.preset ?? DEFAULT_WARP_ORIGIN.preset;
+  const angle = clampNumber(input?.angle ?? 0, -90, 90, 0);
+  const spin = clampNumber(input?.spin ?? 0, -1, 1, 0);
+
+  if (preset === 'celestial_focus') {
+    const meta = OBSERVATORY_SCENES.find((s) => s.id === scene);
+    const [cx, cy] = meta?.celestialCenter ?? [0.5, 0.44];
+    return { preset, x: cx, y: cy, angle, spin };
+  }
+
+  if (preset !== 'custom') {
+    const [px, py] = WARP_PRESET_COORDS[preset] ?? [0.5, 0.5];
+    return { preset, x: px, y: py, angle, spin };
+  }
+
+  return {
+    preset: 'custom',
+    x: clampNumber(input?.x ?? 0.5, 0.08, 0.92, 0.5),
+    y: clampNumber(input?.y ?? 0.5, 0.08, 0.88, 0.5),
+    angle,
+    spin,
+  };
+}

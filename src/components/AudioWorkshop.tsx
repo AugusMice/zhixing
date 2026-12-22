@@ -50,6 +50,8 @@ export interface AudioWorkshopProps {
   onChangeFadeIn: (fadeIn: boolean) => void;
   onChangeFadeOut: (fadeOut: boolean) => void;
   onToast?: (message: string) => void;
+  focusSlot?: string;
+  focusNonce?: number;
 }
 
 const PACK_GROUPS: ReadonlyArray<{
@@ -185,13 +187,20 @@ export function AudioWorkshop({
   onChangeFadeIn,
   onChangeFadeOut,
   onToast,
+  focusSlot,
+  focusNonce,
 }: AudioWorkshopProps) {
   const activePack = normalizeAudioPack(audioPack);
   const [storeRev, setStoreRev] = useState(0);
   const [poolOpen, setPoolOpen] = useState(false);
   const [expandedSlots, setExpandedSlots] = useState<Set<ExtendedAudioCue>>(() => new Set());
+  const [highlightedSlot, setHighlightedSlot] = useState<ExtendedAudioCue | null>(null);
   const [dragSlot, setDragSlot] = useState<ExtendedAudioCue | null>(null);
   const [clipMetaMap, setClipMetaMap] = useState<Record<string, ClipProbeMeta>>({});
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollTimerRef = useRef<number | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   const previewRef = useRef<AudioPreviewController | null>(null);
   if (!previewRef.current) {
@@ -206,6 +215,52 @@ export function AudioWorkshop({
   const uploadSlotRef = useRef<ExtendedAudioCue | null>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
   const packInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+      if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!focusSlot) return;
+    if (!(ALL_AUDIO_CUES as readonly string[]).includes(focusSlot)) return;
+
+    const slot = focusSlot as ExtendedAudioCue;
+    const isStreak = (STREAK_CUES as readonly string[]).includes(slot);
+
+    if (isStreak) {
+      setPoolOpen(true);
+      setExpandedSlots((prev) => {
+        if (prev.has(slot)) return prev;
+        const next = new Set(prev);
+        next.add(slot);
+        return next;
+      });
+    }
+
+    setHighlightedSlot(slot);
+
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = null;
+    }
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
+
+    scrollTimerRef.current = window.setTimeout(() => {
+      const safe = slot.replace(/["\\]/g, '\\$&');
+      const target = rootRef.current?.querySelector<HTMLElement>(`[data-audio-slot="${safe}"]`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 90);
+
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSlot(null);
+    }, 2400);
+  }, [focusSlot, focusNonce]);
 
   const notify = useCallback(
     (msg: string) => {
@@ -607,7 +662,10 @@ export function AudioWorkshop({
     return (
       <div
         key={slot}
-        className={`audio-ws__slot${isDragOver ? ' is-drag-over' : ''}${isSlotActive ? ' is-active' : ''}`}
+        data-audio-slot={slot}
+        className={`audio-ws__slot${isDragOver ? ' is-drag-over' : ''}${
+          isSlotActive ? ' is-active' : ''
+        }${highlightedSlot === slot ? ' is-jump-highlight' : ''}`}
         onDragOver={(e) => {
           e.preventDefault();
           if (dragSlot !== slot) setDragSlot(slot);
@@ -806,8 +864,8 @@ export function AudioWorkshop({
   };
 
   return (
-    <div className="audio-ws" data-audio-pack={activePack}>
-      <div className="audio-ws__head">
+    <div className="audio-ws" data-audio-pack={activePack} ref={rootRef}>
+      <div className="audio-ws__head" data-setting-id="muted">
         <div className="audio-ws__title">
           <strong>
             声学分区与本地工坊
@@ -833,7 +891,7 @@ export function AudioWorkshop({
       </div>
 
       {/* 分组分区选择器 */}
-      <div className="audio-ws__groups" role="group" aria-label="声学分区">
+      <div className="audio-ws__groups" role="group" aria-label="声学分区" data-setting-id="audioPack">
         {PACK_GROUPS.map((group) => (
           <div key={group.key} className="audio-ws__group">
             <span className="audio-ws__group-label">{group.label}</span>
@@ -860,8 +918,8 @@ export function AudioWorkshop({
       <p className="audio-ws__desc">{AUDIO_PACK_META[activePack].description}</p>
 
       {/* 独立渐入 / 渐出包络开关 */}
-      <div className="audio-ws__fade-grid" role="group" aria-label="音效渐入与渐出设置">
-        <div className="audio-ws__fade-cell">
+      <div className="audio-ws__fade-grid" role="group" aria-label="音效渐入与渐出设置" data-setting-id="audioFade">
+        <div className="audio-ws__fade-cell" data-setting-id="audioFadeIn">
           <div className="audio-ws__fade-copy">
             <b>音效渐入</b>
             <small>柔和起音（约 0.24 秒），防止热梗开场突然贴脸</small>
@@ -877,7 +935,7 @@ export function AudioWorkshop({
             <i />
           </button>
         </div>
-        <div className="audio-ws__fade-cell">
+        <div className="audio-ws__fade-cell" data-setting-id="audioFadeOut">
           <div className="audio-ws__fade-copy">
             <b>音效渐出</b>
             <small>尾音平滑淡出（约 0.6 秒），切题中断不再硬切</small>
@@ -897,7 +955,7 @@ export function AudioWorkshop({
 
       {/* 手感组专属控制条 */}
       {activePack === 'tactile' && (
-        <section className="audio-ws__tactile" aria-label="FPS 手感组设置">
+        <section className="audio-ws__tactile" aria-label="FPS 手感组设置" data-setting-id="tactileStyle">
           <div className="audio-ws__tactile-head">
             <strong>手感子风格</strong>
             <span className="audio-ws__tactile-badge">
@@ -953,9 +1011,12 @@ export function AudioWorkshop({
               return (
                 <div
                   key={item.key}
+                  data-audio-slot={item.slot}
                   className={`audio-ws__cue-card${item.isAce ? ' is-ace' : ''}${
                     isActive ? ' is-active' : ''
-                  }${clips.length > 0 ? ' has-clips' : ''}`}
+                  }${clips.length > 0 ? ' has-clips' : ''}${
+                    highlightedSlot === item.slot ? ' is-jump-highlight' : ''
+                  }`}
                 >
                   <div className="audio-ws__cue-card-top">
                     <button
@@ -1046,9 +1107,10 @@ export function AudioWorkshop({
             return (
               <div
                 key={cueId}
+                data-audio-slot={cueId}
                 className={`audio-ws__cue-card${clips.length > 0 ? ' has-clips' : ''}${
                   isActive ? ' is-active' : ''
-                }`}
+                }${highlightedSlot === cueId ? ' is-jump-highlight' : ''}`}
               >
                 <div className="audio-ws__cue-card-top">
                   <button
@@ -1101,7 +1163,7 @@ export function AudioWorkshop({
       </div>
 
       {/* 本地真音频工坊抽屉 */}
-      <div className="audio-ws__pool-card">
+      <div className="audio-ws__pool-card" data-setting-id="audioPool">
         <button
           type="button"
           className="audio-ws__pool-toggle"

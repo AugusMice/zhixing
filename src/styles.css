@@ -36,15 +36,15 @@
   --line-tint: rgba(226, 232, 240, 0.10);
   --accent-glow: rgba(240, 242, 245, 0.10);
   --accent-wash: rgba(255, 255, 255, 0.04);
-  --radius: 14px;
+  --radius: 15px;
   --radius-sm: 10px;
   --nav-h: 70px;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f4f1;
-  --bg-soft: #ecece7;
+  --bg: #f4f4f0;
+  --bg-soft: #ecece6;
   --panel: rgba(255, 255, 255, 0.88);
   --panel-solid: #ffffff;
   --panel-raise: #f0f0ec;
@@ -163,7 +163,8 @@ ol {
 }
 
 ::selection {
-  background: rgba(122, 162, 255, 0.32);
+  background: color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 24%, transparent);
+  color: var(--text);
 }
 
 :focus-visible {
@@ -268,17 +269,18 @@ ol {
 
 .card {
   position: relative;
-  background: var(--glass-bg, rgba(16, 20, 29, 0.62));
+  background: var(--glass-bg, rgba(13, 17, 25, 0.64));
   border: 1px solid var(--glass-border, var(--line));
   border-radius: var(--radius);
-  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.08)), var(--elev-2, var(--shadow));
-  backdrop-filter: var(--glass-blur, blur(22px) saturate(140%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(22px) saturate(140%));
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14)), var(--elev-2, var(--shadow));
+  backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  transition: border-color 180ms ease, box-shadow 220ms ease;
 }
 
 :root[data-theme='light'] .card {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
-  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.88)), var(--elev-2, var(--shadow));
+  background: var(--glass-bg, rgba(255, 255, 255, 0.84));
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.96)), var(--elev-2, var(--shadow));
 }
 
 /* ------------------------------ 按钮 ------------------------------ */
@@ -421,11 +423,13 @@ ol {
   border: 1px solid transparent;
   transition:
     background 0.18s ease,
+    border-color 0.18s ease,
     color 0.18s ease;
 }
 
 .icon-btn:hover {
-  background: rgba(148, 168, 220, 0.1);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-color: var(--glass-border, var(--line));
   color: var(--text);
 }
 
@@ -449,13 +453,13 @@ ol {
   padding: 0 12px;
   border-radius: 99px;
   border: 1px solid var(--glass-border, var(--line));
-  background: var(--btn-3d-ghost-bg, rgba(148, 168, 220, 0.07));
+  background: var(--btn-3d-ghost-bg, color-mix(in srgb, var(--text) 5%, transparent));
   box-shadow: var(--glass-bevel-soft, inset 0 1px 0 rgba(255, 255, 255, 0.1));
   color: var(--text-2);
   font-size: 0.78rem;
   white-space: nowrap;
-  backdrop-filter: var(--glass-blur-sm, blur(10px));
-  -webkit-backdrop-filter: var(--glass-blur-sm, blur(10px));
+  backdrop-filter: var(--glass-blur-sm, blur(14px));
+  -webkit-backdrop-filter: var(--glass-blur-sm, blur(14px));
   transition:
     background 0.18s ease,
     color 0.18s ease,
@@ -467,7 +471,7 @@ ol {
 button.chip:hover {
   color: var(--text);
   border-color: var(--glass-border-strong, var(--line-strong));
-  background: var(--btn-3d-ghost-bg-hover, rgba(148, 168, 220, 0.14));
+  background: var(--btn-3d-ghost-bg-hover, color-mix(in srgb, var(--text) 9%, transparent));
   box-shadow: var(--btn-3d-ghost-shadow-hover, var(--elev-1));
   transform: translateY(-1px);
 }
@@ -533,49 +537,49 @@ button.chip:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 99px;
   font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
   color: var(--badge, var(--text-2));
-  background: var(--badge-bg, rgba(148, 168, 220, 0.1));
-  border: 1px solid var(--badge-line, transparent);
+  background: var(--badge-bg, color-mix(in srgb, var(--text) 7%, transparent));
+  border: 1px solid var(--badge-line, var(--glass-border, transparent));
 }
 .badge strong {
   font-weight: 700;
-  opacity: 0.8;
+  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 
 .tone-none {
   --badge: var(--none);
-  --badge-bg: rgba(120, 134, 170, 0.12);
+  --badge-bg: color-mix(in srgb, var(--none) 14%, transparent);
   background-color: var(--none);
 }
 .tone-weak {
   --badge: var(--weak);
-  --badge-bg: rgba(255, 125, 140, 0.11);
+  --badge-bg: color-mix(in srgb, var(--weak) 12%, transparent);
   background-color: var(--weak);
 }
 .tone-shaky {
   --badge: var(--shaky);
-  --badge-bg: rgba(255, 196, 107, 0.1);
+  --badge-bg: color-mix(in srgb, var(--shaky) 12%, transparent);
   background-color: var(--shaky);
 }
 .tone-ok {
   --badge: var(--accent);
-  --badge-bg: rgba(122, 162, 255, 0.12);
+  --badge-bg: color-mix(in srgb, var(--accent) 13%, transparent);
   background-color: var(--accent);
 }
 .tone-good {
   --badge: var(--good);
-  --badge-bg: rgba(94, 224, 192, 0.1);
+  --badge-bg: color-mix(in srgb, var(--good) 12%, transparent);
   background-color: var(--good);
 }
 .tone-mastered {
   --badge: var(--mastered);
-  --badge-bg: rgba(180, 155, 255, 0.13);
+  --badge-bg: color-mix(in srgb, var(--mastered) 13%, transparent);
   background-color: var(--mastered);
 }
 .tone-accent {
@@ -583,12 +587,12 @@ button.chip:hover {
 }
 .tone-warn {
   --badge: var(--warn);
-  --badge-bg: rgba(255, 196, 107, 0.1);
+  --badge-bg: color-mix(in srgb, var(--warn) 12%, transparent);
   background-color: var(--warn);
 }
 .tone-muted {
   --badge: var(--text-3);
-  --badge-bg: rgba(148, 168, 220, 0.08);
+  --badge-bg: color-mix(in srgb, var(--text) 6%, transparent);
   background-color: var(--none);
 }
 
@@ -629,7 +633,7 @@ button.chip:hover {
   position: relative;
   width: 100%;
   border-radius: 99px;
-  background: rgba(148, 168, 220, 0.13);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
 }
 
@@ -696,7 +700,7 @@ button.chip:hover {
 }
 .difficulty i.on {
   background: var(--accent);
-  box-shadow: 0 0 5px rgba(122, 162, 255, 0.6);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 48%, transparent);
 }
 
 /* ------------------------------ 页头 / 小节 ------------------------------ */
@@ -705,8 +709,10 @@ button.chip:hover {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--glass-border, var(--line));
 }
 
 .page-head-main {
@@ -721,15 +727,17 @@ button.chip:hover {
 }
 
 .page-title {
-  font-size: 1.5rem;
+  font-size: clamp(1.42rem, 2.2vw, 1.72rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .page-sub {
-  margin-top: 2px;
-  color: var(--text-3);
-  font-size: 0.8rem;
+  margin-top: 5px;
+  color: var(--text-2);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .page-head-right {
@@ -744,18 +752,18 @@ button.chip:hover {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 11px;
+  margin-bottom: 14px;
 }
 
 .section-head h2 {
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 650;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
 }
 
 .section-head p {
-  margin-top: 2px;
-  font-size: 0.75rem;
+  margin-top: 3px;
+  font-size: 0.76rem;
   color: var(--text-3);
 }
 
@@ -765,12 +773,12 @@ button.chip:hover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--glass-border, var(--line));
-  border-radius: var(--radius-sm);
+  border-radius: 14px;
   background: var(--glass-bg-recessed, var(--panel));
   box-shadow: var(--glass-inset, inset 0 2px 6px rgba(0, 0, 0, 0.2));
   overflow: hidden;
-  backdrop-filter: var(--glass-blur-sm, blur(14px));
-  -webkit-backdrop-filter: var(--glass-blur-sm, blur(14px));
+  backdrop-filter: var(--glass-blur-sm, blur(15px));
+  -webkit-backdrop-filter: var(--glass-blur-sm, blur(15px));
 }
 
 .overview-strip--four {
@@ -780,10 +788,10 @@ button.chip:hover {
 .stat-tile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 13px 14px;
+  gap: 3px;
+  padding: 15px 16px;
   min-width: 0;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--glass-border, var(--line));
 }
 
 .stat-tile:first-child,
@@ -791,19 +799,22 @@ button.chip:hover {
   border-left: none;
 }
 .overview-strip--four .stat-tile:nth-child(n + 3) {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--glass-border, var(--line));
 }
 
 .stat-label {
   font-size: 0.68rem;
+  font-weight: 550;
   color: var(--text-3);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .stat-value {
-  font-size: 1.22rem;
+  font-size: 1.34rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -1015,7 +1026,7 @@ button.chip:hover {
   color: var(--accent);
   padding: 3px 9px;
   border-radius: 99px;
-  border: 1px solid rgba(122, 162, 255, 0.28);
+  border: 1px solid var(--obs-brass-line, color-mix(in srgb, var(--accent) 28%, transparent));
   background: var(--accent-soft);
 }
 
@@ -1172,11 +1183,11 @@ button.chip:hover {
   width: 78%;
   min-height: 3px;
   border-radius: 5px 5px 2px 2px;
-  background: linear-gradient(180deg, var(--accent), rgba(122, 162, 255, 0.25));
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 24%, transparent));
   transition: height 0.4s ease;
 }
 .week-bar.is-empty {
-  background: rgba(148, 168, 220, 0.14);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .week-col > span {
   font-size: 0.64rem;
@@ -1210,7 +1221,7 @@ button.chip:hover {
   cursor: pointer;
 }
 .row[role='button']:hover {
-  background: rgba(148, 168, 220, 0.05);
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
 }
 
 .kp-row-main {
@@ -1249,39 +1260,51 @@ button.chip:hover {
   align-items: center;
   gap: 10px 14px;
   margin-top: 16px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   overflow: hidden;
   border-radius: var(--radius);
   background:
-    linear-gradient(145deg, rgba(110, 168, 254, 0.14), rgba(199, 146, 234, 0.06)),
+    radial-gradient(360px 220px at 96% -18%, color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 13%, transparent), transparent 68%),
+    linear-gradient(148deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%),
     var(--glass-bg, var(--panel));
-  border: 1px solid color-mix(in srgb, rgba(122, 162, 255, 0.34) 70%, var(--glass-border, var(--line)));
-  backdrop-filter: var(--glass-blur, blur(22px) saturate(165%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(22px) saturate(165%));
+  border: 1px solid color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 22%, var(--glass-border, var(--line)));
+  backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
   box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14)), var(--elev-2, var(--shadow));
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    background 0.2s ease;
+}
+.exam-card:hover {
+  border-color: color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 36%, var(--glass-border-strong, var(--line-strong)));
+  transform: translateY(-2px);
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.18)), var(--elev-3, var(--shadow));
 }
 
 .total-map-card {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px 15px;
+  gap: 12px 16px;
   margin-top: 16px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius);
   cursor: pointer;
   overflow: hidden;
   background:
-    linear-gradient(145deg, rgba(110, 168, 254, 0.16), rgba(94, 224, 192, 0.06)),
+    radial-gradient(340px 200px at 0% 0%, color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 14%, transparent), transparent 68%),
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
     var(--glass-bg, var(--panel));
-  border: 1px solid color-mix(in srgb, rgba(122, 162, 255, 0.36) 70%, var(--glass-border, var(--line)));
-  backdrop-filter: var(--glass-blur, blur(22px) saturate(165%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(22px) saturate(165%));
+  border: 1px solid color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 24%, var(--glass-border, var(--line)));
+  backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
   box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14)), var(--elev-2, var(--shadow));
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.22s ease;
 }
 .total-map-card:hover {
-  border-color: rgba(122, 162, 255, 0.56);
+  border-color: color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 40%, var(--glass-border-strong, var(--line-strong)));
   transform: translateY(-2px);
   box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.18)), var(--elev-3, var(--shadow));
 }
@@ -1291,15 +1314,16 @@ button.chip:hover {
   height: 74px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, rgba(110, 168, 254, 0.2), transparent 58%),
-    rgba(10, 16, 34, 0.45);
-  border: 1px solid rgba(122, 162, 255, 0.24);
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 18%, transparent), transparent 60%),
+    var(--glass-bg-recessed, rgba(6, 9, 15, 0.56));
+  border: 1px solid var(--obs-brass-line, color-mix(in srgb, var(--accent) 26%, transparent));
+  box-shadow: var(--glass-inset);
 }
 .total-map-visual::before {
   content: '';
   position: absolute;
   inset: 10px;
-  border: 1px dashed rgba(122, 162, 255, 0.22);
+  border: 1px dashed color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 30%, transparent);
   border-radius: 50%;
 }
 .total-map-core {
@@ -1310,8 +1334,8 @@ button.chip:hover {
   height: 7px;
   margin: -3.5px;
   border-radius: 50%;
-  background: #eaf1ff;
-  box-shadow: 0 0 12px rgba(160, 196, 255, 0.9);
+  background: var(--star-core, var(--text));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 62%, transparent);
 }
 .total-map-visual i {
   position: absolute;
@@ -1364,7 +1388,7 @@ button.chip:hover {
   width: 190px;
   height: 190px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 162, 255, 0.2), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 15%, transparent), transparent 68%);
   pointer-events: none;
 }
 .exam-eyebrow {
@@ -1531,10 +1555,13 @@ button.chip:hover {
 .kp-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border, var(--line));
+  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--panel);
+  background: var(--glass-bg, var(--panel));
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+  backdrop-filter: var(--glass-blur-sm, blur(15px));
+  -webkit-backdrop-filter: var(--glass-blur-sm, blur(15px));
 }
 
 .kp-groups {
@@ -1544,9 +1571,12 @@ button.chip:hover {
 }
 .kp-group {
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
+  border: 1px solid var(--glass-border, var(--line));
+  border-radius: var(--radius);
+  background: var(--glass-bg, var(--panel));
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+  backdrop-filter: var(--glass-blur-sm, blur(15px));
+  -webkit-backdrop-filter: var(--glass-blur-sm, blur(15px));
 }
 .kp-group-head {
   display: flex;
@@ -1605,7 +1635,7 @@ button.chip:hover {
   border-bottom: none;
 }
 .kp-item:hover {
-  background: rgba(148, 168, 220, 0.05);
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
 }
 
 .kp-index {
@@ -1623,7 +1653,7 @@ button.chip:hover {
 }
 .kp-index.tone-none {
   color: var(--text-3);
-  background: rgba(148, 168, 220, 0.09);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .kp-item-main {
@@ -1828,7 +1858,7 @@ button.chip:hover {
   background: var(--bad);
 }
 .review-index.tone-skip {
-  background: rgba(148, 168, 220, 0.18);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
   color: var(--text-3);
 }
 
@@ -1947,10 +1977,10 @@ button.chip:hover {
 .day-bar {
   width: 74%;
   border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(180deg, var(--accent), rgba(122, 162, 255, 0.2));
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 22%, transparent));
 }
 .day-bar.is-empty {
-  background: rgba(148, 168, 220, 0.13);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .day-bar-acc {
   position: absolute;
@@ -2008,7 +2038,7 @@ button.chip:hover {
   height: 12px;
   border-radius: 99px;
   overflow: hidden;
-  background: rgba(148, 168, 220, 0.1);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   gap: 2px;
 }
 .stack-seg {
@@ -2078,8 +2108,8 @@ button.chip:hover {
   border-radius: 7px;
   font-size: 0.68rem;
   color: var(--text-2);
-  background: rgba(148, 168, 220, 0.07);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 5.5%, transparent);
+  border: 1px solid var(--glass-border, var(--line));
 }
 .profile-note {
   margin-top: 14px;
@@ -2159,7 +2189,7 @@ button.chip:hover {
   border: 1px solid var(--glass-border-strong, var(--line-strong));
   border-radius: 10px;
   overflow: hidden;
-  background: var(--glass-bg-recessed, rgba(148, 168, 220, 0.05));
+  background: var(--glass-bg-recessed, color-mix(in srgb, var(--text) 5%, transparent));
   box-shadow: var(--glass-inset, inset 0 1px 4px rgba(0, 0, 0, 0.2));
 }
 .stepper-btn {
@@ -2170,7 +2200,7 @@ button.chip:hover {
   transition: background 0.15s ease;
 }
 .stepper-btn:hover:not(:disabled) {
-  background: rgba(148, 168, 220, 0.12);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
 }
 .stepper-btn:disabled {
@@ -2190,7 +2220,7 @@ button.chip:hover {
   flex: none;
   border-radius: 99px;
   border: 1px solid var(--line-strong);
-  background: rgba(148, 168, 220, 0.1);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
   position: relative;
   transition:
     background 0.2s ease,
@@ -2222,7 +2252,7 @@ button.chip:hover {
   gap: 3px;
   padding: 3px;
   border-radius: 11px;
-  background: var(--glass-bg-recessed, rgba(148, 168, 220, 0.08));
+  background: var(--glass-bg-recessed, color-mix(in srgb, var(--text) 6%, transparent));
   border: 1px solid var(--glass-border, var(--line));
   box-shadow: var(--glass-inset, inset 0 2px 5px rgba(0, 0, 0, 0.24));
 }
@@ -2291,7 +2321,7 @@ button.chip:hover {
 .session-bar {
   height: 4px;
   border-radius: 99px;
-  background: rgba(148, 168, 220, 0.13);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
 }
 .session-bar span {
@@ -2440,7 +2470,7 @@ button.chip:hover {
   font-weight: 700;
   color: var(--text-2);
   border: 1px solid var(--glass-border-strong, var(--line-strong));
-  background: var(--glass-bg-recessed, rgba(148, 168, 220, 0.07));
+  background: var(--glass-bg-recessed, color-mix(in srgb, var(--text) 6%, transparent));
   box-shadow: var(--glass-inset, inset 0 1px 3px rgba(0, 0, 0, 0.2));
 }
 .option-text {
@@ -2549,7 +2579,7 @@ button.chip:hover {
   min-height: 56px;
   border-radius: 13px;
   border: 1px solid var(--glass-border-strong, var(--line-strong));
-  background: var(--btn-3d-ghost-bg, rgba(148, 168, 220, 0.045));
+  background: var(--btn-3d-ghost-bg, color-mix(in srgb, var(--text) 4.5%, transparent));
   box-shadow: var(--btn-3d-ghost-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.1));
   font-size: 0.95rem;
   font-weight: 600;
@@ -2610,7 +2640,7 @@ button.chip:hover {
   padding: 0 40px 0 13px;
   border-radius: 11px;
   border: 1px solid var(--glass-border-strong, var(--line-strong));
-  background: var(--glass-bg-recessed, rgba(148, 168, 220, 0.05));
+  background: var(--glass-bg-recessed, color-mix(in srgb, var(--text) 5%, transparent));
   box-shadow: var(--glass-inset, inset 0 2px 5px rgba(0, 0, 0, 0.22));
   color: var(--text);
   font-size: 0.95rem;
@@ -2662,7 +2692,7 @@ button.chip:hover {
   padding: 11px 13px;
   border-radius: 11px;
   border: 1px solid var(--glass-border-strong, var(--line-strong));
-  background: var(--btn-3d-ghost-bg, rgba(148, 168, 220, 0.035));
+  background: var(--btn-3d-ghost-bg, color-mix(in srgb, var(--text) 4%, transparent));
   box-shadow: var(--glass-bevel-soft, inset 0 1px 0 rgba(255, 255, 255, 0.08));
   cursor: pointer;
   transition:
@@ -2672,7 +2702,7 @@ button.chip:hover {
 }
 .rubric-item:hover {
   border-color: var(--glass-border-strong, var(--line-strong));
-  background: rgba(148, 168, 220, 0.08);
+  background: color-mix(in srgb, var(--text) 6.5%, transparent);
   transform: translateY(-1px);
 }
 .rubric-item.is-on {
@@ -2694,7 +2724,7 @@ button.chip:hover {
   border-radius: 6px;
   border: 1px solid var(--line-strong);
   color: #04130e;
-  background: rgba(148, 168, 220, 0.06);
+  background: color-mix(in srgb, var(--text) 5.5%, transparent);
 }
 .rubric-item.is-on .rubric-check {
   background: var(--ok);
@@ -2812,7 +2842,7 @@ button.chip:hover {
   color: var(--text-3);
   padding: 6px 9px;
   border-radius: 8px;
-  background: rgba(148, 168, 220, 0.04);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 .rubric-review li::before {
   content: '○';
@@ -2839,8 +2869,8 @@ details.explain,
 details.reference {
   margin-top: 12px;
   border-radius: 10px;
-  border: 1px solid var(--line);
-  background: rgba(148, 168, 220, 0.03);
+  border: 1px solid var(--glass-border, var(--line));
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
   padding: 0 12px;
 }
 details.explain summary,
@@ -3357,23 +3387,23 @@ details.reference > p {
 .prose code {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  padding: 0.1em 0.35em;
+  padding: 0.12em 0.38em;
   border-radius: 5px;
-  background: rgba(148, 168, 220, 0.12);
+  background: color-mix(in srgb, var(--text) 6.5%, transparent);
   color: var(--text);
 }
 .prose pre {
-  margin: 0.7em 0;
-  padding: 12px;
-  border-radius: 10px;
+  margin: 0.8em 0;
+  padding: 13px 15px;
+  border-radius: 11px;
   overflow-x: auto;
-  background: rgba(5, 9, 20, 0.7);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-recessed, rgba(6, 9, 15, 0.72));
+  border: 1px solid var(--glass-border, var(--line));
 }
 .prose pre code {
   padding: 0;
   background: none;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 .prose table {
   width: 100%;
@@ -3383,13 +3413,13 @@ details.reference > p {
 }
 .prose th,
 .prose td {
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border, var(--line));
   padding: 6px 9px;
   text-align: left;
 }
 .prose th {
   color: var(--text);
-  background: rgba(148, 168, 220, 0.06);
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
 }
 .prose hr {
   border: none;
@@ -3432,28 +3462,31 @@ details.reference > p {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 44px 20px;
-  gap: 6px;
+  padding: 48px 24px;
+  gap: 8px;
 }
 .empty-icon {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   display: grid;
   place-items: center;
   border-radius: 15px;
   color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid rgba(122, 162, 255, 0.18);
+  background: var(--glass-bg-recessed, var(--accent-soft));
+  border: 1px solid var(--obs-brass-line, var(--glass-border-strong, var(--line-strong)));
+  box-shadow: var(--glass-inset, inset 0 1.5px 3px rgba(0, 0, 0, 0.24));
   margin-bottom: 6px;
 }
 .empty h3 {
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 650;
+  letter-spacing: -0.015em;
 }
 .empty p {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-3);
-  max-width: 26em;
+  max-width: 28em;
+  line-height: 1.6;
 }
 .empty-action {
   margin-top: 12px;
@@ -3465,13 +3498,16 @@ details.reference > p {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(4, 8, 16, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 7, 13, 0.56);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   animation: fade-in 0.2s ease both;
+}
+:root[data-theme='light'] .sheet-backdrop {
+  background: rgba(15, 21, 34, 0.32);
 }
 @keyframes fade-in {
   from {
@@ -3488,12 +3524,15 @@ details.reference > p {
   background: var(--glass-bg-elevated, var(--panel-solid));
   border: 1px solid var(--glass-border-strong, var(--line-strong));
   border-bottom: none;
-  border-radius: 20px 20px 0 0;
-  backdrop-filter: var(--glass-blur, blur(24px) saturate(165%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(165%));
-  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.18)), 0 -24px 60px -12px rgba(0, 0, 0, 0.52);
+  border-radius: 22px 22px 0 0;
+  backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(155%));
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.18)), 0 -22px 58px -14px rgba(0, 0, 0, 0.52);
   animation: sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   padding-bottom: env(safe-area-inset-bottom);
+}
+:root[data-theme='light'] .sheet {
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.98)), 0 -18px 46px -14px rgba(15, 23, 42, 0.18);
 }
 @keyframes sheet-in {
   from {
@@ -3502,25 +3541,27 @@ details.reference > p {
   }
 }
 .sheet-grip {
-  width: 36px;
+  width: 38px;
   height: 4px;
   border-radius: 99px;
-  background: var(--line-strong);
-  margin: 8px auto 0;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  margin: 10px auto 2px;
 }
 .sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px 8px 18px;
+  padding: 10px 16px 12px 20px;
+  border-bottom: 1px solid var(--glass-border, var(--line));
 }
 .sheet-title {
   font-size: 1.02rem;
   font-weight: 650;
+  letter-spacing: -0.015em;
 }
 .sheet-body {
-  padding: 4px 18px 18px;
+  padding: 14px 20px 20px;
   overflow-y: auto;
   font-size: 0.88rem;
   color: var(--text-2);
@@ -3530,8 +3571,8 @@ details.reference > p {
   margin: 0 0 10px;
 }
 .sheet-foot {
-  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--glass-border, var(--line));
 }
 .sheet-actions {
   display: flex;
@@ -3591,15 +3632,15 @@ details.reference > p {
   border-radius: 50%;
   background: var(--accent);
   box-shadow:
-    0 0 24px var(--accent),
-    0 0 60px rgba(122, 162, 255, 0.5);
+    0 0 22px color-mix(in srgb, var(--accent) 72%, transparent),
+    0 0 54px color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 36%, transparent);
   animation: pulse 2s ease-in-out infinite;
 }
 .splash-ring {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  border: 1px dashed rgba(122, 162, 255, 0.4);
+  border: 1px dashed var(--obs-brass-line, color-mix(in srgb, var(--accent) 42%, transparent));
   animation: spin 14s linear infinite;
 }
 @keyframes spin {
@@ -5362,7 +5403,7 @@ details.reference > p {
   transform: translateY(0.5px) scale(0.99);
 }
 .hub-card:hover {
-  border-color: var(--accent);
+  border-color: var(--obs-brass-line, var(--glass-border-strong, var(--accent)));
   background: var(--glass-bg-elevated, var(--panel-raise));
   box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14)), var(--elev-2, var(--shadow));
   transform: translateY(-2px);
@@ -5375,6 +5416,7 @@ details.reference > p {
   margin-bottom: 2px;
   border-radius: 9px;
   background: var(--accent-soft);
+  border: 1px solid var(--obs-brass-line, color-mix(in srgb, var(--accent) 20%, transparent));
   color: var(--accent);
 }
 .hub-title {
@@ -5400,13 +5442,20 @@ details.reference > p {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 13px;
   height: 42px;
   border-radius: 12px;
-  background: var(--glass-bg-recessed, var(--surface-2));
+  background: var(--glass-bg-recessed, var(--panel-raise));
   border: 1px solid var(--glass-border, var(--line));
   box-shadow: var(--glass-inset, inset 0 2px 5px rgba(0, 0, 0, 0.2));
-  color: var(--text-dim);
+  color: var(--text-3);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.q-search:focus-within {
+  border-color: var(--obs-brass-line, var(--accent));
+  box-shadow: var(--glass-inset, inset 0 1.5px 3px rgba(0, 0, 0, 0.18)), 0 0 0 3px var(--accent-soft);
+  color: var(--text-2);
 }
 
 .q-search input {
@@ -5420,7 +5469,7 @@ details.reference > p {
 }
 
 .q-search input::placeholder {
-  color: var(--text-faint);
+  color: var(--text-3);
 }
 
 .chips--scroll {
@@ -5465,7 +5514,7 @@ details.reference > p {
   box-shadow: var(--btn-3d-ghost-shadow, 0 1px 2px rgba(0, 0, 0, 0.22));
 }
 .btn--ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: var(--btn-3d-ghost-bg-hover, color-mix(in srgb, var(--text) 8%, transparent));
 }
 .nav-item.is-on { color: var(--accent-text); }
 .chip.is-on, .segmented button.is-on, .kmap-layout-switch button.is-on {
@@ -5489,6 +5538,7 @@ details.reference > p {
   .hub-card:active,
   .chip:hover,
   .rubric-item:hover,
+  .exam-card:hover,
   .total-map-card:hover {
     transform: none !important;
   }

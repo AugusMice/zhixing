@@ -1,0 +1,1310 @@
+/* ============================================================================
+   知星 · 真题中心 & 试卷预览（Obsidian & Warm Porcelain Architectural Craft）
+   加载于 styles-exam.css 之后，无侵入升级 /papers 与 /paper/:id 的视觉层次与交互质感
+   双主题同构：空夜（Dark） × 晨曦（Light）
+   ============================================================================ */
+
+/* ── 1. 真题中心 /papers 顶部与分段胶囊栏 ───────────────────────────────────── */
+
+.paper-hub {
+  gap: 20px;
+}
+
+.paper-hub-top {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--obs-hair);
+}
+
+.paper-hub-sub {
+  margin: 8px 0 0;
+  color: var(--obs-ink-2);
+  font-size: 0.84rem;
+  line-height: 1.68;
+}
+
+/* Wave 1/2 凹槽磨砂胶囊导航栏 + 右侧工具组 */
+.paper-hub .paper-hub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-hub-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-track-border, var(--glass-border));
+  background: var(--shell-track-bg, var(--glass-bg-recessed));
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: var(--shell-track-inset, var(--glass-inset));
+}
+
+.paper-hub .paper-hub-tab {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--obs-ink-3);
+  font-size: 0.83rem;
+  font-weight: 560;
+  letter-spacing: 0.015em;
+  box-shadow: none;
+  white-space: nowrap;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.14s ease;
+}
+
+.paper-hub .paper-hub-tab:hover {
+  border-color: transparent;
+  background: var(--shell-link-hover, rgba(255, 255, 255, 0.045));
+  box-shadow: none;
+  color: var(--obs-ink);
+}
+
+.paper-hub .paper-hub-tab:active {
+  transform: translateY(0.5px);
+}
+
+.paper-hub .paper-hub-tab.is-on {
+  color: var(--obs-ink);
+  font-weight: 640;
+  background: var(--shell-capsule-bg, var(--glass-bg-elevated));
+  border-color: var(--shell-capsule-border, var(--glass-border-strong));
+  box-shadow: var(--shell-capsule-shadow, var(--glass-bevel), var(--elev-1));
+}
+
+.paper-hub-tools {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.paper-hub-drill {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.paper-hub .paper-hub-import {
+  margin-left: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* ── 2. 磨砂筛选胶囊轨 ─────────────────────────────────────────────────────── */
+
+.paper-hub .paper-hub-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: var(--glass-inset);
+}
+
+.paper-hub .paper-chip-btn {
+  min-height: 33px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--obs-ink-2);
+  font-size: 0.78rem;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+  white-space: nowrap;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.14s ease;
+}
+
+.paper-hub .paper-chip-btn:hover {
+  border-color: var(--glass-border);
+  background: var(--btn-3d-ghost-bg);
+  color: var(--obs-ink);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+
+.paper-hub .paper-chip-btn.is-on {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-ink);
+  font-weight: 620;
+  box-shadow: var(--glass-bevel-soft), 0 2px 8px -4px rgba(0, 0, 0, 0.36);
+}
+
+.paper-hub .composer-panel .paper-chip-btn {
+  border-color: var(--glass-border);
+  background: var(--btn-3d-ghost-bg);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+
+.paper-hub .composer-panel .paper-chip-btn:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
+}
+
+.paper-hub .composer-panel .paper-chip-btn.is-on {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-ink);
+  box-shadow: var(--glass-bevel-soft);
+}
+
+.paper-hub .paper-chip-btn.is-on em {
+  color: var(--obs-brass);
+  background: color-mix(in srgb, var(--obs-brass) 16%, transparent);
+}
+
+/* ── 3. 个人真题战绩遥测舱（.paper-personal） ───────────────────────────────── */
+
+.paper-hub .paper-personal {
+  position: relative;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background:
+    radial-gradient(480px 180px at 0% 0%, color-mix(in srgb, var(--obs-brass) 8%, transparent), transparent 68%),
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+.paper-hub .paper-personal-stats {
+  gap: 11px;
+}
+
+.paper-hub .composer-stat {
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--obs-hair-subtle);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+}
+
+.paper-hub .composer-stat span {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--obs-ink-3);
+}
+
+.paper-hub .composer-stat strong {
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .composer-stat em {
+  font-size: 0.68rem;
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .paper-personal-block {
+  gap: 10px;
+  padding: 14px 15px;
+  border-radius: 13px;
+  border: 1px solid var(--obs-hair-subtle);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+}
+
+.paper-hub .paper-personal-block > h3 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+  font-size: 0.86rem;
+  font-weight: 620;
+}
+
+.paper-hub .paper-personal-record {
+  padding: 10px 12px;
+  border-radius: 11px;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.paper-hub .paper-personal-record:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--obs-brass-line);
+}
+
+.paper-hub .paper-personal-hole {
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-bevel-soft);
+}
+
+.paper-hub .paper-personal-hole-stem {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 560;
+  line-height: 1.56;
+  color: var(--obs-ink);
+}
+
+.paper-hub .paper-personal-hole-stem .md--inline {
+  color: inherit;
+}
+
+.paper-hub .paper-personal-hole-stem .katex {
+  font-size: 0.94em;
+}
+
+.paper-hub .paper-personal-weak-chip {
+  padding: 9px 12px;
+  border-radius: 11px;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.paper-hub .paper-personal-weak-chip:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--obs-brass-line);
+}
+
+/* ── 4. 建筑级磨砂试卷卡（.paper-card） ─────────────────────────────────────── */
+
+.paper-hub .paper-hub-section-head {
+  padding-bottom: 2px;
+}
+
+.paper-hub .paper-hub-section-head h2 {
+  font-size: 1.06rem;
+  font-weight: 560;
+  letter-spacing: 0.03em;
+}
+
+.paper-hub .paper-hub-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair);
+  background: var(--glass-bg-recessed);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .paper-hub-grid {
+  grid-template-columns: repeat(auto-fill, minmax(312px, 1fr));
+  gap: 15px;
+}
+
+.paper-hub .paper-card {
+  gap: 10px;
+  padding: 17px 18px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.paper-hub .paper-card:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-elevated);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-bevel), var(--elev-3);
+}
+
+.paper-hub .paper-card--custom {
+  border-color: color-mix(in srgb, var(--obs-brass) 42%, var(--glass-border));
+  background:
+    radial-gradient(120% 75% at 100% 0%, color-mix(in srgb, var(--obs-brass) 11%, transparent), transparent 62%),
+    var(--glass-bg);
+}
+
+.paper-hub .paper-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair-subtle);
+  background: color-mix(in srgb, var(--obs-ink) 6%, transparent);
+  color: var(--obs-ink-2);
+  font-size: 0.64rem;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+
+.paper-hub .paper-chip--recent {
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+  border-color: var(--obs-brass-line);
+  font-weight: 640;
+}
+
+.paper-hub .paper-chip--skeleton {
+  border: 1px dashed var(--obs-hair-strong);
+  background: color-mix(in srgb, var(--obs-ink) 4%, transparent);
+  color: var(--obs-ink-3);
+}
+
+.paper-hub .paper-card-title {
+  margin: 0;
+  color: var(--obs-ink);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: 0.005em;
+}
+
+.paper-hub .paper-card-meta {
+  padding-top: 8px;
+  border-top: 1px solid var(--obs-hair-subtle);
+  color: var(--obs-ink-2);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .paper-type-dot {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--obs-hair-subtle);
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-3);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .paper-card-progress {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-hub .paper-card-progress.is-done {
+  border-color: var(--obs-hair);
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-2);
+}
+
+.paper-hub .paper-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-hub .paper-card-actions .obs-btn {
+  min-height: 36px;
+  padding: 6px 13px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.paper-hub .paper-card-delete {
+  margin-left: auto;
+}
+
+/* ── 5. 历年母题库 & 骨架卷折叠收纳 ────────────────────────────────────────── */
+
+.paper-hub .paper-hub-older {
+  padding: 14px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.paper-hub .paper-hub-older:hover {
+  border-color: var(--glass-border-strong);
+}
+
+.paper-hub .paper-hub-older > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  font-size: 0.88rem;
+  font-weight: 620;
+  letter-spacing: 0.015em;
+  user-select: none;
+}
+
+.paper-hub .paper-hub-older > summary svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+}
+
+.paper-hub .paper-hub-older[open] > summary {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-hub .paper-hub-older[open] > summary svg {
+  transform: rotate(180deg);
+  color: var(--obs-brass);
+}
+
+.paper-hub .paper-hub-older > .paper-hub-grid {
+  margin-top: 14px;
+}
+
+.paper-hub .paper-hub-skeleton {
+  border-style: dashed;
+  border-color: var(--obs-hair-strong);
+  background: color-mix(in srgb, var(--obs-surface) 74%, transparent);
+}
+
+.paper-hub .paper-card--skeleton {
+  border-style: dashed;
+  border-color: var(--obs-hair-strong);
+  opacity: 0.88;
+}
+
+.paper-hub .paper-card--skeleton:hover {
+  transform: none;
+  opacity: 0.96;
+}
+
+/* ── 6. 智能组卷工作台（.paper-hub-composer） ───────────────────────────────── */
+
+.paper-hub .composer-presets {
+  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
+  gap: 12px;
+}
+
+.paper-hub .composer-preset {
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+}
+
+.paper-hub .composer-preset:hover {
+  border-color: var(--obs-brass-line);
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--obs-brass-soft), transparent 65%),
+    var(--glass-bg-elevated);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+  transform: translateY(-2px);
+}
+
+.paper-hub .composer-preset strong {
+  font-size: 0.85rem;
+  font-weight: 620;
+}
+
+.paper-hub .composer-panel,
+.paper-hub .composer-preview-body {
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+.paper-hub .composer-row {
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-hub .composer-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.paper-hub .composer-label {
+  padding-top: 7px;
+  font-size: 0.74rem;
+  font-weight: 560;
+  letter-spacing: 0.05em;
+  color: var(--obs-ink-3);
+}
+
+/* ── 7. 试卷预览页 /paper/:id（双栏阅读台） ─────────────────────────────────── */
+
+.paper-view {
+  max-width: 1180px;
+  gap: 20px;
+}
+
+/* 顶部双卡信息与实战入口 */
+.paper-preview-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.paper-meta-panel,
+.paper-exam-cta {
+  justify-content: space-between;
+}
+
+.paper-meta-body,
+.paper-cta-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+.paper-meta-copy,
+.paper-cta-copy {
+  min-width: 0;
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paper-meta-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.44;
+  color: var(--obs-ink);
+}
+
+.paper-meta-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--obs-ink-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.paper-cta-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 580;
+  color: var(--obs-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-cta-sub {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--obs-ink-3);
+  line-height: 1.55;
+}
+
+.paper-preview-empty {
+  text-align: center;
+  padding: 52px 24px;
+  align-items: center;
+  gap: 10px;
+}
+
+.paper-preview-empty h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--obs-ink);
+}
+
+.paper-preview-empty p {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--obs-ink-2);
+}
+
+/* 主阅读双栏：左侧粘性题号矩阵 × 右侧磨砂阅读台 */
+.paper-view .paper-layout {
+  display: grid;
+  grid-template-columns: 214px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.paper-view .paper-nav {
+  position: sticky;
+  top: calc(var(--topbar-h, 58px) + 18px);
+  max-height: calc(100dvh - var(--topbar-h, 58px) - 36px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 15px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+.paper-view .paper-nav-section {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-view .paper-nav-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.paper-view .paper-nav-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  color: var(--obs-ink-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.paper-view .paper-nav-title em {
+  font-style: normal;
+  color: var(--obs-ink-3);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.paper-view .paper-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.paper-view .paper-nav-dot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--glass-inset);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.14s ease;
+}
+
+.paper-view .paper-nav-dot:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  color: var(--obs-ink);
+  transform: translateY(-1px);
+}
+
+.paper-view .paper-nav-dot.is-active {
+  background: var(--obs-brass-soft);
+  border-color: var(--obs-brass);
+  color: var(--obs-brass);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px color-mix(in srgb, var(--obs-brass) 30%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--obs-brass) 45%, transparent);
+}
+
+/* 右侧阅读台 */
+.paper-view .paper-main {
+  min-width: 0;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+.paper-view .paper-question-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-view .paper-question-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.paper-view .paper-question-no {
+  font-size: 1.04rem;
+  font-weight: 660;
+  letter-spacing: 0.02em;
+  color: var(--obs-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-view .paper-question-meta {
+  margin-left: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair);
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-2);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-view .paper-review-flag {
+  padding: 2px 9px;
+  border: 1px dashed var(--obs-brass-line);
+  border-radius: 999px;
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.paper-view .paper-pager--top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.paper-btn-compact {
+  min-height: 34px;
+  padding: 5px 13px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* 试卷纸面内容：双主题高对比印刷质感，保障数学公式与内嵌黑白图例始终清晰 */
+.paper-view .paper-text {
+  padding: 20px 24px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #f6f4ee;
+  color: #19202c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 34px -14px rgba(0, 0, 0, 0.48);
+  font-size: 0.96rem;
+  line-height: 1.92;
+}
+
+.paper-view .paper-options {
+  gap: 6px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #f6f4ee;
+  color: #19202c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 12px 30px -14px rgba(0, 0, 0, 0.44);
+}
+
+.paper-view .paper-option {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.paper-view .paper-option:hover {
+  background: rgba(25, 32, 44, 0.045);
+}
+
+.paper-view .paper-option-key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(25, 32, 44, 0.15);
+  background: linear-gradient(180deg, #ffffff 0%, #ece9e0 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px rgba(15, 23, 42, 0.08);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #1c2432;
+}
+
+.paper-view .paper-option-text {
+  font-size: 0.93rem;
+  line-height: 1.78;
+}
+
+/* 答案/解析操作栏 + 键帽快捷键提示 */
+.paper-view .paper-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--obs-hair-subtle);
+}
+
+.paper-view .paper-shortcuts {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--obs-ink-3);
+  font-size: 0.7rem;
+}
+
+.paper-view .paper-shortcuts kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--obs-ink-2);
+}
+
+/* 答案 / 解析展开面板 */
+.paper-view .paper-reveal {
+  margin-top: 16px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+  overflow: hidden;
+}
+
+.paper-view .paper-reveal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+  background: color-mix(in srgb, var(--obs-ink) 3%, transparent);
+}
+
+.paper-view .paper-reveal-head h3 {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+  color: var(--obs-ink);
+}
+
+.paper-view .paper-answer-kind {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+  font-size: 0.65rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-view .paper-reveal-body {
+  padding: 14px 16px 16px;
+}
+
+.paper-view .paper-text--answer,
+.paper-view .paper-text--analysis {
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(25, 32, 44, 0.09);
+  background: #f8f6f0;
+  box-shadow: none;
+}
+
+.paper-view .paper-choice-answer {
+  display: inline-grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--obs-brass-soft);
+  border: 1px solid var(--obs-brass-line);
+  color: var(--obs-brass);
+  font-family: var(--font-mono);
+  font-size: 1.46rem;
+  font-weight: 760;
+  box-shadow: var(--glass-bevel-soft);
+}
+
+.paper-view .paper-reveal-hint {
+  margin: 0;
+  color: var(--obs-ink-2);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+/* ── 8. 暗房剧场大图灯箱（.paper-lightbox） ─────────────────────────────────── */
+
+.paper-lightbox {
+  background: rgba(5, 8, 14, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.paper-lightbox-bar {
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(13, 17, 26, 0.84);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 30px -8px rgba(0, 0, 0, 0.65);
+  color: #eff1f5;
+}
+
+.paper-lightbox-bar button {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eff1f5;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.paper-lightbox-bar button:hover {
+  border-color: rgba(196, 183, 158, 0.42);
+  background: rgba(196, 183, 158, 0.16);
+}
+
+.paper-lightbox-bar .paper-lightbox-fit {
+  font-size: 0.7rem;
+  color: #cfd6e3;
+}
+
+.paper-lightbox-close {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(13, 17, 26, 0.84);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 26px -8px rgba(0, 0, 0, 0.62);
+  color: #eff1f5;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.14s ease;
+}
+
+.paper-lightbox-close:hover {
+  border-color: rgba(196, 183, 158, 0.5);
+  background: rgba(196, 183, 158, 0.18);
+  transform: scale(1.04);
+}
+
+.paper-lightbox-stage {
+  background: #080b12;
+}
+
+/* ── 9. 晨曦浅色主题（DAWN · Warm Porcelain） ──────────────────────────────── */
+
+:root[data-theme='light'] .paper-hub .paper-hub-tab {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--obs-ink-3);
+}
+
+:root[data-theme='light'] .paper-hub .paper-hub-tab:hover {
+  background: var(--shell-link-hover, rgba(15, 23, 42, 0.04));
+  color: var(--obs-ink);
+}
+
+:root[data-theme='light'] .paper-hub .paper-hub-tab.is-on {
+  background: var(--shell-capsule-bg);
+  border-color: var(--shell-capsule-border);
+  color: #141821;
+  box-shadow: var(--shell-capsule-shadow);
+}
+
+:root[data-theme='light'] .paper-hub .paper-hub-filters {
+  background: rgba(20, 27, 42, 0.045);
+  border-color: rgba(18, 24, 36, 0.09);
+  box-shadow: var(--glass-inset);
+}
+
+:root[data-theme='light'] .paper-hub .paper-chip-btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme='light'] .paper-hub .paper-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+
+:root[data-theme='light'] .paper-hub .paper-chip-btn.is-on {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f4ee 100%);
+  border-color: rgba(94, 86, 72, 0.28);
+  color: #141821;
+  box-shadow: var(--shell-capsule-shadow);
+}
+
+:root[data-theme='light'] .paper-hub .composer-panel .paper-chip-btn {
+  background: var(--btn-3d-ghost-bg);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: var(--btn-3d-ghost-shadow);
+}
+
+:root[data-theme='light'] .paper-hub .composer-panel .paper-chip-btn.is-on {
+  background: rgba(94, 86, 72, 0.10);
+  border-color: rgba(94, 86, 72, 0.30);
+  color: #141821;
+}
+
+:root[data-theme='light'] .paper-hub .paper-personal {
+  background:
+    radial-gradient(480px 180px at 0% 0%, rgba(168, 146, 108, 0.09), transparent 68%),
+    var(--glass-bg);
+  border-color: rgba(18, 24, 36, 0.10);
+}
+
+:root[data-theme='light'] .paper-hub .paper-personal-hole {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: var(--glass-bevel-soft);
+}
+
+:root[data-theme='light'] .paper-hub .paper-card {
+  background: rgba(255, 255, 255, 0.80);
+  border-color: rgba(18, 24, 36, 0.10);
+}
+
+:root[data-theme='light'] .paper-hub .paper-card:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(18, 24, 36, 0.16);
+}
+
+:root[data-theme='light'] .paper-hub .paper-chip--recent {
+  background: rgba(94, 86, 72, 0.10);
+  border-color: rgba(94, 86, 72, 0.28);
+  color: #5a4e3c;
+}
+
+:root[data-theme='light'] .paper-view .paper-nav,
+:root[data-theme='light'] .paper-view .paper-main {
+  background: rgba(255, 255, 255, 0.80);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: var(--glass-bevel), var(--elev-2);
+}
+
+:root[data-theme='light'] .paper-view .paper-nav-dot {
+  background: rgba(20, 27, 42, 0.04);
+  border-color: rgba(18, 24, 36, 0.09);
+  color: var(--obs-ink-2);
+}
+
+:root[data-theme='light'] .paper-view .paper-nav-dot:hover {
+  background: #ffffff;
+  border-color: rgba(18, 24, 36, 0.18);
+  color: #141821;
+}
+
+:root[data-theme='light'] .paper-view .paper-nav-dot.is-active {
+  background: rgba(94, 86, 72, 0.12);
+  border-color: rgba(94, 86, 72, 0.42);
+  color: #4f4638;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 8px -4px rgba(94, 86, 72, 0.28);
+}
+
+:root[data-theme='light'] .paper-view .paper-text,
+:root[data-theme='light'] .paper-view .paper-options {
+  background: #fcfbf8;
+  border-color: rgba(18, 24, 36, 0.10);
+  color: #161c27;
+  box-shadow: var(--elev-1);
+}
+
+:root[data-theme='light'] .paper-view .paper-text--answer,
+:root[data-theme='light'] .paper-view .paper-text--analysis {
+  background: #ffffff;
+  border-color: rgba(18, 24, 36, 0.09);
+}
+
+:root[data-theme='light'] .paper-view .paper-reveal {
+  background: rgba(20, 27, 42, 0.032);
+  border-color: rgba(18, 24, 36, 0.10);
+}
+
+:root[data-theme='light'] .paper-view .paper-reveal-head {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+/* ── 10. 响应式断点与减弱动效适配 ──────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .paper-preview-hero {
+    grid-template-columns: 1fr;
+  }
+  .paper-view .paper-layout {
+    grid-template-columns: 1fr;
+  }
+  .paper-view .paper-nav {
+    position: static;
+    max-height: none;
+  }
+  .paper-view .paper-nav-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 719px) {
+  .paper-hub .paper-hub-tabs {
+    align-items: stretch;
+  }
+  .paper-hub-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .paper-hub .paper-hub-tab {
+    justify-content: center;
+  }
+  .paper-hub-tools {
+    width: 100%;
+    margin-left: 0;
+  }
+  .paper-hub-drill,
+  .paper-hub .paper-hub-import {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .paper-hub .paper-hub-filters {
+    width: 100%;
+  }
+  .paper-hub .paper-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .paper-view .paper-main {
+    padding: 16px 14px;
+  }
+  .paper-view .paper-text {
+    padding: 16px;
+  }
+  .paper-view .paper-nav-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .paper-view .paper-shortcuts {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-hub .paper-hub-tab,
+  .paper-hub .paper-chip-btn,
+  .paper-hub .paper-card,
+  .paper-hub .paper-hub-older > summary svg,
+  .paper-hub .paper-personal-record,
+  .paper-hub .paper-personal-weak-chip,
+  .paper-view .paper-nav-dot,
+  .paper-view .paper-option,
+  .paper-lightbox-bar button,
+  .paper-lightbox-close {
+    transition: none;
+  }
+}

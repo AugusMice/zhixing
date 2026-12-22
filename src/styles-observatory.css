@@ -28,20 +28,26 @@
   --obs-r: 10px;
   --obs-r-lg: 14px;
 
-  /* ── Apple / Linear / Raycast 级极简微立体物理光影令牌（2–3.5% 顶光微衰减 + 1px 折光棱 + 四层接触与环境影） ── */
-  --glass-blur: blur(22px) saturate(140%);
-  --glass-blur-sm: blur(14px) saturate(130%);
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.008) 100%), rgba(14, 18, 26, 0.64);
-  --glass-bg-elevated: linear-gradient(180deg, rgba(255, 255, 255, 0.072) 0%, rgba(255, 255, 255, 0.015) 100%), rgba(18, 23, 34, 0.74);
-  --glass-bg-recessed: rgba(6, 9, 15, 0.52);
-  --glass-border: rgba(255, 255, 255, 0.085);
-  --glass-border-strong: rgba(255, 255, 255, 0.16);
-  --glass-bevel: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 0 rgba(0, 0, 0, 0.24);
-  --glass-bevel-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 0 rgba(0, 0, 0, 0.16);
-  --glass-inset: inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 -1px 0 0 rgba(255, 255, 255, 0.07);
-  --elev-1: 0 0 0 1px rgba(0, 0, 0, 0.28), 0 1px 2px 0 rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.30);
-  --elev-2: 0 0 0 1px rgba(0, 0, 0, 0.34), 0 1px 2px 0 rgba(0, 0, 0, 0.48), 0 8px 24px -4px rgba(0, 0, 0, 0.38);
-  --elev-3: 0 0 0 1px rgba(0, 0, 0, 0.40), 0 2px 4px 0 rgba(0, 0, 0, 0.52), 0 16px 38px -6px rgba(0, 0, 0, 0.46);
+  /* ── 场景同步全局大气光晕令牌（默认 planet_orbit · 空夜） ── */
+  --scene-aura-1: rgba(127, 184, 255, 0.085);
+  --scene-aura-2: rgba(108, 166, 198, 0.062);
+  --scene-accent-tint: #7fb8ff;
+  --scene-edge-glow: rgba(127, 184, 255, 0.14);
+
+  /* ── Apple / Linear / Endfield 级四层极简磨砂物理光影令牌（对齐 Home V3.5） ── */
+  --glass-blur: blur(24px) saturate(155%);
+  --glass-blur-sm: blur(15px) saturate(140%);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.010) 100%), rgba(13, 17, 25, 0.64);
+  --glass-bg-elevated: linear-gradient(180deg, rgba(255, 255, 255, 0.078) 0%, rgba(255, 255, 255, 0.018) 100%), rgba(17, 22, 33, 0.76);
+  --glass-bg-recessed: rgba(6, 9, 15, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.17);
+  --glass-bevel: inset 0 1px 0 0 rgba(255, 255, 255, 0.155), inset 0 -1px 0 0 rgba(0, 0, 0, 0.26);
+  --glass-bevel-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.11), inset 0 -1px 0 0 rgba(0, 0, 0, 0.18);
+  --glass-inset: inset 0 1.5px 3.5px 0 rgba(0, 0, 0, 0.44), inset 0 0 0 1px rgba(0, 0, 0, 0.20), inset 0 -1px 0 0 rgba(255, 255, 255, 0.075);
+  --elev-1: 0 0 0 1px rgba(0, 0, 0, 0.30), 0 1px 3px 0 rgba(0, 0, 0, 0.44), 0 6px 16px -4px rgba(0, 0, 0, 0.34);
+  --elev-2: 0 0 0 1px rgba(0, 0, 0, 0.34), 0 1.5px 3px 0 rgba(0, 0, 0, 0.48), 0 10px 28px -6px rgba(0, 0, 0, 0.44);
+  --elev-3: 0 0 0 1px rgba(0, 0, 0, 0.38), 0 2px 6px 0 rgba(0, 0, 0, 0.52), 0 20px 46px -10px rgba(0, 0, 0, 0.56);
   --btn-3d-primary: linear-gradient(180deg, #f8f8f6 0%, #e7e6e2 100%);
   --btn-3d-primary-hover: linear-gradient(180deg, #ffffff 0%, #f1f0ec 100%);
   --btn-3d-primary-shadow:
@@ -89,45 +95,53 @@
   --accent-text: #cbc0aa;
   --accent-ink: var(--obs-brass-ink);
   --accent-soft: var(--obs-brass-soft);
-  --radius: 14px;
+  --radius: 15px;
   --radius-sm: 10px;
   --shadow: var(--elev-2);
 }
 
 :root[data-theme='light'] {
-  --obs-bg: #f4f4f1;
-  --obs-bg-2: #ecece7;
-  --obs-surface: rgba(255, 255, 255, 0.72);
-  --obs-surface-rail: rgba(250, 250, 247, 0.58);
-  --obs-surface-card: rgba(255, 255, 255, 0.70);
+  --obs-bg: #f4f4f0;
+  --obs-bg-2: #ecece6;
+  --obs-surface: rgba(255, 255, 255, 0.76);
+  --obs-surface-rail: rgba(250, 250, 247, 0.62);
+  --obs-surface-card: rgba(255, 255, 255, 0.74);
   --obs-surface-cell: rgba(235, 236, 232, 0.58);
   --obs-surface-solid: #ffffff;
-  --obs-surface-raise: rgba(255, 255, 255, 0.90);
-  --obs-hair: rgba(18, 24, 36, 0.10);
-  --obs-hair-strong: rgba(18, 24, 36, 0.18);
-  --obs-hair-subtle: rgba(18, 24, 36, 0.06);
+  --obs-surface-raise: rgba(255, 255, 255, 0.92);
+  --obs-hair: rgba(15, 23, 42, 0.09);
+  --obs-hair-strong: rgba(15, 23, 42, 0.165);
+  --obs-hair-subtle: rgba(15, 23, 42, 0.055);
   --obs-ink: #141821;
-  --obs-ink-2: #3e4656;
-  --obs-ink-3: #626b7c;
+  --obs-ink-2: #3b4454;
+  --obs-ink-3: #5f687a;
   --obs-brass: #5e5648;
-  --obs-brass-soft: rgba(94, 86, 72, 0.08);
-  --obs-brass-line: rgba(94, 86, 72, 0.24);
+  --obs-brass-soft: rgba(94, 86, 72, 0.085);
+  --obs-brass-line: rgba(94, 86, 72, 0.25);
   --obs-brass-ink: #f9fafb;
   --star-core: #1f2430;
-  --obs-grid-line: rgba(18, 24, 36, 0.028);
+  --obs-grid-line: rgba(15, 23, 42, 0.028);
 
-  /* ── 晨曦主题 · Apple / Linear 哑光白瓷微立体光影令牌（温润顶光 + 折光白边 + 柔和接触影） ── */
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(246, 245, 241, 0.72) 100%);
-  --glass-bg-elevated: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 248, 245, 0.84) 100%);
-  --glass-bg-recessed: rgba(22, 30, 46, 0.038);
-  --glass-border: rgba(15, 23, 42, 0.08);
-  --glass-border-strong: rgba(15, 23, 42, 0.14);
-  --glass-bevel: inset 0 1px 0 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 0 rgba(15, 23, 42, 0.045);
-  --glass-bevel-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 0 rgba(15, 23, 42, 0.035);
-  --glass-inset: inset 0 1.5px 3px 0 rgba(15, 23, 42, 0.08), inset 0 -1px 0 0 rgba(255, 255, 255, 0.85);
-  --elev-1: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-  --elev-2: 0 1px 2px 0 rgba(15, 23, 42, 0.07), 0 8px 24px -6px rgba(15, 23, 42, 0.10);
-  --elev-3: 0 2px 4px 0 rgba(15, 23, 42, 0.08), 0 16px 36px -8px rgba(15, 23, 42, 0.14);
+  /* ── 场景同步全局大气光晕令牌（默认 planet_orbit · 晨曦） ── */
+  --scene-aura-1: rgba(116, 158, 212, 0.12);
+  --scene-aura-2: rgba(136, 176, 186, 0.075);
+  --scene-accent-tint: #3b6399;
+  --scene-edge-glow: rgba(59, 99, 153, 0.14);
+
+  /* ── 晨曦主题 · 暖石膏白瓷四层微立体光影令牌（温润顶光 + 纯净折光白棱 + 柔和接触影） ── */
+  --glass-blur: blur(24px) saturate(155%);
+  --glass-blur-sm: blur(15px) saturate(140%);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.91) 0%, rgba(247, 246, 242, 0.74) 100%);
+  --glass-bg-elevated: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 248, 245, 0.86) 100%);
+  --glass-bg-recessed: rgba(20, 27, 42, 0.04);
+  --glass-border: rgba(15, 23, 42, 0.085);
+  --glass-border-strong: rgba(15, 23, 42, 0.155);
+  --glass-bevel: inset 0 1px 0 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 0 rgba(15, 23, 42, 0.045);
+  --glass-bevel-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 0 rgba(15, 23, 42, 0.035);
+  --glass-inset: inset 0 1.5px 3px 0 rgba(15, 23, 42, 0.085), inset 0 0 0 1px rgba(15, 23, 42, 0.035), inset 0 -1px 0 0 rgba(255, 255, 255, 0.88);
+  --elev-1: 0 0 0 1px rgba(15, 23, 42, 0.03), 0 1px 2.5px 0 rgba(15, 23, 42, 0.055), 0 5px 14px -4px rgba(15, 23, 42, 0.07);
+  --elev-2: 0 0 0 1px rgba(15, 23, 42, 0.035), 0 1.5px 3px 0 rgba(15, 23, 42, 0.07), 0 10px 26px -8px rgba(15, 23, 42, 0.11);
+  --elev-3: 0 0 0 1px rgba(15, 23, 42, 0.045), 0 2px 6px 0 rgba(15, 23, 42, 0.08), 0 20px 44px -12px rgba(15, 23, 42, 0.16);
   --btn-3d-primary: linear-gradient(180deg, #252b37 0%, #141821 100%);
   --btn-3d-primary-hover: linear-gradient(180deg, #2f3645 0%, #1c212d 100%);
   --btn-3d-primary-shadow:
@@ -172,36 +186,112 @@
   --shadow: var(--elev-2);
 }
 
+/* ── 五大舷窗场景全局空间连续性（空夜 · Dark） ─────────────────────────────── */
+:root[data-scene='planet_orbit'] {
+  --scene-aura-1: rgba(127, 184, 255, 0.085);
+  --scene-aura-2: rgba(108, 166, 198, 0.062);
+  --scene-accent-tint: #7fb8ff;
+  --scene-edge-glow: rgba(127, 184, 255, 0.14);
+}
+
+:root[data-scene='stellar_corona'] {
+  --scene-aura-1: rgba(246, 186, 103, 0.09);
+  --scene-aura-2: rgba(214, 146, 86, 0.064);
+  --scene-accent-tint: #f6ba67;
+  --scene-edge-glow: rgba(246, 186, 103, 0.16);
+}
+
+:root[data-scene='asteroid_belt'] {
+  --scene-aura-1: rgba(214, 195, 161, 0.075);
+  --scene-aura-2: rgba(154, 162, 178, 0.055);
+  --scene-accent-tint: #d6c3a1;
+  --scene-edge-glow: rgba(214, 195, 161, 0.14);
+}
+
+:root[data-scene='nebula_core'] {
+  --scene-aura-1: rgba(182, 149, 248, 0.088);
+  --scene-aura-2: rgba(124, 152, 224, 0.065);
+  --scene-accent-tint: #b695f8;
+  --scene-edge-glow: rgba(182, 149, 248, 0.15);
+}
+
+:root[data-scene='event_horizon'] {
+  --scene-aura-1: rgba(244, 156, 90, 0.092);
+  --scene-aura-2: rgba(188, 118, 92, 0.068);
+  --scene-accent-tint: #f49c5a;
+  --scene-edge-glow: rgba(244, 156, 90, 0.16);
+}
+
+/* ── 五大舷窗场景全局空间连续性（晨曦 · Light） ────────────────────────────── */
+:root[data-theme='light'][data-scene='planet_orbit'] {
+  --scene-aura-1: rgba(116, 158, 212, 0.12);
+  --scene-aura-2: rgba(136, 176, 186, 0.075);
+  --scene-accent-tint: #3b6399;
+  --scene-edge-glow: rgba(59, 99, 153, 0.14);
+}
+
+:root[data-theme='light'][data-scene='stellar_corona'] {
+  --scene-aura-1: rgba(224, 174, 108, 0.135);
+  --scene-aura-2: rgba(206, 168, 128, 0.082);
+  --scene-accent-tint: #8f5f24;
+  --scene-edge-glow: rgba(143, 95, 36, 0.15);
+}
+
+:root[data-theme='light'][data-scene='asteroid_belt'] {
+  --scene-aura-1: rgba(186, 172, 148, 0.125);
+  --scene-aura-2: rgba(154, 162, 174, 0.072);
+  --scene-accent-tint: #5e5648;
+  --scene-edge-glow: rgba(94, 86, 72, 0.14);
+}
+
+:root[data-theme='light'][data-scene='nebula_core'] {
+  --scene-aura-1: rgba(158, 134, 212, 0.12);
+  --scene-aura-2: rgba(132, 158, 206, 0.078);
+  --scene-accent-tint: #5d4794;
+  --scene-edge-glow: rgba(93, 71, 148, 0.14);
+}
+
+:root[data-theme='light'][data-scene='event_horizon'] {
+  --scene-aura-1: rgba(222, 148, 102, 0.13);
+  --scene-aura-2: rgba(190, 142, 126, 0.08);
+  --scene-accent-tint: #964e26;
+  --scene-edge-glow: rgba(150, 78, 38, 0.15);
+}
+
 /* 等宽数据数字规范 */
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* 背景：深邃空夜极轻盈冷雾银蓝微光 + 48px 天文坐标微格线（让磨砂通透而不花哨） */
+/* 背景：深邃空夜 × 场景同步大气微光 × 建筑级暗角 × 48px 天文坐标微格线 */
 body {
   background-color: var(--obs-bg);
   background-image:
-    radial-gradient(960px 620px at 88% -8%, rgba(220, 214, 202, 0.04), transparent 65%),
-    radial-gradient(900px 680px at -6% 36%, rgba(130, 154, 196, 0.06), transparent 66%),
-    radial-gradient(800px 560px at 18% 106%, rgba(110, 148, 156, 0.035), transparent 65%),
+    radial-gradient(980px 640px at 88% -6%, var(--scene-aura-1), transparent 64%),
+    radial-gradient(920px 680px at -6% 96%, var(--scene-aura-2), transparent 66%),
+    radial-gradient(125% 110% at 50% 42%, transparent 56%, rgba(3, 5, 10, 0.42) 100%),
     linear-gradient(to right, var(--obs-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--obs-grid-line) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   background-attachment: fixed;
+  transition: background-color 280ms ease;
 }
 
-/* 晨曦：瑞士极简雪白石膏底 + 极轻冷雾银蓝与微暖纸光 */
+/* 晨曦：暖石膏白瓷底 × 场景同步天光漫射 × 极轻建筑微暗角 × 48px 坐标格线 */
 :root[data-theme='light'] body {
   background-color: var(--obs-bg);
   background-image:
-    radial-gradient(960px 620px at 86% -8%, rgba(212, 206, 194, 0.14), transparent 64%),
-    radial-gradient(900px 680px at -4% 40%, rgba(148, 168, 202, 0.10), transparent 66%),
-    radial-gradient(820px 560px at 82% 104%, rgba(148, 178, 174, 0.07), transparent 64%),
+    radial-gradient(980px 640px at 86% -6%, var(--scene-aura-1), transparent 64%),
+    radial-gradient(920px 680px at -4% 96%, var(--scene-aura-2), transparent 66%),
+    radial-gradient(125% 110% at 50% 42%, transparent 58%, rgba(20, 26, 38, 0.045) 100%),
     linear-gradient(to right, var(--obs-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--obs-grid-line) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   background-attachment: fixed;
+  transition: background-color 280ms ease;
 }
 
 /* ============================================================================
@@ -245,7 +335,7 @@ body {
 .app--shell .view {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 36px 56px;
+  padding: 30px 36px 64px;
 }
 
 .app--full .app-stage {
@@ -510,7 +600,13 @@ body.obs-ui-hidden .topbar {
     display: block;
   }
   .app--shell .view {
-    padding: 18px 16px calc(var(--nav-h) + 28px);
+    padding: 22px 22px calc(var(--nav-h) + 32px);
+  }
+}
+
+@media (max-width: 560px) {
+  .app--shell .view {
+    padding: 16px 14px calc(var(--nav-h) + 28px);
   }
 }
 

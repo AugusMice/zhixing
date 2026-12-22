@@ -1,0 +1,1092 @@
+/* ============================================================================
+   ZHISTAR · Global Shell, Boot Ritual, Navigation Chrome & Route Choreography
+   Apple / Linear / Arknights: Endfield Precision Architecture
+   Dual-Theme Isomorphic: Dark (空夜) × Light (晨曦)
+   Zero interference with Home V3.5 (.obs-lobby--v3 / .hl-*)
+   ============================================================================ */
+
+/* ── 0. Shell Material Tokens ──────────────────────────────────────────────── */
+
+:root {
+  --shell-boot-bg: #070a10;
+  --shell-boot-aura:
+    radial-gradient(
+      680px 480px at 50% 42%,
+      color-mix(in srgb, var(--scene-edge-glow, rgba(196, 183, 158, 0.24)) 26%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      520px 360px at 50% 58%,
+      rgba(130, 156, 206, 0.06),
+      transparent 72%
+    );
+
+  --shell-aperture-halo: rgba(196, 183, 158, 0.045);
+  --shell-aperture-outer: rgba(226, 232, 240, 0.24);
+  --shell-aperture-tick: rgba(226, 232, 240, 0.44);
+  --shell-aperture-inner: color-mix(in srgb, var(--obs-brass, #c4b79e) 86%, #f4f6fa);
+  --shell-aperture-cross: rgba(226, 232, 240, 0.16);
+  --shell-aperture-core: #f7f8fa;
+  --shell-aperture-core-glow: color-mix(in srgb, var(--obs-brass, #c4b79e) 62%, transparent);
+
+  /* 4-Layer Frosted Obsidian Glass (TopBar) */
+  --shell-bar-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 100%),
+    rgba(11, 15, 23, 0.78);
+  --shell-bar-border: rgba(255, 255, 255, 0.09);
+  --shell-bar-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px 0 rgba(0, 0, 0, 0.44),
+    0 10px 28px -10px rgba(0, 0, 0, 0.52);
+
+  /* Recessed Channel & Gliding Specular Capsule */
+  --shell-track-bg: rgba(5, 8, 14, 0.54);
+  --shell-track-border: rgba(255, 255, 255, 0.075);
+  --shell-track-inset:
+    inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+
+  --shell-capsule-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%),
+    rgba(24, 30, 44, 0.84);
+  --shell-capsule-border: rgba(255, 255, 255, 0.165);
+  --shell-capsule-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.24),
+    0 1px 3px 0 rgba(0, 0, 0, 0.42),
+    0 4px 12px -4px rgba(0, 0, 0, 0.48);
+
+  --shell-link-hover: rgba(255, 255, 255, 0.045);
+
+  /* Mobile Floating Glass Pill Dock */
+  --shell-dock-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.016) 100%),
+    rgba(13, 17, 26, 0.84);
+  --shell-dock-border: rgba(255, 255, 255, 0.115);
+  --shell-dock-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.30),
+    0 0 0 1px rgba(0, 0, 0, 0.36),
+    0 16px 38px -8px rgba(0, 0, 0, 0.68),
+    0 4px 12px -2px rgba(0, 0, 0, 0.46);
+  --shell-dock-active-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.048) 100%),
+    rgba(24, 30, 44, 0.78);
+  --shell-dock-active-border: rgba(255, 255, 255, 0.155);
+
+  /* Toast Pill */
+  --shell-toast-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.018) 100%),
+    rgba(15, 19, 29, 0.90);
+  --shell-toast-border: rgba(255, 255, 255, 0.14);
+  --shell-toast-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(0, 0, 0, 0.38),
+    0 16px 40px -10px rgba(0, 0, 0, 0.66);
+}
+
+:root[data-theme='light'] {
+  --shell-boot-bg: #f3f2ed;
+  --shell-boot-aura:
+    radial-gradient(
+      700px 500px at 50% 40%,
+      rgba(255, 255, 255, 0.90) 0%,
+      color-mix(in srgb, var(--scene-edge-glow, rgba(168, 156, 134, 0.24)) 18%, transparent) 46%,
+      transparent 72%
+    ),
+    radial-gradient(
+      540px 380px at 50% 62%,
+      rgba(148, 168, 202, 0.08),
+      transparent 74%
+    );
+
+  --shell-aperture-halo: rgba(94, 86, 72, 0.05);
+  --shell-aperture-outer: rgba(20, 24, 33, 0.20);
+  --shell-aperture-tick: rgba(20, 24, 33, 0.44);
+  --shell-aperture-inner: color-mix(in srgb, var(--obs-brass, #5e5648) 90%, #141821);
+  --shell-aperture-cross: rgba(20, 24, 33, 0.14);
+  --shell-aperture-core: #1c2230;
+  --shell-aperture-core-glow: rgba(94, 86, 72, 0.28);
+
+  /* 4-Layer Frosted Warm Porcelain Glass (TopBar) */
+  --shell-bar-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(246, 245, 240, 0.78) 100%);
+  --shell-bar-border: rgba(15, 23, 42, 0.085);
+  --shell-bar-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.04),
+    0 1px 3px 0 rgba(15, 23, 42, 0.05),
+    0 10px 26px -12px rgba(15, 23, 42, 0.10);
+
+  --shell-track-bg: rgba(18, 24, 36, 0.044);
+  --shell-track-border: rgba(15, 23, 42, 0.075);
+  --shell-track-inset:
+    inset 0 1.5px 3px 0 rgba(15, 23, 42, 0.07),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.86);
+
+  --shell-capsule-bg: linear-gradient(180deg, #ffffff 0%, #f7f6f2 100%);
+  --shell-capsule-border: rgba(15, 23, 42, 0.10);
+  --shell-capsule-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.04),
+    0 1px 2px 0 rgba(15, 23, 42, 0.08),
+    0 4px 10px -4px rgba(15, 23, 42, 0.10);
+
+  --shell-link-hover: rgba(15, 23, 42, 0.04);
+
+  --shell-dock-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(245, 244, 239, 0.84) 100%);
+  --shell-dock-border: rgba(15, 23, 42, 0.10);
+  --shell-dock-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.045),
+    0 0 0 1px rgba(15, 23, 42, 0.04),
+    0 16px 34px -10px rgba(15, 23, 42, 0.18),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  --shell-dock-active-bg: linear-gradient(180deg, #ffffff 0%, #f4f3ee 100%);
+  --shell-dock-active-border: rgba(15, 23, 42, 0.10);
+
+  --shell-toast-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 247, 243, 0.90) 100%);
+  --shell-toast-border: rgba(15, 23, 42, 0.11);
+  --shell-toast-shadow:
+    inset 0 1px 0 0 #ffffff,
+    0 2px 6px -1px rgba(15, 23, 42, 0.08),
+    0 16px 36px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* ── 1. Boot Ritual: Pre-Boot Splash & Astrometric Aperture Calibration ────── */
+
+.splash {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background-color: var(--shell-boot-bg);
+  background-image:
+    var(--shell-boot-aura),
+    linear-gradient(to right, var(--obs-grid-line, rgba(226, 232, 240, 0.024)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--obs-grid-line, rgba(226, 232, 240, 0.024)) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.splash-mark {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.splash-aperture,
+.obs-aperture-svg {
+  display: block;
+  overflow: visible;
+}
+
+.splash-aperture-halo,
+.obs-aperture-halo {
+  fill: var(--shell-aperture-halo);
+  stroke: none;
+}
+
+.splash-aperture-outer,
+.obs-aperture-ring-outer {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: shell-aperture-cw 30s linear infinite;
+}
+
+.splash-aperture-outer circle,
+.obs-aperture-ring-outer circle {
+  stroke: var(--shell-aperture-outer);
+}
+
+.splash-aperture-outer line,
+.obs-aperture-ring-outer line {
+  stroke: var(--shell-aperture-tick);
+  stroke-linecap: round;
+}
+
+.obs-aperture-ring-outer line.is-cardinal {
+  stroke: var(--shell-aperture-inner);
+}
+
+.splash-aperture-inner,
+.obs-aperture-ring-inner {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: shell-aperture-ccw 15s linear infinite;
+}
+
+.splash-aperture-inner circle,
+.obs-aperture-ring-inner circle {
+  stroke: var(--shell-aperture-inner);
+}
+
+.obs-aperture-gimbal-node {
+  fill: var(--shell-aperture-inner);
+  stroke: none;
+}
+
+.splash-aperture-cross line,
+.obs-aperture-cross line {
+  stroke: var(--shell-aperture-cross);
+  stroke-linecap: round;
+}
+
+.splash-aperture-core,
+.obs-aperture-core {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: shell-aperture-breathe 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px var(--shell-aperture-core-glow));
+}
+
+.splash-aperture-core path,
+.obs-aperture-core path {
+  fill: var(--shell-aperture-inner);
+  opacity: 0.72;
+}
+
+.splash-aperture-core circle,
+.obs-aperture-core circle {
+  fill: var(--shell-aperture-core);
+}
+
+.splash h1,
+.obs-loading-brand {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  line-height: 1.2;
+  color: var(--obs-ink, var(--text));
+}
+
+.splash p,
+.obs-loading-text {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--obs-ink-3, var(--text-3));
+}
+
+.obs-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--shell-boot-bg);
+  background-image:
+    var(--shell-boot-aura),
+    linear-gradient(to right, var(--obs-grid-line, rgba(226, 232, 240, 0.024)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--obs-grid-line, rgba(226, 232, 240, 0.024)) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.obs-loading-overlay.fade-out {
+  opacity: 0;
+  transform: scale(1.028);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.obs-loading-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+@keyframes shell-aperture-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shell-aperture-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shell-aperture-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* ── 2. TopBar: Precision Instrument Rail & Gliding Active Capsule ─────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  flex: 0 0 auto;
+  background: var(--shell-bar-bg);
+  border-bottom: 1px solid var(--shell-bar-border);
+  box-shadow: var(--shell-bar-shadow);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+/* Whisper-subtle scene-tinted specular top sheen */
+.topbar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    color-mix(in srgb, var(--scene-edge-glow, rgba(196, 183, 158, 0.24)) 52%, rgba(255, 255, 255, 0.14)) 35%,
+    color-mix(in srgb, var(--scene-edge-glow, rgba(196, 183, 158, 0.24)) 82%, rgba(255, 255, 255, 0.24)) 50%,
+    color-mix(in srgb, var(--scene-edge-glow, rgba(196, 183, 158, 0.24)) 52%, rgba(255, 255, 255, 0.14)) 65%,
+    transparent 94%
+  );
+  opacity: 0.74;
+}
+
+:root[data-theme='light'] .topbar {
+  background: var(--shell-bar-bg);
+  border-bottom-color: var(--shell-bar-border);
+  box-shadow: var(--shell-bar-shadow);
+}
+
+:root[data-theme='light'] .topbar::after {
+  background: linear-gradient(
+    90deg,
+    transparent 8%,
+    color-mix(in srgb, var(--scene-edge-glow, rgba(168, 156, 134, 0.24)) 46%, rgba(255, 255, 255, 0.92)) 50%,
+    transparent 92%
+  );
+  opacity: 0.62;
+}
+
+.topbar-inner {
+  width: 100%;
+  max-width: 1240px;
+  height: 54px;
+  margin: 0 auto;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.topbar-back {
+  margin-right: 0;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px 4px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  flex-shrink: 0;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.topbar-brand:hover {
+  background: var(--shell-link-hover);
+  border-color: var(--shell-track-border);
+}
+
+.topbar-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid var(--obs-brass-line);
+  background: var(--shell-track-bg);
+  box-shadow: var(--shell-track-inset);
+  color: var(--obs-brass);
+}
+
+.topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.05;
+}
+
+.topbar-brand-text b {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--obs-ink);
+}
+
+.topbar-brand-text small {
+  font-size: 0.49rem;
+  letter-spacing: 0.2em;
+  color: var(--obs-ink-3);
+  white-space: nowrap;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  flex-shrink: 0;
+  background: var(--obs-hair);
+}
+
+/* Recessed Matte Pill Channel */
+.topbar-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--shell-track-bg);
+  border: 1px solid var(--shell-track-border);
+  box-shadow: var(--shell-track-inset);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Gliding Frosted Specular Indicator Capsule */
+.topbar-nav-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: var(--shell-capsule-bg);
+  border: 1px solid var(--shell-capsule-border);
+  box-shadow: var(--shell-capsule-shadow);
+  transition: opacity 180ms ease;
+  will-change: transform, width, opacity;
+}
+
+.topbar-nav-indicator.is-animated {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.topbar-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--obs-ink-3);
+  font-size: 0.77rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topbar-link:hover {
+  color: var(--obs-ink);
+  background: var(--shell-link-hover);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.topbar-link.is-on {
+  color: var(--obs-ink);
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.topbar-link.is-on:hover {
+  background: transparent;
+}
+
+/* Disable legacy underline pseudo-element from styles-lobby.css */
+.topbar-link.is-on::after {
+  content: none;
+  display: none;
+}
+
+/* Live Sector Ambient Pill */
+.topbar-sector {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-track-border);
+  background: var(--shell-track-bg);
+  box-shadow: var(--shell-track-inset);
+  color: var(--obs-ink-2);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topbar-sector:hover {
+  color: var(--obs-ink);
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
+  transform: translateY(-0.5px);
+}
+
+.topbar-sector:active {
+  transform: translateY(0.5px);
+  box-shadow: var(--shell-track-inset);
+}
+
+.topbar-sector-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--sector-color, var(--obs-brass));
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--sector-color, var(--obs-brass)) 22%, transparent),
+    0 0 6px color-mix(in srgb, var(--sector-color, var(--obs-brass)) 70%, transparent);
+}
+
+.topbar-sector-idx {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--obs-ink-3);
+}
+
+.topbar-sector-name {
+  font-weight: 500;
+  color: var(--obs-ink-2);
+}
+
+.topbar-sector:hover .topbar-sector-name {
+  color: var(--obs-ink);
+}
+
+.topbar-util-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  flex-shrink: 0;
+  background: var(--obs-hair);
+}
+
+/* Tactile 34x34 Micro-Depth Instrument Buttons */
+.topbar-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--obs-ink-2);
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topbar-btn:hover {
+  color: var(--obs-ink);
+  background: var(--btn-3d-ghost-bg-hover);
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--btn-3d-ghost-shadow-hover);
+  transform: translateY(-0.5px);
+}
+
+.topbar-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+  box-shadow: var(--glass-inset);
+}
+
+.topbar-btn.is-on {
+  color: var(--obs-ink);
+  background: var(--shell-capsule-bg);
+  border-color: var(--shell-capsule-border);
+  box-shadow: var(--shell-capsule-shadow);
+}
+
+/* ── TopBar Responsive Collapse (1200 / 1024 / 860 / 640 / 420) ───────────── */
+
+@media (max-width: 1140px) {
+  .topbar-inner {
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .topbar-sector-name {
+    display: none;
+  }
+
+  .topbar-sector {
+    padding: 0 9px;
+    gap: 6px;
+  }
+
+  .topbar-link {
+    padding: 0 9px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .topbar-nav .topbar-link span {
+    display: none;
+  }
+
+  .topbar-link {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-brand-text small,
+  .topbar-sector,
+  .topbar-util-sep,
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-inner {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .topbar-brand {
+    padding: 3px;
+  }
+
+  .topbar-brand-text {
+    display: none;
+  }
+
+  .topbar-nav {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .topbar-nav-indicator {
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .topbar-link {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+  }
+
+  .topbar-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar-inner {
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 3px;
+  }
+
+  .topbar-brand {
+    padding: 2px;
+  }
+
+  .topbar-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .topbar-nav {
+    padding: 2px;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topbar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar-link {
+    width: 24px;
+    height: 26px;
+  }
+
+  .topbar-link svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+
+  .topbar-btn {
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+  }
+}
+
+/* ── 3. BottomNav: Floating Frosted Glass Pill Dock (< 960px) ──────────────── */
+
+@media (max-width: 959px) {
+  .bottom-nav {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 80;
+    height: auto;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 5px;
+    border-radius: 26px;
+    border: 1px solid var(--shell-dock-border);
+    background: var(--shell-dock-bg);
+    box-shadow: var(--shell-dock-shadow);
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+  }
+
+  :root[data-theme='light'] .bottom-nav {
+    background: var(--shell-dock-bg);
+    border-color: var(--shell-dock-border);
+    box-shadow: var(--shell-dock-shadow);
+  }
+
+  .bottom-nav::before {
+    content: '';
+    position: absolute;
+    inset-inline: 22px;
+    top: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--scene-edge-glow, rgba(196, 183, 158, 0.24)) 54%, rgba(255, 255, 255, 0.34)) 50%,
+      transparent 100%
+    );
+    opacity: 0.72;
+  }
+
+  .bottom-nav-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 5px 4px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--obs-ink-3);
+    transition:
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-item:hover {
+    color: var(--obs-ink-2);
+  }
+
+  .nav-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 22px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms ease;
+  }
+
+  .nav-label {
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .nav-item.is-on {
+    color: var(--obs-ink);
+    background: var(--shell-dock-active-bg);
+    border-color: var(--shell-dock-active-border);
+    box-shadow: var(--shell-capsule-shadow);
+  }
+
+  .nav-item.is-on .nav-icon {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--obs-brass);
+    transform: translateY(-1px);
+  }
+
+  .nav-item.is-on .nav-label {
+    font-weight: 600;
+  }
+
+  /* Give the floating Scratchpad pill crisp breathing room above the detached dock */
+  .app--tabbed:not(.app--exam) .scratch__launcher {
+    bottom: calc(var(--nav-h, 70px) + 22px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 960px) {
+  .bottom-nav {
+    display: none;
+  }
+}
+
+body.obs-ui-hidden .bottom-nav {
+  display: none;
+}
+
+/* ── 4. Toast: Minimalist Floating Pill with Live Brass/Scene Dot ──────────── */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  max-width: min(88vw, 420px);
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  background: var(--shell-toast-bg);
+  border: 1px solid var(--shell-toast-border);
+  box-shadow: var(--shell-toast-shadow);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--obs-ink);
+  text-align: left;
+  animation: shell-toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme='light'] .toast {
+  background: var(--shell-toast-bg);
+  border-color: var(--shell-toast-border);
+  box-shadow: var(--shell-toast-shadow);
+}
+
+@media (min-width: 960px) {
+  .toast {
+    bottom: 28px;
+  }
+}
+
+.toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--scene-edge-glow, var(--obs-brass)) 48%, var(--obs-brass));
+  box-shadow:
+    0 0 0 2.5px color-mix(in srgb, var(--obs-brass) 20%, transparent),
+    0 0 8px color-mix(in srgb, var(--obs-brass) 56%, transparent);
+}
+
+@keyframes shell-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* ── 5. Route Choreography: Single Clean Subpage Entry (Zero Double Stutter) ─ */
+
+.route-shell--sub {
+  animation: shell-sub-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.route-shell--sub .view {
+  animation: none;
+}
+
+/* Preserve PaperExam true fixed bottom action bar */
+.app--exam .route-shell,
+.app--exam .route-shell--sub {
+  animation: none;
+}
+
+@keyframes shell-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── 6. Reduced Motion Accessibility ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-aperture-outer,
+  .splash-aperture-inner,
+  .splash-aperture-core,
+  .obs-aperture-ring-outer,
+  .obs-aperture-ring-inner,
+  .obs-aperture-core,
+  .route-shell--sub,
+  .toast {
+    animation: none !important;
+  }
+
+  .obs-loading-overlay {
+    transition: opacity 200ms ease !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .obs-loading-overlay.fade-out {
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .topbar-nav-indicator,
+  .topbar-nav-indicator.is-animated {
+    transition: none !important;
+  }
+
+  .topbar-sector:hover,
+  .topbar-sector:active,
+  .topbar-btn:hover,
+  .topbar-btn:active,
+  .nav-item.is-on .nav-icon {
+    transform: none !important;
+  }
+}

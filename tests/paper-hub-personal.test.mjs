@@ -610,20 +610,36 @@ function loadRealPapers() {
 }
 
 const T51_PAPER_IDS = [
+  't51-ah-2025-chemistry',
+  't51-ah-2025-physics',
+  't51-bj-2025-politics',
   't51-cq-2025-math',
   't51-cq-2026-math',
+  't51-gd-2025-chemistry',
+  't51-ha-2025-chemistry',
+  't51-ha-2025-physics',
+  't51-he-2025-politics',
+  't51-hn-2025-physics',
+  't51-jl-2025-politics',
+  't51-js-2025-chemistry',
+  't51-js-2025-physics',
+  't51-ln-2025-politics',
+  't51-sh-2025-math',
+  't51-shx-2026-chemistry',
   't51-shx-2026-physics',
   't51-shx-2026-politics',
+  't51-sx-2026-politics',
+  't51-tj-2025-math',
 ];
 
-test('真实语料：四套 t51 整页图骨架卷全部识别为 needs-review，28 道 unknown 题全判骨架', () => {
+test('真实语料：20 套 t51 整页图骨架卷全部识别为 needs-review，108 道 unknown 题全判骨架', () => {
   const realPapers = loadRealPapers();
   const skeletons = realPapers.filter(({ paper }) => isSkeletonPaper(paper));
   assert.deepEqual(skeletons.map(({ paper }) => paper.id).sort(), [...T51_PAPER_IDS].sort());
   let skeletonQuestionCount = 0;
   for (const { paper, questions } of skeletons) {
     assert.equal(paper.reviewStatus, 'needs-review');
-    assert.equal(questions.length, 7);
+    assert.equal(questions.length, ['t51-cq-2025-math', 't51-cq-2026-math', 't51-shx-2026-physics', 't51-shx-2026-politics'].includes(paper.id) ? 7 : 5);
     for (const q of questions) {
       assert.equal(q.type, 'unknown');
       assert.equal(q.answerKind, 'missing');
@@ -634,7 +650,7 @@ test('真实语料：四套 t51 整页图骨架卷全部识别为 needs-review�
       skeletonQuestionCount += 1;
     }
   }
-  assert.equal(skeletonQuestionCount, 28);
+  assert.equal(skeletonQuestionCount, 108);
 
   // 单题 needs-review（如 cq-2026-chem 的 5 道待复核题）不属于「整页骨架卷」，不改变既有可作答口径
   const chem = realPapers.find(({ paper }) => paper.id === 'cq-2026-chem');
@@ -655,13 +671,13 @@ test('真实语料：四套 t51 整页图骨架卷全部识别为 needs-review�
   assert.equal(isSkeletonPaperQuestion({ type: 'single', tags: undefined }, null), false);
 });
 
-test('真实语料：伪造的骨架题（标签 / 整卷状态）连同 28 道 t51 全部被 matchComposeEntries 拒绝', () => {
+test('真实语料：伪造的骨架题（标签 / 整卷状态）连同 108 道 t51 全部被 matchComposeEntries 拒绝', () => {
   const realPapers = loadRealPapers();
   const realEntries = realPapers.flatMap(({ paper, questions }) => questions.map((question) => ({ paper, question })));
   const cleanEntries = realEntries.filter(({ paper, question }) => !isSkeletonPaperQuestion(question, paper));
 
-  assert.equal(realEntries.length, 215);
-  assert.equal(realEntries.length - cleanEntries.length, 28, '真实骨架条目恰好 28 条');
+  assert.equal(realEntries.length, 514);
+  assert.equal(realEntries.length - cleanEntries.length, 108, '真实骨架条目恰好 108 条');
   assert.ok(cleanEntries.every(({ paper, question }) => paper.reviewStatus !== 'needs-review' && question.type !== 'unknown'));
   assert.ok(cleanEntries.every(({ question }) => ['single', 'multi', 'fill', 'short'].includes(question.type)));
   assert.ok(cleanEntries.some(({ question }) => question.id === 'cq2026-chem-q06'), '单题 needs-review 仍保持可作答');
@@ -690,7 +706,7 @@ test('真实语料：伪造的骨架题（标签 / 整卷状态）连同 28 道 
 
   const criteria = { types: ['single', 'multi', 'fill'], count: 30, seed: 'p6-isolation' };
   const matched = matchComposeEntries(criteria, polluted);
-  assert.equal(matched.length, cleanObjective.length, '可组卷池 = 干净客观题数，伪造的 3 条 + 28 条 t51 一条不进');
+  assert.equal(matched.length, cleanObjective.length, '可组卷池 = 干净客观题数，伪造的 3 条 + 108 条 t51 一条不进');
   for (const { paper, question } of matched) {
     assert.ok(!question.id.startsWith('forge-'));
     assert.ok(!question.id.startsWith('t51-'));
@@ -721,28 +737,28 @@ test('真实语料：按 t51 涉及的知识点（math-set / phy-kinematics / po
   const realEntries = loadRealPapers().flatMap(({ paper, questions }) => questions.map((question) => ({ paper, question })));
   const targetedTypes = { types: ['single', 'multi', 'fill'] };
   const matchedMath = matchComposeEntries({ ...targetedTypes, kpIds: ['math-set'] }, realEntries);
-  assert.deepEqual(matchedMath.map(({ question }) => question.id).sort(), ['gk-2020-math-q01', 'gk-2025-math-q03', 'gk-2026-math-q02']);
+  assert.deepEqual(matchedMath.map(({ question }) => question.id).sort(), ['gb-2010-math-q01', 'gb-2014-math-q01', 'gb-2017-math-q02', 'gb-2019-math-q01', 'gk-2020-math-q01', 'gk-2025-math-q03', 'gk-2026-math-q02']);
 
   const matchedPhysics = matchComposeEntries({ ...targetedTypes, kpIds: ['phy-kinematics'] }, realEntries);
-  assert.deepEqual(matchedPhysics.map(({ question }) => question.id), ['cq-2025-phy-q03'], 't51 物理 7 道 phy-kinematics 不混入；干净题里仅 1 道客观题（另 2 道为 short 大题不参与组卷）');
+  assert.deepEqual(matchedPhysics.map(({ question }) => question.id).sort(), ['cq-2025-phy-q03', 'gb-2011-physics-q02', 'gb-2016-physics-q05', 'gb-2020-physics-q05'], 't51 物理 27 道 phy-kinematics 不混入；干净题里仅 4 道客观题');
   assert.ok(matchedPhysics.every(({ question }) => !question.id.startsWith('t51-')));
 
   const matchedPolitics = matchComposeEntries({ ...targetedTypes, kpIds: ['pol-m1'] }, realEntries);
-  assert.deepEqual(matchedPolitics, [], 'pol-m1 只存在于 t51 骨架卷，干净题库里没有可组卷的客观题');
+  assert.deepEqual(matchedPolitics.map(({ question }) => question.id).sort(), ['gb-2010-politics-q06', 'gb-2014-politics-q04', 'gb-2014-politics-q06', 'gb-2014-politics-q09', 'gb-2014-politics-q12', 'gb-2018-politics-q08', 'gb-2018-politics-q10']);
 
   const targeted = buildTargetedCriteria({ kpIds: ['math-set'], subjectIds: ['math'], count: 6, title: '补强 · 集合', seed: 'p6-real-targeted' });
   const preview = previewCompose(targeted, realEntries);
-  assert.equal(preview.totalMatched, 3, '若骨架未隔离，这里会混入 14 道 t51 数学题');
-  assert.equal(preview.totalCount, 3);
-  assert.equal(preview.shortfall, 3, '同知识点干净题只有 3 道，不足 6 道如实缺口，不用骨架题凑数');
+  assert.equal(preview.totalMatched, 7, '若骨架未隔离，这里会混入 24 道 t51 数学题');
+  assert.equal(preview.totalCount, 6);
+  assert.equal(preview.shortfall, 0);
 
   const composed = composePaperByTags(targeted, realEntries);
-  assert.equal(composed.totalCount, 3);
-  assert.equal(composed.shortfall, 3);
+  assert.equal(composed.totalCount, 6);
+  assert.equal(composed.shortfall, 0);
   assert.equal(composed.paper.title, '补强 · 集合');
   assert.equal(composed.paper.examTier, 'custom');
   assert.equal(composed.paper.durationMinutes, 15);
-  assert.deepEqual(composed.questions.map((q) => q.id).sort(), ['gk-2020-math-q01', 'gk-2025-math-q03', 'gk-2026-math-q02']);
+  assert.deepEqual(composed.questions.map((q) => q.id).sort(), ['gb-2014-math-q01', 'gb-2017-math-q02', 'gb-2019-math-q01', 'gk-2020-math-q01', 'gk-2025-math-q03', 'gk-2026-math-q02']);
   assert.ok(composed.questions.every((q) => q.kpIds.includes('math-set')));
   assert.ok(composed.questions.every((q) => !q.id.startsWith('t51-')));
 });

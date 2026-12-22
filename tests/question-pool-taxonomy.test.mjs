@@ -89,7 +89,7 @@ function loadRealSubjects() {
 /* 1. adapt.ts：填空保真与复杂实验填空安全回退 + 跨科归属              */
 /* ------------------------------------------------------------------ */
 
-test('adapt.ts：8 道数学常规填空保留 FillQuestion 并兼容 AnswerInput，4 道物理实验填空安全回退 ShortQuestion', () => {
+test('adapt.ts：23 道常规填空保留 FillQuestion 并兼容 AnswerInput，6 道复杂填空安全回退 ShortQuestion', () => {
   const { papers, lookup } = loadRealPapersWithQuestions();
   const autoFills = [];
   const fallbackShorts = [];
@@ -114,8 +114,8 @@ test('adapt.ts：8 道数学常规填空保留 FillQuestion 并兼容 AnswerInpu
     }
   }
 
-  assert.equal(autoFills.length, 8, '数学常规填空应为 8 道');
-  assert.equal(fallbackShorts.length, 4, '物理复杂实验填空应为 4 道');
+  assert.equal(autoFills.length, 23, '常规填空应为 23 道');
+  assert.equal(fallbackShorts.length, 6, '复杂填空应为 6 道');
 
   const byId = new Map(autoFills.map((item) => [item.pq.id, item.adapted]));
   assert.equal(blankMatches('240', byId.get('gk-2020-math-q14').blanks[0].accept), true);
@@ -290,7 +290,7 @@ test('questionPool.ts：真题 + 题库去重合并、题型归一化、51test �
 
   // 刻意把 PAPER_QUESTIONS 混入 bankQuestions，模拟 AppState.questions，验证不会重复收录
   const pool = buildQuestionPool([...bankQuestions, ...adaptedPaperQuestions], papers, lookup);
-  assert.equal(pool.items.length, bankQuestions.length + 215, '应精确去重合并全部题库与 215 道真题');
+  assert.equal(pool.items.length, bankQuestions.length + 514, '应精确去重合并全部题库与 514 道真题');
   assert.equal(pool.byId.get('gk-2025-math-q09').type, 'multiple');
   assert.equal(pool.byId.get('gk-2025-math-q12').type, 'fill');
   assert.equal(pool.byId.get('gk-2025-math-q12').playability, 'text-auto');
@@ -301,10 +301,10 @@ test('questionPool.ts：真题 + 题库去重合并、题型归一化、51test �
   assert.equal(pool.byId.get('cq2026-chem-q15').playability, 'text-short');
   assert.equal(pool.byId.get('t51-cq-2025-math-q01').playability, 'skeleton-locked');
 
-  // 骨架卷默认过滤，共 4 卷 × 7 题 = 28 题
+  // 骨架卷默认过滤，共 20 卷 = 108 题
   const playable = filterPoolItems(pool, {});
   const withSkeleton = filterPoolItems(pool, { excludeSkeleton: false });
-  assert.equal(withSkeleton.length - playable.length, 28);
+  assert.equal(withSkeleton.length - playable.length, 108);
   assert.ok(playable.every((item) => item.playability !== 'skeleton-locked'));
 
   // 难度区间、标签与排除集合筛选

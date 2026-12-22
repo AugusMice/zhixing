@@ -323,6 +323,84 @@ export interface DailyEntry {
   newCount: number;
 }
 
+export type ObservatoryWarpPreset =
+  | 'screen_center'
+  | 'behind_crew'
+  | 'sky_center'
+  | 'celestial_focus'
+  | 'custom';
+
+export interface ObservatoryWarpConfig {
+  /** 预设标识；拖动自定义点位时自动切为 custom */
+  preset: ObservatoryWarpPreset;
+  /** 跃迁中心归一化 X（0.08 ~ 0.92，默认 0.50） */
+  x: number;
+  /** 跃迁中心归一化 Y（0.08 ~ 0.88，默认 0.50） */
+  y: number;
+  /** 跃迁光轴倾角（度，-90 ~ 90，默认 0） */
+  angle: number;
+  /** 跃迁涡流自转强度（-1 ~ 1，0 为直跃，正为顺旋，负为逆旋） */
+  spin: number;
+}
+
+export type ThemeFontStyle = 'sans' | 'serif' | 'editorial';
+export type ThemePaperTone = 'auto' | 'ivory' | 'warm' | 'dark';
+
+export interface ThemeModeTokens {
+  bg: string;
+  bgSoft: string;
+  surface: string;
+  surfaceElevated: string;
+  border: string;
+
+  text: string;
+  text2: string;
+  text3: string;
+
+  accent: string;
+  accent2: string;
+  btnPrimaryBg: string;
+  btnPrimaryInk: string;
+
+  ok: string;
+  warn: string;
+  bad: string;
+  mastered: string;
+  untouched: string;
+
+  surfaceAlpha: number;
+  glassBlur: number;
+  borderStrength: number;
+  shadowStrength: number;
+  radiusScale: number;
+  followSceneAura: boolean;
+  auraIntensity: number;
+  auraColor1: string;
+  auraColor2: string;
+}
+
+export interface CustomThemeSlot {
+  id: string;
+  name: string;
+  updatedAt: number;
+  dark: ThemeModeTokens;
+  light: ThemeModeTokens;
+  fontStyle: ThemeFontStyle;
+  paperTone: ThemePaperTone;
+  applyToHomeHud: boolean;
+}
+
+export interface CustomThemeSettings {
+  enabled: boolean;
+  activePresetId?: string;
+  dark: ThemeModeTokens;
+  light: ThemeModeTokens;
+  fontStyle: ThemeFontStyle;
+  paperTone: ThemePaperTone;
+  applyToHomeHud: boolean;
+  savedSlots?: CustomThemeSlot[];
+}
+
 export interface Settings {
   dailyNew: number;
   dailyReview: number;
@@ -338,6 +416,10 @@ export interface Settings {
   activeCrewId?: string;
   /** 观测大厅舷窗天体场景 */
   observatoryScene?: 'planet_orbit' | 'stellar_corona' | 'asteroid_belt' | 'nebula_core' | 'event_horizon';
+  /** 观测大厅星舰跃迁 DIY 微调（中心坐标、光轴倾角与涡流自转） */
+  observatoryWarp?: ObservatoryWarpConfig;
+  /** 自定义主题工坊（双主题令牌、材质层次、排版与预设方案） */
+  customTheme?: CustomThemeSettings;
   /** v0.9: 默认选科（用于科目筛选与双轨抽题） */
   selectedSubjects?: string[];
   /** v0.9: 当前聚焦备考科目 */
@@ -355,6 +437,10 @@ export interface Settings {
   examTargetLabel?: string;
   examTargetDate?: string;
   showCountdown?: boolean;
+  /** 开启全站实时调试与追溯悬浮窗（Alt+I 快捷开合） */
+  debugInspector?: boolean;
+  /** 调试悬浮窗是否同时记录被静音或跳过的音效触发 */
+  debugShowMutedAudio?: boolean;
 }
 
 export type SessionMode =

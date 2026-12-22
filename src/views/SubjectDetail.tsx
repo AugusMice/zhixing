@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useApp } from '../state/AppState';
 import { computeSubjectMastery, masteryBand } from '../engine/mastery';
 import { sampleDrillQueue } from '../engine/questionPool';
@@ -6,9 +6,9 @@ import { collectDescendantKpIds, type TaxonomyNode } from '../engine/taxonomy';
 import { cardStage } from '../engine/srs';
 import { toggleFavorite } from '../engine/store';
 import { pct } from '../lib/format';
-import { plainText } from '../lib/text';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
+import { Markdown } from '../components/Markdown';
 import { KnowledgeProgressTree } from '../components/KnowledgeProgressTree';
 import {
   DifficultyDots,
@@ -17,7 +17,6 @@ import {
   Meter,
   PageHeader,
   Ring,
-  StatTile,
 } from '../components/ui';
 import type { KnowledgePoint, QuestionType } from '../types';
 import { TEXTS } from '../content/texts';
@@ -30,6 +29,101 @@ const TYPE_FILTERS: Array<{ key: 'all' | QuestionType; label: string }> = [
   { key: 'fill', label: '填空' },
   { key: 'short', label: '大题' },
 ];
+
+/**
+ * 将题干或理论简介整理为适合列表行内展示的紧凑 Markdown：
+ * - 图片替换为 [附图]
+ * - 块级公式 $$...$$ 转为行内公式 $...$，避免撑破列表行
+ * - 折叠多行与多余空白，并仅在 $...$ 公式边界之外安全截断，避免劈断 KaTeX 公式
+ */
+function previewStemMarkdown(stem: string, maxLen = 120): string {
+  if (!stem) return '';
+  const text = stem
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' [附图] ')
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_m, tex: string) => {
+      const clean = tex.replace(/\s+/g, ' ').trim();
+      return clean ? `$${clean}$` : '';
+    })
+    .replace(/^\s*(?:#{1,6}\s+|>\s*)/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+
+  type Token = { kind: 'text' | 'math'; raw: string; weight: number };
+  const tokens: Token[] = [];
+  let i = 0;
+  let buf = '';
+
+  const flushText = () => {
+    if (buf) {
+      tokens.push({ kind: 'text', raw: buf, weight: buf.length });
+      buf = '';
+    }
+  };
+
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length && text[i + 1] === '$') {
+      buf += '\\$';
+      i += 2;
+      continue;
+    }
+    if (text[i] === '$') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === '\\' && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '$') break;
+        j += 1;
+      }
+      if (j < text.length && j > i + 1) {
+        flushText();
+        const raw = text.slice(i, j + 1);
+        const inner = text.slice(i + 1, j);
+        const approxVisible = inner
+          .replace(/\\[a-zA-Z]+/g, 'x')
+          .replace(/[{}^_\\,\s]/g, '').length;
+        const weight = Math.max(2, Math.min(24, approxVisible || 2));
+        tokens.push({ kind: 'math', raw, weight });
+        i = j + 1;
+        continue;
+      }
+    }
+    buf += text[i];
+    i += 1;
+  }
+  flushText();
+
+  let out = '';
+  let used = 0;
+  let truncated = false;
+
+  for (const tok of tokens) {
+    if (tok.kind === 'math') {
+      if (used + tok.weight <= maxLen || out.length === 0) {
+        out += tok.raw;
+        used += tok.weight;
+      } else {
+        truncated = true;
+        break;
+      }
+    } else if (used + tok.weight <= maxLen) {
+      out += tok.raw;
+      used += tok.weight;
+    } else {
+      const remain = Math.max(0, maxLen - used);
+      if (remain > 0) {
+        out += tok.raw.slice(0, remain).replace(/[*`_\\]+$/, '');
+      }
+      truncated = true;
+      break;
+    }
+  }
+
+  return truncated ? `${out.trimEnd()}…` : out;
+}
 
 function orderKps(kps: KnowledgePoint[]): KnowledgePoint[] {
   const byId = new Map(kps.map((k) => [k.id, k]));
@@ -82,9 +176,10 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
   const questions = content.questionsBySubject.get(subject.id) ?? [];
   const mastery = computeSubjectMastery(subject.id, content.kps, kpStats) ?? 0;
   const attempted = questions.filter((q) => data.cards[q.id]).length;
+  const now = Date.now();
   const due = questions.filter((q) => {
     const c = data.cards[q.id];
-    return c != null && c.due <= Date.now();
+    return c != null && c.due <= now;
   }).length;
   const exploredKps = kps.filter((kp) => (kpStats.get(kp.id)?.attempts ?? 0) > 0).length;
 
@@ -164,13 +259,14 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
   };
 
   const band = masteryBand(mastery);
+  const viewStyle = { '--subject': subject.color } as CSSProperties;
 
   return (
-    <div className="obs-view">
+    <div className="obs-view subj-detail-view" style={viewStyle}>
       {/* 顶部标题栏 */}
-      <div className="obs-topbar">
+      <header className="obs-topbar">
         <div>
-          <span className="obs-kicker" style={{ color: subject.color }}>
+          <span className="obs-kicker subj-detail-kicker">
             <Icon name="book" size={13} />
             <span>学科星域</span>
             <span className="obs-kicker-sep">/</span>
@@ -181,37 +277,39 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
         <div className="obs-topbar-telemetry">
           <div className="obs-tele-cell">
             <span>题库</span>
-            <strong>{questions.length}</strong>
+            <strong className="mono">{questions.length}</strong>
           </div>
           <div className="obs-tele-cell">
             <span>知识点</span>
-            <strong>{kps.length}</strong>
+            <strong className="mono">{kps.length}</strong>
           </div>
           <div className="obs-tele-cell">
             <span>到期复习</span>
-            <strong className={due > 0 ? 'is-warn' : ''}>{due}</strong>
+            <strong className={`mono${due > 0 ? ' is-warn' : ''}`}>{due}</strong>
           </div>
           <button
-            className="obs-icon-btn"
+            type="button"
+            className="obs-icon-btn subj-star-icon-btn"
             onClick={() => navigate(`/star?subject=${subject.id}`)}
             aria-label="打开星图"
+            title="打开星图"
           >
             <Icon name="star" size={16} />
           </button>
         </div>
-      </div>
+      </header>
 
       {/* 语文 → 古诗文栏目入口 */}
       {subject.id === 'chinese' && TEXTS.texts.length > 0 && (
         <button
-          className="obs-panel obs-banner-resume"
+          type="button"
+          className="obs-panel obs-banner-resume subj-texts-banner"
           onClick={() => navigate('/texts')}
-          style={{ width: '100%', textAlign: 'left', cursor: 'pointer', border: 'none' }}
         >
           <div className="obs-banner-copy">
-            <strong>
-              <Icon name="book" size={14} style={{ marginRight: 6 }} />
-              古诗文栏目
+            <strong className="subj-texts-title">
+              <Icon name="book" size={14} />
+              <span>古诗文栏目</span>
             </strong>
             <span>{TEXTS.texts.length} 篇必背原文 · 注释 · 赏析 · 抽句默写</span>
           </div>
@@ -222,17 +320,17 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
       )}
 
       {/* 学科英雄卡 */}
-      <section className="obs-panel" style={{ ['--subject' as string]: subject.color }}>
+      <section className="obs-panel subj-hero-panel">
         <div className="obs-panel-head">
           <div className="obs-panel-tag">
-            <div className="obs-dot" style={{ background: subject.color }} />
+            <div className="obs-dot subj-accent-dot" />
             <span>本科掌握度概览</span>
           </div>
           <div className="obs-panel-meta">{band.label}</div>
         </div>
 
-        <div className="obs-console-body">
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap' }}>
+        <div className="obs-console-body subj-hero-body">
+          <div className="subj-hero-main">
             <Ring
               value={mastery}
               size={88}
@@ -241,8 +339,8 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
               label={pct(mastery)}
               sub="掌握"
             />
-            <div style={{ flex: 1, minWidth: 160 }}>
-              <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--obs-ink-2)', lineHeight: 1.6 }}>
+            <div className="subj-hero-copy">
+              <p className="subj-hero-note">
                 {mastery === 0
                   ? '还没有开始。先做几道题，星图会亮起来。'
                   : mastery < 0.55
@@ -250,16 +348,18 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
                     : '保持节奏，用到期复习维持记忆。'}
               </p>
               <div className="obs-console-actions">
-                <button className="obs-btn obs-btn--primary" onClick={startSubject}>
+                <button type="button" className="obs-btn obs-btn--primary" onClick={startSubject}>
                   <Icon name="play" size={14} filled /> 开始练习
                 </button>
                 <button
+                  type="button"
                   className="obs-btn obs-btn--ghost"
                   onClick={() => navigate(`/drill?subject=${encodeURIComponent(subject.id)}`)}
                 >
                   <Icon name="flame" size={14} /> 进入专项快刷
                 </button>
                 <button
+                  type="button"
                   className="obs-btn obs-btn--ghost"
                   onClick={() => navigate(`/star?subject=${subject.id}`)}
                 >
@@ -270,34 +370,43 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
           </div>
         </div>
 
-        <div className="obs-console-metrics" style={{ borderTop: '1px solid var(--obs-hair)', paddingTop: 16, marginTop: 8 }}>
+        <div className="obs-console-metrics subj-hero-metrics">
           <div className="obs-metric">
             <span className="obs-metric-label">已探索知识点</span>
-            <div className="obs-metric-val">{exploredKps}<small>/{kps.length}</small></div>
+            <div className="obs-metric-val mono">
+              {exploredKps}
+              <small>/{kps.length}</small>
+            </div>
           </div>
           <div className="obs-metric">
             <span className="obs-metric-label">做过的题</span>
-            <div className="obs-metric-val">{attempted}<small>/{questions.length}</small></div>
+            <div className="obs-metric-val mono">
+              {attempted}
+              <small>/{questions.length}</small>
+            </div>
           </div>
           <div className="obs-metric">
             <span className="obs-metric-label">到期复习</span>
-            <div className={`obs-metric-val ${due > 0 ? 'is-warn' : ''}`}>{due}<small>张</small></div>
+            <div className={`obs-metric-val mono${due > 0 ? ' is-warn' : ''}`}>
+              {due}
+              <small>张</small>
+            </div>
           </div>
         </div>
       </section>
 
       {/* 知识板块 */}
-      <div className="obs-section">
-        <div className="obs-section-head">
+      <section className="obs-section">
+        <div className="obs-section-head subj-map-head">
           <div>
             <span className="obs-section-code">KNOWLEDGE MAP</span>
             <h2>知识进度与教材目录</h2>
           </div>
-          <div className="obs-section-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-            <div style={{ display: 'inline-flex', gap: 4 }}>
+          <div className="obs-section-actions subj-map-actions">
+            <div className="subj-view-switch" role="group" aria-label="目录展示模式">
               <button
                 type="button"
-                className={`chip ${kpViewMode === 'tree' ? 'is-on' : ''}`}
+                className={`subj-view-tab${kpViewMode === 'tree' ? ' is-on' : ''}`}
                 aria-pressed={kpViewMode === 'tree'}
                 onClick={() => setKpViewMode('tree')}
               >
@@ -305,7 +414,7 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
               </button>
               <button
                 type="button"
-                className={`chip ${kpViewMode === 'flat' ? 'is-on' : ''}`}
+                className={`subj-view-tab${kpViewMode === 'flat' ? ' is-on' : ''}`}
                 aria-pressed={kpViewMode === 'flat'}
                 onClick={() => setKpViewMode('flat')}
               >
@@ -330,153 +439,139 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
             onDrillNode={handleDrillNode}
           />
         ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {groups.map((group, groupIdx) => (
-            <details key={group.name} className="obs-panel" style={{ padding: 0 }} open={groupIdx === 0}>
-              <summary
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '14px 20px',
-                  cursor: 'pointer',
-                  listStyle: 'none',
-                  gap: 12,
-                  borderBottom: '1px solid var(--obs-hair)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{ width: 3, height: 16, borderRadius: 2, background: subject.color, flexShrink: 0 }}
-                  />
-                  <strong style={{ fontSize: '0.95rem', color: 'var(--obs-ink)' }}>{group.name}</strong>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>
-                    {group.items.length} 个知识点 · 已探索 {group.attempts}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                  <MasteryBadge mastery={group.avg} />
-                  <Icon name="chevron-right" size={14} style={{ color: 'var(--obs-ink-3)', transition: 'transform .2s' }} />
-                </div>
-              </summary>
+          <div className="subj-group-list">
+            {groups.map((group, groupIdx) => (
+              <details key={group.name} className="obs-panel subj-group-card" open={groupIdx === 0}>
+                <summary className="subj-group-summary">
+                  <div className="subj-group-left">
+                    <span className="subj-group-bar" aria-hidden="true" />
+                    <strong className="subj-group-name">{group.name}</strong>
+                    <span className="subj-group-meta mono">
+                      {group.items.length} 个知识点 · 已探索 {group.attempts}
+                    </span>
+                  </div>
+                  <div className="subj-group-right">
+                    <MasteryBadge mastery={group.avg} />
+                    <Icon name="chevron-right" size={14} className="subj-group-chevron" />
+                  </div>
+                </summary>
 
-              <div className="obs-table">
-                {group.items.map((kp, idx) => {
-                  const stat = kpStats.get(kp.id);
-                  const kpBand = masteryBand(stat?.mastery ?? null);
-                  const qCount = planCtx.questionCountByKp.get(kp.id) ?? 0;
-                  return (
-                    <div
-                      key={kp.id}
-                      className="obs-table-row"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => navigate(`/kp/${kp.id}`)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/kp/${kp.id}`); }}
-                      style={{ cursor: 'pointer' }}
-                    >
+                <div className="obs-table subj-kp-table">
+                  {group.items.map((kp) => {
+                    const stat = kpStats.get(kp.id);
+                    const kpBand = masteryBand(stat?.mastery ?? null);
+                    const qCount = planCtx.questionCountByKp.get(kp.id) ?? 0;
+                    return (
                       <div
-                        className="obs-row-stripe"
-                        style={{ background: subject.color, opacity: 0.5 + (stat?.mastery ?? 0) * 0.5 }}
-                      />
-                      <div className="obs-row-main">
-                        <div className="obs-row-title">
-                          <strong>{kp.name}</strong>
-                          <MasteryBadge mastery={stat?.mastery ?? null} />
-                        </div>
-                        <div className="obs-row-sub">
-                          <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.78rem' }}>
-                            {kp.description ? plainText(kp.description, 48) : '暂无说明'}
-                          </span>
-                        </div>
-                        <div className="obs-row-sub" style={{ marginTop: 4 }}>
-                          <span className={`obs-row-neg`} style={{ color: `var(--${kpBand.tone})` }}>
-                            {stat?.attempts ? `已答 ${stat.attempts} 次` : '未探索'}
-                          </span>
-                          <span style={{ color: 'var(--obs-ink-3)', fontSize: '0.78rem' }}>{qCount} 道题</span>
-                          <span style={{ flex: 1, maxWidth: 80 }}><Meter value={stat?.mastery ?? null} height={3} /></span>
-                        </div>
-                      </div>
-                      <button
-                        className="obs-mini-btn"
-                        disabled={qCount === 0}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          practiceKp(kp);
+                        key={kp.id}
+                        className="obs-table-row subj-kp-row"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => navigate(`/kp/${kp.id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            navigate(`/kp/${kp.id}`);
+                          }
                         }}
                       >
-                        练
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </details>
-          ))}
-        </div>
+                        <div
+                          className="obs-row-stripe"
+                          style={{ background: subject.color, opacity: 0.45 + (stat?.mastery ?? 0) * 0.55 }}
+                        />
+                        <div className="obs-row-main">
+                          <div className="obs-row-title">
+                            <strong>{kp.name}</strong>
+                            <MasteryBadge mastery={stat?.mastery ?? null} />
+                          </div>
+                          <div className="obs-row-sub">
+                            <span className="subj-kp-desc">
+                              {kp.description ? (
+                                <Markdown inline source={previewStemMarkdown(kp.description, 72)} />
+                              ) : (
+                                '暂无说明'
+                              )}
+                            </span>
+                          </div>
+                          <div className="obs-row-sub subj-kp-foot">
+                            <span className="obs-row-neg mono" style={{ color: `var(--${kpBand.tone})` }}>
+                              {stat?.attempts ? `已答 ${stat.attempts} 次` : '未探索'}
+                            </span>
+                            <span className="subj-kp-qcount mono">{qCount} 道题</span>
+                            <span className="subj-kp-meter">
+                              <Meter value={stat?.mastery ?? null} height={3} />
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="obs-mini-btn"
+                          disabled={qCount === 0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            practiceKp(kp);
+                          }}
+                        >
+                          练
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            ))}
+          </div>
         )}
-      </div>
+      </section>
 
       {/* 题库 */}
-      <div className="obs-section">
+      <section className="obs-section">
         <div className="obs-section-head">
           <div>
             <span className="obs-section-code">QUESTION BANK</span>
             <h2>题库</h2>
           </div>
           <div className="obs-section-actions">
-            <button className="obs-btn obs-btn--ghost" onClick={startSubject}>
+            <button type="button" className="obs-btn obs-btn--ghost" onClick={startSubject}>
               随机 {Math.min(10, questions.length)} 题
             </button>
           </div>
         </div>
 
         {/* 搜索与筛选工具栏 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              background: 'var(--obs-surface)',
-              border: '1px solid var(--obs-hair)',
-              borderRadius: 4,
-              padding: '0 12px',
-              height: 40,
-            }}
-          >
-            <Icon name="search" size={15} style={{ color: 'var(--obs-ink-3)', flexShrink: 0 }} />
+        <div className="subj-bank-toolbar">
+          <label className="subj-search-box">
+            <Icon name="search" size={15} className="subj-search-icon" />
             <input
               value={qQuery}
-              onChange={(e) => { setQQuery(e.target.value); setQLimit(30); }}
+              onChange={(e) => {
+                setQQuery(e.target.value);
+                setQLimit(30);
+              }}
               placeholder="搜索题干、来源或标签"
               inputMode="search"
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                fontSize: '0.88rem',
-                color: 'var(--obs-ink)',
-              }}
             />
             {qQuery && (
               <button
-                className="obs-icon-btn"
+                type="button"
+                className="obs-icon-btn subj-search-clear"
                 onClick={() => setQQuery('')}
                 aria-label="清除"
-                style={{ width: 24, height: 24 }}
               >
-                <Icon name="x" size={13} />
+                <Icon name="close" size={13} />
               </button>
             )}
-          </div>
-          <div className="chips chips--scroll">
+          </label>
+          <div className="chips chips--scroll subj-type-pills">
             {TYPE_FILTERS.map((t) => (
               <button
+                type="button"
                 key={t.key}
                 className={`chip ${qType === t.key ? 'is-on' : ''}`}
-                onClick={() => { setQType(t.key); setQLimit(30); }}
+                onClick={() => {
+                  setQType(t.key);
+                  setQLimit(30);
+                }}
               >
                 {t.label}
               </button>
@@ -487,44 +582,59 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
         {shownQs.length === 0 ? (
           <EmptyState title="没有匹配的题目" desc="换个关键词或题型试试。" />
         ) : (
-          <section className="obs-panel" style={{ padding: 0 }}>
-            <div className="obs-table">
+          <section className="obs-panel subj-q-panel">
+            <div className="obs-table subj-q-table">
               {shownQs.map((q) => {
                 const card = data.cards[q.id];
                 const stage = cardStage(card);
                 const fav = data.favorites.includes(q.id);
                 return (
-                  <div key={q.id} className="obs-table-row">
-                    <div className="obs-row-stripe" style={{ background: subject.color }} />
+                  <div key={q.id} className="obs-table-row subj-q-row">
+                    <div className="obs-row-stripe subj-q-stripe" />
                     <div className="obs-row-main">
-                      <div className="obs-row-title">
-                        <strong>{plainText(q.stem, 110)}</strong>
-                        <span className="obs-row-subj">
-                          {q.type === 'short' ? '大题' : q.type === 'fill' ? '填空' : q.type === 'judge' ? '判断' : q.type === 'multiple' ? '多选' : '单选'}
+                      <div className="obs-row-title subj-q-title">
+                        <strong className="subj-q-stem">
+                          <Markdown inline source={previewStemMarkdown(q.stem, 120)} />
+                        </strong>
+                        <span className="obs-row-subj subj-q-type">
+                          {q.type === 'short'
+                            ? '大题'
+                            : q.type === 'fill'
+                              ? '填空'
+                              : q.type === 'judge'
+                                ? '判断'
+                                : q.type === 'multiple'
+                                  ? '多选'
+                                  : '单选'}
                         </span>
                       </div>
                       <div className="obs-row-sub">
                         <DifficultyDots value={q.difficulty} />
-                        <span className="obs-row-neg" style={{ color: `var(--${stage.tone})` }}>{stage.label}</span>
+                        <span className="obs-row-neg" style={{ color: `var(--${stage.tone})` }}>
+                          {stage.label}
+                        </span>
                       </div>
                     </div>
-                    <button
-                      className={`obs-icon-btn ${fav ? 'is-fav' : ''}`}
-                      onClick={() => update((d) => toggleFavorite(d, q.id))}
-                      aria-label={fav ? '取消收藏' : '收藏'}
-                      style={{ width: 32, height: 32 }}
-                    >
-                      <Icon name="star" size={15} filled={fav} />
-                    </button>
-                    <button
-                      className="obs-mini-btn"
-                      onClick={() => {
-                        const ok = startQueue(`单题 · ${subject.name}`, [q.id]);
-                        if (!ok) toast('题目不存在');
-                      }}
-                    >
-                      做
-                    </button>
+                    <div className="subj-q-actions">
+                      <button
+                        type="button"
+                        className={`obs-icon-btn subj-fav-btn${fav ? ' is-fav' : ''}`}
+                        onClick={() => update((d) => toggleFavorite(d, q.id))}
+                        aria-label={fav ? '取消收藏' : '收藏'}
+                      >
+                        <Icon name="star" size={15} filled={fav} />
+                      </button>
+                      <button
+                        type="button"
+                        className="obs-mini-btn"
+                        onClick={() => {
+                          const ok = startQueue(`单题 · ${subject.name}`, [q.id]);
+                          if (!ok) toast('题目不存在');
+                        }}
+                      >
+                        做
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -534,14 +644,14 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
 
         {filteredQs.length > shownQs.length && (
           <button
-            className="obs-btn obs-btn--ghost"
-            style={{ width: '100%', marginTop: 8 }}
+            type="button"
+            className="obs-btn obs-btn--ghost subj-load-more"
             onClick={() => setQLimit((n) => n + 50)}
           >
             再显示 {Math.min(50, filteredQs.length - shownQs.length)} 道（剩余 {filteredQs.length - shownQs.length}）
           </button>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -150,9 +150,9 @@ function fixtureEntries() {
 /* 一、数据契约：题型 / 档位 / 近两年判定                                */
 /* ------------------------------------------------------------------ */
 
-test('真题库：16 张整卷，含 single / fill / short，数学卷有 2 道填空', () => {
+test('真题库：52 张整卷，含 single / fill / short，数学卷有 2 道填空', () => {
   const papers = loadRealPapers();
-  assert.equal(papers.length, 16);
+  assert.equal(papers.length, 52);
   const math = loadRealPaper('gk-2020-math');
   const mathQs = math.questions;
   const types = new Set(mathQs.map((q) => q.type));

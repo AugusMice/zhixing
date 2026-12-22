@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useApp } from '../state/AppState';
 import {
   buildAdvisorReport,
@@ -13,8 +13,8 @@ import { computeKpMemoryStats } from '../engine/kpMemory';
 import { loadAllPaperExams, onPaperExamMutation, type PaperExamSession } from '../papers/exam';
 import { PAPERS, getPaper } from '../papers';
 import { PageHeader, Ring } from '../components/ui';
+import { Markdown } from '../components/Markdown';
 import { navigate } from '../lib/router';
-import { plainText } from '../lib/text';
 import '../styles-advisor.css';
 
 const TARGET_KEY = 'zx-advisor-target';
@@ -23,6 +23,101 @@ const FOCUS_KEY = 'zx-advisor-focus';
 const DEFAULT_FOCUS = ['physics', 'chemistry', 'politics'];
 
 const CONFIDENCE_LABEL: Record<string, string> = { high: '置信 高', medium: '置信 中', low: '置信 低' };
+
+/**
+ * 将题干整理为适合列表行内展示的紧凑 Markdown：
+ * - 图片替换为 [附图]
+ * - 块级公式 $$...$$ 转为行内公式 $...$，避免撑破列表行
+ * - 仅在 $...$ 公式边界之外安全截断，避免劈断 KaTeX 公式或产生 [公式] 占位
+ */
+function previewStemMarkdown(stem: string, maxChars = 110): string {
+  if (!stem) return '';
+  const text = stem
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' [附图] ')
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_m, tex: string) => {
+      const clean = tex.replace(/\s+/g, ' ').trim();
+      return clean ? `$${clean}$` : '';
+    })
+    .replace(/^\s*(?:#{1,6}\s+|>\s*)/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+
+  type Token = { kind: 'text' | 'math'; raw: string; weight: number };
+  const tokens: Token[] = [];
+  let i = 0;
+  let buf = '';
+
+  const flushText = () => {
+    if (buf) {
+      tokens.push({ kind: 'text', raw: buf, weight: buf.length });
+      buf = '';
+    }
+  };
+
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length && text[i + 1] === '$') {
+      buf += '\\$';
+      i += 2;
+      continue;
+    }
+    if (text[i] === '$') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === '\\' && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '$') break;
+        j += 1;
+      }
+      if (j < text.length && j > i + 1) {
+        flushText();
+        const raw = text.slice(i, j + 1);
+        const inner = text.slice(i + 1, j);
+        const approxVisible = inner
+          .replace(/\\[a-zA-Z]+/g, 'x')
+          .replace(/[{}^_\\,\s]/g, '').length;
+        const weight = Math.max(2, Math.min(24, approxVisible || 2));
+        tokens.push({ kind: 'math', raw, weight });
+        i = j + 1;
+        continue;
+      }
+    }
+    buf += text[i];
+    i += 1;
+  }
+  flushText();
+
+  let out = '';
+  let used = 0;
+  let truncated = false;
+
+  for (const tok of tokens) {
+    if (tok.kind === 'math') {
+      if (used + tok.weight <= maxChars || out.length === 0) {
+        out += tok.raw;
+        used += tok.weight;
+      } else {
+        truncated = true;
+        break;
+      }
+    } else if (used + tok.weight <= maxChars) {
+      out += tok.raw;
+      used += tok.weight;
+    } else {
+      const remain = Math.max(0, maxChars - used);
+      if (remain > 0) {
+        out += tok.raw.slice(0, remain).replace(/[*`_\\]+$/, '');
+      }
+      truncated = true;
+      break;
+    }
+  }
+
+  return truncated ? `${out.trimEnd()}…` : out;
+}
 
 /** 把已交卷的真题卷转成估分可用的限时样本；做两分钟就退的也保留，交给准入判定 */
 function toRuns(sessions: Record<string, PaperExamSession>): TimedPaperRun[] {
@@ -82,12 +177,16 @@ function readFocus(): string[] | null {
   }
 }
 
-/** 五维雷达：五个轴固定顺序，半径按相对严重度 */
+/** 五维雷达：五个轴固定顺序，半径按相对严重度，带径向深度填充与活跃顶点锚点 */
 function CauseRadarChart({ dims }: { dims: CauseDim[] }) {
-  const size = 210;
-  const cx = size / 2;
-  const cy = size / 2;
+  const gradId = useId();
+  const width = 248;
+  const height = 232;
+  const cx = width / 2;
+  const cy = height / 2 + 2;
   const r = 74;
+  const hasAny = dims.some((d) => d.count > 0);
+
   const point = (i: number, ratio: number) => {
     const angle = (Math.PI * 2 * i) / dims.length - Math.PI / 2;
     return [cx + Math.cos(angle) * r * ratio, cy + Math.sin(angle) * r * ratio] as const;
@@ -99,35 +198,70 @@ function CauseRadarChart({ dims }: { dims: CauseDim[] }) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  const shape = dims
-    .map((dim, i) => {
-      const [x, y] = point(i, Math.max(0.04, dim.severity));
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const shapeCoords = dims.map((dim, i) => point(i, Math.max(0.05, dim.severity)));
+  const shape = shapeCoords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
   return (
-    <svg className="adv-radar" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="五维战损归因雷达图">
+    <svg
+      className="adv-radar"
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label="五维战损归因雷达图"
+    >
+      <defs>
+        <radialGradient id={gradId} cx="50%" cy="50%" r="58%">
+          <stop offset="0%" stopColor="var(--adv-radar-core)" stopOpacity="0.48" />
+          <stop offset="68%" stopColor="var(--adv-radar-edge)" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="var(--adv-radar-edge)" stopOpacity="0.08" />
+        </radialGradient>
+      </defs>
+
       {[0.25, 0.5, 0.75, 1].map((ratio) => (
-        <polygon key={ratio} className="adv-radar-ring" points={ringPath(ratio)} />
+        <polygon
+          key={ratio}
+          className={`adv-radar-ring${ratio < 1 ? ' is-inner' : ' is-outer'}`}
+          points={ringPath(ratio)}
+        />
       ))}
+
       {dims.map((dim, i) => {
         const [x, y] = point(i, 1);
         return <line key={dim.cause} className="adv-radar-axis" x1={cx} y1={cy} x2={x} y2={y} />;
       })}
-      <polygon className={`adv-radar-shape ${dims.some((d) => d.count > 0) ? '' : 'is-empty'}`} points={shape} />
+
+      <circle className="adv-radar-origin" cx={cx} cy={cy} r="2" />
+
+      <polygon
+        className={`adv-radar-shape${hasAny ? '' : ' is-empty'}`}
+        fill={hasAny ? `url(#${gradId})` : 'transparent'}
+        points={shape}
+      />
+
+      {hasAny &&
+        dims.map((dim, i) => {
+          if (dim.count <= 0) return null;
+          const [x, y] = shapeCoords[i];
+          return (
+            <g key={`dot-${dim.cause}`}>
+              <circle className="adv-radar-dot-halo" cx={x} cy={y} r="5.5" />
+              <circle className="adv-radar-dot" cx={x} cy={y} r="3" />
+            </g>
+          );
+        })}
+
       {dims.map((dim, i) => {
-        const [x, y] = point(i, 1.3);
+        const [x, y] = point(i, 1.26);
         return (
           <text
             key={dim.cause}
-            className={`adv-radar-label ${dim.count > 0 ? 'is-hot' : ''}`}
+            className={`adv-radar-label${dim.count > 0 ? ' is-hot' : ''}`}
             x={x}
             y={y}
-            textAnchor={Math.abs(x - cx) < 6 ? 'middle' : x > cx ? 'start' : 'end'}
-            dominantBaseline={y > cy + 6 ? 'hanging' : y < cy - 6 ? 'auto' : 'middle'}
+            textAnchor={Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end'}
+            dominantBaseline={y > cy + 8 ? 'hanging' : y < cy - 8 ? 'auto' : 'middle'}
           >
-            {dim.label} {dim.count > 0 ? dim.count : ''}
+            {dim.label}
+            {dim.count > 0 ? ` ${dim.count}` : ''}
           </text>
         );
       })}
@@ -260,16 +394,19 @@ export function Advisor() {
   };
 
   const subjectName = (id: string) => content.subjectsById.get(id)?.name ?? id;
+  const subjectColor = (id: string) => content.subjectsById.get(id)?.color ?? 'var(--obs-brass)';
   const unlockedCount = report.estimates.length - report.lockedCount;
 
   const renderEstimate = (est: SubjectEstimate) => {
     const target = targets[est.subjectId] ?? null;
     const gap = targetGap(est.score, target);
     const papers = PAPERS.filter((p) => p.subjectId === est.subjectId);
+    const color = subjectColor(est.subjectId);
+    const cardStyle = { ['--subj-color' as string]: color };
 
     if (!est.gate.unlocked) {
       return (
-        <article className="adv-estimate is-locked" key={est.subjectId}>
+        <article className="adv-estimate is-locked" key={est.subjectId} style={cardStyle}>
           <div className="adv-estimate-top">
             <span className="adv-subject">
               <i aria-hidden="true" />
@@ -283,7 +420,7 @@ export function Advisor() {
           {papers.length > 0 && (
             <button
               type="button"
-              className="btn btn--ghost btn--sm"
+              className="obs-btn obs-btn--ghost adv-btn-sm adv-locked-btn"
               onClick={() => navigate(`/paper/${papers[0].id}/take`)}
             >
               去限时实战
@@ -296,7 +433,7 @@ export function Advisor() {
     const fullMark = est.fullMark ?? 0;
     const ratio = fullMark > 0 && est.score != null ? est.score / fullMark : 0;
     return (
-      <article className="adv-estimate" key={est.subjectId}>
+      <article className="adv-estimate" key={est.subjectId} style={cardStyle}>
         <div className="adv-estimate-top">
           <span className="adv-subject">
             <i aria-hidden="true" />
@@ -307,7 +444,7 @@ export function Advisor() {
           </span>
         </div>
         <div className="adv-score-row">
-          <Ring value={ratio} color="var(--obs-brass)" label={est.score?.toFixed(0)} sub={`/${fullMark}`} />
+          <Ring value={ratio} color={color} label={est.score?.toFixed(0)} sub={`/${fullMark}`} />
           <div className="adv-score-main">
             <span className="adv-score-val">
               {est.score?.toFixed(1)}
@@ -372,7 +509,11 @@ export function Advisor() {
         subtitle="只读你的学习数据，估分要真刀真枪的限时卷才给"
         right={
           <div className="adv-head-actions">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate('/stats')}>
+            <button
+              type="button"
+              className="obs-btn obs-btn--ghost adv-btn-sm"
+              onClick={() => navigate('/stats')}
+            >
               测算记录
             </button>
           </div>
@@ -390,10 +531,12 @@ export function Advisor() {
             <button
               key={subject.id}
               type="button"
-              className={`adv-focus-chip ${on ? 'is-on' : ''}`}
+              className={`adv-focus-chip${on ? ' is-on' : ''}`}
+              style={{ ['--subj-color' as string]: subject.color }}
               aria-pressed={on}
               onClick={() => toggleFocus(subject.id)}
             >
+              <span className="adv-focus-dot" aria-hidden="true" />
               {subject.name}
             </button>
           );
@@ -429,7 +572,7 @@ export function Advisor() {
             <h2>模拟估分</h2>
           </div>
         </div>
-        <div className="obs-panel">
+        <div className="obs-panel adv-panel">
           <div className="adv-estimate-grid">
             {loaded && report.estimates.length > 0 ? (
               report.estimates.map(renderEstimate)
@@ -451,7 +594,7 @@ export function Advisor() {
             <h2>五维战损归因</h2>
           </div>
         </div>
-        <div className="obs-panel">
+        <div className="obs-panel adv-radar-panel">
           <div className="adv-radar-wrap">
             <CauseRadarChart dims={report.causeRadar.dims} />
             <div className="adv-radar-side">
@@ -461,7 +604,7 @@ export function Advisor() {
               </p>
               {report.causeRadar.prescriptions.length > 0 && (
                 <div className="adv-rx">
-                  <span className="adv-rx-title">处方</span>
+                  <span className="adv-rx-title">PRESCRIPTION · 处方</span>
                   <ol>
                     {report.causeRadar.prescriptions.map((rx) => (
                       <li key={rx.cause}>
@@ -483,7 +626,7 @@ export function Advisor() {
             <h2>沉没时间黑洞</h2>
           </div>
         </div>
-        <div className="obs-panel">
+        <div className="obs-panel adv-panel">
           {holes.length === 0 ? (
             <p className="adv-note">近 30 天没有「磨了很久还答错」的题，配速还算干净。</p>
           ) : (
@@ -493,15 +636,27 @@ export function Advisor() {
                   <span className="adv-row-bar" aria-hidden="true" />
                   <div className="adv-row-main">
                     <div className="adv-row-meta">
-                      <span>{subjectName(hole.subjectId)}</span>
+                      <span
+                        className="adv-chip adv-chip--subject"
+                        style={{ ['--subj-color' as string]: subjectColor(hole.subjectId) }}
+                      >
+                        <i className="adv-chip-dot" aria-hidden="true" />
+                        {subjectName(hole.subjectId)}
+                      </span>
                       <span>最慢 {fmtMinutes(hole.worstMs)}</span>
                       <span>超阈值 {fmtMinutes(hole.thresholdMs)}</span>
                       {hole.slowWrongCount > 1 && <span>{hole.slowWrongCount} 次</span>}
                     </div>
-                    <p className="adv-row-stem">{plainText(hole.stem, 80)}</p>
+                    <div className="adv-row-stem">
+                      <Markdown inline source={previewStemMarkdown(hole.stem, 110)} />
+                    </div>
                   </div>
                   <div className="adv-row-act">
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => practiceHole(hole)}>
+                    <button
+                      type="button"
+                      className="obs-btn obs-btn--ghost adv-btn-sm"
+                      onClick={() => practiceHole(hole)}
+                    >
                       重做
                     </button>
                   </div>
@@ -520,18 +675,26 @@ export function Advisor() {
             <h2>提分性价比 Top 3</h2>
           </div>
         </div>
-        <div className="obs-panel">
+        <div className="obs-panel adv-panel">
           {report.upgrades.length === 0 ? (
             <p className="adv-note">板块题量还不够，先在各科里多练几题再来看排序。</p>
           ) : (
             <div className="adv-list">
-              {report.upgrades.map((up) => (
-                <div className="adv-row" key={`${up.subjectId}-${up.block}`}>
-                  <span className="adv-row-bar is-upgrade" aria-hidden="true" />
+              {report.upgrades.map((up, idx) => (
+                <div className="adv-row adv-row--upgrade" key={`${up.subjectId}-${up.block}`}>
+                  <span className={`adv-rank${idx === 0 ? ' is-top' : ''}`} aria-label={`第 ${idx + 1} 名`}>
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
                   <div className="adv-row-main">
                     <div className="adv-row-title">
                       <strong>{up.block}</strong>
-                      <span className="adv-chip">{subjectName(up.subjectId)}</span>
+                      <span
+                        className="adv-chip adv-chip--subject"
+                        style={{ ['--subj-color' as string]: subjectColor(up.subjectId) }}
+                      >
+                        <i className="adv-chip-dot" aria-hidden="true" />
+                        {subjectName(up.subjectId)}
+                      </span>
                       <span className="adv-chip is-hot">考频 {up.frequency.toFixed(1)}</span>
                       <span className="adv-chip">权重 {up.weight.toFixed(1)}</span>
                       <span className="adv-chip">可练 {up.questionCount} 题</span>
@@ -543,7 +706,11 @@ export function Advisor() {
                     </div>
                   </div>
                   <div className="adv-row-act">
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => practiceBlock(up)}>
+                    <button
+                      type="button"
+                      className="obs-btn obs-btn--ghost adv-btn-sm"
+                      onClick={() => practiceBlock(up)}
+                    >
                       练这块
                     </button>
                   </div>

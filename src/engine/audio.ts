@@ -11,6 +11,7 @@ import {
   validateAudioDataUrl,
   type AudioClipItem,
 } from './audioStore.ts';
+import { recordAudioTrace } from '../lib/debugTrace.ts';
 
 export type { AudioClipItem };
 
@@ -1623,19 +1624,30 @@ export async function playAudioClipDirect(
   return false;
 }
 
-function findLocalClipDataUrl(
+interface LocalClipMatch {
+  dataUrl: string;
+  clipName?: string;
+}
+
+function findLocalClip(
   normalizedPack: CanonicalAudioPackId,
   resolvedSlot: ExtendedAudioCue,
-): string | null {
+): LocalClipMatch | null {
   const primary = pickRandomClipNoRepeat(normalizedPack, resolvedSlot);
-  if (primary) return primary.dataUrl;
+  if (primary) return { dataUrl: primary.dataUrl, clipName: primary.name };
   if (isStreakCue(resolvedSlot)) {
     const fallbackCorrect = pickRandomClipNoRepeat(normalizedPack, 'correct');
-    if (fallbackCorrect) return fallbackCorrect.dataUrl;
+    if (fallbackCorrect) {
+      return { dataUrl: fallbackCorrect.dataUrl, clipName: fallbackCorrect.name };
+    }
   }
   if (normalizedPack === 'custom') {
-    if (isBaseCue(resolvedSlot) && customCues[resolvedSlot]) return customCues[resolvedSlot] ?? null;
-    if (isStreakCue(resolvedSlot) && customCues.correct) return customCues.correct;
+    if (isBaseCue(resolvedSlot) && customCues[resolvedSlot]) {
+      return { dataUrl: customCues[resolvedSlot]!, clipName: `custom:${resolvedSlot}` };
+    }
+    if (isStreakCue(resolvedSlot) && customCues.correct) {
+      return { dataUrl: customCues.correct, clipName: 'custom:correct' };
+    }
   }
   return null;
 }
@@ -1813,12 +1825,8 @@ export async function playSynthCueControllable(
   cue: ExtendedAudioCue,
   opts: PlayAudioOptions = {},
 ): Promise<SynthPlaybackHandle | null> {
-  if (opts.muted || !isExtendedCue(cue)) return null;
+  if (!isExtendedCue(cue)) return null;
   const volume = Math.max(0, Math.min(1, opts.volume ?? 0.72));
-  if (!volume) return null;
-  const ctx = getAudioContext();
-  if (!ctx) return null;
-
   const normalizedPack = normalizeAudioPack(opts.pack ?? 'quiet');
   const tactileStyle = normalizeTactileStyle(opts.tactileStyle);
   const resolvedSlot = resolveEffectiveSlot(cue, {
@@ -1827,15 +1835,66 @@ export async function playSynthCueControllable(
     difficulty: opts.difficulty,
     slotOverride: opts.slotOverride,
   });
+  const fadeIn = opts.fadeIn === true;
+  const fadeOut = opts.fadeOut === true;
+  const cueLabel = AUDIO_CUE_META[cue]?.label ?? cue;
+  const resolvedSlotLabel = AUDIO_CUE_META[resolvedSlot]?.label ?? resolvedSlot;
+  const inBrowser = typeof window !== 'undefined';
+  const previewBase = {
+    kind: 'preview' as const,
+    cue,
+    cueLabel,
+    resolvedSlot,
+    resolvedSlotLabel,
+    pack: normalizedPack,
+    ...(normalizedPack === 'tactile' || opts.tactileStyle ? { tactileStyle } : {}),
+    source: 'synth' as const,
+    volume,
+    fadeIn,
+    fadeOut,
+    ...(typeof opts.streak === 'number' ? { streak: opts.streak } : {}),
+    ...(typeof opts.difficulty === 'number' ? { difficulty: opts.difficulty } : {}),
+  };
+
+  if (opts.muted) {
+    if (inBrowser) {
+      recordAudioTrace({ ...previewBase, status: 'muted', reason: '全局已静音' });
+    }
+    return null;
+  }
+  if (!volume) return null;
+  const ctx = getAudioContext();
+  if (!ctx) {
+    if (inBrowser) {
+      recordAudioTrace({
+        ...previewBase,
+        status: 'blocked',
+        reason: '浏览器音频上下文不可用或被拦截',
+      });
+    }
+    return null;
+  }
+
   const spec = resolveSynthSpec(normalizedPack, cue, resolvedSlot, tactileStyle);
 
   try {
     if (ctx.state === 'suspended') await ctx.resume();
-    return scheduleSynthSpec(ctx, spec, volume, {
-      fadeIn: opts.fadeIn === true,
-      fadeOut: opts.fadeOut === true,
+    const handle = scheduleSynthSpec(ctx, spec, volume, {
+      fadeIn,
+      fadeOut,
     });
+    if (inBrowser) {
+      recordAudioTrace({ ...previewBase, status: 'played' });
+    }
+    return handle;
   } catch {
+    if (inBrowser) {
+      recordAudioTrace({
+        ...previewBase,
+        status: 'blocked',
+        reason: '浏览器音频上下文不可用或被拦截',
+      });
+    }
     return null;
   }
 }
@@ -1845,16 +1904,9 @@ export async function playAudioCue(
   cue: ExtendedAudioCue,
   opts: PlayAudioOptions = {},
 ): Promise<boolean> {
-  if (opts.muted) return false;
   if (!isExtendedCue(cue)) return false;
 
-  if (typeof indexedDB !== 'undefined' && !isAudioStoreHydrated()) {
-    void hydrateAudioStore();
-  }
-
   const volume = Math.max(0, Math.min(1, opts.volume ?? 0.6));
-  if (!volume) return false;
-
   const normalizedPack = normalizeAudioPack(opts.pack ?? 'quiet');
   const tactileStyle = normalizeTactileStyle(opts.tactileStyle);
   const resolvedSlot = resolveEffectiveSlot(cue, {
@@ -1863,31 +1915,104 @@ export async function playAudioCue(
     difficulty: opts.difficulty,
     slotOverride: opts.slotOverride,
   });
+  const fadeIn = opts.fadeIn === true;
+  const fadeOut = opts.fadeOut === true;
+  const cueLabel = AUDIO_CUE_META[cue]?.label ?? cue;
+  const resolvedSlotLabel = AUDIO_CUE_META[resolvedSlot]?.label ?? resolvedSlot;
+  const traceBase = {
+    kind: 'cue' as const,
+    cue,
+    cueLabel,
+    resolvedSlot,
+    resolvedSlotLabel,
+    pack: normalizedPack,
+    ...(normalizedPack === 'tactile' || opts.tactileStyle ? { tactileStyle } : {}),
+    volume,
+    fadeIn,
+    fadeOut,
+    ...(typeof opts.streak === 'number' ? { streak: opts.streak } : {}),
+    ...(typeof opts.difficulty === 'number' ? { difficulty: opts.difficulty } : {}),
+  };
+
+  if (opts.muted) {
+    recordAudioTrace({
+      ...traceBase,
+      source: 'synth',
+      status: 'muted',
+      reason: '全局已静音',
+    });
+    return false;
+  }
+
+  if (typeof indexedDB !== 'undefined' && !isAudioStoreHydrated()) {
+    void hydrateAudioStore();
+  }
+
+  if (!volume) {
+    recordAudioTrace({
+      ...traceBase,
+      source: 'synth',
+      status: 'muted',
+      reason: '音量为 0',
+    });
+    return false;
+  }
 
   // Priority 1: local user-uploaded audio pool (no-repeat random pick + RMS loudness unification).
-  const localDataUrl = findLocalClipDataUrl(normalizedPack, resolvedSlot);
-  if (localDataUrl) {
-    const ok = await playAudioClipDirect(localDataUrl, {
+  const localClip = findLocalClip(normalizedPack, resolvedSlot);
+  if (localClip) {
+    const ok = await playAudioClipDirect(localClip.dataUrl, {
       volume,
-      fadeIn: opts.fadeIn === true,
-      fadeOut: opts.fadeOut === true,
+      fadeIn,
+      fadeOut,
     });
-    if (ok) return true;
+    if (ok) {
+      recordAudioTrace({
+        ...traceBase,
+        source: 'local_clip',
+        clipName: localClip.clipName,
+        status: 'played',
+      });
+      return true;
+    }
   }
 
   // Priority 2: high-precision zero-copyright Web Audio synthesis.
   const ctx = getAudioContext();
-  if (!ctx) return false;
+  if (!ctx) {
+    recordAudioTrace({
+      ...traceBase,
+      source: 'synth',
+      ...(localClip?.clipName ? { clipName: localClip.clipName } : {}),
+      status: 'blocked',
+      reason: '浏览器音频上下文不可用或被拦截',
+    });
+    return false;
+  }
 
   const spec = resolveSynthSpec(normalizedPack, cue, resolvedSlot, tactileStyle);
   try {
     if (ctx.state === 'suspended') await ctx.resume();
     scheduleSynthSpec(ctx, spec, volume, {
-      fadeIn: opts.fadeIn === true,
-      fadeOut: opts.fadeOut === true,
+      fadeIn,
+      fadeOut,
+    });
+    recordAudioTrace({
+      ...traceBase,
+      source: 'synth',
+      ...(localClip?.clipName ? { clipName: localClip.clipName } : {}),
+      status: localClip ? 'fallback_synth' : 'played',
+      ...(localClip ? { reason: '本地音频播放受限，已回退合成音' } : {}),
     });
     return true;
   } catch {
+    recordAudioTrace({
+      ...traceBase,
+      source: 'synth',
+      ...(localClip?.clipName ? { clipName: localClip.clipName } : {}),
+      status: 'blocked',
+      reason: '浏览器音频上下文不可用或被拦截',
+    });
     return false;
   }
 }
@@ -1899,13 +2024,39 @@ export async function playAudioCue(
 export async function playWarpSlipCue(
   opts?: { muted?: boolean; volume?: number },
 ): Promise<boolean> {
-  if (opts?.muted) return false;
   const rawVolume = opts?.volume ?? 0.24;
   const volume = Number.isFinite(rawVolume) ? Math.max(0, Math.min(1, rawVolume)) : 0.24;
-  if (!volume) return false;
+  const emitWarpTrace = (status: 'played' | 'muted' | 'blocked', reason?: string) => {
+    recordAudioTrace({
+      kind: 'warp',
+      cue: 'warp_slip',
+      cueLabel: '空间跃迁',
+      resolvedSlot: 'warp_slip',
+      resolvedSlotLabel: '舷窗空间跃迁',
+      pack: 'observatory',
+      source: 'warp_synth',
+      volume,
+      fadeIn: true,
+      fadeOut: true,
+      status,
+      ...(reason ? { reason } : {}),
+    });
+  };
+
+  if (opts?.muted) {
+    emitWarpTrace('muted', '全局已静音');
+    return false;
+  }
+  if (!volume) {
+    emitWarpTrace('muted', '音量为 0');
+    return false;
+  }
 
   const ctx = getAudioContext();
-  if (!ctx) return false;
+  if (!ctx) {
+    emitWarpTrace('blocked', '浏览器音频上下文不可用或被拦截');
+    return false;
+  }
 
   try {
     if (ctx.state === 'suspended') await ctx.resume();
@@ -1970,13 +2121,14 @@ export async function playWarpSlipCue(
     subOsc.start(start);
     subOsc.stop(start + 1.06);
 
-    // 3. Delicate high crystalline orbital-lock ping at t + 0.58s (1046.5Hz + 1567.98Hz)
+    // 3. Delicate high crystalline orbital-lock harmonic chime at t + 0.62s (synced with COORD LOCKED)
     const pingVoices: ReadonlyArray<{ freq: number; peak: number; delay: number; decay: number }> = [
-      { freq: 1046.5, peak: 0.06, delay: 0, decay: 0.48 },
-      { freq: 1567.98, peak: 0.038, delay: 0.014, decay: 0.42 },
+      { freq: 1046.5, peak: 0.064, delay: 0, decay: 0.52 },
+      { freq: 1567.98, peak: 0.04, delay: 0.014, decay: 0.45 },
+      { freq: 2093.0, peak: 0.018, delay: 0.028, decay: 0.36 },
     ];
     for (const voice of pingVoices) {
-      const onset = start + 0.58 + voice.delay;
+      const onset = start + 0.62 + voice.delay;
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(voice.freq, onset);
@@ -1992,8 +2144,10 @@ export async function playWarpSlipCue(
       osc.stop(onset + voice.decay + 0.02);
     }
 
+    emitWarpTrace('played');
     return true;
   } catch {
+    emitWarpTrace('blocked', '浏览器音频上下文不可用或被拦截');
     return false;
   }
 }

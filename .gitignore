@@ -29,6 +29,8 @@ node_modules/
 dist/
 .vite/
 *.local
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db
 

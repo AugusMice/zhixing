@@ -1,4 +1,18 @@
-/* 一诊参谋：模拟估分（严苛准入）、沉没时间黑洞、提分性价比 Top 3（Frosted Glass & 3D Instrumentation）。样式只服务本页。 */
+/* ============================================================================
+   知星 · 一诊参谋（模拟估分 · 五维战损归因 · 沉没时间黑洞 · 提分性价比 Top 3）
+   Obsidian & Warm Porcelain Instrumentation · 双主题同构（空夜 × 晨曦）
+   同时兼容 Stats 页复用的 .adv-focus 筛选芯片组
+   ============================================================================ */
+
+:root {
+  --adv-radar-core: #df8265;
+  --adv-radar-edge: #c86252;
+}
+
+:root[data-theme='light'] {
+  --adv-radar-core: #c45742;
+  --adv-radar-edge: #a64332;
+}
 
 .adv-view {
   padding-bottom: 96px;
@@ -10,42 +24,132 @@
   flex-wrap: wrap;
 }
 
-/* ---------------------------- 总览条（磨砂玻璃仪表盘） ---------------------------- */
+.adv-btn-sm {
+  min-height: 34px;
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.adv-panel {
+  padding: 18px 20px;
+  gap: 12px;
+}
+
+/* ── 1. 科目聚焦筛选条（兼服务 Stats 页） ────────────────────────────────────── */
+
+.adv-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 2px;
+}
+
+.adv-focus-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--obs-ink-3);
+  margin-right: 2px;
+}
+
+.adv-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--btn-3d-ghost-bg);
+  color: var(--obs-ink-3);
+  font-size: 0.76rem;
+  font-weight: 540;
+  cursor: pointer;
+  box-shadow: var(--btn-3d-ghost-shadow);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.14s ease;
+}
+
+.adv-focus-chip:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--btn-3d-ghost-bg-hover);
+  color: var(--obs-ink);
+}
+
+.adv-focus-chip:active {
+  transform: translateY(0.5px);
+}
+
+.adv-focus-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--subj-color, var(--obs-brass));
+  opacity: 0.36;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.adv-focus-chip.is-on {
+  border-color: color-mix(in srgb, var(--subj-color, var(--obs-brass)) 42%, var(--glass-border));
+  color: var(--obs-ink);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--subj-color, var(--obs-brass)) 12%, var(--glass-bg-elevated));
+  box-shadow: var(--glass-bevel-soft);
+}
+
+.adv-focus-chip.is-on .adv-focus-dot {
+  opacity: 1;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--subj-color, var(--obs-brass)) 65%, transparent);
+}
+
+.adv-focus-all {
+  border-color: var(--obs-brass-line);
+  color: var(--obs-brass);
+  margin-left: 2px;
+}
+
+.adv-focus-all:hover {
+  border-color: var(--obs-brass);
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+}
+
+/* ── 2. 总览遥测条 ─────────────────────────────────────────────────────────── */
 
 .adv-overview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 1px;
   background: var(--obs-hair-subtle);
-  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 72%, var(--obs-hair));
-  border-radius: var(--obs-r-lg, 14px);
-  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  box-shadow:
-    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.25)),
-    var(--elev-2, 0 14px 36px -12px rgba(0, 0, 0, 0.54), 0 4px 12px -4px rgba(0, 0, 0, 0.30));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel), var(--elev-2);
   overflow: hidden;
-  margin: 14px 0 18px;
+  margin: 8px 0 4px;
 }
 
 .adv-overview-cell {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 52%),
-    var(--glass-bg, rgba(13, 19, 34, 0.58));
-  padding: 15px 17px;
+  background: var(--glass-bg);
+  padding: 16px 18px;
   transition: background 0.18s ease;
 }
 
 .adv-overview-cell:hover {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, transparent 52%),
-    color-mix(in srgb, var(--obs-surface-raise) 72%, transparent);
+  background: var(--glass-bg-elevated);
 }
 
 .adv-overview-label {
   display: block;
   font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--obs-ink-3);
 }
@@ -53,8 +157,10 @@
 .adv-overview-val {
   display: block;
   margin-top: 6px;
-  font-size: 1.38rem;
+  font-size: 1.44rem;
+  font-weight: 560;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
   color: var(--obs-ink);
 }
 
@@ -70,7 +176,7 @@
   line-height: 1.5;
 }
 
-/* ---------------------------- 估分卡（磨砂玻璃立体卡） ---------------------------- */
+/* ── 3. 模拟估分卡（学科色编码） ─────────────────────────────────────────────── */
 
 .adv-estimate-grid {
   display: grid;
@@ -79,54 +185,61 @@
 }
 
 .adv-estimate {
-  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 70%, var(--obs-hair));
-  border-radius: var(--obs-r-lg, 14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
   background:
-    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--obs-brass) 9%, transparent), transparent 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%),
-    var(--glass-bg, rgba(13, 19, 34, 0.58));
-  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  box-shadow:
-    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
-    var(--elev-1, 0 8px 22px -8px rgba(0, 0, 0, 0.46), 0 2px 6px -2px rgba(0, 0, 0, 0.28));
-  padding: 15px 17px 17px;
+    radial-gradient(125% 85% at 100% 0%, color-mix(in srgb, var(--subj-color, var(--obs-brass)) 11%, transparent), transparent 62%),
+    var(--glass-bg);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+  padding: 16px 18px 17px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: 12px;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .adv-estimate:hover {
   transform: translateY(-2px);
-  border-color: var(--obs-brass-line);
-  box-shadow:
-    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
-    var(--elev-2, 0 16px 36px -12px rgba(0, 0, 0, 0.56), 0 4px 12px -4px rgba(0, 0, 0, 0.32));
+  border-color: color-mix(in srgb, var(--subj-color, var(--obs-brass)) 42%, var(--glass-border-strong));
+  box-shadow: var(--glass-bevel), var(--elev-2);
 }
 
 .adv-estimate.is-locked {
   border-style: dashed;
+  border-color: var(--obs-hair-strong);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 55%),
-    rgba(9, 14, 24, 0.42);
-  box-shadow:
-    inset 0 1.5px 4px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--subj-color, var(--obs-brass)) 6%, transparent), transparent 58%),
+    var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+}
+
+.adv-estimate.is-locked:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--subj-color, var(--obs-brass)) 35%, var(--obs-hair-strong));
+  box-shadow: var(--glass-inset);
+}
+
+.adv-locked-btn {
+  align-self: flex-start;
+  margin-top: auto;
 }
 
 .adv-estimate-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .adv-subject {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  font-weight: 600;
   color: var(--obs-ink);
 }
 
@@ -134,8 +247,8 @@
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--obs-brass);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 58%, transparent);
+  background: var(--subj-color, var(--obs-brass));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--subj-color, var(--obs-brass)) 56%, transparent);
 }
 
 .adv-scale {
@@ -157,6 +270,7 @@
 
 .adv-score-val {
   font-size: 1.92rem;
+  font-weight: 560;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   color: var(--obs-ink);
@@ -164,6 +278,7 @@
 
 .adv-score-val small {
   font-size: 0.8rem;
+  font-weight: 400;
   color: var(--obs-ink-3);
   margin-left: 4px;
 }
@@ -177,7 +292,7 @@
 
 .adv-locked-copy {
   font-size: 0.8rem;
-  line-height: 1.6;
+  line-height: 1.62;
   color: var(--obs-ink-2);
   margin: 0;
 }
@@ -186,7 +301,7 @@
   color: var(--obs-ink);
 }
 
-/* 拆解条：底盘 / 实战 / 配速（3D 内凹轨道） */
+/* 拆解条：底盘 / 实战 / 配速 */
 .adv-breakdown {
   display: flex;
   flex-direction: column;
@@ -195,7 +310,7 @@
 
 .adv-breakdown-row {
   display: grid;
-  grid-template-columns: 46px 1fr 42px;
+  grid-template-columns: 48px 1fr 34px;
   align-items: center;
   gap: 8px;
   font-size: 0.72rem;
@@ -203,7 +318,7 @@
 }
 
 .adv-breakdown-row b {
-  font-weight: 500;
+  font-weight: 560;
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--obs-ink-2);
@@ -213,21 +328,19 @@
   height: 6px;
   border-radius: 999px;
   padding: 1px;
-  background: rgba(4, 8, 16, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 0 1px 2.5px rgba(0, 0, 0, 0.48),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  background: var(--glass-bg-recessed);
+  border: 1px solid var(--obs-hair-subtle);
+  box-shadow: var(--glass-inset);
   overflow: hidden;
 }
 
 .adv-breakdown-fill {
   height: 100%;
   border-radius: 999px;
-  background-color: var(--obs-brass);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 60%);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 45%, transparent);
-  opacity: 0.92;
+  background-color: var(--subj-color, var(--obs-brass));
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 65%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--subj-color, var(--obs-brass)) 42%, transparent);
+  opacity: 0.9;
   transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -249,26 +362,22 @@
 }
 
 .adv-target input {
-  width: 64px;
-  padding: 4px 7px;
-  border: 1px solid var(--obs-hair);
-  border-radius: var(--obs-r, 10px);
-  background: rgba(6, 10, 19, 0.52);
+  width: 66px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  background: var(--glass-bg-recessed);
   color: var(--obs-ink);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
-  box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.40),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--glass-inset);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .adv-target input:focus {
   outline: none;
   border-color: var(--obs-brass);
-  box-shadow:
-    inset 0 1.5px 3px rgba(0, 0, 0, 0.34),
-    0 0 0 3px var(--obs-brass-soft);
+  box-shadow: var(--glass-inset), 0 0 0 3px var(--obs-brass-soft);
 }
 
 .adv-gap {
@@ -278,186 +387,42 @@
 }
 
 .adv-gap.is-over {
-  color: var(--ok, #7fae8b);
+  color: var(--ok, #68b891);
 }
 
-/* ---------------------------- 黑洞 / Top3 列表 ---------------------------- */
+/* ── 4. 五维战损归因雷达（扁平单体磨砂仪，消除双重嵌套） ─────────────────────── */
 
-.adv-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.obs-panel.adv-radar-panel {
+  background:
+    radial-gradient(360px 260px at 140px 50%, color-mix(in srgb, var(--adv-radar-edge) 9%, transparent), transparent 64%),
+    var(--glass-bg);
 }
-
-.adv-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 10px;
-  border-radius: var(--obs-r, 10px);
-  border-bottom: 1px solid var(--obs-hair-subtle);
-  transition: background 0.16s ease, transform 0.16s ease;
-}
-
-.adv-row:hover {
-  background: color-mix(in srgb, var(--obs-surface-raise) 52%, transparent);
-}
-
-.adv-row:last-child {
-  border-bottom: none;
-}
-
-.adv-row-bar {
-  width: 3px;
-  align-self: stretch;
-  border-radius: 2px;
-  background: var(--bad, #c86a5a);
-  box-shadow: 0 0 8px rgba(200, 106, 90, 0.42);
-  opacity: 0.85;
-}
-
-.adv-row-bar.is-upgrade {
-  background: var(--obs-brass);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--obs-brass) 45%, transparent);
-}
-
-.adv-row-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.adv-row-meta {
-  display: flex;
-  gap: 10px;
-  font-size: 0.7rem;
-  color: var(--obs-ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.adv-row-stem {
-  margin: 3px 0 0;
-  font-size: 0.85rem;
-  color: var(--obs-ink);
-  line-height: 1.45;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.adv-row-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.adv-row-title strong {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--obs-ink);
-}
-
-.adv-chip {
-  font-size: 0.68rem;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--obs-hair);
-  background: var(--btn-3d-ghost-bg);
-  color: var(--obs-ink-3);
-  font-variant-numeric: tabular-nums;
-  box-shadow: none;
-}
-
-.adv-chip.is-hot {
-  border-color: var(--obs-brass-line);
-  background: var(--obs-brass-soft);
-  color: var(--obs-brass);
-  box-shadow: none;
-}
-
-.adv-row-act {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.adv-note {
-  font-size: 0.72rem;
-  color: var(--obs-ink-3);
-  line-height: 1.6;
-  margin: 8px 0 0;
-}
-
-/* ---------------------------- 科目聚焦 ---------------------------- */
-
-.adv-focus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  margin: 12px 0 4px;
-}
-
-.adv-focus-label {
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  color: var(--obs-ink-3);
-  margin-right: 2px;
-}
-
-.adv-focus-chip {
-  font-size: 0.76rem;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--btn-3d-ghost-bg);
-  color: var(--obs-ink-3);
-  cursor: pointer;
-  box-shadow: none;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.adv-focus-chip:hover {
-  border-color: var(--glass-border-strong);
-  color: var(--obs-ink);
-}
-
-.adv-focus-chip:active {
-  transform: translateY(0.5px);
-}
-
-.adv-focus-chip.is-on {
-  border-color: var(--obs-brass-line);
-  color: var(--obs-ink);
-  background: var(--obs-brass-soft);
-  box-shadow: none;
-}
-
-/* ---------------------------- 五维雷达（磨砂仪器底盘） ---------------------------- */
 
 .adv-radar-wrap {
   display: flex;
-  gap: 20px;
+  gap: 24px;
   align-items: center;
   flex-wrap: wrap;
-  padding: 18px 20px;
+  padding: 20px 22px;
   border-radius: var(--obs-r-lg, 14px);
-  border: 1px solid color-mix(in srgb, var(--obs-hair-strong) 70%, var(--obs-hair));
-  background:
-    radial-gradient(circle at 120px 50%, color-mix(in srgb, var(--bad, #c86a5a) 10%, transparent), transparent 46%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 48%),
-    var(--glass-bg, rgba(13, 19, 34, 0.58));
-  backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  -webkit-backdrop-filter: var(--glass-blur, blur(20px) saturate(155%));
-  box-shadow:
-    var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.24)),
-    var(--elev-1, 0 10px 28px -10px rgba(0, 0, 0, 0.48));
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+}
+
+/* 放在 .obs-panel 内部时完全扁平化，避免出现盒中套盒 */
+.obs-panel > .adv-radar-wrap {
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 20px 24px;
 }
 
 .adv-radar {
-  width: 210px;
-  height: 210px;
+  width: 248px;
+  height: 232px;
   flex-shrink: 0;
   overflow: visible;
 }
@@ -468,140 +433,375 @@
   stroke-width: 1;
 }
 
+.adv-radar-ring.is-inner {
+  stroke-dasharray: 2.5 3.5;
+  stroke-opacity: 0.72;
+}
+
+.adv-radar-ring.is-outer {
+  stroke: var(--obs-hair-strong);
+  stroke-width: 1.05;
+}
+
 .adv-radar-axis {
   stroke: var(--obs-hair-subtle);
   stroke-width: 1;
 }
 
+.adv-radar-origin {
+  fill: var(--obs-ink-3);
+  opacity: 0.55;
+}
+
 .adv-radar-shape {
-  fill: color-mix(in srgb, var(--bad, #c86a5a) 28%, transparent);
-  stroke: var(--bad, #c86a5a);
-  stroke-width: 1.6;
+  stroke: var(--adv-radar-core);
+  stroke-width: 1.75;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--bad, #c86a5a) 35%, transparent));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--adv-radar-edge) 32%, transparent));
 }
 
 .adv-radar-shape.is-empty {
-  fill: transparent;
-  stroke: var(--obs-hair);
+  stroke: var(--obs-hair-strong);
+  stroke-dasharray: 3 3;
   filter: none;
 }
 
+.adv-radar-dot-halo {
+  fill: color-mix(in srgb, var(--adv-radar-core) 24%, transparent);
+}
+
+.adv-radar-dot {
+  fill: var(--adv-radar-core);
+  stroke: var(--obs-surface-solid, #11151e);
+  stroke-width: 1.2;
+}
+
 .adv-radar-label {
-  font-size: 9px;
+  font-size: 9.5px;
+  font-weight: 500;
   fill: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .adv-radar-label.is-hot {
-  fill: var(--obs-ink-2);
+  font-weight: 650;
+  fill: var(--obs-ink);
 }
 
 .adv-radar-side {
-  flex: 1;
-  min-width: 220px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .adv-radar-head {
-  margin: 0 0 4px;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+  font-weight: 560;
+  line-height: 1.56;
   color: var(--obs-ink);
 }
 
 .adv-rx {
-  margin-top: 10px;
+  margin-top: 12px;
   border-top: 1px solid var(--obs-hair-subtle);
-  padding-top: 10px;
+  padding-top: 12px;
 }
 
 .adv-rx-title {
-  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   letter-spacing: 0.14em;
   color: var(--obs-brass);
 }
 
 .adv-rx ol {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .adv-rx li {
-  font-size: 0.78rem;
-  line-height: 1.6;
+  font-size: 0.8rem;
+  line-height: 1.64;
   color: var(--obs-ink-2);
 }
 
 .adv-rx li strong {
   color: var(--obs-ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.adv-focus-all {
+/* ── 5. 沉没时间黑洞 & 提分性价比 Top 3 列表 ────────────────────────────────── */
+
+.adv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adv-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 12px;
+  border-radius: 12px;
+  border-bottom: 1px solid var(--obs-hair-subtle);
+  transition: background 0.16s ease;
+}
+
+.adv-row:hover {
+  background: color-mix(in srgb, var(--obs-ink) 3.5%, transparent);
+}
+
+.adv-row:last-child {
+  border-bottom: none;
+}
+
+.adv-row-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--adv-radar-core);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--adv-radar-edge) 42%, transparent);
+  opacity: 0.88;
+  flex-shrink: 0;
+}
+
+/* 提分性价比排名徽标 01 / 02 / 03 */
+.adv-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-ink-2);
+  flex-shrink: 0;
+}
+
+.adv-rank.is-top {
   border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
   color: var(--obs-brass);
-  margin-left: 4px;
+  box-shadow: var(--glass-bevel-soft);
 }
 
-.adv-focus-all:hover {
-  background: color-mix(in srgb, var(--obs-brass) 14%, transparent);
+.adv-row-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-/* ---------------------------- 晨曦浅色主题（DAWN） ---------------------------- */
+.adv-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.72rem;
+  color: var(--obs-ink-3);
+  font-variant-numeric: tabular-nums;
+}
 
-:root[data-theme='light'] .adv-overview,
-:root[data-theme='light'] .adv-estimate,
-:root[data-theme='light'] .adv-radar-wrap {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
-  border-color: rgba(18, 24, 36, 0.09);
+.adv-row-stem {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--obs-ink);
+  line-height: 1.56;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.adv-row-stem .md--inline {
+  color: inherit;
+}
+
+.adv-row-stem .katex {
+  font-size: 0.94em;
+}
+
+.adv-row-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.adv-row-title strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--obs-ink);
+  margin-right: 2px;
+}
+
+.adv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--obs-hair);
+  background: var(--glass-bg-recessed);
+  color: var(--obs-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adv-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--subj-color, var(--obs-brass));
+  flex-shrink: 0;
+}
+
+.adv-chip--subject {
+  border-color: color-mix(in srgb, var(--subj-color, var(--obs-brass)) 30%, var(--obs-hair));
+  color: var(--obs-ink);
+}
+
+.adv-chip.is-hot {
+  border-color: var(--obs-brass-line);
+  background: var(--obs-brass-soft);
+  color: var(--obs-brass);
+  font-weight: 600;
+}
+
+.adv-row-act {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.adv-note {
+  font-size: 0.74rem;
+  color: var(--obs-ink-3);
+  line-height: 1.62;
+  margin: 4px 0 0;
+}
+
+/* ── 6. 晨曦浅色主题（DAWN · Warm Porcelain） ──────────────────────────────── */
+
+:root[data-theme='light'] .adv-overview {
+  background: rgba(18, 24, 36, 0.08);
+  border-color: rgba(18, 24, 36, 0.10);
   box-shadow: var(--glass-bevel), var(--elev-2);
 }
 
 :root[data-theme='light'] .adv-overview-cell {
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.80);
+}
+
+:root[data-theme='light'] .adv-overview-cell:hover {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme='light'] .adv-estimate {
+  background:
+    radial-gradient(125% 85% at 100% 0%, color-mix(in srgb, var(--subj-color, var(--obs-brass)) 9%, transparent), transparent 62%),
+    rgba(255, 255, 255, 0.82);
+  border-color: rgba(18, 24, 36, 0.10);
+  box-shadow: var(--glass-bevel), var(--elev-1);
 }
 
 :root[data-theme='light'] .adv-estimate.is-locked {
-  background: rgba(235, 236, 232, 0.56);
-  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.06);
+  background: rgba(236, 237, 233, 0.62);
+  border-color: rgba(18, 24, 36, 0.14);
+  box-shadow: var(--glass-inset);
+}
+
+:root[data-theme='light'] .obs-panel.adv-radar-panel {
+  background:
+    radial-gradient(360px 260px at 140px 50%, rgba(196, 87, 66, 0.06), transparent 64%),
+    var(--glass-bg);
+}
+
+:root[data-theme='light'] .adv-radar-dot {
+  stroke: #ffffff;
 }
 
 :root[data-theme='light'] .adv-breakdown-track {
-  background: rgba(226, 228, 224, 0.74);
+  background: rgba(20, 27, 42, 0.055);
   border-color: rgba(18, 24, 36, 0.08);
-  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.08);
 }
 
 :root[data-theme='light'] .adv-target input {
-  background: rgba(235, 236, 232, 0.68);
-  border-color: rgba(18, 24, 36, 0.10);
-  box-shadow: inset 0 1px 2px rgba(18, 24, 36, 0.06);
+  background: rgba(20, 27, 42, 0.045);
+  border-color: rgba(18, 24, 36, 0.11);
 }
 
 :root[data-theme='light'] .adv-focus-chip {
-  background: rgba(255, 255, 255, 0.76);
-  border-color: rgba(18, 24, 36, 0.10);
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(18, 24, 36, 0.11);
 }
 
 :root[data-theme='light'] .adv-focus-chip.is-on {
-  background: rgba(18, 24, 36, 0.07);
-  border-color: rgba(18, 24, 36, 0.22);
+  background: color-mix(in srgb, var(--subj-color, #5e5648) 10%, #ffffff);
+  border-color: color-mix(in srgb, var(--subj-color, #5e5648) 38%, rgba(18, 24, 36, 0.12));
   color: #141821;
-  box-shadow: none;
 }
 
+:root[data-theme='light'] .adv-rank {
+  background: rgba(20, 27, 42, 0.045);
+  border-color: rgba(18, 24, 36, 0.10);
+}
+
+:root[data-theme='light'] .adv-rank.is-top {
+  background: rgba(94, 86, 72, 0.11);
+  border-color: rgba(94, 86, 72, 0.30);
+  color: #4f4638;
+}
+
+:root[data-theme='light'] .adv-gap.is-over {
+  color: #216e4e;
+}
+
+/* ── 7. 移动端（含 390px）与减弱动效适配 ────────────────────────────────────── */
+
 @media (max-width: 640px) {
+  .adv-panel {
+    padding: 14px;
+  }
   .adv-estimate-grid {
     grid-template-columns: 1fr;
   }
   .adv-score-val {
-    font-size: 1.6rem;
+    font-size: 1.62rem;
   }
+  .obs-panel > .adv-radar-wrap,
   .adv-radar-wrap {
-    padding: 14px;
+    padding: 16px 14px;
+    justify-content: center;
+    gap: 16px;
+  }
+  .adv-radar {
+    width: 226px;
+    height: 212px;
+  }
+  .adv-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 12px 8px;
+    gap: 10px;
+  }
+  .adv-row-bar {
+    display: none;
+  }
+  .adv-row-act {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 
@@ -609,6 +809,8 @@
   .adv-estimate,
   .adv-breakdown-fill,
   .adv-focus-chip,
+  .adv-focus-dot,
+  .adv-overview-cell,
   .adv-row {
     transition: none;
   }

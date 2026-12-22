@@ -18,7 +18,10 @@
       (function () {
         var h = new Date().getHours();
         var t = h >= 6 && h < 18 ? 'light' : 'dark';
-        document.documentElement.dataset.theme = t;
+        var el = document.documentElement;
+        el.dataset.theme = t;
+        el.dataset.scene = 'planet_orbit';
+        el.style.backgroundColor = t === 'light' ? '#f4f4f1' : '#090c12';
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', t === 'light' ? '#F6F4EE' : '#0A0D14');
       })();

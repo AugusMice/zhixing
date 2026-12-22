@@ -1,0 +1,414 @@
+/* ============================================================================
+   ZHISTAR · Editorial & Mathematical Typography Layer
+   Museum-grade CJK + Latin baseline harmony, tabular telemetry numerals,
+   recessed optical KaTeX equation slates, and dual-theme prose craft.
+   Strictly non-invasive toward Home V3.5 (.obs-lobby--v3) & printed exam sheets.
+   ============================================================================ */
+
+/* ── 1. Optical Font Stacks & Subpixel Rendering ────────────────────────────── */
+
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei UI',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Code',
+    Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Universal precision tabular numerals across telemetry & counters */
+.stat-value,
+.hero-nums b,
+.ring-label,
+.badge strong,
+.mono,
+.meter,
+.session-progress,
+.exam-timer,
+.kpi-num,
+time {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ── 2. Translucent Hairline Scrollbars & Calibrated Selection ──────────────── */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 16%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 24%, transparent);
+  color: var(--text);
+}
+
+:root[data-theme='light'] ::selection {
+  background: color-mix(in srgb, var(--scene-accent-tint, var(--accent)) 18%, transparent);
+  color: var(--text);
+}
+
+/* ── 3. KaTeX Mathematical Formula Craft ────────────────────────────────────── */
+
+/* Inline equations: clean CJK/Latin breathing room & crisp optical contrast */
+.katex {
+  font-size: 1.04em;
+  line-height: 1.2;
+  padding: 0 0.08em;
+  color: var(--text);
+}
+
+/* Display equations: whisper-clean recessed optical equation slate */
+.prose .katex-display,
+.q-stem .katex-display,
+.md .katex-display,
+.review-block .katex-display {
+  margin: 0.85em 0;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: var(--glass-bg-recessed, rgba(6, 9, 15, 0.56));
+  border: 1px solid var(--glass-border, var(--line));
+  box-shadow: var(--glass-inset);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose .katex-display > .katex,
+.q-stem .katex-display > .katex,
+.md .katex-display > .katex,
+.review-block .katex-display > .katex {
+  padding: 0;
+}
+
+/* Compact equation slate inside selectable option cards */
+.option-text .katex-display {
+  margin: 0.45em 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+}
+
+/* Printed exam paper surfaces stay crisp & paper-native (preserve dark ink on warm paper) */
+.paper-text .katex,
+.paper-options .katex {
+  color: inherit;
+}
+
+.paper-text .katex-display,
+.paper-text .md .katex-display,
+.paper-options .katex-display,
+.paper-options .md .katex-display {
+  margin: 0.7em 0;
+  padding: 4px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* StudyCard formula blocks already provide their own frosted architectural enclosure */
+.studycard-formula-expr .katex {
+  color: inherit;
+}
+
+.studycard-formula-expr .katex-display,
+.studycard-formula-expr .md .katex-display {
+  margin: 2px 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Zero leakage into Home V3.5 */
+.obs-lobby--v3 .katex {
+  color: inherit;
+  padding: 0;
+}
+
+.obs-lobby--v3 .katex-display {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── 4. Editorial .prose & .md Polish (Dark 空夜 × Light 晨曦) ──────────────── */
+
+.prose {
+  line-height: 1.76;
+  letter-spacing: 0.005em;
+  color: var(--text-2);
+}
+
+.md:not(.md--inline) {
+  line-height: 1.74;
+  overflow-wrap: break-word;
+}
+
+.paper-text .md,
+.paper-options .md {
+  line-height: inherit;
+  color: inherit;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  color: var(--text);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.prose h2,
+.md h2 {
+  margin-top: 1.3em;
+  padding-bottom: 0.36em;
+  border-bottom: 1px solid var(--glass-border, var(--line));
+}
+
+.prose strong,
+.md strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.prose em,
+.md em {
+  color: var(--accent-text, var(--accent));
+}
+
+.paper-text .md strong,
+.paper-text .md em,
+.paper-text .md h1,
+.paper-text .md h2,
+.paper-text .md h3,
+.paper-text .md h4 {
+  color: inherit;
+}
+
+.paper-text .md h2 {
+  border-bottom-color: rgba(31, 41, 55, 0.14);
+}
+
+/* Architectural Blockquote */
+.prose blockquote,
+.md blockquote {
+  margin: 0.9em 0;
+  padding: 11px 16px;
+  border-left: 2.5px solid var(--accent);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 90%);
+  border-radius: 0 10px 10px 0;
+  color: var(--text-2);
+}
+
+.prose blockquote > :first-child,
+.md blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose blockquote > :last-child,
+.md blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.paper-text blockquote {
+  border-left-color: rgba(31, 41, 55, 0.36);
+  background: rgba(31, 41, 55, 0.045);
+  color: inherit;
+}
+
+/* Precision Data Table */
+.prose table,
+.md table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0.95em 0;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--glass-border, var(--line));
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.prose th,
+.prose td,
+.md th,
+.md td {
+  border: none;
+  border-bottom: 1px solid var(--glass-border, var(--line));
+  border-right: 1px solid var(--glass-border, var(--line));
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th:last-child,
+.prose td:last-child,
+.md th:last-child,
+.md td:last-child {
+  border-right: none;
+}
+
+.prose tr:last-child td,
+.md tr:last-child td {
+  border-bottom: none;
+}
+
+.prose th,
+.md th {
+  font-weight: 620;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 4.5%, transparent);
+}
+
+.prose tbody tr:hover td,
+.md tbody tr:hover td {
+  background: color-mix(in srgb, var(--text) 2.2%, transparent);
+}
+
+.paper-text table {
+  border-color: rgba(31, 41, 55, 0.16);
+}
+
+.paper-text th,
+.paper-text td {
+  border-bottom-color: rgba(31, 41, 55, 0.14);
+  border-right-color: rgba(31, 41, 55, 0.14);
+}
+
+.paper-text th {
+  color: #1f2937;
+  background: rgba(31, 41, 55, 0.05);
+}
+
+/* Inline Code & Fenced Code Blocks (Dark Obsidian × Light Warm Porcelain) */
+.prose code,
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.12em 0.42em;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.prose pre,
+.md pre {
+  margin: 0.9em 0;
+  padding: 13px 16px;
+  border-radius: 11px;
+  overflow-x: auto;
+  background: rgba(6, 9, 15, 0.72);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.09));
+  box-shadow: var(--glass-inset);
+  color: var(--text);
+  line-height: 1.62;
+}
+
+.prose pre code,
+.md pre code {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.82rem;
+  color: inherit;
+}
+
+:root[data-theme='light'] .prose code,
+:root[data-theme='light'] .md code {
+  background: rgba(15, 23, 42, 0.055);
+  border-color: rgba(15, 23, 42, 0.085);
+  color: var(--text);
+}
+
+:root[data-theme='light'] .prose pre,
+:root[data-theme='light'] .md pre {
+  background: rgba(240, 239, 234, 0.88);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: var(--glass-inset);
+  color: #141821;
+}
+
+:root[data-theme='light'] .prose pre code,
+:root[data-theme='light'] .md pre code {
+  background: transparent;
+  border: none;
+  color: inherit;
+}
+
+.paper-text code {
+  background: rgba(31, 41, 55, 0.06);
+  border-color: rgba(31, 41, 55, 0.10);
+  color: #1f2937;
+}
+
+.paper-text pre {
+  background: rgba(31, 41, 55, 0.045);
+  border-color: rgba(31, 41, 55, 0.12);
+  box-shadow: none;
+  color: #1f2937;
+}
+
+/* Mounted Archival Plate Diagrams (.md img) */
+.md img,
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border, var(--line));
+  box-shadow: var(--elev-1);
+  padding: 6px;
+  background: #f8f7f3;
+}
+
+.paper-text .md img,
+.paper-options .md img {
+  margin: 8px 0;
+  padding: 2px;
+  border-color: rgba(31, 41, 55, 0.10);
+  box-shadow: none;
+  background: transparent;
+}

@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../state/AppState';
-import {
-  masteryBand,
-  weakKps,
-} from '../engine/mastery';
+import { masteryBand, weakKps } from '../engine/mastery';
 import {
   attemptTotals,
   computeStreak,
@@ -11,17 +8,11 @@ import {
   subjectAccuracy,
 } from '../engine/stats';
 import { typeLabel } from '../lib/answers';
-import { percent, pct, relativeTime, weekdayCN } from '../lib/format';
-import { plainText } from '../lib/text';
+import { dateKey, percent, pct, relativeTime, weekdayCN } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
-import '../styles-advisor.css';
-import {
-  MasteryBadge,
-  Meter,
-  PageHeader,
-  SectionHead,
-} from '../components/ui';
+import { Markdown } from '../components/Markdown';
+import { MasteryBadge, PageHeader } from '../components/ui';
 
 const FOCUS_KEY = 'zx-advisor-focus';
 const DEFAULT_FOCUS = ['physics', 'chemistry', 'politics'];
@@ -39,6 +30,101 @@ function readFocus(): string[] | null {
   }
 }
 
+/**
+ * 公式安全的紧凑题干预览：
+ * - 图片替换为 [附图]
+ * - 块级公式 $$...$$ 折叠为行内 $...$
+ * - 仅在 $...$ 公式边界外截断，避免劈断 KaTeX 公式或退化为 [公式]
+ */
+function previewStemMarkdown(stem: string, maxLen = 110): string {
+  if (!stem) return '';
+  const text = stem
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' [附图] ')
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_m, tex: string) => {
+      const clean = tex.replace(/\s+/g, ' ').trim();
+      return clean ? `$${clean}$` : '';
+    })
+    .replace(/^\s*(?:#{1,6}\s+|>\s*)/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+
+  type Token = { kind: 'text' | 'math'; raw: string; weight: number };
+  const tokens: Token[] = [];
+  let i = 0;
+  let buf = '';
+
+  const flushText = () => {
+    if (buf) {
+      tokens.push({ kind: 'text', raw: buf, weight: buf.length });
+      buf = '';
+    }
+  };
+
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length && text[i + 1] === '$') {
+      buf += '\\$';
+      i += 2;
+      continue;
+    }
+    if (text[i] === '$') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === '\\' && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '$') break;
+        j += 1;
+      }
+      if (j < text.length && j > i + 1) {
+        flushText();
+        const raw = text.slice(i, j + 1);
+        const inner = text.slice(i + 1, j);
+        const approxVisible = inner
+          .replace(/\\[a-zA-Z]+/g, 'x')
+          .replace(/[{}^_\\,\s]/g, '').length;
+        const weight = Math.max(2, Math.min(24, approxVisible || 2));
+        tokens.push({ kind: 'math', raw, weight });
+        i = j + 1;
+        continue;
+      }
+    }
+    buf += text[i];
+    i += 1;
+  }
+  flushText();
+
+  let out = '';
+  let used = 0;
+  let truncated = false;
+
+  for (const tok of tokens) {
+    if (tok.kind === 'math') {
+      if (used + tok.weight <= maxLen || out.length === 0) {
+        out += tok.raw;
+        used += tok.weight;
+      } else {
+        truncated = true;
+        break;
+      }
+    } else if (used + tok.weight <= maxLen) {
+      out += tok.raw;
+      used += tok.weight;
+    } else {
+      const remain = Math.max(0, maxLen - used);
+      if (remain > 0) {
+        out += tok.raw.slice(0, remain).replace(/[*`_\\]+$/, '');
+      }
+      truncated = true;
+      break;
+    }
+  }
+
+  return truncated ? `${out.trimEnd()}…` : out;
+}
+
 const BAND_TONES: Record<string, string> = {
   未探索: 'none',
   薄弱: 'weak',
@@ -49,20 +135,29 @@ const BAND_TONES: Record<string, string> = {
 };
 
 export function Stats() {
-  const { data, content, questions, kpStats } = useApp();
+  const { data, content, questions, questionsById, kpStats } = useApp();
   const [focus, setFocus] = useState<string[] | null>(() => readFocus());
+
   const totals = attemptTotals(data.attempts);
   const streak = computeStreak(data.dailyLog);
   const accuracyBySubject = subjectAccuracy(data.attempts, questions);
   const days = history(data, 14);
-  const maxDay = Math.max(1, ...days.map((d) => d.entry?.count ?? 0));
+  const todayKey = dateKey();
+
+  const peakDay = Math.max(0, ...days.map((d) => d.entry?.count ?? 0));
+  const maxDay = Math.max(1, peakDay);
   const total14 = days.reduce((s, d) => s + (d.entry?.count ?? 0), 0);
+  const activeDays = days.filter((d) => (d.entry?.count ?? 0) > 0).length;
+  const avgPerDay = (total14 / 14).toFixed(1);
+
   const weakAll = weakKps(content.kps, kpStats, 12);
 
   // 视角：本页选过的优先，其次跟设置里的选考科目，最后兜底物化政；全取消回退全科
   const focusIds = useMemo(() => {
     const all = new Set(content.subjects.map((s) => s.id));
-    const picked = (focus ?? data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) => all.has(id));
+    const picked = (focus ?? data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) =>
+      all.has(id),
+    );
     return picked.length > 0 ? picked : [...all];
   }, [focus, data.settings.selectedSubjects, content.subjects]);
 
@@ -76,7 +171,9 @@ export function Stats() {
   };
 
   const toggleFocus = (id: string) => {
-    const current = focusIds.includes(id) ? focusIds.filter((x) => x !== id) : [...focusIds, id];
+    const current = focusIds.includes(id)
+      ? focusIds.filter((x) => x !== id)
+      : [...focusIds, id];
     persistFocus(current.length > 0 ? current : content.subjects.map((s) => s.id));
   };
 
@@ -85,7 +182,9 @@ export function Stats() {
   const allFocused = focusIds.length === allIds.length;
   const toggleAllFocus = () =>
     persistFocus(
-      allFocused ? (data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) => allIds.includes(id)) : allIds,
+      allFocused
+        ? (data.settings.selectedSubjects ?? DEFAULT_FOCUS).filter((id) => allIds.includes(id))
+        : allIds,
     );
 
   const visibleSubjects = content.subjects.filter((s) => focusIds.includes(s.id));
@@ -105,175 +204,316 @@ export function Stats() {
     }));
   }, [content.kps, kpStats]);
 
+  const totalKps = content.kps.length;
   const explored = content.kps.filter((kp) => (kpStats.get(kp.id)?.attempts ?? 0) > 0).length;
+  const coverageRatio = totalKps > 0 ? explored / totalKps : null;
   const recent = data.attempts.slice(-8).reverse();
 
   return (
-    <div className="obs-view">
+    <div className="obs-view stats-view">
       <PageHeader
         title="统计"
         subtitle="数据只存在这台设备"
         right={
-          <button className="obs-link-btn" onClick={() => navigate('/advisor')}>
-            一诊参谋 →
+          <button type="button" className="obs-link-btn" onClick={() => navigate('/advisor')}>
+            <span>一诊参谋</span>
+            <Icon name="chevron-right" size={14} />
           </button>
         }
       />
 
-      <div className="adv-focus" role="group" aria-label="选择视角科目">
-        <span className="adv-focus-label">选科视角</span>
-        <button type="button" className="adv-focus-chip adv-focus-all" onClick={toggleAllFocus}>
+      {/* Refined Subject Focus Rail */}
+      <div className="stats-focus-bar" role="group" aria-label="选择视角科目">
+        <span className="stats-focus-label">选科视角</span>
+        <button
+          type="button"
+          className="stats-focus-chip stats-focus-toggle"
+          onClick={toggleAllFocus}
+        >
           {allFocused ? '只看选考' : '全科'}
         </button>
-        {content.subjects.map((subject) => {
-          const on = focusIds.includes(subject.id);
-          return (
-            <button
-              key={subject.id}
-              type="button"
-              className={`adv-focus-chip ${on ? 'is-on' : ''}`}
-              aria-pressed={on}
-              title={on ? '点击从视角移除' : '点击加入视角'}
-              onClick={() => toggleFocus(subject.id)}
-            >
-              {subject.name}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="obs-console-metrics">
-        <div className="obs-metric">
-          <span className="obs-metric-label">累计答题</span>
-          <div className="obs-metric-val">{totals.count}</div>
-          <span className="obs-metric-sub">{totals.correct} 道正确</span>
-        </div>
-        <div className="obs-metric">
-          <span className="obs-metric-label">正确率</span>
-          <div className="obs-metric-val">{pct(totals.accuracy)}</div>
-          <span className="obs-metric-sub">全部作答</span>
-        </div>
-        <div className="obs-metric">
-          <span className="obs-metric-label">连续学习</span>
-          <div className="obs-metric-val">{streak}</div>
-          <span className="obs-metric-sub">天 · 今天没学不算断</span>
-        </div>
-        <div className="obs-metric">
-          <span className="obs-metric-label">覆盖知识点</span>
-          <div className="obs-metric-val">
-            {explored}<small>/{content.kps.length}</small>
-          </div>
-          <span className="obs-metric-sub">做过至少一道题</span>
-        </div>
-      </div>
-
-      <section className="obs-panel">
-        <div className="obs-panel-head">
-          <div>
-            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 500 }}>近 14 天学习节律</h2>
-            <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--obs-ink-3)' }}>柱高是该日答题量，金色部分为正确率</p>
-          </div>
-          <span style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--obs-brass)' }}>{total14} 题</span>
-        </div>
-        <div className="obs-cadence-bars">
-          {days.map((day, i) => {
-            const entry = day.entry;
-            const count = entry?.count ?? 0;
-            const acc = count > 0 ? (entry?.correct ?? 0) / count : 0;
+        <span className="stats-focus-sep" aria-hidden="true" />
+        <div className="stats-focus-list">
+          {content.subjects.map((subject) => {
+            const on = focusIds.includes(subject.id);
             return (
-              <div key={day.key} className={`obs-bar-col ${new Date(`${day.key}T00:00:00`).toDateString() === new Date().toDateString() ? 'is-today' : ''}`}>
-                <div className="obs-bar-track" title={`${day.key} · ${count} 题 · 正确率 ${percent(acc)}`}>
-                  <div className={`obs-bar-fill ${count === 0 ? 'is-empty' : ''}`}>
-                    {count > 0 && (
-                      <div
-                        className="obs-bar-ok"
-                        style={{ height: `${acc * 100}%` }}
-                      />
-                    )}
-                  </div>
-                </div>
-                <span className="obs-bar-num">{count > 0 ? count : '—'}</span>
-                <span className="obs-bar-day">
-                  {i % 2 === 0 ? weekdayCN(new Date(`${day.key}T00:00:00`).getTime()) : ''}
-                </span>
-              </div>
+              <button
+                key={subject.id}
+                type="button"
+                className={`stats-focus-chip ${on ? 'is-on' : ''}`}
+                style={{ ['--chip-color' as string]: subject.color }}
+                aria-pressed={on}
+                title={on ? '点击从视角移除' : '点击加入视角'}
+                onClick={() => toggleFocus(subject.id)}
+              >
+                <i className="stats-focus-dot" aria-hidden="true" />
+                <span>{subject.name}</span>
+              </button>
             );
           })}
         </div>
-      </section>
+      </div>
 
-      <section className="obs-section">
-        <div className="obs-section-head">
-          <div>
-            <span className="obs-section-code">ACCURACY</span>
-            <h2>科目正确率</h2>
+      {/* 4-Column Telemetry KPI Strip (4×1 desktop, 2×2 compact — zero orphans) */}
+      <div className="stats-kpi-grid">
+        <div className="stats-kpi-card">
+          <div className="stats-kpi-head">
+            <span className="stats-kpi-label">累计答题</span>
+            <span className="stats-kpi-code">TOTAL</span>
+          </div>
+          <div className="stats-kpi-val">
+            {totals.count}
+            <small>题</small>
+          </div>
+          <span className="stats-kpi-sub">{totals.correct} 道正确</span>
+        </div>
+
+        <div className="stats-kpi-card">
+          <div className="stats-kpi-head">
+            <span className="stats-kpi-label">正确率</span>
+            <span className="stats-kpi-code">ACCURACY</span>
+          </div>
+          <div className={`stats-kpi-val ${totals.count > 0 ? 'is-brass' : ''}`}>
+            {totals.count > 0 ? pct(totals.accuracy) : '—'}
+          </div>
+          <span className="stats-kpi-sub">
+            {totals.count > 0 ? '全部作答统计' : '暂无作答记录'}
+          </span>
+        </div>
+
+        <div className="stats-kpi-card">
+          <div className="stats-kpi-head">
+            <span className="stats-kpi-label">连续学习</span>
+            <span className="stats-kpi-code">STREAK</span>
+          </div>
+          <div className={`stats-kpi-val ${streak > 0 ? 'is-brass' : ''}`}>
+            {streak}
+            <small>天</small>
+          </div>
+          <span className="stats-kpi-sub">今天没学不算断</span>
+        </div>
+
+        <div className="stats-kpi-card">
+          <div className="stats-kpi-head">
+            <span className="stats-kpi-label">覆盖知识点</span>
+            <span className="stats-kpi-code">COVERAGE</span>
+          </div>
+          <div className="stats-kpi-val">
+            {explored}
+            <small>/{totalKps}</small>
+          </div>
+          <span className="stats-kpi-sub">
+            {coverageRatio != null ? `已覆盖 ${pct(coverageRatio)} · 至少答过一题` : '做过至少一道题'}
+          </span>
+        </div>
+      </div>
+
+      {/* 14-Day Learning Cadence (Single Horizontal 14-Col Timeline + Proportional Heights) */}
+      <section className="obs-panel stats-cadence-card" aria-label="近 14 天学习节律">
+        <div className="stats-cadence-head">
+          <div className="stats-cadence-title-group">
+            <span className="stats-kicker">14-DAY CADENCE</span>
+            <h2>近 14 天学习节律</h2>
+            <div className="stats-cadence-legend">
+              <span className="stats-legend-chip">
+                <i className="stats-swatch-total" aria-hidden="true" />
+                答题量
+              </span>
+              <span className="stats-legend-chip">
+                <i className="stats-swatch-ok" aria-hidden="true" />
+                正确占比
+              </span>
+            </div>
+          </div>
+          <div className="stats-cadence-total">
+            <strong>{total14}</strong>
+            <small>题</small>
           </div>
         </div>
-        <div className="obs-panel">
-          <div className="obs-table">
+
+        <div className="stats-cadence-scroll">
+          <div className="stats-cadence-stage">
+            <div className="stats-cadence-plot">
+              {/* Dashed calibration reference lines at 100% and 50% */}
+              <div className="stats-cadence-guides" aria-hidden="true">
+                <div className="stats-guide-line stats-guide-line--top">
+                  <span>{peakDay > 0 ? peakDay : '—'}</span>
+                </div>
+                <div className="stats-guide-line stats-guide-line--mid">
+                  <span>{peakDay >= 2 ? Math.round(peakDay / 2) : ''}</span>
+                </div>
+              </div>
+
+              <div className="stats-cadence-grid">
+                {days.map((day, i) => {
+                  const entry = day.entry;
+                  const count = entry?.count ?? 0;
+                  const correct = entry?.correct ?? 0;
+                  const acc = count > 0 ? correct / count : 0;
+                  const heightPct =
+                    count > 0 ? Math.max(10, Math.round((count / maxDay) * 100)) : 0;
+                  const okPct = count > 0 ? Math.round(acc * 100) : 0;
+                  const isToday = day.key === todayKey;
+                  const mmdd = day.key.slice(5);
+                  const tipAlign =
+                    i <= 1 ? 'tip-left' : i >= days.length - 2 ? 'tip-right' : '';
+                  const dayWeekday = weekdayCN(new Date(`${day.key}T00:00:00`).getTime());
+                  const tipLabel = `${mmdd} · ${count} 题 · ${count > 0 ? percent(acc) : '未作答'}`;
+
+                  return (
+                    <div
+                      key={day.key}
+                      className={`stats-bar-col ${isToday ? 'is-today' : ''} ${count > 0 ? 'has-data' : ''}`}
+                      tabIndex={0}
+                      aria-label={tipLabel}
+                    >
+                      <span className={`stats-bar-tip ${tipAlign}`} role="tooltip">
+                        {tipLabel}
+                      </span>
+                      <div className="stats-bar-track">
+                        {count > 0 ? (
+                          <div
+                            className="stats-bar-fill"
+                            style={{ height: `${heightPct}%` }}
+                          >
+                            <div
+                              className="stats-bar-ok"
+                              style={{ height: `${okPct}%` }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="stats-bar-fill is-empty" />
+                        )}
+                      </div>
+                      <span className="stats-bar-num">{count > 0 ? count : '·'}</span>
+                      <span className="stats-bar-day">{dayWeekday}</span>
+                      <i
+                        className={`stats-today-dot ${isToday ? 'is-visible' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="stats-cadence-foot">
+          <div className="stats-cadence-metrics">
+            <span>
+              活跃 <strong>{activeDays}/14</strong> 天
+            </span>
+            <i className="stats-foot-dot" aria-hidden="true" />
+            <span>
+              日均 <strong>{avgPerDay}</strong> 题
+            </span>
+            <i className="stats-foot-dot" aria-hidden="true" />
+            <span>
+              单日峰值 <strong>{peakDay}</strong> 题
+            </span>
+          </div>
+          <span className="stats-cadence-scale-hint">柱高按 14 日峰值比例校准</span>
+        </div>
+      </section>
+
+      {/* 2-Column Analytical Bento Grid */}
+      <div className="stats-bento-grid">
+        {/* Left Card: Subject Accuracy */}
+        <section className="obs-panel stats-bento-card">
+          <div className="stats-card-head">
+            <div>
+              <span className="stats-kicker">ACCURACY</span>
+              <h2>科目正确率</h2>
+            </div>
+            <span className="stats-card-meta">{visibleSubjects.length} 科视角</span>
+          </div>
+          <div className="stats-subj-list">
             {visibleSubjects.map((subject) => {
               const acc = accuracyBySubject.get(subject.id);
+              const widthPct = acc ? Math.max(4, Math.min(100, Math.round(acc.accuracy * 100))) : 0;
               return (
-                <div key={subject.id} className="obs-table-row">
-                  <div
-                    className="obs-row-stripe"
-                    style={{ background: subject.color }}
-                  />
-                  <div className="obs-row-main">
-                    <div className="obs-row-title">
+                <div
+                  key={subject.id}
+                  className="stats-subj-row"
+                  style={{ ['--subj-color' as string]: subject.color }}
+                >
+                  <div className="stats-subj-top">
+                    <div className="stats-subj-name">
+                      <i className="stats-subj-dot" aria-hidden="true" />
                       <strong>{subject.name}</strong>
-                      <span className="obs-row-subj">
-                        {acc ? `${pct(acc.accuracy)} · ${acc.count} 题` : '未开始'}
-                      </span>
                     </div>
-                    <Meter
-                      value={acc?.accuracy ?? null}
-                      tone="accent"
-                      height={2}
-                      className="accuracy-meter"
+                    <div className="stats-subj-stat">
+                      {acc ? (
+                        <>
+                          <strong className="stats-subj-pct">{pct(acc.accuracy)}</strong>
+                          <span className="stats-subj-count">{acc.count} 题</span>
+                        </>
+                      ) : (
+                        <span className="stats-subj-empty">未开始</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="stats-subj-meter" role="presentation">
+                    <span
+                      className="stats-subj-meter-fill"
+                      style={{ width: `${widthPct}%` }}
                     />
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="obs-section">
-        <div className="obs-section-head">
-          <div>
-            <span className="obs-section-code">MASTERY</span>
-            <h2>掌握度分布</h2>
+        {/* Right Card: Mastery Distribution */}
+        <section className="obs-panel stats-bento-card">
+          <div className="stats-card-head">
+            <div>
+              <span className="stats-kicker">MASTERY</span>
+              <h2>掌握度分布</h2>
+            </div>
+            <span className="stats-card-meta">共 {totalKps} 个知识点</span>
           </div>
-        </div>
-        <div className="obs-panel">
-          <div style={{ padding: '20px 22px' }}>
-            <div className="stack-bar" role="img" aria-label="掌握度分布">
+          <div className="stats-mastery-body">
+            <div className="stats-stack-bar" role="img" aria-label="掌握度分布">
               {bands.map((b) =>
                 b.count > 0 ? (
                   <span
                     key={b.label}
-                    className={`stack-seg tone-${b.tone}`}
+                    className={`stats-stack-seg tone-${b.tone}`}
                     style={{ flex: b.count }}
-                    title={`${b.label} ${b.count}`}
+                    title={`${b.label} ${b.count}（${totalKps > 0 ? pct(b.count / totalKps) : '0%'}）`}
                   />
                 ) : null,
               )}
             </div>
-            <div className="legend-grid" style={{ marginTop: '14px' }}>
-              {bands.map((b) => (
-                <div key={b.label} className="legend-item">
-                  <i className={`legend-swatch tone-${b.tone}`} />
-                  <span>{b.label}</span>
-                  <strong>{b.count}</strong>
-                </div>
-              ))}
+
+            <div className="stats-legend-grid">
+              {bands.map((b) => {
+                const share = totalKps > 0 ? pct(b.count / totalKps) : '0%';
+                return (
+                  <div
+                    key={b.label}
+                    className={`stats-legend-cell ${b.count === 0 ? 'is-zero' : ''}`}
+                  >
+                    <div className="stats-legend-top">
+                      <i className={`stats-legend-swatch tone-${b.tone}`} aria-hidden="true" />
+                      <span className="stats-legend-name">{b.label}</span>
+                    </div>
+                    <div className="stats-legend-vals">
+                      <strong>{b.count}</strong>
+                      <span>{share}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
+      {/* Weak Knowledge Points */}
       {weak.length > 0 && (
         <section className="obs-section">
           <div className="obs-section-head">
@@ -282,41 +522,57 @@ export function Stats() {
               <h2>最该补的洞</h2>
             </div>
             <div className="obs-section-actions">
-              <button className="obs-link-btn" onClick={() => navigate('/star')}>
-                星图 <Icon name="chevron-right" size={14} />
+              <button type="button" className="obs-link-btn" onClick={() => navigate('/star')}>
+                <span>星图</span>
+                <Icon name="chevron-right" size={14} />
               </button>
             </div>
           </div>
-          <div className="obs-panel">
-            <div className="obs-table">
+          <div className="obs-panel stats-list-panel">
+            <div className="stats-weak-list">
               {weak.map((kp) => {
                 const stat = kpStats.get(kp.id);
+                const subject = content.subjectsById.get(kp.subjectId);
+                const mastery = stat?.mastery ?? null;
+                const fillPct =
+                  mastery == null ? 0 : Math.max(4, Math.min(100, Math.round(mastery * 100)));
                 return (
                   <div
                     key={kp.id}
-                    className="obs-table-row"
+                    className="stats-weak-row"
                     role="button"
                     tabIndex={0}
                     onClick={() => navigate(`/kp/${kp.id}`)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') navigate(`/kp/${kp.id}`);
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate(`/kp/${kp.id}`);
+                      }
                     }}
-                    style={{ cursor: 'pointer' }}
                   >
                     <div
-                      className="obs-row-stripe"
-                      style={{
-                        background: content.subjectsById.get(kp.subjectId)?.color ?? 'var(--obs-brass)',
-                      }}
+                      className="stats-row-bar"
+                      style={{ background: subject?.color ?? 'var(--obs-brass)' }}
                     />
-                    <div className="obs-row-main">
-                      <div className="obs-row-title">
+                    <div className="stats-weak-main">
+                      <div className="stats-weak-top">
                         <strong>{kp.name}</strong>
-                        <MasteryBadge mastery={stat?.mastery ?? null} />
+                        {subject && (
+                          <span
+                            className="stats-subj-pill"
+                            style={{ ['--subj-color' as string]: subject.color }}
+                          >
+                            <i className="stats-subj-pill-dot" aria-hidden="true" />
+                            {subject.name}
+                          </span>
+                        )}
+                        <MasteryBadge mastery={mastery} />
                       </div>
-                      <Meter value={stat?.mastery ?? null} tone="weak" height={2} />
+                      <div className="stats-weak-meter" role="presentation">
+                        <span style={{ width: `${fillPct}%` }} />
+                      </div>
                     </div>
-                    <Icon name="chevron-right" size={16} style={{ color: 'var(--obs-ink-2)' }} />
+                    <Icon name="chevron-right" size={16} className="stats-row-chevron" />
                   </div>
                 );
               })}
@@ -325,6 +581,7 @@ export function Stats() {
         </section>
       )}
 
+      {/* Recent Attempts */}
       <section className="obs-section">
         <div className="obs-section-head">
           <div>
@@ -333,41 +590,53 @@ export function Stats() {
           </div>
         </div>
         {recent.length === 0 ? (
-          <div className="obs-empty-inline">
-            <p>还没有作答记录。</p>
+          <div className="obs-panel stats-empty-card">
+            <p>还没有作答记录，完成第一道题后这里会记录你的近期轨迹。</p>
           </div>
         ) : (
-          <div className="obs-panel">
-            <div className="obs-table">
+          <div className="obs-panel stats-list-panel">
+            <div className="stats-recent-list">
               {recent.map((a) => {
-                const q = questions.find((item) => item.id === a.qid);
+                const q = questionsById.get(a.qid);
                 if (!q) return null;
+                const subject = content.subjectsById.get(q.subjectId);
+                const firstKp = q.kpIds[0];
                 return (
-                  <div key={a.id} className="obs-table-row">
+                  <div key={a.id} className="stats-recent-row">
                     <div
-                      className="obs-row-stripe"
-                      style={{ background: a.correct ? 'var(--ok)' : 'var(--bad)' }}
+                      className={`stats-row-bar ${a.correct ? 'is-ok' : 'is-bad'}`}
+                      aria-hidden="true"
                     />
-                    <div className="obs-row-main">
-                      <div className="obs-row-title">
-                        <span style={{ fontSize: '0.74rem', color: 'var(--obs-ink-3)' }}>
-                          {typeLabel(q.type)}
+                    <div className="stats-recent-main">
+                      <div className="stats-recent-meta">
+                        {subject && (
+                          <span
+                            className="stats-subj-pill"
+                            style={{ ['--subj-color' as string]: subject.color }}
+                          >
+                            <i className="stats-subj-pill-dot" aria-hidden="true" />
+                            {subject.name}
+                          </span>
+                        )}
+                        <span className={`stats-status-pill ${a.correct ? 'is-ok' : 'is-bad'}`}>
+                          {a.correct ? '正确' : '待复盘'}
                         </span>
-                        <span style={{ fontSize: '0.68rem', color: 'var(--obs-ink-3)', marginLeft: 'auto' }}>
-                          {relativeTime(a.ts)}
-                        </span>
+                        <span className="stats-type-tag">{typeLabel(q.type)}</span>
+                        <span className="stats-recent-time">{relativeTime(a.ts)}</span>
                       </div>
-                      <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--obs-ink)', lineHeight: 1.4 }}>
-                        {plainText(q.stem, 90)}
-                      </p>
+                      <div className="stats-q-stem">
+                        <Markdown inline source={previewStemMarkdown(q.stem, 110)} />
+                      </div>
                     </div>
-                    <button
-                      className="obs-btn obs-btn--ghost"
-                      style={{ fontSize: '0.78rem', padding: '7px 12px', marginLeft: 'auto', flexShrink: 0 }}
-                      onClick={() => q.kpIds[0] && navigate(`/kp/${q.kpIds[0]}`)}
-                    >
-                      理论
-                    </button>
+                    {firstKp && (
+                      <button
+                        type="button"
+                        className="stats-theory-btn"
+                        onClick={() => navigate(`/kp/${firstKp}`)}
+                      >
+                        查看理论
+                      </button>
+                    )}
                   </div>
                 );
               })}

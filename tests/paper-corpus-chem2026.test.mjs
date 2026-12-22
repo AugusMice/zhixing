@@ -188,27 +188,27 @@ test('text fields contain valid balanced Markdown/LaTeX text with no OCR control
   for (const token of ['甲酸乙酯', '对氯苯甲醛', '还原反应', '38']) assert.ok(q18.answerText.includes(token), `q18 answer: ${token}`);
 });
 
-test('audit() reports whole-corpus type/text/review/answerKind totals from the 16 papers on disk', () => {
+test('audit() reports whole-corpus type/text/review/answerKind totals from the 52 papers on disk', () => {
   const report = audit(ROOT);
-  assert.equal(report.papers.length, 16);
+  assert.equal(report.papers.length, 52);
   assert.deepEqual(report.totals, {
-    papers: 16,
-    questions: 215,
-    stemText: 187,
-    options: 136,
-    answerText: 51,
-    analysisText: 187,
-    stemImage: 46,
-    types: { single: 124, multi: 12, fill: 12, short: 39, unknown: 28 },
-    reviewStatus: { 'crop-ok': 182, 'needs-review': 33 },
-    answerKind: { official: 187, missing: 28 },
-    textificationRate: 187 / 215,
-    analysisRate: 187 / 215,
-    structuralIssues: 56,
+    papers: 52,
+    questions: 514,
+    stemText: 406,
+    options: 281,
+    answerText: 125,
+    analysisText: 406,
+    stemImage: 126,
+    types: { single: 263, multi: 18, fill: 29, short: 96, unknown: 108 },
+    reviewStatus: { 'crop-ok': 401, 'needs-review': 113 },
+    answerKind: { official: 406, missing: 108 },
+    textificationRate: 406 / 514,
+    analysisRate: 406 / 514,
+    structuralIssues: 216,
   });
   assert.deepEqual(Object.keys(report.totals.types), QUESTION_TYPES);
   assert.equal(report.totals.types.unknown, report.totals.answerKind.missing);
-  assert.equal(report.totals.reviewStatus['needs-review'], 33);
+  assert.equal(report.totals.reviewStatus['needs-review'], 113);
 });
 
 test('audit() row for cq-2026-chem shows 18/18 textified while retaining all original stem crops', () => {
@@ -233,25 +233,34 @@ test('audit() row for cq-2026-chem shows 18/18 textified while retaining all ori
   assert.deepEqual(row.issues, []);
 });
 
-test('audit() distinguishes four image-only skeleton papers from the 187 textified questions', () => {
+test('audit() distinguishes twenty image-only skeleton papers from the 406 textified questions', () => {
   const report = audit(ROOT);
   const skeletons = report.papers.filter((row) => row.stemText === 0);
-  assert.deepEqual(skeletons.map((row) => row.id), ['t51-cq-2025-math', 't51-cq-2026-math', 't51-shx-2026-physics', 't51-shx-2026-politics']);
+  assert.deepEqual(skeletons.map((row) => row.id), [
+    't51-ah-2025-chemistry', 't51-ah-2025-physics', 't51-bj-2025-politics',
+    't51-cq-2025-math', 't51-cq-2026-math', 't51-gd-2025-chemistry',
+    't51-ha-2025-chemistry', 't51-ha-2025-physics', 't51-he-2025-politics',
+    't51-hn-2025-physics', 't51-jl-2025-politics', 't51-js-2025-chemistry',
+    't51-js-2025-physics', 't51-ln-2025-politics', 't51-sh-2025-math',
+    't51-shx-2026-chemistry', 't51-shx-2026-physics', 't51-shx-2026-politics',
+    't51-sx-2026-politics', 't51-tj-2025-math',
+  ]);
   for (const row of skeletons) {
-    assert.equal(row.total, 7);
-    assert.equal(row.stemImage, 7);
+    const total = ['t51-cq-2025-math', 't51-cq-2026-math', 't51-shx-2026-physics', 't51-shx-2026-politics'].includes(row.id) ? 7 : 5;
+    assert.equal(row.total, total);
+    assert.equal(row.stemImage, total);
     assert.equal(row.textificationRate, 0);
     assert.equal(row.options, 0);
     assert.equal(row.answerText, 0);
     assert.equal(row.analysisText, 0);
-    assert.deepEqual(row.types, { single: 0, multi: 0, fill: 0, short: 0, unknown: 7 });
-    assert.deepEqual(row.reviewStatus, { 'needs-review': 7 });
-    assert.deepEqual(row.answerKind, { missing: 7 });
-    assert.equal(row.issues.filter((issue) => issue.endsWith(': no answer')).length, 7);
-    assert.equal(row.issues.filter((issue) => issue.endsWith(': no analysis')).length, 7);
+    assert.deepEqual(row.types, { single: 0, multi: 0, fill: 0, short: 0, unknown: total });
+    assert.deepEqual(row.reviewStatus, { 'needs-review': total });
+    assert.deepEqual(row.answerKind, { missing: total });
+    assert.equal(row.issues.filter((issue) => issue.endsWith(': no answer')).length, total);
+    assert.equal(row.issues.filter((issue) => issue.endsWith(': no analysis')).length, total);
   }
-  assert.equal(report.papers.filter((row) => row.stemText === row.total).length, 12);
-  assert.equal(report.papers.filter((row) => row.stemText === row.total).reduce((sum, row) => sum + row.stemText, 0), 187);
+  assert.equal(report.papers.filter((row) => row.stemText === row.total).length, 32);
+  assert.equal(report.papers.filter((row) => row.stemText === row.total).reduce((sum, row) => sum + row.stemText, 0), 406);
 });
 
 test('audit() coverage matrix: 2025/2026 × physics/chemistry/politics/math × Chongqing/National II', () => {
@@ -311,7 +320,7 @@ test('audit() coverage matrix: 2025/2026 × physics/chemistry/politics/math × C
   }
 });
 
-test('audit() gap report: 6 missing National II cells, 2 image-only Chongqing math cells, 28 untextified questions', () => {
+test('audit() gap report: 6 missing National II cells, 2 image-only Chongqing math cells, 108 untextified questions', () => {
   const report = audit(ROOT);
   assert.deepEqual(report.gaps.coverage.map((gap) => `${gap.track}/${gap.year}/${gap.subject}`), [
     'gk2/2025/physics', 'gk2/2025/chemistry', 'gk2/2025/politics',
@@ -329,23 +338,34 @@ test('audit() gap report: 6 missing National II cells, 2 image-only Chongqing ma
   }
 
   assert.deepEqual(report.gaps.textification.map((gap) => [gap.paperId, gap.stemText, gap.total, gap.missing]), [
-    ['t51-cq-2025-math', 0, 7, 7], ['t51-cq-2026-math', 0, 7, 7],
-    ['t51-shx-2026-physics', 0, 7, 7], ['t51-shx-2026-politics', 0, 7, 7],
+    ['t51-ah-2025-chemistry', 0, 5, 5], ['t51-ah-2025-physics', 0, 5, 5], ['t51-bj-2025-politics', 0, 5, 5],
+    ['t51-cq-2025-math', 0, 7, 7], ['t51-cq-2026-math', 0, 7, 7], ['t51-gd-2025-chemistry', 0, 5, 5],
+    ['t51-ha-2025-chemistry', 0, 5, 5], ['t51-ha-2025-physics', 0, 5, 5], ['t51-he-2025-politics', 0, 5, 5],
+    ['t51-hn-2025-physics', 0, 5, 5], ['t51-jl-2025-politics', 0, 5, 5], ['t51-js-2025-chemistry', 0, 5, 5],
+    ['t51-js-2025-physics', 0, 5, 5], ['t51-ln-2025-politics', 0, 5, 5], ['t51-sh-2025-math', 0, 5, 5],
+    ['t51-shx-2026-chemistry', 0, 5, 5], ['t51-shx-2026-physics', 0, 7, 7], ['t51-shx-2026-politics', 0, 7, 7],
+    ['t51-sx-2026-politics', 0, 5, 5], ['t51-tj-2025-math', 0, 5, 5],
   ]);
-  assert.equal(report.gaps.textification.reduce((sum, gap) => sum + gap.missing, 0), 28);
+  assert.equal(report.gaps.textification.reduce((sum, gap) => sum + gap.missing, 0), 108);
 });
 
 test('audit() review and structural queues are explicit, with no false alarm for notes-documented t51 reviews', () => {
   const report = audit(ROOT);
   assert.deepEqual(report.gaps.review.map((gap) => [gap.paperId, gap.count]), [
-    [PAPER_ID, 5], ['t51-cq-2025-math', 7], ['t51-cq-2026-math', 7], ['t51-shx-2026-physics', 7], ['t51-shx-2026-politics', 7],
+    [PAPER_ID, 5], ['t51-ah-2025-chemistry', 5], ['t51-ah-2025-physics', 5], ['t51-bj-2025-politics', 5],
+    ['t51-cq-2025-math', 7], ['t51-cq-2026-math', 7], ['t51-gd-2025-chemistry', 5],
+    ['t51-ha-2025-chemistry', 5], ['t51-ha-2025-physics', 5], ['t51-he-2025-politics', 5],
+    ['t51-hn-2025-physics', 5], ['t51-jl-2025-politics', 5], ['t51-js-2025-chemistry', 5],
+    ['t51-js-2025-physics', 5], ['t51-ln-2025-politics', 5], ['t51-sh-2025-math', 5],
+    ['t51-shx-2026-chemistry', 5], ['t51-shx-2026-physics', 7], ['t51-shx-2026-politics', 7],
+    ['t51-sx-2026-politics', 5], ['t51-tj-2025-math', 5],
   ]);
   assert.deepEqual(report.gaps.review[0].questions, expectedReview);
-  assert.equal(report.gaps.review.reduce((sum, gap) => sum + gap.count, 0), 33);
+  assert.equal(report.gaps.review.reduce((sum, gap) => sum + gap.count, 0), 113);
 
-  assert.equal(report.gaps.structural.length, 56);
-  assert.equal(report.gaps.structural.filter((issue) => issue.endsWith(': no answer')).length, 28);
-  assert.equal(report.gaps.structural.filter((issue) => issue.endsWith(': no analysis')).length, 28);
+  assert.equal(report.gaps.structural.length, 216);
+  assert.equal(report.gaps.structural.filter((issue) => issue.endsWith(': no answer')).length, 108);
+  assert.equal(report.gaps.structural.filter((issue) => issue.endsWith(': no analysis')).length, 108);
   assert.equal(report.gaps.structural.some((issue) => issue.startsWith(`${PAPER_ID}:`)), false);
   assert.equal(report.gaps.structural.some((issue) => issue.includes('unresolved review lacks notes')), false);
   assert.equal(report.gaps.structural.some((issue) => issue.includes('score sum') || issue.includes('section questionIds') || issue.includes('differ from files')), false);
@@ -355,12 +375,12 @@ test('CLI --json is parseable, read-only and identical to the exported audit() r
   const stdout = execFileSync(process.execPath, ['scripts/audit-paper-corpus.mjs', '--json'], { cwd: ROOT, encoding: 'utf8' });
   const cli = JSON.parse(stdout);
   assert.deepEqual(cli, audit(ROOT));
-  assert.equal(cli.totals.papers, 16);
-  assert.equal(cli.totals.questions, 215);
+  assert.equal(cli.totals.papers, 52);
+  assert.equal(cli.totals.questions, 514);
   assert.equal(cli.papers.find((row) => row.id === PAPER_ID).textificationRate, 1);
 
   const human = execFileSync(process.execPath, ['scripts/audit-paper-corpus.mjs'], { cwd: ROOT, encoding: 'utf8' });
-  for (const heading of ['真题语料审计（只读）', '全库：16 卷 / 215 题', '题型分布：', '审核状态：', '答案状态：', '各卷明细', '覆盖矩阵', '缺口报告', '[覆盖缺口] 6 格', '[部分/仅图片] 2 格', '[文本化缺口] 4 卷共 28 题', '[复核队列] 5 卷共 33 题', '[结构问题] 56 条']) {
+  for (const heading of ['真题语料审计（只读）', '全库：52 卷 / 514 题', '题型分布：', '审核状态：', '答案状态：', '各卷明细', '覆盖矩阵', '缺口报告', '[覆盖缺口] 6 格', '[部分/仅图片] 2 格', '[文本化缺口] 20 卷共 108 题', '[复核队列] 21 卷共 113 题', '[结构问题] 216 条']) {
     assert.ok(human.includes(heading), `human report should include ${heading}`);
   }
   assert.ok(human.includes('全国 II 2026｜物理:缺失 ｜ 化学:缺失 ｜ 政治:缺失 ｜ 数学:gk-2026-math 19/19'));

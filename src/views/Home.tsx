@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useApp } from '../state/AppState';
 import { computeSubjectMastery, weakKps } from '../engine/mastery';
 import { computeKpMemoryStats } from '../engine/kpMemory';
@@ -26,13 +35,30 @@ import { ObservatoryViewport } from '../components/ObservatoryViewport';
 import {
   CREW,
   CREW_BY_ID,
+  DEFAULT_WARP_ORIGIN,
   OBSERVATORY_SCENES,
   STAR,
   crewAsset,
+  resolveWarpOrigin,
   type CrewMember,
   type ObservatoryScene,
+  type WarpPresetId,
 } from '../data/crew';
+import type { ObservatoryWarpConfig } from '../types';
 import '../styles-lobby-v3.css';
+
+const WARP_PRESET_ITEMS: Array<{ id: Exclude<WarpPresetId, 'custom'>; label: string }> = [
+  { id: 'screen_center', label: '屏幕中心' },
+  { id: 'behind_crew', label: '角色身后' },
+  { id: 'sky_center', label: '天穹中心' },
+  { id: 'celestial_focus', label: '天体焦点' },
+];
+
+const WARP_SPIN_ITEMS: Array<{ key: string; label: string; value: number }> = [
+  { key: 'ccw', label: '逆旋 ↺', value: -0.75 },
+  { key: 'straight', label: '直跃', value: 0 },
+  { key: 'cw', label: '顺旋 ↻', value: 0.75 },
+];
 
 function pickRandom<T>(arr: T[], seed: number): T {
   return arr[Math.floor(seed % arr.length)];
@@ -200,7 +226,26 @@ export function Home({ active = true }: { active?: boolean }) {
 
   // — Observatory state —
   const scene: ObservatoryScene = data.settings.observatoryScene ?? 'planet_orbit';
-  const sceneLabel = OBSERVATORY_SCENES.find((s) => s.id === scene)?.label ?? '场景';
+  const currentSceneMeta = useMemo(
+    () => OBSERVATORY_SCENES.find((s) => s.id === scene) ?? OBSERVATORY_SCENES[0],
+    [scene],
+  );
+  const sceneLabel = currentSceneMeta.label;
+  const resolvedWarp = useMemo(
+    () => resolveWarpOrigin(data.settings.observatoryWarp, scene),
+    [data.settings.observatoryWarp, scene],
+  );
+  const warpCenter = useMemo<[number, number]>(
+    () => [resolvedWarp.x, resolvedWarp.y],
+    [resolvedWarp.x, resolvedWarp.y],
+  );
+  const isDefaultWarp =
+    resolvedWarp.preset === DEFAULT_WARP_ORIGIN.preset &&
+    Math.abs(resolvedWarp.x - DEFAULT_WARP_ORIGIN.x) < 0.001 &&
+    Math.abs(resolvedWarp.y - DEFAULT_WARP_ORIGIN.y) < 0.001 &&
+    Math.abs(resolvedWarp.angle - DEFAULT_WARP_ORIGIN.angle) < 0.01 &&
+    Math.abs(resolvedWarp.spin - DEFAULT_WARP_ORIGIN.spin) < 0.01;
+
   const activeCrewId = data.settings.activeCrewId ?? 'math';
   const activeCrew: CrewMember | null = CREW_BY_ID.get(activeCrewId) ?? null;
   const [showScenePicker, setShowScenePicker] = useState(false);
@@ -210,15 +255,26 @@ export function Home({ active = true }: { active?: boolean }) {
   const [transitSeq, setTransitSeq] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [isSceneTransitioning, setIsSceneTransitioning] = useState(false);
+  const [isWarpReceding, setIsWarpReceding] = useState(false);
+  const [isPreviewingWarp, setIsPreviewingWarp] = useState(false);
+  const [lockedWarpCenter, setLockedWarpCenter] = useState<[number, number] | null>(null);
+  const [isDraggingPad, setIsDraggingPad] = useState(false);
+  const [isAdjustingAngle, setIsAdjustingAngle] = useState(false);
+  const [isNodding, setIsNodding] = useState(false);
   const [warpNotice, setWarpNotice] = useState<{ label: string; hint: string; index: string } | null>(
     null,
   );
+  const aimingWarp = showScenePicker && !isPreviewingWarp && (isDraggingPad || isAdjustingAngle);
+  const warpPadRef = useRef<HTMLDivElement | null>(null);
   const isSceneTransitioningRef = useRef(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shakeDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recedeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nodTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useLayoutEffect(() => {
     document.body.classList.toggle('obs-ui-hidden', uiHidden);
@@ -241,10 +297,31 @@ export function Home({ active = true }: { active?: boolean }) {
     setDrawerOpen(false);
     setShowScenePicker(false);
     setShowCrewPicker(false);
+    setIsDraggingPad(false);
+    setIsAdjustingAngle(false);
+    setIsPreviewingWarp(false);
     if (noticeShowTimerRef.current) clearTimeout(noticeShowTimerRef.current);
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     setWarpNotice(null);
   }, [active]);
+
+  useEffect(() => {
+    if (showScenePicker) return;
+    setIsDraggingPad(false);
+    setIsAdjustingAngle(false);
+  }, [showScenePicker]);
+
+  // 倾角滑块拖动时兜底监听全局指针释放，确保准星立即消隐
+  useEffect(() => {
+    if (!isAdjustingAngle) return;
+    const release = () => setIsAdjustingAngle(false);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, [isAdjustingAngle]);
 
   // 抽屉 ESC 收拢
   useEffect(() => {
@@ -273,10 +350,13 @@ export function Home({ active = true }: { active?: boolean }) {
   useEffect(() => {
     return () => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (shakeDelayTimerRef.current) clearTimeout(shakeDelayTimerRef.current);
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
       if (noticeShowTimerRef.current) clearTimeout(noticeShowTimerRef.current);
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      if (recedeTimerRef.current) clearTimeout(recedeTimerRef.current);
       if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      if (nodTimerRef.current) clearTimeout(nodTimerRef.current);
     };
   }, []);
 
@@ -367,15 +447,134 @@ export function Home({ active = true }: { active?: boolean }) {
     setDrawerOpen((v) => !v);
   };
 
+  const commitWarpConfig = useCallback(
+    (next: ObservatoryWarpConfig) => {
+      update((d) => updateSettings(d, { observatoryWarp: next }));
+    },
+    [update],
+  );
+
+  const applyWarpPreset = (preset: Exclude<WarpPresetId, 'custom'>) => {
+    const nextResolved = resolveWarpOrigin(
+      {
+        preset,
+        angle: resolvedWarp.angle,
+        spin: resolvedWarp.spin,
+      },
+      scene,
+    );
+    commitWarpConfig({
+      preset,
+      x: Math.round(nextResolved.x * 1000) / 1000,
+      y: Math.round(nextResolved.y * 1000) / 1000,
+      angle: nextResolved.angle,
+      spin: nextResolved.spin,
+    });
+  };
+
+  const updateWarpAngle = (angle: number) => {
+    const clamped = Math.max(-90, Math.min(90, Math.round(angle)));
+    commitWarpConfig({
+      preset: resolvedWarp.preset,
+      x: Math.round(resolvedWarp.x * 1000) / 1000,
+      y: Math.round(resolvedWarp.y * 1000) / 1000,
+      angle: clamped,
+      spin: resolvedWarp.spin,
+    });
+  };
+
+  const updateWarpSpin = (spin: number) => {
+    commitWarpConfig({
+      preset: resolvedWarp.preset,
+      x: Math.round(resolvedWarp.x * 1000) / 1000,
+      y: Math.round(resolvedWarp.y * 1000) / 1000,
+      angle: resolvedWarp.angle,
+      spin,
+    });
+  };
+
+  const resetWarpConfig = () => {
+    commitWarpConfig({ ...DEFAULT_WARP_ORIGIN });
+  };
+
+  const updateWarpFromPointer = useCallback(
+    (clientX: number, clientY: number) => {
+      const el = warpPadRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const rawX = (clientX - rect.left) / rect.width;
+      const rawY = (clientY - rect.top) / rect.height;
+      const x = Math.round(Math.max(0.08, Math.min(0.92, rawX)) * 1000) / 1000;
+      const y = Math.round(Math.max(0.08, Math.min(0.88, rawY)) * 1000) / 1000;
+      commitWarpConfig({
+        preset: 'custom',
+        x,
+        y,
+        angle: resolvedWarp.angle,
+        spin: resolvedWarp.spin,
+      });
+    },
+    [commitWarpConfig, resolvedWarp.angle, resolvedWarp.spin],
+  );
+
+  const handleWarpPadPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (isSceneTransitioningRef.current) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDraggingPad(true);
+    updateWarpFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleWarpPadPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDraggingPad) return;
+    updateWarpFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleWarpPadPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    setIsDraggingPad(false);
+  };
+
+  const handleWarpPadKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (isSceneTransitioningRef.current) return;
+    const step = e.shiftKey ? 0.05 : 0.02;
+    let dx = 0;
+    let dy = 0;
+    if (e.key === 'ArrowLeft') dx = -step;
+    else if (e.key === 'ArrowRight') dx = step;
+    else if (e.key === 'ArrowUp') dy = -step;
+    else if (e.key === 'ArrowDown') dy = step;
+    else return;
+    e.preventDefault();
+    const x = Math.round(Math.max(0.08, Math.min(0.92, resolvedWarp.x + dx)) * 1000) / 1000;
+    const y = Math.round(Math.max(0.08, Math.min(0.88, resolvedWarp.y + dy)) * 1000) / 1000;
+    commitWarpConfig({
+      preset: 'custom',
+      x,
+      y,
+      angle: resolvedWarp.angle,
+      spin: resolvedWarp.spin,
+    });
+  };
+
   const changeScene = (s: ObservatoryScene) => {
     setShowScenePicker(false);
+    setIsDraggingPad(false);
+    setIsAdjustingAngle(false);
     if (isSceneTransitioningRef.current || s === scene) return;
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    if (shakeDelayTimerRef.current) clearTimeout(shakeDelayTimerRef.current);
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     if (noticeShowTimerRef.current) clearTimeout(noticeShowTimerRef.current);
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    if (recedeTimerRef.current) clearTimeout(recedeTimerRef.current);
     if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
     setWarpNotice(null);
+    setIsPreviewingWarp(false);
+    setIsWarpReceding(false);
 
     const idx = OBSERVATORY_SCENES.findIndex((x) => x.id === s);
     const sceneMeta = idx >= 0 ? OBSERVATORY_SCENES[idx] : undefined;
@@ -383,7 +582,7 @@ export function Home({ active = true }: { active?: boolean }) {
       ? {
           label: sceneMeta.label,
           hint: sceneMeta.hint,
-          index: String(idx + 1).padStart(2, '0'),
+          index: sceneMeta.index,
         }
       : null;
 
@@ -396,34 +595,130 @@ export function Home({ active = true }: { active?: boolean }) {
       return;
     }
 
-    // 1.55s 星舰跃迁滑移过场期间锁定切换与退出控件，防止连点打断过场
+    // t = 0ms：锁定切换并固定当前出发场景焦点，1.55s 跃迁全程绝不移动焦点
+    const currentOrigin = resolveWarpOrigin(data.settings.observatoryWarp, scene);
+    setLockedWarpCenter([currentOrigin.x, currentOrigin.y]);
     isSceneTransitioningRef.current = true;
     setIsSceneTransitioning(true);
+    setIsWarpReceding(true);
     setTransitSeq((n) => n + 1);
-
     void playWarpSlipCue({ muted: data.settings.muted === true });
 
-    // t = 550ms：变形地平滑移光带峰值处无缝切景，并附带 300ms 微幅引擎阻尼震颤
+    // t = 900ms：新星域凝焦同时柔和恢复指令列与字幕清晰度
+    recedeTimerRef.current = setTimeout(() => {
+      setIsWarpReceding(false);
+    }, 900);
+
+    // t = 380ms：切换目标星域，驱动 Dual-FBO 380ms -> 800ms 曲率引力波前形变
     transitionTimerRef.current = setTimeout(() => {
       update((d) => updateSettings(d, { observatoryScene: s }));
-      setShaking(true);
-      shakeTimerRef.current = setTimeout(() => setShaking(false), 300);
-    }, 550);
+    }, 380);
 
-    // t = 640ms：新星场减速凝焦之际浮现极简 COORD LOCKED 遥测读数，1900ms 后轻柔消散
+    // t = 520ms：波前峰值处 280ms 阻尼引擎震颤
+    shakeDelayTimerRef.current = setTimeout(() => {
+      setShaking(true);
+      shakeTimerRef.current = setTimeout(() => setShaking(false), 280);
+    }, 520);
+
+    // t = 620ms：与轨道锁定晶铃声同步浮现 COORD LOCKED 遥测读数，1900ms 后轻柔消散
     if (nextNotice) {
       noticeShowTimerRef.current = setTimeout(() => {
         setWarpNotice(nextNotice);
         noticeTimerRef.current = setTimeout(() => setWarpNotice(null), 1900);
-      }, 640);
+      }, 620);
     }
 
-    // t = 1580ms：跃迁滑移完成，解锁交互
+    // t = 1580ms：跃迁滑移完成，解锁交互并释放静态焦点锁（下一轮再切入新场景焦点）
     unlockTimerRef.current = setTimeout(() => {
       isSceneTransitioningRef.current = false;
       setIsSceneTransitioning(false);
+      setLockedWarpCenter(null);
     }, 1580);
   };
+
+  const previewWarp = () => {
+    if (isSceneTransitioningRef.current) return;
+    setIsDraggingPad(false);
+    setIsAdjustingAngle(false);
+    setLockedWarpCenter(null);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void playWarpSlipCue({ muted: data.settings.muted === true });
+      toast('已开启减弱动态效果，当前跃迁参数已保存');
+      return;
+    }
+
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    if (shakeDelayTimerRef.current) clearTimeout(shakeDelayTimerRef.current);
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    if (recedeTimerRef.current) clearTimeout(recedeTimerRef.current);
+    if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+
+    isSceneTransitioningRef.current = true;
+    setIsSceneTransitioning(true);
+    setIsWarpReceding(true);
+    setIsPreviewingWarp(true);
+    setTransitSeq((n) => n + 1);
+    void playWarpSlipCue({ muted: data.settings.muted === true });
+
+    recedeTimerRef.current = setTimeout(() => {
+      setIsWarpReceding(false);
+    }, 900);
+
+    shakeDelayTimerRef.current = setTimeout(() => {
+      setShaking(true);
+      shakeTimerRef.current = setTimeout(() => setShaking(false), 280);
+    }, 520);
+
+    unlockTimerRef.current = setTimeout(() => {
+      isSceneTransitioningRef.current = false;
+      setIsSceneTransitioning(false);
+      setIsPreviewingWarp(false);
+    }, 1580);
+  };
+
+  const changeSceneRef = useRef(changeScene);
+  changeSceneRef.current = changeScene;
+  const toggleUiHiddenRef = useRef(toggleUiHidden);
+  toggleUiHiddenRef.current = toggleUiHidden;
+
+  // 大厅键盘快捷键：[ / ] 切星域，H 切换纯享，ESC 收拢弹层
+  useEffect(() => {
+    if (!active || drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isSceneTransitioningRef.current) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === '[' || e.key === ']') {
+        e.preventDefault();
+        const curIdx = OBSERVATORY_SCENES.findIndex((s) => s.id === scene);
+        const delta = e.key === ']' ? 1 : -1;
+        const nextIdx =
+          (curIdx + delta + OBSERVATORY_SCENES.length) % OBSERVATORY_SCENES.length;
+        changeSceneRef.current(OBSERVATORY_SCENES[nextIdx].id);
+        return;
+      }
+      if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        toggleUiHiddenRef.current();
+        return;
+      }
+      if (e.key === 'Escape' && (showScenePicker || showCrewPicker)) {
+        setShowScenePicker(false);
+        setShowCrewPicker(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active, drawerOpen, scene, showScenePicker, showCrewPicker]);
 
   const changeCrew = (id: string) => {
     update((d) => updateSettings(d, { activeCrewId: id }));
@@ -440,6 +735,12 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const interactCrew = () => {
     handleCrewClick();
+    if (nodTimerRef.current) clearTimeout(nodTimerRef.current);
+    setIsNodding(false);
+    requestAnimationFrame(() => {
+      setIsNodding(true);
+      nodTimerRef.current = setTimeout(() => setIsNodding(false), 230);
+    });
     void playAudioCue('next_question', {
       pack: data.settings.audioPack ?? 'quiet',
       muted: data.settings.muted,
@@ -539,7 +840,7 @@ export function Home({ active = true }: { active?: boolean }) {
       data-scene={scene}
       className={`obs-view obs-home obs-lobby obs-lobby--v3 ${uiHidden ? 'is-ui-hidden' : ''} ${
         drawerOpen ? 'is-drawer-open' : ''
-      }`}
+      } ${isSceneTransitioning ? 'is-warping' : ''} ${isWarpReceding ? 'is-warp-receding' : ''}`}
     >
       {/* ═══ 全屏落地舷窗背景（程序化宇宙动效，铺满整个视口） ═══ */}
       <div className={`obs-porthole-bg${shaking ? ' is-shaking' : ''}`} aria-hidden="true">
@@ -552,9 +853,79 @@ export function Home({ active = true }: { active?: boolean }) {
           onReady={handleCanvasReady}
           transitSeq={transitSeq}
           active={active}
+          warpCenter={lockedWarpCenter ?? warpCenter}
+          warpAngle={resolvedWarp.angle}
+          warpSpin={resolvedWarp.spin}
         />
         <div className="obs-porthole-frame" />
       </div>
+
+      {/* 跃迁中心实时全屏微调准星（仅在拖动二维微调板或调节倾角滑块时浮现） */}
+      {aimingWarp && (
+        <div className="hl-warp-reticle" aria-hidden="true">
+          <div
+            className="hl-warp-reticle-origin"
+            style={{
+              left: `${resolvedWarp.x * 100}%`,
+              top: `${resolvedWarp.y * 100}%`,
+              ['--warp-angle' as string]: `${resolvedWarp.angle}deg`,
+              ['--scene-swatch' as string]: currentSceneMeta.swatch,
+            }}
+          >
+            <span className="hl-warp-reticle-axis" />
+            <span className="hl-warp-reticle-ring">
+              {Math.abs(resolvedWarp.spin) > 0.05 && (
+                <svg
+                  className={`hl-warp-reticle-spin ${resolvedWarp.spin < 0 ? 'is-ccw' : 'is-cw'}`}
+                  viewBox="0 0 64 64"
+                  width="64"
+                  height="64"
+                >
+                  <path
+                    d={
+                      resolvedWarp.spin > 0
+                        ? 'M32 7 A25 25 0 0 1 57 32'
+                        : 'M32 7 A25 25 0 0 0 7 32'
+                    }
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                  <path
+                    d={
+                      resolvedWarp.spin > 0
+                        ? 'M32 57 A25 25 0 0 1 7 32'
+                        : 'M32 57 A25 25 0 0 0 57 32'
+                    }
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                </svg>
+              )}
+            </span>
+            <span className="hl-warp-reticle-dot" />
+            <div
+              className={`hl-warp-reticle-readout mono${resolvedWarp.x > 0.72 ? ' is-flip-x' : ''}${
+                resolvedWarp.y > 0.74 ? ' is-flip-y' : ''
+              }`}
+            >
+              <span>
+                X {Math.round(resolvedWarp.x * 100)}% · Y {Math.round(resolvedWarp.y * 100)}% ·{' '}
+                {resolvedWarp.angle > 0 ? '+' : ''}
+                {resolvedWarp.angle}°
+              </span>
+              {Math.abs(resolvedWarp.spin) > 0.05 && (
+                <span className="hl-warp-reticle-spin-tag">
+                  {resolvedWarp.spin < 0 ? '↺ 逆旋' : '↻ 顺旋'}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 隐藏界面后的轻提示、场景快捷切换与退出按钮 */}
       {uiHidden && (
@@ -658,7 +1029,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
           <span className="hl-hud-sep" aria-hidden="true" />
 
-          {/* 场景切换器（保留 .obs-scene-switcher / .obs-scene-picker 外部点击钩子） */}
+          {/* 场景切换器（双栏工作室弹层：左星域坐标 + 右可扩展场景微调） */}
           <div className="obs-scene-switcher">
             <button
               type="button"
@@ -671,27 +1042,262 @@ export function Home({ active = true }: { active?: boolean }) {
                   setShowScenePicker((v) => !v);
                 }
               }}
-              title="切换观测站天体场景"
+              title="切换观测站天体场景与跃迁微调 ([ / ])"
             >
               <span>{sceneLabel}</span>
               <Icon name="chevron-down" size={12} />
             </button>
             {showScenePicker && (
-              <div className="obs-scene-picker" role="menu" aria-label="天体场景选择">
-                {OBSERVATORY_SCENES.map((s) => (
-                  <button
-                    type="button"
-                    key={s.id}
-                    role="menuitemradio"
-                    aria-checked={s.id === scene}
-                    className={`obs-scene-option ${s.id === scene ? 'is-active' : ''}`}
-                    disabled={isSceneTransitioning}
-                    onClick={() => changeScene(s.id)}
-                  >
-                    <strong>{s.label}</strong>
-                    <span className="mono">{s.hint}</span>
-                  </button>
-                ))}
+              <div
+                className={`obs-scene-picker obs-scene-picker--studio${
+                  isPreviewingWarp ? ' is-previewing-warp' : ''
+                }`}
+                role="dialog"
+                aria-label="天体场景与跃迁微调"
+              >
+                {/* Left Pane — Astrometric Star-Chart Scene Cards */}
+                <div className="obs-scene-list" role="radiogroup" aria-label="星域坐标">
+                  <div className="obs-scene-pane-head">
+                    <span className="obs-scene-pane-title mono">星域坐标 · SECTORS</span>
+                    <kbd className="obs-scene-kbd mono" title="使用 [ / ] 键切换星域">
+                      [ / ]
+                    </kbd>
+                  </div>
+                  <div className="obs-scene-options">
+                    {OBSERVATORY_SCENES.map((s) => (
+                      <button
+                        type="button"
+                        key={s.id}
+                        role="radio"
+                        aria-checked={s.id === scene}
+                        className={`obs-scene-option ${s.id === scene ? 'is-active' : ''}`}
+                        style={{ ['--scene-swatch' as string]: s.swatch }}
+                        disabled={isSceneTransitioning}
+                        onClick={() => changeScene(s.id)}
+                      >
+                        <span className="obs-scene-opt-meta">
+                          <span className="obs-scene-swatch" aria-hidden="true" />
+                          <span className="obs-scene-idx mono">{s.index}</span>
+                          <span className="obs-scene-sector mono">{s.sector}</span>
+                        </span>
+                        <strong>{s.label}</strong>
+                        <span className="obs-scene-hint">{s.hint}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <span className="obs-scene-studio-divider" aria-hidden="true" />
+
+                {/* Right Pane — Extensible Scene Micro-Tuning Panel */}
+                <div className="obs-scene-diy" aria-label="场景微调">
+                  <div className="obs-scene-pane-head">
+                    <span className="obs-scene-pane-title">
+                      场景微调 <span className="obs-scene-pane-sub mono">SCENE DIY</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="hl-diy-reset"
+                      disabled={isDefaultWarp || isSceneTransitioning}
+                      onClick={resetWarpConfig}
+                      title="重置跃迁中心与旋转为默认值"
+                    >
+                      重置
+                    </button>
+                  </div>
+
+                  {/* Module 1: Warp Origin & Rotation */}
+                  <section className="hl-diy-section" aria-label="跃迁中心与旋转">
+                    <div className="hl-diy-section-head">
+                      <span className="hl-diy-section-title">跃迁中心与旋转</span>
+                      <span className="hl-diy-section-tag mono">
+                        {resolvedWarp.preset === 'custom'
+                          ? 'CUSTOM'
+                          : resolvedWarp.preset === 'celestial_focus'
+                            ? 'TRACK'
+                            : 'PRESET'}
+                      </span>
+                    </div>
+
+                    {/* 1. Interactive 2D Mini-Viewport Pad (16:10) */}
+                    <div
+                      ref={warpPadRef}
+                      className={`hl-warp-pad${isDraggingPad ? ' is-dragging' : ''}`}
+                      role="slider"
+                      tabIndex={0}
+                      aria-label="跃迁中心二维微调板，拖动或使用方向键调整坐标"
+                      aria-valuemin={8}
+                      aria-valuemax={92}
+                      aria-valuenow={Math.round(resolvedWarp.x * 100)}
+                      aria-valuetext={`X ${Math.round(resolvedWarp.x * 100)}%，Y ${Math.round(
+                        resolvedWarp.y * 100,
+                      )}%`}
+                      style={{
+                        ['--scene-swatch' as string]: currentSceneMeta.swatch,
+                        ['--warp-x' as string]: `${resolvedWarp.x * 100}%`,
+                        ['--warp-y' as string]: `${resolvedWarp.y * 100}%`,
+                        ['--warp-angle' as string]: `${resolvedWarp.angle}deg`,
+                        ['--celestial-x' as string]: `${currentSceneMeta.celestialCenter[0] * 100}%`,
+                        ['--celestial-y' as string]: `${currentSceneMeta.celestialCenter[1] * 100}%`,
+                      }}
+                      onPointerDown={handleWarpPadPointerDown}
+                      onPointerMove={handleWarpPadPointerMove}
+                      onPointerUp={handleWarpPadPointerUp}
+                      onPointerCancel={() => setIsDraggingPad(false)}
+                      onLostPointerCapture={() => setIsDraggingPad(false)}
+                      onKeyDown={handleWarpPadKeyDown}
+                    >
+                      <span className="hl-warp-pad-sky" aria-hidden="true" />
+                      <span className="hl-warp-pad-grid-h" aria-hidden="true" />
+                      <span className="hl-warp-pad-grid-v" aria-hidden="true" />
+                      <span className="hl-warp-pad-floor" aria-hidden="true" />
+                      <span className="hl-warp-pad-crew" aria-hidden="true" />
+                      <span className="hl-warp-pad-celestial" aria-hidden="true" />
+                      <span className="hl-warp-pad-axis" aria-hidden="true" />
+                      {Math.abs(resolvedWarp.spin) > 0.05 && (
+                        <span
+                          className={`hl-warp-pad-spin ${
+                            resolvedWarp.spin < 0 ? 'is-ccw' : 'is-cw'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <svg viewBox="0 0 36 36" width="32" height="32">
+                            <path
+                              d={
+                                resolvedWarp.spin > 0
+                                  ? 'M18 5 A13 13 0 0 1 31 18'
+                                  : 'M18 5 A13 13 0 0 0 5 18'
+                              }
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              strokeLinecap="round"
+                              strokeDasharray="2.5 2.5"
+                            />
+                            <path
+                              d={
+                                resolvedWarp.spin > 0
+                                  ? 'M18 31 A13 13 0 0 1 5 18'
+                                  : 'M18 31 A13 13 0 0 0 31 18'
+                              }
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              strokeLinecap="round"
+                              strokeDasharray="2.5 2.5"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                      <span className="hl-warp-pad-handle" aria-hidden="true" />
+                    </div>
+
+                    <div className="hl-warp-readout mono">
+                      <span>
+                        X {Math.round(resolvedWarp.x * 100)}% · Y {Math.round(resolvedWarp.y * 100)}%
+                      </span>
+                      <span>
+                        倾角 {resolvedWarp.angle > 0 ? '+' : ''}
+                        {resolvedWarp.angle}°
+                      </span>
+                    </div>
+
+                    {/* 2. 4 Quick Presets (2×2 compact grid) */}
+                    <div className="hl-diy-presets" role="group" aria-label="跃迁中心快捷预设">
+                      {WARP_PRESET_ITEMS.map((item) => {
+                        const isActive = resolvedWarp.preset === item.id;
+                        return (
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={`hl-diy-preset-btn${isActive ? ' is-active' : ''}`}
+                            aria-pressed={isActive}
+                            disabled={isSceneTransitioning}
+                            onClick={() => applyWarpPreset(item.id)}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 3. Rotation & Vortex Controls */}
+                    <div className="hl-diy-controls">
+                      <div className="hl-diy-slider-row">
+                        <div className="hl-diy-row-head">
+                          <label htmlFor="hl-warp-angle-slider" className="hl-diy-label">
+                            倾角
+                          </label>
+                          <button
+                            type="button"
+                            className={`hl-diy-val-btn mono${resolvedWarp.angle === 0 ? ' is-zero' : ''}`}
+                            disabled={isSceneTransitioning}
+                            onClick={() => updateWarpAngle(0)}
+                            title="点击重置倾角为 0°"
+                          >
+                            {resolvedWarp.angle > 0 ? '+' : ''}
+                            {resolvedWarp.angle}°
+                          </button>
+                        </div>
+                        <div className="hl-diy-range-wrap">
+                          <span className="hl-diy-range-zero" aria-hidden="true" />
+                          <input
+                            id="hl-warp-angle-slider"
+                            type="range"
+                            className="hl-diy-range"
+                            min={-90}
+                            max={90}
+                            step={5}
+                            value={resolvedWarp.angle}
+                            disabled={isSceneTransitioning}
+                            onPointerDown={() => setIsAdjustingAngle(true)}
+                            onPointerUp={() => setIsAdjustingAngle(false)}
+                            onPointerCancel={() => setIsAdjustingAngle(false)}
+                            onBlur={() => setIsAdjustingAngle(false)}
+                            onChange={(e) => updateWarpAngle(Number(e.target.value))}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="hl-diy-spin-row">
+                        <span className="hl-diy-label">涡流</span>
+                        <div className="hl-diy-segmented" role="group" aria-label="涡流旋转方向">
+                          {WARP_SPIN_ITEMS.map((opt) => {
+                            const isActive =
+                              opt.value === 0
+                                ? Math.abs(resolvedWarp.spin) <= 0.1
+                                : opt.value < 0
+                                  ? resolvedWarp.spin < -0.1
+                                  : resolvedWarp.spin > 0.1;
+                            return (
+                              <button
+                                type="button"
+                                key={opt.key}
+                                className={`hl-diy-seg-btn${isActive ? ' is-active' : ''}`}
+                                aria-pressed={isActive}
+                                disabled={isSceneTransitioning}
+                                onClick={() => updateWarpSpin(opt.value)}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 4. Preview Action Button */}
+                    <button
+                      type="button"
+                      className="hl-diy-preview-btn"
+                      disabled={isSceneTransitioning}
+                      onClick={previewWarp}
+                    >
+                      <Icon name="sparkles" size={13} />
+                      <span>试看跃迁</span>
+                    </button>
+                  </section>
+                </div>
               </div>
             )}
           </div>
@@ -702,7 +1308,7 @@ export function Home({ active = true }: { active?: boolean }) {
             aria-pressed={uiHidden}
             disabled={isSceneTransitioning}
             onClick={toggleUiHidden}
-            title={uiHidden ? '恢复界面 (ESC)' : '纯享舷窗背景 (ESC 返回)'}
+            title={uiHidden ? '恢复界面 (ESC / H)' : '纯享舷窗背景 (H 切换 · ESC 返回)'}
           >
             纯享
           </button>
@@ -714,7 +1320,7 @@ export function Home({ active = true }: { active?: boolean }) {
             aria-label={isLight ? '切换到夜幕主题' : '切换到晨曦主题'}
             title={isLight ? '切换到夜幕主题' : '切换到晨曦主题'}
           >
-            <Icon name="sun" size={15} />
+            <Icon name={isLight ? 'sun' : 'moon'} size={15} />
           </button>
 
           <button
@@ -740,10 +1346,18 @@ export function Home({ active = true }: { active?: boolean }) {
           >
             <div className="hl-portrait-parallax">
               <span className="hl-portrait-glow" aria-hidden="true" />
+              <div className="hl-floor-reflection" aria-hidden="true">
+                <img
+                  src={crewAsset(activeCrew, speechPose === 'base' ? 'base' : speechPose)}
+                  alt=""
+                  className="hl-floor-reflection-img"
+                  draggable={false}
+                />
+              </div>
               <span className="hl-floor-shadow" aria-hidden="true" />
               <button
                 type="button"
-                className="hl-portrait-btn"
+                className={`hl-portrait-btn${isNodding ? ' is-nodding' : ''}`}
                 onClick={interactCrew}
                 aria-label={`${activeCrew.name} · 点击互动`}
               >
@@ -833,7 +1447,9 @@ export function Home({ active = true }: { active?: boolean }) {
             </>
           )}
 
-          <p className="hl-seat-speech">{speechLine || whisper}</p>
+          <p key={speechLine || whisper} className="hl-seat-speech">
+            {speechLine || whisper}
+          </p>
         </section>
 
         {/* ZONE 3 — Single Cohesive Floating Right Command Column */}
@@ -884,7 +1500,7 @@ export function Home({ active = true }: { active?: boolean }) {
                   title="查看理论进度与知识点掌握度"
                 >
                   <span className="hl-stat-label">已点亮坐标</span>
-                  <span className="hl-stat-value mono">
+                  <span className="hl-stat-value">
                     <b>{kpProgress.mastered}</b>
                     <span>/ {kpProgress.total}</span>
                   </span>
@@ -897,7 +1513,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
                 <div className="hl-stat">
                   <span className="hl-stat-label">今日刷题</span>
-                  <span className="hl-stat-value mono">
+                  <span className="hl-stat-value">
                     <b>{todayCount}</b>
                     <span>/ {dailyGoal}</span>
                   </span>

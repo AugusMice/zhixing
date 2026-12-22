@@ -18,12 +18,13 @@ export function BottomNav({ active }: { active: string }) {
           return (
             <button
               key={tab.to}
+              type="button"
               className={`nav-item ${on ? 'is-on' : ''}`}
               aria-current={on ? 'page' : undefined}
               onClick={() => navigate(tab.to)}
             >
-              <span className="nav-icon">
-                <Icon name={tab.icon} size={21} filled={on} />
+              <span className="nav-icon" aria-hidden="true">
+                <Icon name={tab.icon} size={20} filled={on} />
               </span>
               <span className="nav-label">{tab.label}</span>
             </button>
