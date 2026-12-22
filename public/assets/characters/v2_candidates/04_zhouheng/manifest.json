@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-14T15:09:41.943Z",
+  "model": "gpt-image-2.6-sunburst",
+  "baseUrl": "https://newapi.wr.wstudio.work/v1",
+  "results": [
+    {
+      "tag": "v2_c1_native_alpha",
+      "ok": true,
+      "mode": "transparent_test",
+      "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\04_zhouheng_v2_c1_native_alpha.png",
+      "sec": "35.5"
+    },
+    {
+      "tag": "v2_c2_chroma_a",
+      "ok": true,
+      "mode": "chroma_green",
+      "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\04_zhouheng_v2_c2_chroma_a.png",
+      "sec": "46.5"
+    },
+    {
+      "tag": "v2_c3_chroma_b",
+      "ok": true,
+      "mode": "chroma_green",
+      "file": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\04_zhouheng_v2_c3_chroma_b.png",
+      "sec": "32.0"
+    }
+  ]
+}
