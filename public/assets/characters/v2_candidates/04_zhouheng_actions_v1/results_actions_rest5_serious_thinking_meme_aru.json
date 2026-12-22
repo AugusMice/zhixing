@@ -1,0 +1,26 @@
+[
+  {
+    "id": "serious",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_serious_v1.png",
+    "seconds": 51.5
+  },
+  {
+    "id": "thinking",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_thinking_v1.png",
+    "seconds": 67.4
+  },
+  {
+    "id": "meme_aru",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_meme_aru_v1.png",
+    "seconds": 153.2
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "happy",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_happy_v1.png",
+    "seconds": 123.7
+  },
+  {
+    "id": "shy",
+    "ok": true,
+    "width": 2730,
+    "height": 4096,
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_actions_v1\\04_zhouheng_action_shy_v1.png",
+    "seconds": 40.5
+  }
+]

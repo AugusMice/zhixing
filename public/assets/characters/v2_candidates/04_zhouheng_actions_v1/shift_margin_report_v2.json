@@ -1,0 +1,36 @@
+{
+  "happy_v2a": {
+    "shift_down_px": 32,
+    "top0": 0,
+    "alpha_bbox": [
+      261,
+      32,
+      2556,
+      3984
+    ],
+    "bottom_max_y": 3983,
+    "corners_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "happy_v2b": {
+    "shift_down_px": 32,
+    "top0": 0,
+    "alpha_bbox": [
+      407,
+      32,
+      2523,
+      3986
+    ],
+    "bottom_max_y": 3985,
+    "corners_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}
