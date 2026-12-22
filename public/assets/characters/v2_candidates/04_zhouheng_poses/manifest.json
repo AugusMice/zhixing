@@ -1,0 +1,20 @@
+[
+  {
+    "tag": "pose1_hug_slate",
+    "ok": true,
+    "sec": "40.5",
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses\\04_zhouheng_pose1_hug_slate.png"
+  },
+  {
+    "tag": "pose2_tuck_stylus",
+    "ok": true,
+    "sec": "36.6",
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses\\04_zhouheng_pose2_tuck_stylus.png"
+  },
+  {
+    "tag": "pose3_relaxed_hold",
+    "ok": true,
+    "sec": "63.4",
+    "outFile": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng_poses\\04_zhouheng_pose3_relaxed_hold.png"
+  }
+]
