@@ -1,0 +1,38 @@
+[
+  {
+    "name": "sheet",
+    "ok": true,
+    "sec": "60.4",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\final_v2\\04_zhouheng\\sheet.png"
+  },
+  {
+    "name": "expr_happy",
+    "ok": true,
+    "sec": "46.2",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\pack1_raw\\expr_happy.png"
+  },
+  {
+    "name": "expr_thinking",
+    "ok": true,
+    "sec": "46.4",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\pack1_raw\\expr_thinking.png"
+  },
+  {
+    "name": "expr_shy_gap",
+    "ok": true,
+    "sec": "40.4",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\pack1_raw\\expr_shy_gap.png"
+  },
+  {
+    "name": "expr_tease_or_stern",
+    "ok": true,
+    "sec": "35.5",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\pack1_raw\\expr_tease_or_stern.png"
+  },
+  {
+    "name": "expr_meme",
+    "ok": true,
+    "sec": "38.2",
+    "outPath": "C:\\Users\\lenovo\\Documents\\deepseek-harness\\zhixing-v08-workspace\\public\\assets\\characters\\v2_candidates\\04_zhouheng\\pack1_raw\\expr_meme.png"
+  }
+]
