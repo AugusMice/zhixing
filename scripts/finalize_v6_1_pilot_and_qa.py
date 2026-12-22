@@ -304,7 +304,7 @@ def build_lineup(out_path=SHEET_LINEUP, stamp=None):
 NOTES = {
     '02_luwei': [
         ('① 鞋履换代 · 现代厚底乐福',
-         'V6 黑色尖头细高跟 → V6.1 厚底乐福鞋：黑漆皮鞋面、金扣横带、蓝线沿条、厚齿轮纹橡胶大底，学院感更当代。'),
+         'V6 黑色尖头金扣带跟鞋 → V6.1 厚底乐福鞋：黑漆皮鞋面、金扣横带、蓝线沿条、厚齿轮纹橡胶大底，学院感更当代。'),
         ('② 胸牌升级 · 官方 Badge D',
          'V6 旧版胸牌 → 官方 Badge D 竖版证件卡：银灰证件夹、深蓝顶栏金色星轨、磨砂白卡面、ZHISTAR / ZS-02 与蓝色底条，位置端正。'),
         ('③ 主体继承 · 推镜抱书',
@@ -314,20 +314,20 @@ NOTES = {
     ],
     '06_suli': [
         ('① 风格换代 · 现代学园小魔女',
-         'V6 中世纪幻想风（泡袖、荷叶褶边、大摆层叠裙）→ V6.1 运动夹克配紫色侧条、白衬衫紫金斜纹领带、紫格百褶短裙与织带，利落当代。'),
+         'V6 中世纪幻想风（紫黑泡袖、荷叶褶边与层叠伞裙）→ V6.1 运动夹克配紫色侧条、白衬衫紫金斜纹领带、紫格百褶短裙与织带，利落当代。'),
         ('② 器物换代 · 现代实验器材',
          '透明锥形瓶（Erlenmeyer）配黑橡胶塞、白色刻度与紫液，握持自然；腿环改装现代黑色模压战术绑带，三支紫液试管直立收紧。'),
         ('③ 胸牌升级 · 官方 Badge D',
          '胸前升级为官方 Badge D 竖版卡：银灰夹、深蓝顶栏金色星轨、磨砂白卡面、ZHISTAR / ZS-05 与淡紫底条，呼应角色紫调配色。'),
         ('④ 鞋履与神态 · 机能收束',
-         '黑紫高帮机能鞋带、白色雕塑中底与厚底齿纹；一腿黑长袜一腿白中筒袜。小虎牙坏笑、紫晶瞳、银白高侧马尾与紫镜护目镜保留妙趣。'),
+         '黑紫高帮机能鞋身、白色雕塑中底与厚底齿纹；一腿黑长袜一腿白中筒袜。小虎牙坏笑、紫晶瞳、银白高侧马尾与紫镜护目镜保留妙趣。'),
     ],
 }
 
 CROP_02_MAIN = [900, 40, 1950, 1350]
 CROP_02_BADGE = [1560, 880, 1840, 1200]
 CROP_02_SHOES = [780, 3520, 1700, 4065]
-CROP_06_FACE = [1150, 300, 1800, 950]
+CROP_06_FACE = [1110, 200, 1830, 920]
 CROP_06_FLASK = [1520, 1500, 2180, 2260]
 CROP_06_BADGE = [1300, 980, 1550, 1310]
 CROP_06_LEGRIG = [880, 2080, 1500, 2540]
@@ -500,6 +500,37 @@ def build_detail_panel(row, W, H, stamp):
     return panel, audit
 
 
+_NO_LINE_START = set('、，。；：！？）》」』】…·')
+_NO_LINE_END = set('（《「『【')
+
+
+def wrap_cjk(d, text, fnt, maxw):
+    """CJK 禁则换行：避免行首标点，也避免行尾悬挂左括号。"""
+    lines, cur = [], []
+    for ch in text:
+        if ch == '\n':
+            lines.append(''.join(cur))
+            cur = []
+            continue
+        if not cur or d.textlength(''.join(cur) + ch, font=fnt) <= maxw:
+            cur.append(ch)
+            continue
+        carry = []
+        if ch in _NO_LINE_START and len(cur) > 1:
+            carry.insert(0, cur.pop())
+        while len(cur) > 1 and cur[-1] in _NO_LINE_END:
+            carry.insert(0, cur.pop())
+        lines.append(''.join(cur))
+        cur = carry + [ch]
+    if cur:
+        lines.append(''.join(cur))
+    for ln in lines:
+        if ln and (ln[0] in _NO_LINE_START or ln[-1] in _NO_LINE_END):
+            raise RuntimeError('标点禁则校验失败: %r' % ln)
+        check_fit(d, ln, fnt, maxw, 'notes-body')
+    return lines
+
+
 def draw_notes(d, x, ry, row, w, h):
     accent = row['accent']
     d.text((x, ry + 18), 'V6.1 修正点', font=v5.font(38, True), fill=accent, anchor='la')
@@ -512,7 +543,7 @@ def draw_notes(d, x, ry, row, w, h):
     f_body = v5.font(26, False)
     head_h, line_h = 40, 38
     for title, body in NOTES[row['id']]:
-        lines = v6.wrap_text(d, body, f_body, w - 62)
+        lines = wrap_cjk(d, body, f_body, w - 62)
         card_h = 14 + head_h + 6 + len(lines) * line_h + 12
         d.rounded_rectangle([x, y, x + w - 1, y + card_h], radius=14, fill=NOTE_BG,
                             outline=(42, 50, 68), width=1)
@@ -611,7 +642,7 @@ def build_compare_and_closeup(out_path=SHEET_COMPARE, stamp=None):
         ry = y_row0 + idx * (ROW_H + ROW_GAP)
         draw_left_label(d, x_label, ry, row, LABEL_W, ROW_H)
 
-        arr_prev, i_prev = v6.fit_height_slot(v5.v5_path(row['id']), FULL_W, ROW_H, CARD, 1.0,
+        arr_prev, i_prev = v6.fit_height_slot(v6.v6_path(row['id']), FULL_W, ROW_H, CARD, 1.0,
                                               pad_x=10, pad_y=BASE_PAD)
         arr_cur, i_cur = v6.fit_height_slot(v61_path(row['id']), FULL_W, ROW_H, CARD, 1.0,
                                             pad_x=10, pad_y=BASE_PAD)
