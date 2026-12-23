@@ -54,7 +54,7 @@ export interface StarEntity {
 
 export function crewAsset(member: CrewMember, pose: PoseKey, skinId?: string): string {
   const skin = member.skins.find((s) => s.id === (skinId ?? member.defaultSkin)) ?? member.skins[0];
-  return `/assets/characters/${skin.dir}/${pose}.png`;
+  return `/assets/characters/${skin.dir}/${pose}.webp`;
 }
 
 export function crewChibi(member: CrewMember, skinId?: string): string {
