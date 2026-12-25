@@ -839,10 +839,126 @@
 .ts-stage-wrap {
   display: flex;
   flex-direction: column;
-  border-radius: var(--obs-r-lg, 14px);
-  border: 1px solid var(--glass-border);
+  border-radius: calc(var(--obs-r-lg, 14px) + 2px);
+  border: 1px solid var(--glass-border-strong);
   overflow: hidden;
-  box-shadow: var(--elev-1);
+  background: var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset), var(--elev-1);
+}
+
+/* Recessed Showcase Mat clearly separates the mockup preview from surrounding Settings UI */
+.ts-preview-mat {
+  position: relative;
+  padding: 16px 18px 18px;
+  background-color: color-mix(in srgb, var(--obs-bg, #090c12) 55%, var(--glass-bg-recessed));
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--obs-ink) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+:root[data-theme='light'] .ts-preview-mat {
+  background-color: color-mix(in srgb, #e6e4de 62%, var(--glass-bg-recessed));
+  background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+}
+
+/* Mockup App Window Frame */
+.ts-preview-window {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--obs-ink) 18%, transparent);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.28),
+    0 14px 34px -10px rgba(0, 0, 0, 0.52);
+}
+
+:root[data-theme='light'] .ts-preview-window {
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 14px 30px -12px rgba(15, 23, 42, 0.22);
+}
+
+.ts-preview-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--obs-surface-solid, #131824) 92%, var(--obs-ink) 4%);
+  border-bottom: 1px solid var(--glass-border);
+  user-select: none;
+}
+
+:root[data-theme='light'] .ts-preview-chrome {
+  background: linear-gradient(180deg, #f7f6f3 0%, #eeece7 100%);
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+
+.ts-preview-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ts-preview-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.ts-preview-dots span:nth-child(1) {
+  background: #ef6b62;
+}
+
+.ts-preview-dots span:nth-child(2) {
+  background: #e9b949;
+}
+
+.ts-preview-dots span:nth-child(3) {
+  background: #5bc06e;
+}
+
+.ts-preview-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-recessed);
+  font-size: 0.7rem;
+  font-weight: 560;
+  color: var(--obs-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-preview-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 65%, transparent);
+}
+
+.ts-preview-hint-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--obs-ink-3);
+  background: color-mix(in srgb, var(--obs-ink) 5%, transparent);
+  border: 1px solid var(--obs-hair-subtle);
+  white-space: nowrap;
 }
 
 .ts-preview-canvas {
@@ -852,6 +968,8 @@
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
+  pointer-events: none;
+  user-select: none;
   transition: background-color 180ms ease;
 }
 
@@ -3044,6 +3162,94 @@
   }
 }
 
+/* ── Settings Tab Switching Loading Page (.settings-stage-loading-view) ───── */
+
+.settings-stage-loading-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 360px;
+  animation: settingsStageEnter 140ms ease both;
+}
+
+.settings-loading-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--obs-r-lg);
+  border: 1px solid var(--obs-brass-line);
+  background: color-mix(in srgb, var(--obs-brass) 7%, var(--glass-bg));
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel-soft), var(--elev-1);
+}
+
+.settings-loading-ring {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2.4px solid color-mix(in srgb, var(--obs-brass) 24%, transparent);
+  border-top-color: var(--obs-brass);
+  animation: settingsSpin 0.72s linear infinite;
+}
+
+.settings-loading-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-loading-copy strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--obs-ink);
+}
+
+.settings-loading-copy span {
+  font-size: 0.75rem;
+  color: var(--obs-ink-3);
+}
+
+.settings-loading-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px 20px;
+  border-radius: var(--obs-r-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-bevel-soft);
+}
+
+.settings-skel-line {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--obs-ink) 6%, transparent) 25%,
+    color-mix(in srgb, var(--obs-ink) 13%, transparent) 50%,
+    color-mix(in srgb, var(--obs-ink) 6%, transparent) 75%
+  );
+  background-size: 220% 100%;
+  animation: crewShimmer 1.1s ease-in-out infinite;
+}
+
+.settings-skel-line--title {
+  width: 34%;
+  height: 14px;
+}
+
+.settings-skel-line--body {
+  width: 82%;
+}
+
+.settings-skel-line--short {
+  width: 56%;
+}
+
 .settings-nav-btn.is-loading,
 .settings-mobile-pill.is-loading {
   border-color: var(--obs-brass-line);
@@ -3157,15 +3363,15 @@
   --crew-prev-accent: var(--crew-color, var(--obs-brass));
   width: 100%;
   display: grid;
-  grid-template-columns: 164px minmax(0, 1fr);
+  grid-template-columns: clamp(228px, 34%, 280px) minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
-  margin-top: 4px;
-  padding: 12px 18px 12px 12px;
-  border-radius: calc(var(--obs-r, 10px) + 4px);
-  border: 1px solid color-mix(in srgb, var(--crew-prev-accent) 28%, var(--glass-border));
+  gap: 22px;
+  margin-top: 8px;
+  padding: 14px 22px 14px 14px;
+  border-radius: calc(var(--obs-r, 10px) + 6px);
+  border: 1px solid color-mix(in srgb, var(--crew-prev-accent) 30%, var(--glass-border));
   background:
-    radial-gradient(240px 180px at 14% 50%, color-mix(in srgb, var(--crew-prev-accent) 16%, transparent), transparent 70%),
+    radial-gradient(340px 260px at 18% 55%, color-mix(in srgb, var(--crew-prev-accent) 18%, transparent), transparent 72%),
     var(--glass-bg-recessed);
   box-shadow: var(--glass-inset);
   overflow: hidden;
@@ -3174,15 +3380,16 @@
 
 .settings-crew-preview__stage {
   position: relative;
-  height: 196px;
+  height: 320px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-radius: calc(var(--obs-r, 10px));
+  padding: 8px 6px 0;
+  border-radius: calc(var(--obs-r, 10px) + 2px);
   background: radial-gradient(
-    ellipse 70% 80% at 50% 60%,
-    color-mix(in srgb, var(--crew-prev-accent) 18%, transparent),
-    transparent 72%
+    ellipse 76% 84% at 50% 62%,
+    color-mix(in srgb, var(--crew-prev-accent) 20%, transparent),
+    transparent 74%
   );
   overflow: hidden;
 }
@@ -3190,13 +3397,13 @@
 .settings-crew-preview__img {
   position: relative;
   z-index: 1;
+  height: 100%;
   max-height: 100%;
   max-width: 100%;
   width: auto;
-  height: auto;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.34));
   transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
 }
@@ -3424,15 +3631,23 @@
   border-color: color-mix(in srgb, var(--crew-prev-accent) 52%, var(--glass-border-strong));
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .settings-crew-preview {
     grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 12px;
+    gap: 14px;
+    padding: 14px;
   }
 
   .settings-crew-preview__stage {
-    height: 180px;
+    height: 280px;
+  }
+
+  .ts-preview-mat {
+    padding: 10px;
+  }
+
+  .ts-preview-hint-pill {
+    display: none;
   }
 }
 

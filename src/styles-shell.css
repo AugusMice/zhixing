@@ -1257,7 +1257,146 @@ body.obs-ui-hidden .bottom-nav {
   }
 }
 
-/* ── 5. Route Choreography: Single Clean Subpage Entry (Zero Double Stutter) ─ */
+/* ── 5. Route Choreography & Tab-Switching Loading View ────────────────────── */
+
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 95;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--obs-brass, #c4b79e) 18%, transparent);
+}
+
+.route-progress-bar--below-topbar {
+  top: 54px;
+}
+
+.route-progress-bar::after {
+  content: '';
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--obs-brass, #c4b79e) 48%,
+    color-mix(in srgb, var(--obs-ink, #fff) 85%, var(--obs-brass, #c4b79e)) 72%,
+    transparent
+  );
+  animation: shell-route-sweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes shell-route-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.route-loading-view {
+  min-height: calc(100dvh - 120px);
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+}
+
+.route-loading-card {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 26px 24px;
+  border-radius: var(--obs-r-lg, 16px);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-bevel-soft), var(--elev-2);
+}
+
+.route-loading-spinner {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.route-loading-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--obs-brass, #c4b79e) 22%, transparent);
+  border-top-color: var(--obs-brass, #c4b79e);
+  animation: shell-aperture-cw 0.78s linear infinite;
+}
+
+.route-loading-core {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--obs-brass, #c4b79e);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--obs-brass, #c4b79e) 65%, transparent);
+  animation: shell-aperture-breathe 1.4s ease-in-out infinite;
+}
+
+.route-loading-title {
+  font-size: 0.86rem;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  color: var(--obs-ink);
+}
+
+.route-loading-skeletons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.route-loading-skel {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--obs-ink) 6%, transparent) 25%,
+    color-mix(in srgb, var(--obs-ink) 14%, transparent) 50%,
+    color-mix(in srgb, var(--obs-ink) 6%, transparent) 75%
+  );
+  background-size: 220% 100%;
+  animation: shell-skel-shimmer 1.15s ease-in-out infinite;
+}
+
+.route-loading-skel--lg {
+  width: 100%;
+}
+
+.route-loading-skel--md {
+  width: 78%;
+}
+
+.route-loading-skel--sm {
+  width: 54%;
+}
+
+@keyframes shell-skel-shimmer {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -130% 0;
+  }
+}
 
 .route-shell--sub {
   animation: shell-sub-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;

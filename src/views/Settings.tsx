@@ -778,23 +778,35 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
 
   const selectCategory = useCallback(
     (category: SettingsCategoryId) => {
-      if (category === activeCategory) return;
+      if (category === activeCategory && !switchingCategory) return;
       clearSettingHighlight();
       setThemeFocus(null);
       setAudioFocus(null);
-      setSwitchingCategory(category);
-      if (switchCatTimerRef.current !== null) window.clearTimeout(switchCatTimerRef.current);
-      startCategoryTransition(() => {
-        setActiveCategory(category);
-      });
-      switchCatTimerRef.current = window.setTimeout(() => {
+      if (switchCatTimerRef.current !== null) {
+        window.clearTimeout(switchCatTimerRef.current);
+        switchCatTimerRef.current = null;
+      }
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
         setSwitchingCategory(null);
-      }, 280);
+        setActiveCategory(category);
+      } else {
+        setSwitchingCategory(category);
+        switchCatTimerRef.current = window.setTimeout(() => {
+          startCategoryTransition(() => {
+            setActiveCategory(category);
+          });
+          setSwitchingCategory(null);
+          switchCatTimerRef.current = null;
+        }, 210);
+      }
       if (window.scrollY > 180) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [activeCategory, clearSettingHighlight],
+    [activeCategory, switchingCategory, clearSettingHighlight],
   );
 
   const searchResults = useMemo(() => {
@@ -981,8 +993,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         />
         <nav className="settings-mobile-nav" aria-label="设置分类" data-no-swipe="true">
           {navItems.map((item) => {
-            const isActive = activeCategory === item.id;
-            const isLoadingItem = switchingCategory === item.id && !isActive;
+            const isActive = (switchingCategory ?? activeCategory) === item.id;
+            const isLoadingItem = switchingCategory === item.id;
             return (
               <button
                 key={item.id}
@@ -1020,8 +1032,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
 
           <nav className="settings-nav-list">
             {navItems.map((item) => {
-              const isActive = activeCategory === item.id;
-              const isLoadingItem = switchingCategory === item.id && !isActive;
+              const isActive = (switchingCategory ?? activeCategory) === item.id;
+              const isLoadingItem = switchingCategory === item.id;
               return (
                 <button
                   key={item.id}
@@ -1050,11 +1062,32 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         {/* Right Focused Content Stage */}
         <div
           className={`settings-stage${isCategoryPending || switchingCategory ? ' is-switching' : ''}`}
-          key={activeCategory}
+          key={switchingCategory ? `loading-${switchingCategory}` : activeCategory}
         >
-          {(isCategoryPending || switchingCategory) && (
-            <div className="settings-stage-loader" role="progressbar" aria-label="切换页面中" />
-          )}
+          {(isCategoryPending || switchingCategory) ? (
+            <div className="settings-stage-loading-view" role="status" aria-live="polite">
+              <div className="settings-stage-loader" aria-hidden="true" />
+              <div className="settings-loading-banner">
+                <span className="settings-loading-ring" aria-hidden="true" />
+                <div className="settings-loading-copy">
+                  <strong>
+                    正在切换到「{CATEGORY_SHORT_LABEL[switchingCategory ?? activeCategory]}」
+                  </strong>
+                  <span>加载配置项与实时预览…</span>
+                </div>
+              </div>
+              <div className="settings-loading-skel-card" aria-hidden="true">
+                <span className="settings-skel-line settings-skel-line--title" />
+                <span className="settings-skel-line settings-skel-line--body" />
+                <span className="settings-skel-line settings-skel-line--short" />
+              </div>
+              <div className="settings-loading-skel-card" aria-hidden="true">
+                <span className="settings-skel-line settings-skel-line--title" />
+                <span className="settings-skel-line settings-skel-line--body" />
+              </div>
+            </div>
+          ) : (
+            <>
           {/* ==================== 1. 常规与账号 ==================== */}
           {activeCategory === 'overview' && (
             <>
@@ -1765,6 +1798,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                   </div>
                 </div>
               </section>
+            </>
+          )}
             </>
           )}
         </div>

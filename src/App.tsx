@@ -3,6 +3,7 @@ import { useHashRoute, navigate } from './lib/router';
 import { BottomNav } from './components/BottomNav';
 import { TopBar } from './components/TopBar';
 import { LoadingScreen } from './components/LoadingScreen';
+import { RouteLoading } from './components/RouteLoading';
 import { Scratchpad } from './components/Scratchpad';
 import { DebugInspector } from './components/DebugInspector';
 
@@ -66,6 +67,8 @@ export function App() {
   const { path, query, segments } = useHashRoute();
   const touchRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
   const [loadingComplete, setLoadingComplete] = useState(false);
+  const [routeSwitching, setRouteSwitching] = useState(false);
+  const prevPathRef = useRef(path);
   const isHome = path === '/';
   // 首次进入后常驻挂载，避免来回切换时反复销毁 / 重建 WebGL 舷窗
   const [homeMounted, setHomeMounted] = useState(isHome);
@@ -98,6 +101,11 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    if (prevPathRef.current === path) return;
+    prevPathRef.current = path;
+    setRouteSwitching(true);
+    const t = window.setTimeout(() => setRouteSwitching(false), 320);
+    return () => window.clearTimeout(t);
   }, [path]);
 
   // 鼠标侧键（3=后退，4=前进）与 Alt+←/→
@@ -221,13 +229,20 @@ export function App() {
       <div className="app-stage">
         <LoadingScreen visible={!loadingComplete} />
         {showTopBar && <TopBar path={path} />}
+        {routeSwitching && (
+          <div
+            className={`route-progress-bar${showTopBar ? ' route-progress-bar--below-topbar' : ''}`}
+            role="progressbar"
+            aria-label="页面切换中"
+          />
+        )}
         {/* 观测大厅常驻挂载：切走时只隐藏并暂停渲染，返回时无需重建 WebGL / 重编着色器 */}
         {homeMounted && (
           <div
             className={`route-shell route-shell--home ${isHome ? 'is-active' : 'is-ghost'}`}
             aria-hidden={!isHome}
           >
-            <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>
+            <Suspense fallback={<RouteLoading label="正在加载首页…" />}>
               <Home active={isHome} />
             </Suspense>
           </div>
@@ -237,7 +252,7 @@ export function App() {
             className="route-shell route-shell--sub"
             key={path === '/settings' ? '/settings' : `${path}?${query.toString()}`}
           >
-            <Suspense fallback={<div className="route-loading" aria-hidden="true" />}>{page}</Suspense>
+            <Suspense fallback={<RouteLoading label="正在加载页面…" />}>{page}</Suspense>
           </div>
         )}
       </div>

@@ -531,168 +531,187 @@ function ThemeLivePreview({
   const sepTone = getSepTone(sep.level);
 
   return (
-    <div className="ts-stage-wrap">
-      <div className="ts-preview-canvas" style={canvasStyle}>
-        <div className="ts-preview-grid" style={gridStyle} aria-hidden="true" />
-
-        {/* Mini TopBar */}
-        <div className="ts-prev-topbar" style={topbarStyle}>
-          <span className="ts-prev-brand" style={{ color: tokens.text }}>
-            <span className="ts-prev-brand-dot" style={{ backgroundColor: tokens.accent }} />
-            知星
-          </span>
-          <div
-            className="ts-prev-nav"
-            style={{
-              backgroundColor: tokens.bgSoft,
-              border: `1px solid ${borderColor}`,
-            }}
-          >
-            <span
-              className="ts-prev-nav-item"
-              style={{
-                backgroundColor: tokens.surfaceElevated,
-                color: tokens.text,
-                fontWeight: 600,
-              }}
-            >
-              刷题
-            </span>
-            <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
-              图谱
-            </span>
-            <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
-              真题
-            </span>
-          </div>
-          <span
-            className="ts-prev-mode-badge"
-            style={{
-              color: tokens.text2,
-              backgroundColor: hexToRgba(tokens.accent, 0.14),
-              borderColor: hexToRgba(tokens.accent, 0.34),
-            }}
-          >
-            {isLight ? '浅色预览' : '深色预览'}
-          </span>
-        </div>
-
-        {/* Mini Practice Card */}
-        <div className="ts-prev-card" style={cardStyle}>
-          <div className="ts-prev-card-head">
-            <span
-              className="ts-prev-subject-pill"
-              style={{
-                color: tokens.accent,
-                backgroundColor: hexToRgba(tokens.accent, 0.14),
-                borderColor: hexToRgba(tokens.accent, 0.32),
-              }}
-            >
-              物理 · 电磁感应
-            </span>
-            <span className="ts-prev-meta" style={{ color: tokens.text3 }}>
-              03 / 10 · 实时卡片预览
-            </span>
-          </div>
-
-          <p
-            className="ts-prev-stem"
-            style={{ color: tokens.text, fontFamily: editorialFont }}
-          >
-            匀强磁场中，长度为 L 的导体棒以速度 v 垂直切割磁感线，产生的感应电动势为：
-          </p>
-
-          <div
-            className="ts-prev-formula"
-            style={{
-              backgroundColor: tokens.bgSoft,
-              borderColor,
-              borderRadius: innerRadius,
-              color: tokens.text,
-            }}
-          >
-            <span>E = B · L · v &nbsp;&nbsp;|&nbsp;&nbsp; f′(x) = 2x</span>
-            <span className="ts-prev-formula-note" style={{ color: tokens.text3 }}>
-              凹槽与公式底色
-            </span>
-          </div>
-
-          <div className="ts-prev-options">
-            <div
-              className="ts-prev-opt"
-              style={{
-                backgroundColor: hexToRgba(tokens.bgSoft, 0.72),
-                borderColor,
-                borderRadius: innerRadius,
-                color: tokens.text2,
-              }}
-            >
-              <span>A. 与磁感应强度 B 无关</span>
+    <div className="ts-stage-wrap" aria-label="主题效果实时预览窗口">
+      {/* Recessed Studio Showcase Mat wrapping a Mockup Browser/App Window */}
+      <div className="ts-preview-mat">
+        <div className="ts-preview-window">
+          {/* Mockup Window Chrome Bar: clearly identifies this block as a non-interactive preview */}
+          <div className="ts-preview-chrome">
+            <div className="ts-preview-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </div>
-            <div
-              className="ts-prev-opt"
-              style={{
-                backgroundColor: hexToRgba(tokens.accent, isLight ? 0.12 : 0.16),
-                borderColor: hexToRgba(tokens.accent, 0.65),
-                borderRadius: innerRadius,
-                color: tokens.text,
-                fontWeight: 560,
-              }}
-            >
-              <span>B. 与 B、L、v 成正比</span>
-              <span
-                className="ts-prev-opt-check"
+            <div className="ts-preview-address">
+              <span className="ts-preview-live-dot" aria-hidden="true" />
+              <span>界面实时预览 · {isLight ? '浅色模式' : '深色模式'}</span>
+            </div>
+            <span className="ts-preview-hint-pill">仅作效果示意</span>
+          </div>
+
+          <div className="ts-preview-canvas" style={canvasStyle} aria-hidden="true">
+            <div className="ts-preview-grid" style={gridStyle} aria-hidden="true" />
+
+            {/* Mini TopBar */}
+            <div className="ts-prev-topbar" style={topbarStyle}>
+              <span className="ts-prev-brand" style={{ color: tokens.text }}>
+                <span className="ts-prev-brand-dot" style={{ backgroundColor: tokens.accent }} />
+                知星
+              </span>
+              <div
+                className="ts-prev-nav"
                 style={{
-                  backgroundColor: tokens.accent,
-                  color: pickReadableInk(tokens.accent),
+                  backgroundColor: tokens.bgSoft,
+                  border: `1px solid ${borderColor}`,
                 }}
               >
-                <Icon name="check" size={10} />
-              </span>
-            </div>
-          </div>
-
-          <div className="ts-prev-footer">
-            <div className="ts-prev-btns">
-              <span
-                className="ts-prev-btn"
-                style={{
-                  backgroundColor: tokens.btnPrimaryBg,
-                  color: tokens.btnPrimaryInk,
-                  borderRadius: btnRadius,
-                }}
-              >
-                提交答案
-              </span>
-              <span
-                className="ts-prev-btn"
-                style={{
-                  backgroundColor: hexToRgba(tokens.surfaceElevated, 0.7),
-                  color: tokens.text2,
-                  borderColor: borderStrongColor,
-                  borderRadius: btnRadius,
-                  fontWeight: 500,
-                }}
-              >
-                看解析
-              </span>
-            </div>
-
-            <div className="ts-prev-statuses" aria-label="学情状态色预览">
-              {statusItems.map((item) => (
                 <span
-                  key={item.label}
-                  className="ts-prev-status-pill"
+                  className="ts-prev-nav-item"
                   style={{
-                    color: item.color,
-                    backgroundColor: hexToRgba(item.color, isLight ? 0.12 : 0.15),
-                    borderColor: hexToRgba(item.color, 0.34),
+                    backgroundColor: tokens.surfaceElevated,
+                    color: tokens.text,
+                    fontWeight: 600,
                   }}
                 >
-                  <span className="ts-prev-status-dot" style={{ backgroundColor: item.color }} />
-                  {item.label}
+                  刷题
                 </span>
-              ))}
+                <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
+                  图谱
+                </span>
+                <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
+                  真题
+                </span>
+              </div>
+              <span
+                className="ts-prev-mode-badge"
+                style={{
+                  color: tokens.text2,
+                  backgroundColor: hexToRgba(tokens.accent, 0.14),
+                  borderColor: hexToRgba(tokens.accent, 0.34),
+                }}
+              >
+                {isLight ? '浅色预览' : '深色预览'}
+              </span>
+            </div>
+
+            {/* Mini Practice Card */}
+            <div className="ts-prev-card" style={cardStyle}>
+              <div className="ts-prev-card-head">
+                <span
+                  className="ts-prev-subject-pill"
+                  style={{
+                    color: tokens.accent,
+                    backgroundColor: hexToRgba(tokens.accent, 0.14),
+                    borderColor: hexToRgba(tokens.accent, 0.32),
+                  }}
+                >
+                  物理 · 电磁感应
+                </span>
+                <span className="ts-prev-meta" style={{ color: tokens.text3 }}>
+                  03 / 10 · 示例题目
+                </span>
+              </div>
+
+              <p
+                className="ts-prev-stem"
+                style={{ color: tokens.text, fontFamily: editorialFont }}
+              >
+                匀强磁场中，长度为 L 的导体棒以速度 v 垂直切割磁感线，产生的感应电动势为：
+              </p>
+
+              <div
+                className="ts-prev-formula"
+                style={{
+                  backgroundColor: tokens.bgSoft,
+                  borderColor,
+                  borderRadius: innerRadius,
+                  color: tokens.text,
+                }}
+              >
+                <span>E = B · L · v &nbsp;&nbsp;|&nbsp;&nbsp; f′(x) = 2x</span>
+                <span className="ts-prev-formula-note" style={{ color: tokens.text3 }}>
+                  凹槽与公式底色
+                </span>
+              </div>
+
+              <div className="ts-prev-options">
+                <div
+                  className="ts-prev-opt"
+                  style={{
+                    backgroundColor: hexToRgba(tokens.bgSoft, 0.72),
+                    borderColor,
+                    borderRadius: innerRadius,
+                    color: tokens.text2,
+                  }}
+                >
+                  <span>A. 与磁感应强度 B 无关</span>
+                </div>
+                <div
+                  className="ts-prev-opt"
+                  style={{
+                    backgroundColor: hexToRgba(tokens.accent, isLight ? 0.12 : 0.16),
+                    borderColor: hexToRgba(tokens.accent, 0.65),
+                    borderRadius: innerRadius,
+                    color: tokens.text,
+                    fontWeight: 560,
+                  }}
+                >
+                  <span>B. 与 B、L、v 成正比</span>
+                  <span
+                    className="ts-prev-opt-check"
+                    style={{
+                      backgroundColor: tokens.accent,
+                      color: pickReadableInk(tokens.accent),
+                    }}
+                  >
+                    <Icon name="check" size={10} />
+                  </span>
+                </div>
+              </div>
+
+              <div className="ts-prev-footer">
+                <div className="ts-prev-btns">
+                  <span
+                    className="ts-prev-btn"
+                    style={{
+                      backgroundColor: tokens.btnPrimaryBg,
+                      color: tokens.btnPrimaryInk,
+                      borderRadius: btnRadius,
+                    }}
+                  >
+                    提交答案
+                  </span>
+                  <span
+                    className="ts-prev-btn"
+                    style={{
+                      backgroundColor: hexToRgba(tokens.surfaceElevated, 0.7),
+                      color: tokens.text2,
+                      borderColor: borderStrongColor,
+                      borderRadius: btnRadius,
+                      fontWeight: 500,
+                    }}
+                  >
+                    看解析
+                  </span>
+                </div>
+
+                <div className="ts-prev-statuses" aria-label="学情状态色预览">
+                  {statusItems.map((item) => (
+                    <span
+                      key={item.label}
+                      className="ts-prev-status-pill"
+                      style={{
+                        color: item.color,
+                        backgroundColor: hexToRgba(item.color, isLight ? 0.12 : 0.15),
+                        borderColor: hexToRgba(item.color, 0.34),
+                      }}
+                    >
+                      <span className="ts-prev-status-dot" style={{ backgroundColor: item.color }} />
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
