@@ -9,6 +9,7 @@ import {
 } from '../engine/store';
 import { AUDIO_PACK_META, normalizeAudioPack } from '../engine/audio';
 import { THEME_PRESETS } from '../lib/themeStudio';
+import { dispatchOnboardingOpen, getOnboardingProgress } from '../lib/onboarding';
 import { CREW, crewAsset, type PoseKey } from '../data/crew';
 import { dateKey, pct, relativeTime } from '../lib/format';
 import { navigate } from '../lib/router';
@@ -71,6 +72,14 @@ const SETTINGS_CATALOG: SettingCatalogItem[] = [
     keywords: '倒计时 考试 目标日期 高考 一诊 countdown exam',
     category: 'overview',
     focus: 'examCountdown',
+  },
+  {
+    id: 'onboardingGuide',
+    title: '新手教程与启航清单',
+    hint: '打开备考启航手册、重播首次建档或重置各页微提示',
+    keywords: '新手 教程 引导 启航 手册 帮助 提示 重播 tutorial onboarding guide help',
+    category: 'overview',
+    focus: 'onboardingGuide',
   },
   {
     id: 'selectedSubjects',
@@ -635,6 +644,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   const authError = logoutError || sync.authError;
 
   const workspaceMode = data.settings.workspaceMode ?? 'joint';
+  const onboardingProgress = useMemo(() => getOnboardingProgress(data), [data]);
   const activeCrewId = data.settings.activeCrewId ?? 'math';
   const activeCrew = useMemo(
     () => CREW.find((c) => c.id === activeCrewId) ?? CREW[0],
@@ -1209,6 +1219,48 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                           aria-label="目标考试日期"
                           onChange={(e) => patch({ examTargetDate: e.target.value })}
                         />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* 新手教程与启航清单 */}
+              <section className="settings-group" data-setting-id="onboardingGuide">
+                <h3 className="settings-group-title">新手教程与启航清单</h3>
+                <div className="obs-panel">
+                  <div className="obs-table">
+                    <div className="settings-row settings-row--static settings-row--wrap">
+                      <div className="settings-row-main">
+                        <strong className="settings-row-title">
+                          备考启航进度 · {onboardingProgress.completed}/{onboardingProgress.total}
+                        </strong>
+                        <span className="settings-row-hint">
+                          随时打开启航手册查看各页聚光灯导览、快捷键速查，或重置首次来访提示。
+                        </span>
+                      </div>
+                      <div className="settings-inline-inputs">
+                        <button
+                          type="button"
+                          className="obs-btn obs-btn--primary settings-action-btn"
+                          onClick={() => dispatchOnboardingOpen({ type: 'hub' })}
+                        >
+                          打开启航手册
+                        </button>
+                        <button
+                          type="button"
+                          className="obs-btn obs-btn--ghost settings-action-btn"
+                          onClick={() => dispatchOnboardingOpen({ type: 'welcome' })}
+                        >
+                          重新建档
+                        </button>
+                        <button
+                          type="button"
+                          className="obs-btn obs-btn--ghost settings-action-btn"
+                          onClick={() => dispatchOnboardingOpen({ type: 'reset' })}
+                        >
+                          重置全部提示
+                        </button>
                       </div>
                     </div>
                   </div>

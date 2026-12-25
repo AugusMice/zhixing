@@ -11,6 +11,7 @@ import type {
   WrongEntry,
 } from '../types';
 import { DAY_MS, dateKey, uid } from '../lib/format.ts';
+import { normalizeOnboarding } from '../lib/onboarding.ts';
 import { normalizeCustomTheme } from '../lib/themeStudio.ts';
 import { gradeFromResult, newCard, reviewCard } from './srs.ts';
 import { attemptCoins, attemptXp } from './game.ts';
@@ -121,6 +122,9 @@ function migrate(raw: Partial<AppData>): AppData {
       },
       ...(raw.settings?.customTheme
         ? { customTheme: normalizeCustomTheme(raw.settings.customTheme) }
+        : {}),
+      ...(raw.settings?.onboarding
+        ? { onboarding: normalizeOnboarding(raw.settings.onboarding) }
         : {}),
     },
     session: raw.session ?? null,

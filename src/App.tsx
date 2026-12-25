@@ -6,6 +6,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { RouteLoading } from './components/RouteLoading';
 import { Scratchpad } from './components/Scratchpad';
 import { DebugInspector } from './components/DebugInspector';
+import { OnboardingGuide } from './components/OnboardingGuide';
 
 // 非首页路由按需加载：把视图代码与课文等重数据切出主 chunk
 const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
@@ -261,6 +262,8 @@ export function App() {
       <DebugInspector path={path} segments={segments} hasTopBar={showTopBar} />
       {/* 全站标配悬浮草稿板：悬浮 / 停靠 / 透明叠层三形态，Alt+D 开合 */}
       {!isHome && <Scratchpad hasTopBar={showTopBar} />}
+      {/* 持久跨页新手教程与备考启航清单 */}
+      <OnboardingGuide path={path} ready={loadingComplete} />
     </div>
   );
 }

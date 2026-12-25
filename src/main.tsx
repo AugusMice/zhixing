@@ -14,6 +14,7 @@ import './styles-telemetry.css';
 import './styles-papers-hub.css';
 import './styles-settings.css';
 import './styles-debug.css';
+import './styles-onboarding.css';
 import './styles-lobby-v3.css';
 import './styles-theme-bridge.css';
 import { App } from './App';

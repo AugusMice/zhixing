@@ -15,6 +15,11 @@ import { updateSettings } from '../engine/store';
 import { isDaytime } from '../lib/theme';
 import { SCRATCHPAD_TOGGLE_EVENT } from '../lib/scratchpad';
 import {
+  dispatchOnboardingOpen,
+  getOnboardingProgress,
+  isExistingStudent,
+} from '../lib/onboarding';
+import {
   DEFAULT_WARP_ORIGIN,
   OBSERVATORY_SCENES,
   resolveWarpOrigin,
@@ -111,6 +116,10 @@ export function TopBar({ path }: { path: string }) {
     () => resolveWarpOrigin(data.settings.observatoryWarp, scene),
     [data.settings.observatoryWarp, scene],
   );
+  const guideProgress = useMemo(() => getOnboardingProgress(data), [data]);
+  const showGuideBadge =
+    !guideProgress.allDone &&
+    (!isExistingStudent(data) || Boolean(data.settings.onboarding));
   const isDefaultWarp =
     resolvedWarp.preset === DEFAULT_WARP_ORIGIN.preset &&
     Math.abs(resolvedWarp.x - DEFAULT_WARP_ORIGIN.x) < 0.001 &&
@@ -756,6 +765,28 @@ export function TopBar({ path }: { path: string }) {
 
           <span className="topbar-util-sep" aria-hidden="true" />
 
+          <button
+            type="button"
+            className={`topbar-guide-btn ${showGuideBadge ? 'has-progress' : ''}`}
+            onClick={() => dispatchOnboardingOpen({ type: 'hub' })}
+            aria-label={
+              showGuideBadge
+                ? `新手教程与启航清单（已完成 ${guideProgress.completed}/${guideProgress.total}）`
+                : '新手教程与本页导览'
+            }
+            title={
+              showGuideBadge
+                ? `备考启航清单 ${guideProgress.completed}/${guideProgress.total} · 点击查看当前页导览`
+                : '新手教程与当前页导览'
+            }
+          >
+            <Icon name="help" size={16} />
+            {showGuideBadge && (
+              <span className="topbar-guide-badge mono">
+                {guideProgress.completed}/{guideProgress.total}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             className="topbar-btn"

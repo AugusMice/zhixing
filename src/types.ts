@@ -441,6 +441,38 @@ export interface Settings {
   debugInspector?: boolean;
   /** 调试悬浮窗是否同时记录被静音或跳过的音效触发 */
   debugShowMutedAudio?: boolean;
+  /** 持久新手教程、启航清单与分页微提示状态 */
+  onboarding?: OnboardingState;
+}
+
+export type OnboardingMilestoneId =
+  | 'profile'
+  | 'practice'
+  | 'wrongbook'
+  | 'starmap'
+  | 'papers';
+
+export type OnboardingPageKey =
+  | 'home'
+  | 'drill'
+  | 'session'
+  | 'wrong'
+  | 'star'
+  | 'papers'
+  | 'texts'
+  | 'battle'
+  | 'advisor';
+
+export interface OnboardingState {
+  version: number;
+  /** 是否已完成或跳过首次极轻欢迎建档 */
+  welcomeDone: boolean;
+  /** 已明确完成的启航里程碑 */
+  completedMilestones: OnboardingMilestoneId[];
+  /** 已看/已关闭的各页面首次微提示 */
+  dismissedPages: OnboardingPageKey[];
+  /** 全部启航清单完成的时间戳 */
+  completedAt?: number;
 }
 
 export type SessionMode =

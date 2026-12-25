@@ -173,6 +173,7 @@ const SETTING_LABELS: Record<string, string> = {
   debugInspector: '调试悬浮窗',
   debugShowMutedAudio: '记录静音音效',
   customTheme: 'DIY 配色方案',
+  onboarding: '新手启航进度',
 };
 
 const VALUE_LABELS: Record<string, Record<string, string>> = {

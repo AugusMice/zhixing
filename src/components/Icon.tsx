@@ -42,6 +42,7 @@ export type IconName =
   | 'undo'
   | 'activity'
   | 'external-link'
+  | 'help'
   | 'pen';
 
 const paths: Record<IconName, ReactNode> = {
@@ -226,6 +227,13 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M4 20l4.2-.9L19 8.3a2.2 2.2 0 0 0-3.1-3.1L5.1 15.8 4 20z" />
       <path d="M13.8 7.2l3 3" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.7" />
+      <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
     </>
   ),
 };
