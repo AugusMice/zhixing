@@ -200,10 +200,14 @@ export function AudioWorkshop({
   const [highlightedSlot, setHighlightedSlot] = useState<ExtendedAudioCue | null>(null);
   const [dragSlot, setDragSlot] = useState<ExtendedAudioCue | null>(null);
   const [clipMetaMap, setClipMetaMap] = useState<Record<string, ClipProbeMeta>>({});
+  const [switchingPack, setSwitchingPack] = useState<CanonicalAudioPackId | null>(null);
+  const [switchingStyle, setSwitchingStyle] = useState<TactileStyleId | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<number | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const switchPackTimerRef = useRef<number | null>(null);
+  const switchStyleTimerRef = useRef<number | null>(null);
 
   const previewRef = useRef<AudioPreviewController | null>(null);
   if (!previewRef.current) {
@@ -223,6 +227,8 @@ export function AudioWorkshop({
     return () => {
       if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
       if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+      if (switchPackTimerRef.current !== null) window.clearTimeout(switchPackTimerRef.current);
+      if (switchStyleTimerRef.current !== null) window.clearTimeout(switchStyleTimerRef.current);
     };
   }, []);
 
@@ -887,19 +893,34 @@ export function AudioWorkshop({
               <div className="audio-ws__group-pills">
                 {group.packs.map((packId) => {
                   const isActive = activePack === packId;
+                  const isSwitching = switchingPack === packId;
                   return (
                     <button
                       key={packId}
                       type="button"
-                      className={`audio-ws__pill${isActive ? ' is-active' : ''}`}
+                      className={`audio-ws__pill${isActive ? ' is-active' : ''}${isSwitching ? ' is-switching' : ''}`}
                       aria-pressed={isActive}
+                      aria-busy={isSwitching}
                       onClick={() => {
                         if (packId === activePack) return;
-                        onChangePack(packId);
-                        notify(`已切换至「${getPackButtonLabel(packId)}」音效`);
+                        setSwitchingPack(packId);
+                        if (switchPackTimerRef.current !== null) {
+                          window.clearTimeout(switchPackTimerRef.current);
+                        }
+                        requestAnimationFrame(() => {
+                          onChangePack(packId);
+                          notify(`已切换至「${getPackButtonLabel(packId)}」音效`);
+                          switchPackTimerRef.current = window.setTimeout(() => {
+                            setSwitchingPack(null);
+                          }, 300);
+                        });
                       }}
                     >
-                      {isActive && <span className="audio-ws__pill-dot" aria-hidden="true" />}
+                      {isSwitching ? (
+                        <span className="audio-ws__spin" aria-hidden="true" />
+                      ) : isActive ? (
+                        <span className="audio-ws__pill-dot" aria-hidden="true" />
+                      ) : null}
                       <span>{getPackButtonLabel(packId)}</span>
                     </button>
                   );
@@ -967,16 +988,25 @@ export function AudioWorkshop({
             {TACTILE_STYLES.map((styleId) => {
               const meta = TACTILE_STYLE_META[styleId];
               const isActive = tactileStyle === styleId;
+              const isSwitching = switchingStyle === styleId;
               return (
                 <button
                   key={styleId}
                   type="button"
-                  className={`audio-ws__style-btn${isActive ? ' is-active' : ''}`}
+                  className={`audio-ws__style-btn${isActive ? ' is-active' : ''}${isSwitching ? ' is-switching' : ''}`}
                   aria-pressed={isActive}
+                  aria-busy={isSwitching}
                   onClick={() => {
                     if (styleId !== tactileStyle) {
+                      setSwitchingStyle(styleId);
+                      if (switchStyleTimerRef.current !== null) {
+                        window.clearTimeout(switchStyleTimerRef.current);
+                      }
                       onChangeTactileStyle(styleId);
                       notify(`已切换手感风格为「${meta.label}」`);
+                      switchStyleTimerRef.current = window.setTimeout(() => {
+                        setSwitchingStyle(null);
+                      }, 280);
                     }
                     handleToggleSlotControl('streak:s1', 'streak_1', {
                       packOverride: 'tactile',
@@ -986,7 +1016,11 @@ export function AudioWorkshop({
                   }}
                 >
                   <b>
-                    {isActive && <span className="audio-ws__style-dot" aria-hidden="true" />}
+                    {isSwitching ? (
+                      <span className="audio-ws__spin" aria-hidden="true" />
+                    ) : isActive ? (
+                      <span className="audio-ws__style-dot" aria-hidden="true" />
+                    ) : null}
                     {meta.label}
                   </b>
                   <small>{meta.badge}</small>

@@ -389,9 +389,54 @@
 }
 
 .companion-bar__avatar-wrap {
+  position: relative;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
+}
+
+.companion-bar__avatar-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--companion-accent) 30%, var(--cb-border));
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--companion-accent) 8%, transparent) 20%,
+      color-mix(in srgb, var(--companion-accent) 22%, rgba(255, 255, 255, 0.14)) 50%,
+      color-mix(in srgb, var(--companion-accent) 8%, transparent) 80%
+    );
+  background-size: 220% 100%;
+  animation: companion-shimmer 1.15s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.companion-bar__avatar-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--companion-accent) 26%, transparent);
+  border-top-color: var(--companion-accent);
+  animation: companion-spin 0.72s linear infinite;
+}
+
+@keyframes companion-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes companion-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Smooth vignette portrait crop */
@@ -414,7 +459,15 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -6px 10px -4px rgba(0, 0, 0, 0.28),
     0 3px 10px -5px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
+}
+
+.companion-bar__portrait.is-loaded {
+  opacity: 1;
+  transform: scale(1);
 }
 
 :root[data-theme='light'] .companion-bar__portrait {
@@ -805,6 +858,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .companion-bar,
+  .companion-bar__portrait,
   .companion-bar__icon-button,
   .companion-bar__mode-button,
   .cue-chip {
@@ -812,7 +866,9 @@
   }
 
   .companion-bar__streak-tag::after,
-  .companion-bar__streak-dot {
+  .companion-bar__streak-dot,
+  .companion-bar__avatar-skeleton,
+  .companion-bar__avatar-spin {
     animation: none !important;
   }
 

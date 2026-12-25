@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CREW, crewAsset, crewForSubject, type CrewMember, type PoseKey } from '../data/crew';
 import type { AudioPackId } from '../engine/audio';
 import '../styles-companion.css';
@@ -71,6 +71,18 @@ export function CompanionBar({
   const compact = answering;
   const showStreak = mode === 'joint' && streak >= 3;
   const showRevenge = mode === 'joint' && (isRevenge || mood === 'revenge');
+  const portraitSrc = crewAsset(member, POSE_FOR_MOOD[mood]);
+  const portraitRef = useRef<HTMLImageElement | null>(null);
+  const [portraitState, setPortraitState] = useState<'loading' | 'loaded' | 'error'>('loading');
+
+  useEffect(() => {
+    const img = portraitRef.current;
+    if (img && img.complete) {
+      setPortraitState(img.naturalWidth > 0 ? 'loaded' : 'error');
+    } else {
+      setPortraitState('loading');
+    }
+  }, [portraitSrc, mode, compact]);
 
   const toggleMode = () => {
     if (isControlled) {
@@ -87,14 +99,24 @@ export function CompanionBar({
       aria-label="角色陪伴栏"
       data-audio-pack={audioPack}
     >
-      <div className="companion-bar__avatar-wrap">
-        {mode === 'joint' && !compact ? (
-          <img
-            className="companion-bar__portrait"
-            src={crewAsset(member, POSE_FOR_MOOD[mood])}
-            alt={`${member.name}陪伴中`}
-            draggable={false}
-          />
+      <div className={`companion-bar__avatar-wrap${mode === 'joint' && !compact && portraitState === 'loading' ? ' is-loading' : ''}`}>
+        {mode === 'joint' && !compact && portraitState !== 'error' ? (
+          <>
+            {portraitState === 'loading' && (
+              <span className="companion-bar__avatar-skeleton" aria-hidden="true">
+                <span className="companion-bar__avatar-spin" />
+              </span>
+            )}
+            <img
+              ref={portraitRef}
+              className={`companion-bar__portrait${portraitState === 'loaded' ? ' is-loaded' : ''}`}
+              src={portraitSrc}
+              alt={`${member.name}陪伴中`}
+              draggable={false}
+              onLoad={() => setPortraitState('loaded')}
+              onError={() => setPortraitState('error')}
+            />
+          </>
         ) : (
           <span className="companion-bar__badge" style={{ '--crew-color': member.color } as React.CSSProperties} aria-hidden="true">{member.code.slice(-2)}</span>
         )}

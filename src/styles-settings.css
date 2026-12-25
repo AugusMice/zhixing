@@ -2966,11 +2966,88 @@
 }
 
 .settings-stage {
+  position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 22px;
   animation: settingsStageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.settings-stage-loader {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 2.5px;
+  margin-bottom: -14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--obs-brass) 16%, transparent);
+  pointer-events: none;
+}
+
+.settings-stage-loader::after {
+  content: '';
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--obs-brass) 45%,
+    color-mix(in srgb, var(--obs-ink) 80%, var(--obs-brass)) 65%,
+    transparent
+  );
+  animation: settingsBarSweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes settingsBarSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+.settings-mini-spinner {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--obs-brass) 26%, transparent);
+  border-top-color: var(--obs-brass);
+  animation: settingsSpin 0.68s linear infinite;
+}
+
+.settings-mini-spinner--crew {
+  width: 10px;
+  height: 10px;
+  border-color: color-mix(in srgb, var(--crew-prev-accent, var(--obs-brass)) 28%, transparent);
+  border-top-color: var(--crew-prev-accent, var(--obs-brass));
+}
+
+.settings-crew-chip-spin {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.6px solid color-mix(in srgb, var(--crew-color, var(--obs-brass)) 28%, transparent);
+  border-top-color: var(--crew-color, var(--obs-brass));
+  animation: settingsSpin 0.68s linear infinite;
+}
+
+@keyframes settingsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.settings-nav-btn.is-loading,
+.settings-mobile-pill.is-loading {
+  border-color: var(--obs-brass-line);
+  background: color-mix(in srgb, var(--obs-brass) 9%, var(--glass-bg));
 }
 
 .settings-group {
@@ -3111,6 +3188,8 @@
 }
 
 .settings-crew-preview__img {
+  position: relative;
+  z-index: 1;
   max-height: 100%;
   max-width: 100%;
   width: auto;
@@ -3118,8 +3197,119 @@
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
-  animation: crewPreviewFade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
+}
+
+.settings-crew-preview__img.is-pending {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+}
+
+.settings-crew-preview__img.is-ready {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.settings-crew-preview__img--ghost {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  opacity: 0.22;
+  filter: blur(4px) saturate(0.8);
+  pointer-events: none;
+}
+
+.settings-crew-preview__loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  border-radius: calc(var(--obs-r, 10px));
+  pointer-events: none;
+}
+
+.settings-crew-preview__shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--crew-prev-accent) 18%, rgba(255, 255, 255, 0.08)) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: crewShimmer 1.15s ease-in-out infinite;
+}
+
+.settings-crew-preview__spinner {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.2px solid color-mix(in srgb, var(--crew-prev-accent) 24%, transparent);
+  border-top-color: var(--crew-prev-accent);
+  box-shadow: 0 0 12px -2px color-mix(in srgb, var(--crew-prev-accent) 45%, transparent);
+  animation: settingsSpin 0.72s linear infinite;
+}
+
+.settings-crew-preview__loader-text {
+  position: relative;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 550;
+  color: var(--obs-ink-2);
+  background: color-mix(in srgb, var(--obs-surface-solid, #111620) 78%, transparent);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme='light'] .settings-crew-preview__loader-text {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.settings-crew-preview__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--obs-ink-3);
+  font-size: 0.72rem;
+}
+
+@keyframes crewShimmer {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -130% 0;
+  }
+}
+
+.settings-crew-pose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--obs-ink-3);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
 }
 
 :root[data-theme='light'] .settings-crew-preview__img {
@@ -3207,6 +3397,9 @@
 }
 
 .settings-crew-pose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 26px;
   padding: 0 11px;
   border-radius: 999px;
@@ -3245,9 +3438,49 @@
 
 @media (prefers-reduced-motion: reduce) {
   .settings-crew-preview__img,
-  .settings-crew-preview__info {
+  .settings-crew-preview__info,
+  .settings-crew-preview__shimmer,
+  .settings-crew-preview__spinner,
+  .settings-stage-loader::after,
+  .settings-mini-spinner,
+  .settings-crew-chip-spin,
+  .ts-preset-spinner,
+  .ts-applying-bar::after {
     animation: none !important;
   }
+}
+
+.ts-preset-card.is-applying {
+  border-color: var(--obs-brass);
+  pointer-events: none;
+}
+
+.ts-preset-spinner {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--obs-brass-ink) 32%, transparent);
+  border-top-color: var(--obs-brass-ink);
+  animation: settingsSpin 0.65s linear infinite;
+}
+
+.ts-applying-bar {
+  position: relative;
+  height: 2.5px;
+  margin-bottom: -10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--obs-brass) 16%, transparent);
+}
+
+.ts-applying-bar::after {
+  content: '';
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--obs-brass), transparent);
+  animation: settingsBarSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .settings-stage-head {

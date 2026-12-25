@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useApp } from '../state/AppState';
 import { computeCivilization } from '../engine/game';
 import {
@@ -605,6 +605,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState('');
 
+  const [isCategoryPending, startCategoryTransition] = useTransition();
   const [activeCategory, setActiveCategory] = useState<SettingsCategoryId>(() => {
     const tab = query?.get('tab') as SettingsCategoryId | null;
     if (tab && VALID_CATEGORIES.has(tab)) return tab;
@@ -612,6 +613,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
     if (query?.get('sub')) return 'appearance';
     return 'overview';
   });
+  const [switchingCategory, setSwitchingCategory] = useState<SettingsCategoryId | null>(null);
+  const switchCatTimerRef = useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [themeFocus, setThemeFocus] = useState<{
     tab?: string;
@@ -638,12 +641,31 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
     [activeCrewId],
   );
   const [previewPose, setPreviewPose] = useState<Extract<PoseKey, 'base' | 'pose_praise' | 'pose_guide'>>('base');
+  const previewSrc = crewAsset(activeCrew, previewPose);
+  const previewImgRef = useRef<HTMLImageElement | null>(null);
+  const [previewLoadedSrc, setPreviewLoadedSrc] = useState<string>('');
+  const [previewImgError, setPreviewImgError] = useState(false);
+  const previewLoading = !previewImgError && previewLoadedSrc !== previewSrc;
   const audioPack = data.settings.audioPack ?? 'quiet';
   const tactileStyle = data.settings.tactileStyle ?? 'valorant';
   const audioFadeIn = data.settings.audioFadeIn === true;
   const audioFadeOut = data.settings.audioFadeOut === true;
   const autoNextDelaySec = Math.max(0.5, Math.min(10, data.settings.autoNextDelaySec ?? 1));
   const muted = data.settings.muted === true;
+
+  useEffect(() => {
+    setPreviewImgError(false);
+    const img = previewImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0 && img.getAttribute('src') === previewSrc) {
+      setPreviewLoadedSrc(previewSrc);
+    }
+  }, [previewSrc]);
+
+  useEffect(() => {
+    return () => {
+      if (switchCatTimerRef.current !== null) window.clearTimeout(switchCatTimerRef.current);
+    };
+  }, []);
 
   const debugInspector = data.settings.debugInspector === true;
   const debugShowMutedAudio = data.settings.debugShowMutedAudio !== false;
@@ -756,15 +778,23 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
 
   const selectCategory = useCallback(
     (category: SettingsCategoryId) => {
+      if (category === activeCategory) return;
       clearSettingHighlight();
       setThemeFocus(null);
       setAudioFocus(null);
-      setActiveCategory(category);
+      setSwitchingCategory(category);
+      if (switchCatTimerRef.current !== null) window.clearTimeout(switchCatTimerRef.current);
+      startCategoryTransition(() => {
+        setActiveCategory(category);
+      });
+      switchCatTimerRef.current = window.setTimeout(() => {
+        setSwitchingCategory(null);
+      }, 280);
       if (window.scrollY > 180) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [clearSettingHighlight],
+    [activeCategory, clearSettingHighlight],
   );
 
   const searchResults = useMemo(() => {
@@ -952,15 +982,20 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         <nav className="settings-mobile-nav" aria-label="设置分类" data-no-swipe="true">
           {navItems.map((item) => {
             const isActive = activeCategory === item.id;
+            const isLoadingItem = switchingCategory === item.id && !isActive;
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`settings-mobile-pill${isActive ? ' is-active' : ''}`}
+                className={`settings-mobile-pill${isActive ? ' is-active' : ''}${isLoadingItem ? ' is-loading' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => selectCategory(item.id)}
               >
-                <Icon name={item.icon} size={14} />
+                {isLoadingItem ? (
+                  <span className="settings-mini-spinner" aria-hidden="true" />
+                ) : (
+                  <Icon name={item.icon} size={14} />
+                )}
                 <span>{item.shortTitle}</span>
                 {item.id === 'system' && debugInspector && (
                   <span className="settings-mobile-pill-dot" aria-hidden="true" />
@@ -986,16 +1021,21 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
           <nav className="settings-nav-list">
             {navItems.map((item) => {
               const isActive = activeCategory === item.id;
+              const isLoadingItem = switchingCategory === item.id && !isActive;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  className={`settings-nav-btn${isActive ? ' is-active' : ''}`}
+                  className={`settings-nav-btn${isActive ? ' is-active' : ''}${isLoadingItem ? ' is-loading' : ''}`}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => selectCategory(item.id)}
                 >
                   <span className="settings-nav-icon" aria-hidden="true">
-                    <Icon name={item.icon} size={16} />
+                    {isLoadingItem ? (
+                      <span className="settings-mini-spinner" />
+                    ) : (
+                      <Icon name={item.icon} size={16} />
+                    )}
                   </span>
                   <span className="settings-nav-copy">
                     <strong className="settings-nav-title">{item.title}</strong>
@@ -1008,7 +1048,13 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         </aside>
 
         {/* Right Focused Content Stage */}
-        <div className="settings-stage" key={activeCategory}>
+        <div
+          className={`settings-stage${isCategoryPending || switchingCategory ? ' is-switching' : ''}`}
+          key={activeCategory}
+        >
+          {(isCategoryPending || switchingCategory) && (
+            <div className="settings-stage-loader" role="progressbar" aria-label="切换页面中" />
+          )}
           {/* ==================== 1. 常规与账号 ==================== */}
           {activeCategory === 'overview' && (
             <>
@@ -1399,17 +1445,22 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       <div className="settings-crew-grid" role="radiogroup" aria-label="选择角色">
                         {CREW.map((c) => {
                           const on = c.id === activeCrewId;
+                          const chipLoading = on && previewLoading;
                           return (
                             <button
                               key={c.id}
                               type="button"
                               role="radio"
                               aria-checked={on}
-                              className={`settings-crew-chip${on ? ' is-on' : ''}`}
+                              className={`settings-crew-chip${on ? ' is-on' : ''}${chipLoading ? ' is-loading' : ''}`}
                               style={{ ['--crew-color' as string]: c.color }}
                               onClick={() => patch({ activeCrewId: c.id })}
                             >
-                              <span className="settings-crew-dot" aria-hidden="true" />
+                              {chipLoading ? (
+                                <span className="settings-crew-chip-spin" aria-hidden="true" />
+                              ) : (
+                                <span className="settings-crew-dot" aria-hidden="true" />
+                              )}
                               <span>{c.name}</span>
                             </button>
                           );
@@ -1417,18 +1468,45 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       </div>
 
                       <div
-                        className="settings-crew-preview"
+                        className={`settings-crew-preview${previewLoading ? ' is-loading' : ''}`}
                         style={{ ['--crew-color' as string]: activeCrew.color }}
                         aria-live="polite"
+                        aria-busy={previewLoading}
                       >
-                        <div className="settings-crew-preview__stage" aria-hidden="true">
-                          <img
-                            key={`${activeCrew.id}:${previewPose}`}
-                            className="settings-crew-preview__img"
-                            src={crewAsset(activeCrew, previewPose)}
-                            alt={`${activeCrew.name}立绘预览`}
-                            draggable={false}
-                          />
+                        <div className="settings-crew-preview__stage" aria-hidden={previewImgError ? undefined : 'true'}>
+                          {previewLoadedSrc && previewLoadedSrc !== previewSrc && !previewImgError && (
+                            <img
+                              className="settings-crew-preview__img settings-crew-preview__img--ghost"
+                              src={previewLoadedSrc}
+                              alt=""
+                              draggable={false}
+                            />
+                          )}
+                          {!previewImgError && (
+                            <img
+                              ref={previewImgRef}
+                              key={previewSrc}
+                              className={`settings-crew-preview__img${previewLoading ? ' is-pending' : ' is-ready'}`}
+                              src={previewSrc}
+                              alt={`${activeCrew.name}立绘预览`}
+                              draggable={false}
+                              onLoad={() => setPreviewLoadedSrc(previewSrc)}
+                              onError={() => setPreviewImgError(true)}
+                            />
+                          )}
+                          {previewLoading && (
+                            <div className="settings-crew-preview__loader" role="status">
+                              <span className="settings-crew-preview__shimmer" aria-hidden="true" />
+                              <span className="settings-crew-preview__spinner" aria-hidden="true" />
+                              <span className="settings-crew-preview__loader-text">立绘加载中…</span>
+                            </div>
+                          )}
+                          {previewImgError && (
+                            <div className="settings-crew-preview__fallback">
+                              <Icon name="user" size={26} />
+                              <span>立绘加载失败</span>
+                            </div>
+                          )}
                         </div>
                         <div className="settings-crew-preview__info" key={activeCrew.id}>
                           <div className="settings-crew-preview__head">
@@ -1451,17 +1529,24 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                                 { id: 'pose_praise', label: '称赞' },
                                 { id: 'pose_guide', label: '引导' },
                               ] as const
-                            ).map((pose) => (
-                              <button
-                                key={pose.id}
-                                type="button"
-                                className={`settings-crew-pose-btn${previewPose === pose.id ? ' is-on' : ''}`}
-                                aria-pressed={previewPose === pose.id}
-                                onClick={() => setPreviewPose(pose.id)}
-                              >
-                                {pose.label}
-                              </button>
-                            ))}
+                            ).map((pose) => {
+                              const poseOn = previewPose === pose.id;
+                              const poseLoading = poseOn && previewLoading;
+                              return (
+                                <button
+                                  key={pose.id}
+                                  type="button"
+                                  className={`settings-crew-pose-btn${poseOn ? ' is-on' : ''}${poseLoading ? ' is-loading' : ''}`}
+                                  aria-pressed={poseOn}
+                                  onClick={() => setPreviewPose(pose.id)}
+                                >
+                                  {poseLoading && (
+                                    <span className="settings-mini-spinner settings-mini-spinner--crew" aria-hidden="true" />
+                                  )}
+                                  <span>{pose.label}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>

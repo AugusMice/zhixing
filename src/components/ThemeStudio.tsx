@@ -769,10 +769,12 @@ export function ThemeStudio({
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState('');
+  const [applyingPresetId, setApplyingPresetId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
   const scrollTimerRef = useRef<number | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const applyPresetTimerRef = useRef<number | null>(null);
 
   const previewMode = config.enabled ? editMode : resolvedTheme;
   const previewTokens = config[previewMode];
@@ -796,6 +798,7 @@ export function ThemeStudio({
     return () => {
       if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
       if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+      if (applyPresetTimerRef.current !== null) window.clearTimeout(applyPresetTimerRef.current);
     };
   }, []);
 
@@ -904,20 +907,27 @@ export function ThemeStudio({
   const applyPreset = (presetId: string, enableNow = false) => {
     const preset = THEME_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    setApplyingPresetId(preset.id);
+    if (applyPresetTimerRef.current !== null) window.clearTimeout(applyPresetTimerRef.current);
     if (enableNow) {
       setEditMode(resolvedTheme);
     }
-    commit({
-      ...config,
-      enabled: enableNow ? true : config.enabled,
-      activePresetId: preset.id,
-      fontStyle: preset.fontStyle,
-      paperTone: preset.paperTone,
-      dark: { ...preset.dark },
-      light: { ...preset.light },
+    requestAnimationFrame(() => {
+      commit({
+        ...config,
+        enabled: enableNow ? true : config.enabled,
+        activePresetId: preset.id,
+        fontStyle: preset.fontStyle,
+        paperTone: preset.paperTone,
+        dark: { ...preset.dark },
+        light: { ...preset.light },
+      });
+      setHarmonySeed(preset[enableNow ? resolvedTheme : editMode].accent);
+      onToast(enableNow ? `已启用并套用预设「${preset.name}」` : `已套用预设「${preset.name}」`);
+      applyPresetTimerRef.current = window.setTimeout(() => {
+        setApplyingPresetId(null);
+      }, 280);
     });
-    setHarmonySeed(preset[enableNow ? resolvedTheme : editMode].accent);
-    onToast(enableNow ? `已启用并套用预设「${preset.name}」` : `已套用预设「${preset.name}」`);
   };
 
   const handleSeparationPreset = (level: 'soft' | 'clear' | 'solid') => {
@@ -1173,6 +1183,9 @@ export function ThemeStudio({
 
       {/* Unified Studio Workbench: live preview & curated presets always shown in identical style */}
       <div className="ts-workbench">
+        {applyingPresetId && (
+          <div className="ts-applying-bar" role="progressbar" aria-label="正在应用主题预设" />
+        )}
         {/* A. Active Track Switcher & Quick Utility Bar (only when enabled) */}
         {config.enabled && (
           <div className="ts-toolbar">
@@ -1248,13 +1261,15 @@ export function ThemeStudio({
           <div className="ts-presets-grid">
             {THEME_PRESETS.map((preset) => {
               const t = preset[previewMode];
+              const isApplying = applyingPresetId === preset.id;
               const isActive = config.enabled && config.activePresetId === preset.id;
               return (
                 <button
                   key={preset.id}
                   type="button"
-                  className={`ts-preset-card${isActive ? ' is-active' : ''}`}
+                  className={`ts-preset-card${isActive ? ' is-active' : ''}${isApplying ? ' is-applying' : ''}`}
                   title={preset.desc}
+                  aria-busy={isApplying}
                   onClick={() => applyPreset(preset.id, !config.enabled)}
                 >
                   <div
@@ -1284,9 +1299,13 @@ export function ThemeStudio({
                         style={{ backgroundColor: t.text2 }}
                       />
                     </div>
-                    {isActive && (
+                    {(isActive || isApplying) && (
                       <span className="ts-preset-check">
-                        <Icon name="check" size={11} />
+                        {isApplying ? (
+                          <span className="ts-preset-spinner" />
+                        ) : (
+                          <Icon name="check" size={11} />
+                        )}
                       </span>
                     )}
                   </div>

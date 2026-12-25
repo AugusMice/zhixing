@@ -243,6 +243,28 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--aw-ok) 25%, transparent);
 }
 
+.audio-ws__spin {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.8px solid color-mix(in srgb, var(--aw-primary-ink) 28%, transparent);
+  border-top-color: var(--aw-primary-ink);
+  animation: audio-spin 0.65s linear infinite;
+}
+
+.audio-ws__pill:not(.is-active) .audio-ws__spin,
+.audio-ws__style-btn:not(.is-active) .audio-ws__spin {
+  border-color: color-mix(in srgb, var(--aw-ink-2) 30%, transparent);
+  border-top-color: var(--aw-ink);
+}
+
+@keyframes audio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes audio-pill-pop {
   0% {
     transform: scale(0.95);
@@ -1249,7 +1271,8 @@
 
   .audio-ws__pill.is-active,
   .audio-ws__style-btn.is-active,
-  .audio-ws__desc {
+  .audio-ws__desc,
+  .audio-ws__spin {
     animation: none;
   }
 }
