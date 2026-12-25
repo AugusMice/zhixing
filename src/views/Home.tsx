@@ -630,21 +630,8 @@ export function Home({ active = true }: { active?: boolean }) {
     });
   };
 
-  const promptCountdown = () => {
-    const label = window.prompt('目标名称', data.settings.examTargetLabel ?? '一诊');
-    if (label == null) return;
-    const date = window.prompt('目标日期（YYYY-MM-DD）', data.settings.examTargetDate ?? '');
-    if (date == null) return;
-    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      toast('日期格式请使用 YYYY-MM-DD');
-      return;
-    }
-    update((d) =>
-      updateSettings(d, {
-        examTargetLabel: label.trim() || '目标考试',
-        examTargetDate: date,
-      }),
-    );
+  const openCountdownSettings = () => {
+    navigate('/settings?tab=overview&focus=examCountdown');
   };
 
   // Whisper from STAR or current crew warning
@@ -859,8 +846,8 @@ export function Home({ active = true }: { active?: boolean }) {
             <button
               type="button"
               className="hl-countdown"
-              title="设置备考目标日"
-              onClick={promptCountdown}
+              title="前往设置考试倒计时"
+              onClick={openCountdownSettings}
             >
               <span className="hl-countdown-dot" aria-hidden="true" />
               <span className="hl-countdown-label">{data.settings.examTargetLabel ?? '一诊'}</span>
@@ -930,6 +917,32 @@ export function Home({ active = true }: { active?: boolean }) {
           </section>
         )}
 
+        {/* Prominent floating dialogue bubble beside character */}
+        <button
+          type="button"
+          className="hl-speech-bubble"
+          onClick={interactCrew}
+          style={activeCrew ? { ['--crew-color' as string]: activeCrew.color } : undefined}
+          aria-live="polite"
+          aria-label={
+            activeCrew
+              ? `${activeCrew.name}：${speechLine || whisper}（点击继续对话）`
+              : `${speechLine || whisper}`
+          }
+          title="点击继续对话"
+        >
+          <span className="hl-speech-bubble-head">
+            <span className="hl-speech-bubble-dot" aria-hidden="true" />
+            <span className="hl-speech-bubble-speaker">{activeCrew?.name ?? 'STAR'}</span>
+            <span className="hl-speech-bubble-hint mono" aria-hidden="true">
+              点击对话 ↻
+            </span>
+          </span>
+          <span key={speechLine || whisper} className="hl-speech-bubble-text">
+            {speechLine || whisper}
+          </span>
+        </button>
+
         {/* ZONE 2B — Bottom-Left Borderless Film-Subtitle Anchor */}
         <section
           className="hl-seat"
@@ -992,10 +1005,6 @@ export function Home({ active = true }: { active?: boolean }) {
               </div>
             </>
           )}
-
-          <p key={speechLine || whisper} className="hl-seat-speech">
-            {speechLine || whisper}
-          </p>
         </section>
 
         {/* ZONE 3 — Single Cohesive Floating Right Command Column */}

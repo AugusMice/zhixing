@@ -302,6 +302,11 @@
   transform: translate3d(calc(var(--px, 0) * -2px), 4px, 0);
 }
 
+.obs-lobby--v3.is-warp-receding .hl-speech-bubble {
+  opacity: 0.56;
+  transform: translate3d(calc(var(--px, 0) * -4px), calc(var(--py, 0) * -2px + 4px), 0);
+}
+
 .obs-lobby--v3.is-warping .hl-hero::after {
   animation: hl-hero-warp-sheen 1040ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
 }
@@ -2014,6 +2019,137 @@
   animation: hl-pose-out 220ms ease-out both;
 }
 
+/* ── ZONE 2C: Prominent Floating Character Dialogue Bubble ────────────────── */
+.hl-speech-bubble {
+  position: absolute;
+  left: calc(33% + clamp(112px, 9.2vw, 158px));
+  top: clamp(92px, 16vh, 164px);
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  width: max-content;
+  min-width: 196px;
+  max-width: min(
+    336px,
+    calc(67% - clamp(112px, 9.2vw, 158px) - clamp(350px, 27.5vw, 424px) - clamp(48px, 4.8vw, 80px))
+  );
+  padding: 13px 17px 14px;
+  border-radius: 16px 16px 16px 6px;
+  border: 1px solid var(--hl-border-hover);
+  background: var(--hl-glass-hero);
+  backdrop-filter: var(--hl-blur);
+  -webkit-backdrop-filter: var(--hl-blur);
+  box-shadow: var(--hl-bevel), var(--hl-shadow-tile-hover);
+  color: var(--hl-ink);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate3d(
+    calc(var(--px, 0) * -4px),
+    calc(var(--py, 0) * -2px),
+    0
+  );
+  transition:
+    transform 180ms ease-out,
+    opacity 240ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+  animation: hl-enter-up 400ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+}
+
+.hl-speech-bubble::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: 14px;
+  width: 12px;
+  height: 12px;
+  border-left: 1px solid var(--hl-border-hover);
+  border-bottom: 1px solid var(--hl-border-hover);
+  background: var(--hl-glass-hero);
+  backdrop-filter: var(--hl-blur);
+  -webkit-backdrop-filter: var(--hl-blur);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  transform: rotate(45deg);
+  pointer-events: none;
+  transition: border-color 180ms ease;
+}
+
+.hl-speech-bubble:hover {
+  border-color: color-mix(in srgb, var(--crew-color, var(--hl-accent)) 48%, var(--hl-border-hover));
+  box-shadow:
+    var(--hl-bevel),
+    0 0 0 1px color-mix(in srgb, var(--crew-color, var(--hl-accent)) 18%, transparent),
+    0 18px 40px -14px rgba(0, 0, 0, 0.56);
+}
+
+.hl-speech-bubble:hover::before {
+  border-color: color-mix(in srgb, var(--crew-color, var(--hl-accent)) 48%, var(--hl-border-hover));
+}
+
+.hl-speech-bubble:focus-visible {
+  outline: 2px solid var(--crew-color, var(--hl-accent));
+  outline-offset: 4px;
+}
+
+:root[data-theme='light'] .hl-speech-bubble:hover {
+  box-shadow:
+    var(--hl-bevel),
+    0 0 0 1px color-mix(in srgb, var(--crew-color, var(--hl-accent)) 22%, transparent),
+    0 16px 34px -12px rgba(15, 23, 42, 0.22);
+}
+
+.hl-speech-bubble-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  font-size: 0.71rem;
+  letter-spacing: 0.06em;
+  color: var(--hl-ink-2);
+}
+
+.hl-speech-bubble-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--crew-color, var(--hl-accent));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--crew-color, var(--hl-accent)) 72%, transparent);
+  flex-shrink: 0;
+}
+
+.hl-speech-bubble-speaker {
+  font-weight: 600;
+  color: var(--hl-ink);
+}
+
+.hl-speech-bubble-hint {
+  margin-left: auto;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--hl-ink-3);
+  opacity: 0.72;
+  white-space: nowrap;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.hl-speech-bubble:hover .hl-speech-bubble-hint {
+  opacity: 1;
+  color: var(--hl-ink-2);
+}
+
+.hl-speech-bubble-text {
+  display: block;
+  font-size: clamp(0.92rem, 1.05vw, 1.02rem);
+  font-weight: 500;
+  line-height: 1.58;
+  letter-spacing: 0.02em;
+  color: var(--hl-ink);
+  animation: hl-speech-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* ── ZONE 2B: Bottom-Left Borderless Film-Subtitle Anchor (.hl-seat) ──────── */
 .hl-seat {
   position: absolute;
@@ -3088,6 +3224,10 @@
     bottom: 18px;
   }
 
+  .hl-speech-bubble {
+    top: clamp(72px, 12vh, 108px);
+  }
+
   .hl-hero {
     padding: 16px 18px 14px;
     gap: 12px;
@@ -3129,6 +3269,13 @@
 
   .hl-seat {
     max-width: min(390px, 38vw);
+  }
+
+  .hl-speech-bubble {
+    left: calc(30% + 92px);
+    top: clamp(78px, 13vh, 128px);
+    min-width: 176px;
+    max-width: min(260px, calc(70% - 92px - 350px - 56px));
   }
 
   .hl-date {
@@ -3210,6 +3357,28 @@
     max-width: 92vw;
   }
 
+  .hl-speech-bubble {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(560px, 100%);
+    max-width: 100%;
+    border-radius: 14px;
+    padding: 12px 15px 13px;
+  }
+
+  .hl-speech-bubble::before {
+    left: 50%;
+    bottom: auto;
+    top: -6px;
+    border-left: 1px solid var(--hl-border-hover);
+    border-top: 1px solid var(--hl-border-hover);
+    border-bottom: none;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
   .hl-seat {
     position: relative;
     left: auto;
@@ -3217,7 +3386,7 @@
     transform: none;
     width: min(560px, 100%);
     max-width: 100%;
-    margin-top: -12px;
+    margin-top: 0;
   }
 
   .hl-command {
@@ -3337,7 +3506,12 @@
 
   .hl-seat {
     gap: 6px;
-    margin-top: -10px;
+    margin-top: 0;
+  }
+
+  .hl-speech-bubble-text {
+    font-size: 0.9rem;
+    line-height: 1.52;
   }
 
   .hl-seat-name {
@@ -3397,11 +3571,14 @@
   .obs-lobby--v3 .obs-porthole-bg.is-shaking,
   .obs-lobby--v3.is-warping .hl-command,
   .obs-lobby--v3.is-warping .hl-seat,
+  .obs-lobby--v3.is-warping .hl-speech-bubble,
   .obs-lobby--v3.is-warping .hl-hero::after,
   .obs-home.obs-lobby--v3 > .hl-coord-lock,
   .hl-coord-rule,
   .hl-seat,
   .hl-seat-speech,
+  .hl-speech-bubble,
+  .hl-speech-bubble-text,
   .hl-command,
   .hl-portrait-img,
   .hl-portrait-img--leaving,
@@ -3417,6 +3594,7 @@
 
   .hl-portrait-parallax,
   .hl-seat,
+  .hl-speech-bubble,
   .hl-command,
   .hl-cta:hover,
   .hl-cta:active,
