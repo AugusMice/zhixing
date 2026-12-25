@@ -102,7 +102,7 @@ export function LoadingScreen({ visible }: LoadingScreenProps) {
           </g>
         </svg>
         <div className="obs-loading-brand">知星</div>
-        <span className="obs-loading-text mono">OBSERVATORY · 正在校准星穹</span>
+        <span className="obs-loading-text mono">ZHISTAR · 正在加载界面</span>
       </div>
     </div>
   );

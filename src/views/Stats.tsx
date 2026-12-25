@@ -212,11 +212,11 @@ export function Stats() {
   return (
     <div className="obs-view stats-view">
       <PageHeader
-        title="统计"
-        subtitle="数据只存在这台设备"
+        title="学习记录"
+        subtitle="展示本地及云端同步后的练习统计与薄弱知识点"
         right={
           <button type="button" className="obs-link-btn" onClick={() => navigate('/advisor')}>
-            <span>一诊参谋</span>
+            <span>备考分析</span>
             <Icon name="chevron-right" size={14} />
           </button>
         }
@@ -519,11 +519,11 @@ export function Stats() {
           <div className="obs-section-head">
             <div>
               <span className="obs-section-code">WEAK</span>
-              <h2>最该补的洞</h2>
+              <h2>薄弱知识点</h2>
             </div>
             <div className="obs-section-actions">
               <button type="button" className="obs-link-btn" onClick={() => navigate('/star')}>
-                <span>星图</span>
+                <span>知识图谱</span>
                 <Icon name="chevron-right" size={14} />
               </button>
             </div>

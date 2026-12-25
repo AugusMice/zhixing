@@ -208,9 +208,9 @@ export function Subjects() {
           <div className="obs-panel-head">
             <div className="obs-panel-tag">
               <div className="obs-dot obs-dot--white" />
-              <span>知识总星图</span>
+              <span>全科知识图谱</span>
             </div>
-            <span className="obs-panel-meta mono">ASTROMETRIC ATLAS</span>
+            <span className="obs-panel-meta mono">KNOWLEDGE GRAPH</span>
           </div>
 
           <div className="subj-prism-body">
@@ -254,7 +254,7 @@ export function Subjects() {
             <div className="subj-prism-info">
               <div className="subj-prism-stats">
                 <div className="subj-prism-stat">
-                  <span>星球总数</span>
+                  <span>知识点总数</span>
                   <strong className="mono">{content.kps.length}</strong>
                 </div>
                 <div className="subj-prism-stat">
@@ -267,7 +267,7 @@ export function Subjects() {
                 </div>
               </div>
               <p className="subj-prism-note">
-                跨科知识总览：固定树状看脉络层级，原子引力图观测跨知识点联系与考频热区。
+                跨科知识总览：树状视图查看章节层级，关系图谱查看跨知识点关联与高频考点。
               </p>
               <div className="subj-prism-cta">
                 <button
@@ -362,13 +362,13 @@ export function Subjects() {
 
           <button type="button" className="subj-gateway-card" onClick={() => navigate('/battle')}>
             <div className="subj-gw-top">
-              <span className="subj-gw-tag">战斗</span>
+              <span className="subj-gw-tag">演练</span>
               <span className="subj-gw-icon">
                 <Icon name="compass" size={14} />
               </span>
             </div>
-            <strong className="subj-gw-title">星域战斗</strong>
-            <span className="subj-gw-desc">用薄弱知识点打穿敌方舰队</span>
+            <strong className="subj-gw-title">勘探演练</strong>
+            <span className="subj-gw-desc">用薄弱知识点进行卡牌闯关刷题</span>
           </button>
         </div>
       </section>

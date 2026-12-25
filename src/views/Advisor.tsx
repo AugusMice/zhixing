@@ -457,7 +457,7 @@ export function Advisor() {
         </div>
         <div className="adv-breakdown">
           <div className="adv-breakdown-row">
-            <span>星图底盘</span>
+            <span>知识掌握基线</span>
             <div className="adv-breakdown-track">
               <div className="adv-breakdown-fill" style={{ width: `${Math.round(est.chassis * 100)}%` }} />
             </div>
@@ -505,8 +505,8 @@ export function Advisor() {
   return (
     <div className="view obs-view adv-view">
       <PageHeader
-        title="一诊参谋"
-        subtitle="只读你的学习数据，估分要真刀真枪的限时卷才给"
+        title="备考分析"
+        subtitle="基于你的练习与限时模拟卷数据生成估分与提分建议"
         right={
           <div className="adv-head-actions">
             <button
@@ -514,7 +514,7 @@ export function Advisor() {
               className="obs-btn obs-btn--ghost adv-btn-sm"
               onClick={() => navigate('/stats')}
             >
-              测算记录
+              学习记录
             </button>
           </div>
         }

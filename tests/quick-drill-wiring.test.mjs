@@ -20,9 +20,9 @@ const subjectDetail = read('src/views/SubjectDetail.tsx');
 const home = read('src/views/Home.tsx');
 const lobbyCss = read('src/styles-lobby.css');
 
-test('App.tsx：注册 /drill 路由并将 /battle 加入 FULL_ROUTES（保留 Scratchpad）', () => {
+test('App.tsx：注册 /drill 路由，仅 /session 保持全屏（保留 Scratchpad）', () => {
   assert.match(app, /import\('\.\/views\/QuickDrill'\)/);
-  assert.match(app, /const FULL_ROUTES = new Set\(\['\/session',\s*'\/battle'\]\)/);
+  assert.match(app, /const FULL_ROUTES = new Set\(\['\/session'\]\)/);
   assert.match(app, /else if \(path === '\/drill'\) page = <QuickDrill query=\{query\} \/>;/);
   assert.match(app, /<Scratchpad hasTopBar=\{showTopBar\} \/>/);
 });

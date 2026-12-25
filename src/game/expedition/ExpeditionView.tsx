@@ -99,7 +99,7 @@ function initialAnswerPayload(q: Question): AnswerPayload | null {
   return null;
 }
 
-export function ExpeditionView({ onSwitchLegacy, onExit }: ExpeditionViewProps) {
+export function ExpeditionView({ onSwitchLegacy }: ExpeditionViewProps) {
   const { data, content, questions, questionsById, kpStats, update, toast } = useApp();
 
   const savedRun = useMemo(
@@ -869,16 +869,6 @@ export function ExpeditionView({ onSwitchLegacy, onExit }: ExpeditionViewProps) 
             <p>将高考真实题库化为算力卡组，在尘带、深空与视界中校准负熵星图。</p>
           </div>
           <div className="exp-topbar__actions">
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => {
-                if (onExit) onExit();
-                else window.location.hash = '#/';
-              }}
-            >
-              ← 返回大厅
-            </button>
             {activeRun && activeRun.status === 'in_progress' && (
               <button type="button" className="btn btn--primary" onClick={handleResumeRun}>
                 断点续航（{ACT_NAMES[activeRun.act]} · 节点 {activeRun.visitedNodeIds.length}/
@@ -1022,15 +1012,7 @@ export function ExpeditionView({ onSwitchLegacy, onExit }: ExpeditionViewProps) 
       !flyingCard &&
       !stageEnc.hand.some((card) => card.cost <= stageEnc.energy),
   );
-  const handleExitExpedition = () => {
-    if (onExit) {
-      onExit();
-      return;
-    }
-    window.location.hash = '#/';
-  };
-
-  // ==================== 2. 航次进行中 · 沉浸全屏游戏主界面 ====================
+  // ==================== 2. 航次进行中 · 非全屏单屏主界面 ====================
   return (
     <div
       ref={shellRef}
@@ -1041,16 +1023,6 @@ export function ExpeditionView({ onSwitchLegacy, onExit }: ExpeditionViewProps) 
       <header className="exp-hud exp-hud--play">
         <div className="exp-hud__inner">
           <div className="exp-hud__brand">
-            <button
-              type="button"
-              className="exp-hud-back"
-              onClick={handleExitExpedition}
-              title="返回观测大厅"
-              aria-label="返回观测大厅"
-            >
-              <span aria-hidden="true">←</span>
-              <span className="exp-hud-back__text">返回</span>
-            </button>
             <span className="exp-badge">
               第 {activeRun.act} 幕 · {activeRun.actName}
             </span>

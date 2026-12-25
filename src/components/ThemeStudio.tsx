@@ -559,7 +559,7 @@ function ThemeLivePreview({
               刷题
             </span>
             <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
-              星图
+              图谱
             </span>
             <span className="ts-prev-nav-item" style={{ color: tokens.text3 }}>
               真题
@@ -573,7 +573,7 @@ function ThemeLivePreview({
               borderColor: hexToRgba(tokens.accent, 0.34),
             }}
           >
-            {isLight ? '晨曦预览' : '空夜预览'}
+            {isLight ? '浅色预览' : '深色预览'}
           </span>
         </div>
 
@@ -1223,9 +1223,9 @@ export function ThemeStudio({
                   onClick={() => setEditMode('dark')}
                 >
                   <Icon name="moon" size={14} />
-                  <span>编辑空夜（Dark）</span>
+                  <span>深色模式（Dark）</span>
                   {resolvedTheme === 'dark' && (
-                    <span className="ts-live-dot" title="当前站点正处于此模式" />
+                    <span className="ts-live-dot" title="当前正处于此模式" />
                   )}
                 </button>
                 <button
@@ -1234,7 +1234,7 @@ export function ThemeStudio({
                   onClick={() => setEditMode('light')}
                 >
                   <Icon name="sun" size={14} />
-                  <span>编辑晨曦（Light）</span>
+                  <span>浅色模式（Light）</span>
                   {resolvedTheme === 'light' && (
                     <span className="ts-live-dot" title="当前站点正处于此模式" />
                   )}
@@ -1950,11 +1950,10 @@ export function ThemeStudio({
                     <div className="ts-subcard-row">
                       <div className="settings-row-main">
                         <strong className="settings-row-title">
-                          同步强调色与磨砂材质至主界面 HUD
+                          同步强调色与材质至首页界面
                         </strong>
                         <span className="settings-row-hint">
-                          默认关闭以保持主界面观测大厅原汁原味；开启后仅同步主界面 HUD
-                          卡片与按钮风格，不影响 3D 天体舷窗与跃迁效果。
+                          默认关闭以保持首页原生风格；开启后仅同步首页卡片与按钮配色，不影响 3D 背景渲染效果。
                         </span>
                       </div>
                       <button
@@ -1962,7 +1961,7 @@ export function ThemeStudio({
                         className={`switch ${config.applyToHomeHud ? 'is-on' : ''}`}
                         role="switch"
                         aria-checked={config.applyToHomeHud}
-                        aria-label="同步强调色与磨砂材质至主界面 HUD"
+                        aria-label="同步强调色与材质至首页界面"
                         onClick={() =>
                           commit({ ...config, applyToHomeHud: !config.applyToHomeHud })
                         }

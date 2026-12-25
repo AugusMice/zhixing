@@ -9,6 +9,7 @@ import {
 } from '../engine/store';
 import { AUDIO_PACK_META, normalizeAudioPack } from '../engine/audio';
 import { THEME_PRESETS } from '../lib/themeStudio';
+import { CREW } from '../data/crew';
 import { dateKey, pct, relativeTime } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon, type IconName } from '../components/Icon';
@@ -18,22 +19,22 @@ import { AudioWorkshop } from '../components/AudioWorkshop';
 import { ThemeStudio } from '../components/ThemeStudio';
 import type { Settings as SettingsType } from '../types';
 
-type SettingsCategoryId = 'overview' | 'appearance' | 'audio' | 'study' | 'system';
+type SettingsCategoryId = 'overview' | 'study' | 'appearance' | 'audio' | 'system';
 
 const VALID_CATEGORIES = new Set<SettingsCategoryId>([
   'overview',
+  'study',
   'appearance',
   'audio',
-  'study',
   'system',
 ]);
 
 const CATEGORY_SHORT_LABEL: Record<SettingsCategoryId, string> = {
-  overview: '总览',
-  appearance: '外观',
-  audio: '声学',
-  study: '节奏',
-  system: '调试与数据',
+  overview: '常规与账号',
+  study: '学习与刷题',
+  appearance: '外观与主题',
+  audio: '形象与音效',
+  system: '数据与高级',
 };
 
 const AUDIO_PACK_LABEL_OVERRIDE: Record<string, string> = {
@@ -54,140 +55,28 @@ interface SettingCatalogItem {
 
 const SETTINGS_CATALOG: SettingCatalogItem[] = [
   {
-    id: 'theme',
-    title: '主题明暗基调',
-    hint: '自动时段、晨曦浅色或空夜深色切换',
-    keywords: '主题 自动 晨曦 空夜 深色 浅色 暗黑 白天 护眼 theme dark light',
-    category: 'appearance',
-    focus: 'theme',
+    id: 'accountSync',
+    title: '账号与云端同步',
+    hint: '登录 wris.me 账号，开启多设备自动合并同步',
+    keywords: '账号 登录 同步 云端 wris.me 多设备 sync',
+    category: 'overview',
+    focus: 'accountSync',
   },
   {
-    id: 'fontSize',
-    title: '全站字号大小',
-    hint: '小 / 中 / 大三档阅读字号缩放',
-    keywords: '字号 字体大小 小 中 大 阅读 fontsize',
-    category: 'appearance',
-    focus: 'fontSize',
+    id: 'examCountdown',
+    title: '考试倒计时设置',
+    hint: '自定义首页显示的目标考试名称与日期',
+    keywords: '倒计时 考试 目标日期 高考 一诊 countdown exam',
+    category: 'overview',
+    focus: 'examCountdown',
   },
   {
-    id: 'diy-surface',
-    title: '页面底色与卡片层级',
-    hint: '调整画布主底色、卡片底色、边框与层级区分度',
-    keywords: '底色 背景 卡片 面板 边框 分层 区分度 护眼 颜色 配色 diy surface bg',
-    category: 'appearance',
-    sub: 'surface',
-    focus: 'surface',
-  },
-  {
-    id: 'diy-bg',
-    title: '页面主底色',
-    hint: '自定义页面最底层的画布背景颜色',
-    keywords: '主底色 画布 背景色 bg background',
-    category: 'appearance',
-    sub: 'surface',
-    focus: 'bg',
-  },
-  {
-    id: 'diy-typography',
-    title: '文字颜色与对比度',
-    hint: '精调正文、次级文字色与实时 WCAG 可读性检测',
-    keywords: '文字 颜色 对比度 可读性 正文 text ink',
-    category: 'appearance',
-    sub: 'typography',
-    focus: 'text',
-  },
-  {
-    id: 'diy-fontStyle',
-    title: '全站字体气质（无衬线 / 宋体 / 混排）',
-    hint: '切换现代无衬线、文学衬线或题干混排典藏',
-    keywords: '字体 衬线 宋体 无衬线 混排 排版 font',
-    category: 'appearance',
-    sub: 'typography',
-    focus: 'fontStyle',
-  },
-  {
-    id: 'diy-paperTone',
-    title: '试卷与长文护眼纸面',
-    hint: '真题阅读与古诗文区域的宣白/暖黄护眼底纸',
-    keywords: '纸面 护眼纸 暖黄 宣白 试卷 古诗文 长文 paper',
-    category: 'appearance',
-    sub: 'typography',
-    focus: 'paperTone',
-  },
-  {
-    id: 'diy-accent',
-    title: '强调色与主按钮配色',
-    hint: '定制高亮强调色、焦点环与主操作按钮配色',
-    keywords: '强调色 按钮 主色 高亮 accent button',
-    category: 'appearance',
-    sub: 'accent',
-    focus: 'accent',
-  },
-  {
-    id: 'diy-semantic',
-    title: '学情状态色（正确 / 动摇 / 薄弱 / 精通）',
-    hint: '自定义答对、预警、错题与星辰掌握状态色',
-    keywords: '正确 错误 动摇 薄弱 精通 状态色 语义色 ok warn bad mastered',
-    category: 'appearance',
-    sub: 'semantic',
-    focus: 'ok',
-  },
-  {
-    id: 'diy-material',
-    title: '磨砂玻璃、圆角与背景光晕',
-    hint: '调整面板透明度、毛玻璃模糊、圆角与光晕强度',
-    keywords: '磨砂 玻璃 模糊 透明 圆角 阴影 光晕 材质 hud blur glass radius',
-    category: 'appearance',
-    sub: 'material',
-    focus: 'glassBlur',
-  },
-  {
-    id: 'diy-library',
-    title: '主题方案库与分享码',
-    hint: '保存双轨自定义配色方案，或通过分享码/JSON 导入导出',
-    keywords: '方案库 保存主题 分享码 导入主题 导出主题 预设 library',
-    category: 'appearance',
-    sub: 'library',
-  },
-  {
-    id: 'workspaceMode',
-    title: '星伴工作台模式',
-    hint: '切换「常规测算」极简模式或「联合观测」全程陪跑',
-    keywords: '星伴 陪伴 联合观测 常规测算 立绘 台词 workspace companion',
-    category: 'audio',
-    focus: 'workspaceMode',
-  },
-  {
-    id: 'audioPack',
-    title: '答题音效包与手感风格',
-    hint: '在静谧、战术、FPS 手感组、中/外网梗与自定义间切换',
-    keywords: '音效 声音 静谧 战术 手感 瓦罗兰特 cs2 网梗 热梗 抽象 audio pack',
-    category: 'audio',
-    focus: 'audioPack',
-  },
-  {
-    id: 'muted',
-    title: '全局音效静音开关',
-    hint: '一键开启或静音刷题陪伴音效（试听仍可发声）',
-    keywords: '静音 闭麦 声音开关 音效开关 mute',
-    category: 'audio',
-    focus: 'muted',
-  },
-  {
-    id: 'audioFade',
-    title: '音效渐入与渐出包络',
-    hint: '柔和起音防贴脸，切题尾音平滑淡出',
-    keywords: '渐入 渐出 淡入 淡出 包络 fade',
-    category: 'audio',
-    focus: 'audioFade',
-  },
-  {
-    id: 'audioPool',
-    title: '本地真音频工坊（上传 / .zxpack）',
-    hint: '拖拽上传本地短音频至任意槽位，或导入导出音效包',
-    keywords: '上传音频 本地音频 挂载 替换音效 zxpack 槽位 自定义音效',
-    category: 'audio',
-    focus: 'audioPool',
+    id: 'selectedSubjects',
+    title: '选科筛选与抽题范围',
+    hint: '限定每日练习与错题本中出现的备考科目',
+    keywords: '选科 科目 物理 化学 政治 地理 筛选 范围 subjects',
+    category: 'study',
+    focus: 'selectedSubjects',
   },
   {
     id: 'dailyNew',
@@ -208,74 +97,202 @@ const SETTINGS_CATALOG: SettingCatalogItem[] = [
   {
     id: 'showTimer',
     title: '答题计时',
-    hint: '记录每题作答用时并参与复习熟练度评分',
+    hint: '记录每题作答用时并参与熟练度评估',
     keywords: '计时 时间 用时 专注 timer',
     category: 'study',
     focus: 'showTimer',
   },
   {
     id: 'autoNext',
-    title: '答对自动下一题与等待秒数',
-    hint: '即时反馈模式下答对后自动切题并可设停顿秒数',
+    title: '答对自动下一题与等待时间',
+    hint: '即时反馈模式下答对后自动切题，可设停顿秒数',
     keywords: '自动切题 下一题 延迟 等待 秒数 autoNext',
     category: 'study',
     focus: 'autoNext',
   },
   {
-    id: 'selectedSubjects',
-    title: '选科筛选与抽题范围',
-    hint: '限定双轨抽题与错题本中出现的备考科目',
-    keywords: '选科 科目 物理 化学 政治 地理 筛选 范围 subjects',
-    category: 'study',
-    focus: 'selectedSubjects',
-  },
-  {
     id: 'favorites',
-    title: '收藏练习',
-    hint: '直接开启一组已加星标收藏题目的专项练习',
+    title: '收藏题目练习',
+    hint: '开启一组已收藏题目的专项练习',
     keywords: '收藏 星标 收藏练习 favorite',
     category: 'study',
     focus: 'favorites',
   },
   {
+    id: 'theme',
+    title: '主题模式（浅色 / 深色）',
+    hint: '跟随时间自动切换，或固定浅色 / 深色界面',
+    keywords: '主题 自动 浅色 深色 晨曦 空夜 暗黑 白天 护眼 theme dark light',
+    category: 'appearance',
+    focus: 'theme',
+  },
+  {
+    id: 'fontSize',
+    title: '界面字号',
+    hint: '小 / 中 / 大三档正文与题干阅读字号',
+    keywords: '字号 字体大小 小 中 大 阅读 fontsize',
+    category: 'appearance',
+    focus: 'fontSize',
+  },
+  {
+    id: 'diy-surface',
+    title: '页面底色与卡片层级',
+    hint: '自定义背景底色、卡片底色、边框与区分度',
+    keywords: '底色 背景 卡片 面板 边框 分层 区分度 护眼 颜色 配色 diy surface bg',
+    category: 'appearance',
+    sub: 'surface',
+    focus: 'surface',
+  },
+  {
+    id: 'diy-bg',
+    title: '页面主底色',
+    hint: '自定义页面最底层的画布背景颜色',
+    keywords: '主底色 画布 背景色 bg background',
+    category: 'appearance',
+    sub: 'surface',
+    focus: 'bg',
+  },
+  {
+    id: 'diy-typography',
+    title: '文字颜色与对比度',
+    hint: '调整正文、次级文字颜色及 WCAG 可读性检测',
+    keywords: '文字 颜色 对比度 可读性 正文 text ink',
+    category: 'appearance',
+    sub: 'typography',
+    focus: 'text',
+  },
+  {
+    id: 'diy-fontStyle',
+    title: '字体风格（无衬线 / 宋体 / 混排）',
+    hint: '切换现代无衬线、衬线宋体或题干混排',
+    keywords: '字体 衬线 宋体 无衬线 混排 排版 font',
+    category: 'appearance',
+    sub: 'typography',
+    focus: 'fontStyle',
+  },
+  {
+    id: 'diy-paperTone',
+    title: '试卷与长文护眼纸色',
+    hint: '真题阅读与古诗文区域的护眼底纸色调',
+    keywords: '纸面 护眼纸 暖黄 宣白 试卷 古诗文 长文 paper',
+    category: 'appearance',
+    sub: 'typography',
+    focus: 'paperTone',
+  },
+  {
+    id: 'diy-accent',
+    title: '强调色与主按钮配色',
+    hint: '定制高亮强调色、焦点环与主按钮颜色',
+    keywords: '强调色 按钮 主色 高亮 accent button',
+    category: 'appearance',
+    sub: 'accent',
+    focus: 'accent',
+  },
+  {
+    id: 'diy-semantic',
+    title: '学习状态配色（正确 / 预警 / 薄弱 / 精通）',
+    hint: '自定义答对、提醒、错题与掌握状态色',
+    keywords: '正确 错误 动摇 薄弱 精通 状态色 语义色 ok warn bad mastered',
+    category: 'appearance',
+    sub: 'semantic',
+    focus: 'ok',
+  },
+  {
+    id: 'diy-material',
+    title: '磨砂玻璃、圆角与光晕',
+    hint: '调整卡片透明度、模糊强度、圆角与背景光晕',
+    keywords: '磨砂 玻璃 模糊 透明 圆角 阴影 光晕 材质 hud blur glass radius',
+    category: 'appearance',
+    sub: 'material',
+    focus: 'glassBlur',
+  },
+  {
+    id: 'diy-library',
+    title: '主题方案库与分享码',
+    hint: '保存自定义配色方案，或通过分享码/JSON 导入导出',
+    keywords: '方案库 保存主题 分享码 导入主题 导出主题 预设 library',
+    category: 'appearance',
+    sub: 'library',
+  },
+  {
+    id: 'activeCrew',
+    title: '主页与答题角色选择',
+    hint: '选择在首页和刷题页面展示的学科角色形象',
+    keywords: '形象 角色 立绘 换人 星伴 crew avatar character',
+    category: 'audio',
+    focus: 'activeCrew',
+  },
+  {
+    id: 'workspaceMode',
+    title: '答题陪伴模式',
+    hint: '切换「简洁模式」低干扰或「陪伴模式」角色立绘陪练',
+    keywords: '陪伴 形象 星伴 联合观测 常规测算 简洁模式 陪伴模式 立绘 台词 workspace companion',
+    category: 'audio',
+    focus: 'workspaceMode',
+  },
+  {
+    id: 'audioPack',
+    title: '答题音效包与手感风格',
+    hint: '在静谧、仪表、FPS 手感组、中/外网梗与自定义间切换',
+    keywords: '音效 声音 声学 静谧 战术 手感 瓦罗兰特 cs2 网梗 热梗 audio pack',
+    category: 'audio',
+    focus: 'audioPack',
+  },
+  {
+    id: 'muted',
+    title: '答题音效总开关',
+    hint: '开启或关闭答题反馈音效（试听按钮仍可发声）',
+    keywords: '静音 闭麦 声音开关 音效开关 mute',
+    category: 'audio',
+    focus: 'muted',
+  },
+  {
+    id: 'audioFade',
+    title: '音效渐入与渐出',
+    hint: '柔和起音防突兀，切题时尾音平滑淡出',
+    keywords: '渐入 渐出 淡入 淡出 包络 fade',
+    category: 'audio',
+    focus: 'audioFade',
+  },
+  {
+    id: 'audioPool',
+    title: '本地音频上传与音效包导入',
+    hint: '上传本地短音频替换任意反馈音效，或导入导出 .zxpack',
+    keywords: '上传音频 本地音频 挂载 替换音效 zxpack 槽位 自定义音效',
+    category: 'audio',
+    focus: 'audioPool',
+  },
+  {
+    id: 'dataBackup',
+    title: '导出 / 导入 / 清空学习数据',
+    hint: '本地 JSON 备份迁移或清空当前学习记录',
+    keywords: '导出 导入 备份 json 清空 重置 数据 backup export import',
+    category: 'system',
+    focus: 'dataBackup',
+  },
+  {
     id: 'debugInspector',
-    title: '实时调试悬浮窗（星站调试仪）',
-    hint: '全站悬浮查看本页设置、点选元素改色、追踪音效触发（Alt+I）',
-    keywords: '调试 悬浮窗 调试仪 debug inspector alt+i 点选 改色 音效追踪 定位',
+    title: '页面调试悬浮窗',
+    hint: '全站悬浮查看当前页设置、点选元素改色与追踪音效（Alt+I）',
+    keywords: '调试 悬浮窗 调试仪 星站 debug inspector alt+i 点选 改色 音效追踪',
     category: 'system',
     focus: 'debugInspector',
   },
   {
     id: 'debugShowMutedAudio',
     title: '记录静默与被跳过音效',
-    hint: '在调试仪音效流水里保留静音或回退记录，便于排查没响原因',
+    hint: '在调试工具的音效流水里保留静音或回退记录，便于排查无声原因',
     keywords: '静音日志 调试音效 排查 没响 muted audio log',
     category: 'system',
     focus: 'debugShowMutedAudio',
   },
   {
     id: 'portholeDebug',
-    title: '舷窗渲染实验室',
-    hint: '调试观测大厅天体 WebGL 着色器与视口参数',
-    keywords: '舷窗 webgl 着色器 天体 渲染 实验室 porthole',
+    title: '3D 背景渲染调试',
+    hint: '调试首页 WebGL 背景着色器与渲染视口参数',
+    keywords: '3d 背景 舷窗 webgl 着色器 渲染 实验室 porthole',
     category: 'system',
     focus: 'portholeDebug',
-  },
-  {
-    id: 'accountSync',
-    title: 'wris.me 账号与云端同步',
-    hint: '登录账号以开启多设备自动合并同步与手动同步',
-    keywords: '账号 登录 同步 云端 wris.me 多设备 sync',
-    category: 'overview',
-    focus: 'accountSync',
-  },
-  {
-    id: 'dataBackup',
-    title: '导出 / 导入 / 清空学习数据',
-    hint: '本地 JSON 备份迁移或重置学习记录',
-    keywords: '导出 导入 备份 json 清空 重置 数据 backup export import',
-    category: 'system',
-    focus: 'dataBackup',
   },
 ];
 
@@ -534,7 +551,7 @@ function SettingsSearchBox({
         <div className="settings-search-results" role="listbox" aria-label="设置搜索结果">
           {results.length === 0 ? (
             <div className="settings-search-empty">
-              没有找到匹配的设置，试试「底色」「音效」「自动切题」或「调试」
+              未找到匹配项，可尝试搜索「选科」「字号」「音效」或「备份」
             </div>
           ) : (
             results.map((item, idx) => (
@@ -612,8 +629,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   const authBusy = !sync.authChecked || logoutBusy;
   const authError = logoutError || sync.authError;
 
-  // v0.9: 星伴工作台与声学预设
   const workspaceMode = data.settings.workspaceMode ?? 'joint';
+  const activeCrewId = data.settings.activeCrewId ?? 'math';
   const audioPack = data.settings.audioPack ?? 'quiet';
   const tactileStyle = data.settings.tactileStyle ?? 'valorant';
   const audioFadeIn = data.settings.audioFadeIn === true;
@@ -622,7 +639,6 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   const muted = data.settings.muted === true;
   const previewSubjectId = data.settings.examSubjects?.[0] ?? content.subjects[0]?.id ?? null;
 
-  // v1.0: 星站调试悬浮窗配置
   const debugInspector = data.settings.debugInspector === true;
   const debugShowMutedAudio = data.settings.debugShowMutedAudio !== false;
 
@@ -630,7 +646,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   const audioPackLabel =
     AUDIO_PACK_LABEL_OVERRIDE[canonicalPack] ?? AUDIO_PACK_META[canonicalPack].label;
   const themeLabel =
-    data.settings.theme === 'auto' ? '自动' : data.settings.theme === 'light' ? '晨曦' : '空夜';
+    data.settings.theme === 'auto' ? '自动' : data.settings.theme === 'light' ? '浅色' : '深色';
   const customEnabled = data.settings.customTheme?.enabled === true;
   const activePresetName = useMemo(() => {
     const presetId = data.settings.customTheme?.activePresetId;
@@ -679,7 +695,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
     [clearSettingHighlight],
   );
 
-  // Seamless URL query deep-link synchronization (for Debug Inspector & external jumps)
+  // URL query deep-link synchronization (for Debug Inspector & external jumps)
   const queryString = query?.toString() ?? '';
   useEffect(() => {
     if (!queryString) return;
@@ -827,8 +843,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
     patch({ debugInspector: next });
     toast(
       next
-        ? '已开启星站调试悬浮窗（按 Alt+I 可随时收起或展开）'
-        : '已关闭星站调试悬浮窗',
+        ? '已开启页面调试悬浮窗（按 Alt+I 可随时展开或收起）'
+        : '已关闭页面调试悬浮窗',
     );
   };
 
@@ -867,6 +883,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
     }
   };
 
+  // 符合使用频率与直觉的顺序：常规与账号 → 学习与刷题 → 外观与主题 → 形象与音效 → 数据与高级
   const navItems: {
     id: SettingsCategoryId;
     title: string;
@@ -876,46 +893,46 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
   }[] = [
     {
       id: 'overview',
-      title: '总览与引导',
-      shortTitle: '总览',
-      icon: 'compass',
-      status: account ? '快速导航 · 已同步' : '快速导航 · 账号与档案',
+      title: '常规与账号',
+      shortTitle: '常规',
+      icon: 'user',
+      status: account ? '已登录 · 自动同步' : '未登录 · 倒计时与档案',
+    },
+    {
+      id: 'study',
+      title: '学习与刷题',
+      shortTitle: '学习',
+      icon: 'target',
+      status: `新题 ${data.settings.dailyNew} · 复习 ${data.settings.dailyReview}`,
     },
     {
       id: 'appearance',
       title: '外观与主题',
       shortTitle: '外观',
       icon: 'palette',
-      status: `${themeLabel} · ${customEnabled ? activePresetName ?? '已开 DIY' : '原生'}`,
+      status: `${themeLabel} · ${customEnabled ? activePresetName ?? '自定义' : '默认'}`,
     },
     {
       id: 'audio',
-      title: '星伴与声学',
-      shortTitle: '声学',
+      title: '形象与音效',
+      shortTitle: '形象音效',
       icon: 'volume',
-      status: `${workspaceMode === 'joint' ? '联合观测' : '常规测算'} · ${muted ? '已静音' : audioPackLabel}`,
-    },
-    {
-      id: 'study',
-      title: '学习节奏',
-      shortTitle: '节奏',
-      icon: 'target',
-      status: `新题 ${data.settings.dailyNew} · 复习 ${data.settings.dailyReview}`,
+      status: `${workspaceMode === 'joint' ? '陪伴模式' : '简洁模式'} · ${muted ? '静音' : audioPackLabel}`,
     },
     {
       id: 'system',
-      title: '调试与数据',
-      shortTitle: '调试与数据',
+      title: '数据与高级',
+      shortTitle: '数据高级',
       icon: 'sliders',
-      status: debugInspector ? '调试仪已开' : '备份与关于',
+      status: debugInspector ? '备份 · 调试已开' : '备份、调试与关于',
     },
   ];
 
-  const searchPlaceholder = '搜索设置：底色、护眼、音效、自动切题、调试悬浮窗…';
+  const searchPlaceholder = '搜索设置：选科、字号、音效、倒计时、备份…';
 
   return (
     <div className="obs-view settings-view settings-view--guided" ref={containerRef}>
-      <PageHeader title="设置中心" subtitle="外观、声学、学习节奏与实时调试工作台" />
+      <PageHeader title="设置" subtitle="管理账号同步、学习计划、外观主题、形象音效与本地数据" />
 
       {/* Mobile Search + Scrollable Category Pill Rail (< 880px) */}
       <div className="settings-mobile-bar">
@@ -926,11 +943,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
           onSelect={handleSelectSearchItem}
           placeholder={searchPlaceholder}
         />
-        <nav
-          className="settings-mobile-nav"
-          aria-label="设置分类"
-          data-no-swipe="true"
-        >
+        <nav className="settings-mobile-nav" aria-label="设置分类" data-no-swipe="true">
           {navItems.map((item) => {
             const isActive = activeCategory === item.id;
             return (
@@ -961,7 +974,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
             onChange={setSearchQuery}
             results={searchResults}
             onSelect={handleSelectSearchItem}
-            placeholder="搜索底色、音效、自动切题…"
+            placeholder="搜索设置项…"
           />
 
           <nav className="settings-nav-list">
@@ -986,178 +999,21 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
               );
             })}
           </nav>
-
-          {/* Compact Quick-Switch Footer: Floating Debug Inspector */}
-          <div className="settings-rail-footer">
-            <div className={`settings-rail-debug${debugInspector ? ' is-active' : ''}`}>
-              <div className="settings-rail-debug-info">
-                <span className="settings-rail-debug-icon" aria-hidden="true">
-                  <Icon name="bug" size={14} />
-                </span>
-                <div className="settings-rail-debug-copy">
-                  <strong>星站调试悬浮窗</strong>
-                  <span>{debugInspector ? '全站已悬浮 · Alt+I' : '实时改色与音效追踪'}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`switch switch--sm ${debugInspector ? 'is-on' : ''}`}
-                role="switch"
-                aria-checked={debugInspector}
-                aria-label="快捷开关星站调试悬浮窗"
-                onClick={() => toggleDebugInspector(!debugInspector)}
-              >
-                <i />
-              </button>
-            </div>
-          </div>
         </aside>
 
         {/* Right Focused Content Stage */}
         <div className="settings-stage" key={activeCategory}>
-          {/* ==================== CATEGORY 1: OVERVIEW ==================== */}
+          {/* ==================== 1. 常规与账号 ==================== */}
           {activeCategory === 'overview' && (
             <>
-              <section className="obs-section settings-guide-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">QUICK START</span>
-                    <h2>从这里开始 · 常用配置引导</h2>
-                  </div>
-                  <span className="settings-stage-pill">按需进入工作台</span>
-                </div>
+              <header className="settings-stage-head">
+                <h2>常规与账号</h2>
+                <p>管理云端同步账号、首页考试倒计时与个人学习概况。</p>
+              </header>
 
-                <div className="settings-guide-grid">
-                  {/* Card 1: Appearance */}
-                  <button
-                    type="button"
-                    className="settings-guide-card"
-                    onClick={() => selectCategory('appearance')}
-                  >
-                    <div className="settings-guide-top">
-                      <span className="settings-guide-icon" aria-hidden="true">
-                        <Icon name="palette" size={18} />
-                      </span>
-                      <span className={`settings-guide-badge${customEnabled ? ' is-accent' : ''}`}>
-                        {themeLabel} · {customEnabled ? activePresetName ?? 'DIY 已开' : '原生'}
-                      </span>
-                    </div>
-                    <h3 className="settings-guide-title">界面配色与护眼主题</h3>
-                    <p className="settings-guide-desc">
-                      调底色、卡片层级区分度、护眼预设与字体，实时预览明暗双轨。
-                    </p>
-                    <span className="settings-guide-cta">
-                      <span>配置外观与主题</span>
-                      <Icon name="chevron-right" size={14} />
-                    </span>
-                  </button>
-
-                  {/* Card 2: Audio & Companion */}
-                  <button
-                    type="button"
-                    className="settings-guide-card"
-                    onClick={() => selectCategory('audio')}
-                  >
-                    <div className="settings-guide-top">
-                      <span className="settings-guide-icon" aria-hidden="true">
-                        <Icon name="volume" size={18} />
-                      </span>
-                      <span className={`settings-guide-badge${!muted ? ' is-accent' : ''}`}>
-                        {muted ? '已静音' : audioPackLabel} ·{' '}
-                        {workspaceMode === 'joint' ? '联合观测' : '常规测算'}
-                      </span>
-                    </div>
-                    <h3 className="settings-guide-title">答题音效与星伴陪跑</h3>
-                    <p className="settings-guide-desc">
-                      切换静谧/手感/网梗音色，或挂载本地短音频，实时预览星伴栏。
-                    </p>
-                    <span className="settings-guide-cta">
-                      <span>进入声学工坊</span>
-                      <Icon name="chevron-right" size={14} />
-                    </span>
-                  </button>
-
-                  {/* Card 3: Study Rhythm */}
-                  <button
-                    type="button"
-                    className="settings-guide-card"
-                    onClick={() => selectCategory('study')}
-                  >
-                    <div className="settings-guide-top">
-                      <span className="settings-guide-icon" aria-hidden="true">
-                        <Icon name="target" size={18} />
-                      </span>
-                      <span className="settings-guide-badge">
-                        新题 {data.settings.dailyNew} · 复习 {data.settings.dailyReview}
-                        {selectedSubjectsCount > 0 ? ` · ${selectedSubjectsCount} 科` : ''}
-                      </span>
-                    </div>
-                    <h3 className="settings-guide-title">每日题量与选科范围</h3>
-                    <p className="settings-guide-desc">
-                      设定每日刷题上限、自动切题等待与选科过滤，稳步推进记忆曲线。
-                    </p>
-                    <span className="settings-guide-cta">
-                      <span>调整学习节奏</span>
-                      <Icon name="chevron-right" size={14} />
-                    </span>
-                  </button>
-
-                  {/* Card 4: Floating Debug Inspector (Inline Switch) */}
-                  <div
-                    className={`settings-guide-card settings-guide-card--debug${
-                      debugInspector ? ' is-active' : ''
-                    }`}
-                  >
-                    <div className="settings-guide-top">
-                      <span className="settings-guide-icon settings-guide-icon--debug" aria-hidden="true">
-                        <Icon name="bug" size={18} />
-                      </span>
-                      <div className="settings-guide-debug-ctrl">
-                        <span className={`settings-guide-badge${debugInspector ? ' is-live' : ''}`}>
-                          {debugInspector ? '悬浮运行中' : '未开启'}
-                        </span>
-                        <button
-                          type="button"
-                          className={`switch switch--sm ${debugInspector ? 'is-on' : ''}`}
-                          role="switch"
-                          aria-checked={debugInspector}
-                          aria-label="开启实时调试悬浮窗（星站调试仪）"
-                          onClick={() => toggleDebugInspector(!debugInspector)}
-                        >
-                          <i />
-                        </button>
-                      </div>
-                    </div>
-                    <h3 className="settings-guide-title">实时调试悬浮窗（星站调试仪）</h3>
-                    <p className="settings-guide-desc">
-                      开启后在全站任意页面悬浮，可查看本页可改设置、点选元素实时改色、追踪每次触发的音效并一键定位修改（快捷键 Alt+I）。
-                    </p>
-                    <div className="settings-guide-debug-foot">
-                      <span className="settings-kbd">Alt + I</span>
-                      <button
-                        type="button"
-                        className="settings-guide-link"
-                        onClick={() => {
-                          setActiveCategory('system');
-                          triggerSettingJump('debugInspector');
-                        }}
-                      >
-                        <span>详细选项</span>
-                        <Icon name="chevron-right" size={13} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* Account & Cloud Sync */}
-              <section className="obs-section" data-setting-id="accountSync">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">SYNC</span>
-                    <h2>账号与云端同步</h2>
-                  </div>
-                </div>
+              {/* 账号与云端同步 */}
+              <section className="settings-group" data-setting-id="accountSync">
+                <h3 className="settings-group-title">账号与云端同步</h3>
                 <div className="obs-panel">
                   <div className="obs-table">
                     <div className="settings-row settings-row--static">
@@ -1177,8 +1033,8 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                         </span>
                         <span className="settings-row-hint">
                           {account
-                            ? '已通过 wris.me 账号登录'
-                            : '登录 wris.me 账号以开启多设备云端自动同步。'}
+                            ? '已通过 wris.me 账号登录，学习数据自动云端备份'
+                            : '登录 wris.me 账号后，可在多台设备间自动同步学习进度与错题本。'}
                         </span>
                       </div>
                       {account ? (
@@ -1205,7 +1061,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                     {account && (
                       <div className="settings-row settings-row--static">
                         <div className="settings-row-main">
-                          <strong className="settings-row-title">云端同步</strong>
+                          <strong className="settings-row-title">同步状态</strong>
                           <span className="settings-row-hint">{syncHint}</span>
                         </div>
                         <button
@@ -1229,21 +1085,61 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                 </div>
               </section>
 
-              {/* Civilization Archive + Favorite Practice Quick Entry */}
-              <section className="obs-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">ARCHIVE</span>
-                    <h2>求知文明档案</h2>
+              {/* 目标考试倒计时 */}
+              <section className="settings-group" data-setting-id="examCountdown">
+                <h3 className="settings-group-title">考试倒计时</h3>
+                <div className="obs-panel">
+                  <div className="obs-table">
+                    <Toggle
+                      label="在首页显示倒计时"
+                      hint="在首页左上角展示距离目标考试的剩余天数"
+                      value={data.settings.showCountdown !== false}
+                      onChange={(showCountdown) => patch({ showCountdown })}
+                    />
+                    <div
+                      className={`settings-row settings-row--static settings-row--wrap${
+                        data.settings.showCountdown === false ? ' settings-row--dimmed' : ''
+                      }`}
+                    >
+                      <div className="settings-row-main">
+                        <strong className="settings-row-title">目标考试与日期</strong>
+                        <span className="settings-row-hint">
+                          填写考试名称（如“一诊”“高考”）与考试日期
+                        </span>
+                      </div>
+                      <div className="settings-inline-inputs">
+                        <input
+                          type="text"
+                          className="settings-input settings-input--sm"
+                          value={data.settings.examTargetLabel ?? '一诊'}
+                          placeholder="考试名称"
+                          aria-label="目标考试名称"
+                          maxLength={16}
+                          onChange={(e) => patch({ examTargetLabel: e.target.value })}
+                        />
+                        <input
+                          type="date"
+                          className="settings-input"
+                          value={data.settings.examTargetDate ?? ''}
+                          aria-label="目标考试日期"
+                          onChange={(e) => patch({ examTargetDate: e.target.value })}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
+              </section>
+
+              {/* 学习概况 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">学习概况</h3>
                 <div className="obs-panel settings-civ-panel">
                   <div className="settings-civ-body">
                     <div className="settings-civ-head">
                       <div className="settings-civ-ring">
                         <Ring
                           value={civ.levelNeed === 0 ? 0 : civ.levelInto / civ.levelNeed}
-                          size={84}
+                          size={78}
                           stroke={6}
                           label={`Lv.${civ.level}`}
                           sub={`${civ.levelInto}/${civ.levelNeed}`}
@@ -1251,262 +1147,44 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                         />
                       </div>
                       <div className="settings-civ-info">
-                        <span className="settings-civ-kicker">
-                          CIVILIZATION ARCHIVE · T{civ.techTier}
-                        </span>
-                        <h3 className="settings-civ-title">求知文明</h3>
+                        <h3 className="settings-civ-title">当前学习等级</h3>
                         <p className="settings-civ-sub">
-                          累计 {civ.totalAnswered} 次作答 · 正确率 {pct(civ.accuracy)}
+                          累计作答 {civ.totalAnswered} 题 · 综合正确率 {pct(civ.accuracy)}
                         </p>
                         <div className="settings-civ-pills">
                           <span className="settings-civ-pill">
-                            <Icon name="star" size={12} /> 点亮 {civ.litSystems}/{civ.totalSystems}
+                            <Icon name="star" size={12} /> 已掌握学科 {civ.litSystems}/
+                            {civ.totalSystems}
                           </span>
                           <span className="settings-civ-pill">
-                            <Icon name="sparkles" size={12} /> 舰队战力 {civ.fleetPower}
-                          </span>
-                          <span className="settings-civ-pill">
-                            <Icon name="target" size={12} /> 科技 T{civ.techTier}
+                            <Icon name="target" size={12} /> 已收藏 {data.favorites.length} 题
                           </span>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="settings-archive-action">
-                    <button
-                      type="button"
-                      className="settings-row settings-row--action"
-                      disabled={data.favorites.length === 0}
-                      onClick={handleStartFavorites}
-                    >
-                      <div className="settings-row-main">
-                        <strong className="settings-row-title">收藏练习</strong>
-                        <span className="settings-row-hint">
-                          {data.favorites.length > 0
-                            ? `${data.favorites.length} 道收藏，立刻开练一组 ${Math.min(10, data.favorites.length)} 题`
-                            : '在科目题库里点星标即可收藏'}
-                        </span>
-                      </div>
-                      <Icon name="star" className="settings-row-icon settings-row-icon--accent" />
-                    </button>
-                  </div>
-                  <div className="obs-console-foot">
-                    <span className="obs-whisper-dot" />
-                    <p className="obs-whisper">
-                      文明等级来自学习经验；之后接入游戏系统时，这份档案会直接变成你的势力初始状态。
-                    </p>
-                  </div>
                 </div>
               </section>
             </>
           )}
 
-          {/* ==================== CATEGORY 2: APPEARANCE ==================== */}
-          {activeCategory === 'appearance' && (
-            <>
-              <header className="settings-stage-head">
-                <span className="obs-section-code">APPEARANCE</span>
-                <h2>外观与主题</h2>
-                <p>
-                  调整明暗基调、全站字号，或在下方 DIY 工坊中自由定制每一层色彩与磨砂材质。
-                </p>
-              </header>
-
-              <div className="obs-panel">
-                <div className="obs-table">
-                  <Segmented
-                    settingId="theme"
-                    label="主题"
-                    hint="自动模式按时间切换：06:00–18:00 为白天晨曦，18:00–06:00 为夜间空夜"
-                    value={data.settings.theme}
-                    options={[
-                      { value: 'auto', label: '自动' },
-                      { value: 'light', label: '晨曦' },
-                      { value: 'dark', label: '空夜' },
-                    ]}
-                    onChange={(theme) => patch({ theme })}
-                  />
-                  <Segmented
-                    settingId="fontSize"
-                    label="字号"
-                    hint="控制全站正文、题干与选项的舒适阅读字号"
-                    value={data.settings.fontSize}
-                    options={[
-                      { value: 'sm', label: '小' },
-                      { value: 'md', label: '中' },
-                      { value: 'lg', label: '大' },
-                    ]}
-                    onChange={(fontSize) => patch({ fontSize })}
-                  />
-                </div>
-              </div>
-
-              <div className="obs-panel theme-studio-panel">
-                <ThemeStudio
-                  themeSetting={data.settings.theme}
-                  resolvedTheme={resolvedTheme}
-                  value={data.settings.customTheme}
-                  onChange={(customTheme) => patch({ customTheme })}
-                  onSwitchThemeMode={(theme) => patch({ theme })}
-                  onToast={toast}
-                  focusTab={themeFocus?.tab}
-                  focusToken={themeFocus?.token}
-                  focusNonce={themeFocus?.nonce}
-                />
-              </div>
-            </>
-          )}
-
-          {/* ==================== CATEGORY 3: AUDIO & COMPANION ==================== */}
-          {activeCategory === 'audio' && (
-            <>
-              <header className="settings-stage-head">
-                <span className="obs-section-code">COMPANION & AUDIO</span>
-                <h2>星伴与声学</h2>
-                <p>
-                  配置星伴工作台陪跑形式，试听并自定义每一次答对、连杀与错题反馈的声学体验。
-                </p>
-              </header>
-
-              <div className="obs-panel settings-companion-panel">
-                <div className="obs-table">
-                  <Segmented
-                    settingId="workspaceMode"
-                    label="工作台模式"
-                    hint="常规测算：安静低干扰，只留一个小徽章；联合观测：星伴立绘、台词与连击全程陪跑"
-                    value={workspaceMode}
-                    options={[
-                      { value: 'routine', label: '常规测算' },
-                      { value: 'joint', label: '联合观测' },
-                    ]}
-                    onChange={(nextMode) => patch({ workspaceMode: nextMode })}
-                  />
-                </div>
-                <div className="companion-preview">
-                  <CompanionBar
-                    subjectId={previewSubjectId}
-                    activeCrewId={data.settings.activeCrewId}
-                    workspaceMode={workspaceMode}
-                    onToggleWorkspaceMode={() =>
-                      patch({ workspaceMode: workspaceMode === 'routine' ? 'joint' : 'routine' })
-                    }
-                    audioPack={audioPack}
-                    muted={muted}
-                    onToggleMute={() => patch({ muted: !muted })}
-                    mood="praise"
-                    streak={3}
-                  />
-                  <p className="companion-preview__hint">
-                    预览：刷题页顶部通讯栏的真实形态，随上面的模式与下方音效包即时变化。
-                  </p>
-                </div>
-              </div>
-
-              <div className="obs-panel settings-audio-panel">
-                <AudioWorkshop
-                  audioPack={audioPack}
-                  tactileStyle={tactileStyle}
-                  muted={muted}
-                  fadeIn={audioFadeIn}
-                  fadeOut={audioFadeOut}
-                  onChangePack={(nextPack) => patch({ audioPack: nextPack })}
-                  onChangeTactileStyle={(nextStyle) => patch({ tactileStyle: nextStyle })}
-                  onChangeMuted={(nextMuted) => patch({ muted: nextMuted })}
-                  onChangeFadeIn={(nextFadeIn) => patch({ audioFadeIn: nextFadeIn })}
-                  onChangeFadeOut={(nextFadeOut) => patch({ audioFadeOut: nextFadeOut })}
-                  onToast={toast}
-                  focusSlot={audioFocus?.slot}
-                  focusNonce={audioFocus?.nonce}
-                />
-              </div>
-            </>
-          )}
-
-          {/* ==================== CATEGORY 4: STUDY RHYTHM ==================== */}
+          {/* ==================== 2. 学习与刷题 ==================== */}
           {activeCategory === 'study' && (
             <>
               <header className="settings-stage-head">
-                <span className="obs-section-code">STUDY RHYTHM</span>
-                <h2>学习节奏与选科</h2>
-                <p>掌控每日新题与复习上限、自动切题停顿以及你的选科抽题范围。</p>
+                <h2>学习与刷题</h2>
+                <p>先确认备考科目，再按需调整每日题量与答题交互节奏。</p>
               </header>
 
-              <section className="obs-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">PACING</span>
-                    <h2>题量与答题节拍</h2>
-                  </div>
-                </div>
-                <div className="obs-panel">
-                  <div className="obs-table">
-                    <Stepper
-                      settingId="dailyNew"
-                      label="每日新题"
-                      hint="没做过的题，最多安排这么多"
-                      value={data.settings.dailyNew}
-                      min={5}
-                      max={50}
-                      step={5}
-                      onChange={(dailyNew) => patch({ dailyNew })}
-                    />
-                    <Stepper
-                      settingId="dailyReview"
-                      label="每日复习"
-                      hint="到期卡片的复习上限"
-                      value={data.settings.dailyReview}
-                      min={10}
-                      max={120}
-                      step={10}
-                      onChange={(dailyReview) => patch({ dailyReview })}
-                    />
-                    <Toggle
-                      settingId="showTimer"
-                      label="答题计时"
-                      hint="记录每题用时，影响复习评分"
-                      value={data.settings.showTimer}
-                      onChange={(showTimer) => patch({ showTimer })}
-                    />
-                    <Toggle
-                      settingId="autoNext"
-                      label="答对自动下一题"
-                      hint={`仅即时反馈模式，答对后 ${autoNextDelaySec.toFixed(1)} 秒自动切下一题`}
-                      value={data.settings.autoNext}
-                      onChange={(autoNext) => patch({ autoNext })}
-                    />
-                    <Stepper
-                      settingId="autoNextDelaySec"
-                      label="自动切题等待"
-                      hint={
-                        data.settings.autoNext
-                          ? '可留足时间看清解析与听完答对音效（0.5 ~ 10 秒，步进 0.5 秒）'
-                          : '开启「答对自动下一题」后生效，可提前调好等待秒数'
-                      }
-                      value={autoNextDelaySec}
-                      min={0.5}
-                      max={10}
-                      step={0.5}
-                      dimmed={!data.settings.autoNext}
-                      formatValue={(v) => `${v.toFixed(1)}s`}
-                      onChange={(nextSec) => patch({ autoNextDelaySec: nextSec })}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              <section className="obs-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">SUBJECTS & FAVORITES</span>
-                    <h2>选科筛选与收藏练习</h2>
-                  </div>
-                </div>
+              {/* 第一步：选科范围 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">选科范围</h3>
                 <div className="obs-panel">
                   <div className="obs-table">
                     <Toggle
                       settingId="selectedSubjects"
-                      label="启用选科筛选"
-                      hint="开启后仅在已选科目中抽题与复习"
+                      label="仅练习已选科目"
+                      hint="开启后，每日练习与错题本将只包含下方勾选的科目"
                       value={selectedSubjectsCount > 0}
                       onChange={(enabled) => {
                         const current = data.settings.selectedSubjects ?? [
@@ -1521,7 +1199,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       <SubjectMultiSelect
                         settingId="selectedSubjectsList"
                         label="已选科目"
-                        hint="多选：在双轨抽题与错题本中仅显示这些科目的题"
+                        hint="可多选；关闭上方开关即可恢复全部科目"
                         value={data.settings.selectedSubjects!}
                         options={content.subjects.map((s) => ({
                           value: s.id,
@@ -1531,6 +1209,83 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                         onChange={(vals) => patch({ selectedSubjects: vals })}
                       />
                     ) : null}
+                  </div>
+                </div>
+              </section>
+
+              {/* 第二步：每日题量 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">每日题量目标</h3>
+                <div className="obs-panel">
+                  <div className="obs-table">
+                    <Stepper
+                      settingId="dailyNew"
+                      label="每日新题上限"
+                      hint="每天最多安排的未做过新题数量（5 ~ 50 题）"
+                      value={data.settings.dailyNew}
+                      min={5}
+                      max={50}
+                      step={5}
+                      onChange={(dailyNew) => patch({ dailyNew })}
+                    />
+                    <Stepper
+                      settingId="dailyReview"
+                      label="每日复习上限"
+                      hint="每天到期记忆卡片的最大复习量（10 ~ 120 题）"
+                      value={data.settings.dailyReview}
+                      min={10}
+                      max={120}
+                      step={10}
+                      onChange={(dailyReview) => patch({ dailyReview })}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* 第三步：答题交互 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">答题交互</h3>
+                <div className="obs-panel">
+                  <div className="obs-table">
+                    <Toggle
+                      settingId="showTimer"
+                      label="显示并记录答题计时"
+                      hint="统计每题作答用时，用于评估知识点熟练度"
+                      value={data.settings.showTimer}
+                      onChange={(showTimer) => patch({ showTimer })}
+                    />
+                    <Toggle
+                      settingId="autoNext"
+                      label="答对后自动进入下一题"
+                      hint={`仅在即时反馈模式下生效，答对后等待 ${autoNextDelaySec.toFixed(1)} 秒自动切题`}
+                      value={data.settings.autoNext}
+                      onChange={(autoNext) => patch({ autoNext })}
+                    />
+                    <Stepper
+                      settingId="autoNextDelaySec"
+                      label="自动切题等待时间"
+                      hint={
+                        data.settings.autoNext
+                          ? '留出时间浏览答案解析与反馈音效（0.5 ~ 10 秒）'
+                          : '开启「答对后自动进入下一题」后生效'
+                      }
+                      value={autoNextDelaySec}
+                      min={0.5}
+                      max={10}
+                      step={0.5}
+                      dimmed={!data.settings.autoNext}
+                      formatValue={(v) => `${v.toFixed(1)}s`}
+                      onChange={(nextSec) => patch({ autoNextDelaySec: nextSec })}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* 收藏专项 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">题库收藏</h3>
+                <div className="obs-panel">
+                  <div className="obs-table">
                     <button
                       type="button"
                       data-setting-id="favorites"
@@ -1539,11 +1294,11 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       onClick={handleStartFavorites}
                     >
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">收藏练习</strong>
+                        <strong className="settings-row-title">练习已收藏题目</strong>
                         <span className="settings-row-hint">
                           {data.favorites.length > 0
-                            ? `${data.favorites.length} 道收藏，练一组 ${Math.min(10, data.favorites.length)} 题`
-                            : '在科目题库里点星标即可收藏'}
+                            ? `当前共收藏 ${data.favorites.length} 题，点击立即开始一组 ${Math.min(10, data.favorites.length)} 题练习`
+                            : '在刷题或科目题库中点击星标即可收藏题目'}
                         </span>
                       </div>
                       <Icon name="star" className="settings-row-icon settings-row-icon--accent" />
@@ -1554,68 +1309,175 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
             </>
           )}
 
-          {/* ==================== CATEGORY 5: SYSTEM & DEBUG ==================== */}
-          {activeCategory === 'system' && (
+          {/* ==================== 3. 外观与主题 ==================== */}
+          {activeCategory === 'appearance' && (
             <>
               <header className="settings-stage-head">
-                <span className="obs-section-code">SYSTEM & DEBUG</span>
-                <h2>调试仪、数据与关于</h2>
-                <p>管理全站实时调试悬浮窗、进度备份迁移，以及查看题库与系统信息。</p>
+                <h2>外观与主题</h2>
+                <p>切换明暗模式与阅读字号，或展开下方主题工坊自定义界面配色与材质。</p>
               </header>
 
-              {/* Debug Inspector Dedicated Panel */}
-              <section className="obs-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">DEBUG INSPECTOR</span>
-                    <h2>星站调试悬浮窗</h2>
-                  </div>
-                  <span className={`settings-stage-pill${debugInspector ? ' is-live' : ''}`}>
-                    {debugInspector ? '运行中 · Alt+I' : '快捷键 Alt+I'}
-                  </span>
-                </div>
+              <section className="settings-group">
+                <h3 className="settings-group-title">基础显示</h3>
                 <div className="obs-panel">
                   <div className="obs-table">
-                    <Toggle
-                      settingId="debugInspector"
-                      label="开启全站调试悬浮窗"
-                      hint="在任意界面悬浮查看本页可改设置、点选元素查配色、追踪音效触发；快捷键 Alt+I 随时收起/展开"
-                      value={debugInspector}
-                      onChange={toggleDebugInspector}
+                    <Segmented
+                      settingId="theme"
+                      label="主题模式"
+                      hint="自动模式按时段切换：06:00–18:00 为浅色，18:00–06:00 为深色"
+                      value={data.settings.theme}
+                      options={[
+                        { value: 'auto', label: '跟随时间' },
+                        { value: 'light', label: '浅色' },
+                        { value: 'dark', label: '深色' },
+                      ]}
+                      onChange={(theme) => patch({ theme })}
                     />
-                    <Toggle
-                      settingId="debugShowMutedAudio"
-                      label="记录静默与被跳过音效"
-                      hint="在音效追踪流水里保留静音或回退合成记录，便于排查为何没响"
-                      value={debugShowMutedAudio}
-                      onChange={(next) => patch({ debugShowMutedAudio: next })}
+                    <Segmented
+                      settingId="fontSize"
+                      label="界面字号"
+                      hint="统一调整正文、题干与选项的阅读字体大小"
+                      value={data.settings.fontSize}
+                      options={[
+                        { value: 'sm', label: '小' },
+                        { value: 'md', label: '中' },
+                        { value: 'lg', label: '大' },
+                      ]}
+                      onChange={(fontSize) => patch({ fontSize })}
                     />
-                    <button
-                      type="button"
-                      data-setting-id="portholeDebug"
-                      className="settings-row settings-row--action"
-                      onClick={() => navigate('/porthole-debug')}
-                    >
-                      <div className="settings-row-main">
-                        <strong className="settings-row-title">舷窗渲染实验室</strong>
-                        <span className="settings-row-hint">
-                          调试观测大厅天体着色器与视口参数
-                        </span>
-                      </div>
-                      <Icon name="chevron-right" className="settings-row-icon" />
-                    </button>
                   </div>
                 </div>
               </section>
 
-              {/* Data Backup & Reset */}
-              <section className="obs-section" data-setting-id="dataBackup">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">DATA</span>
-                    <h2>数据备份与重置</h2>
+              <section className="settings-group">
+                <h3 className="settings-group-title">高级自定义主题</h3>
+                <div className="obs-panel theme-studio-panel">
+                  <ThemeStudio
+                    themeSetting={data.settings.theme}
+                    resolvedTheme={resolvedTheme}
+                    value={data.settings.customTheme}
+                    onChange={(customTheme) => patch({ customTheme })}
+                    onSwitchThemeMode={(theme) => patch({ theme })}
+                    onToast={toast}
+                    focusTab={themeFocus?.tab}
+                    focusToken={themeFocus?.token}
+                    focusNonce={themeFocus?.nonce}
+                  />
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* ==================== 4. 形象与音效 ==================== */}
+          {activeCategory === 'audio' && (
+            <>
+              <header className="settings-stage-head">
+                <h2>形象与音效</h2>
+                <p>选择主页与答题角色形象，调整陪伴栏样式，并自定义答对、连击与错题反馈音效。</p>
+              </header>
+
+              <section className="settings-group">
+                <h3 className="settings-group-title">角色形象与陪伴模式</h3>
+                <div className="obs-panel settings-companion-panel">
+                  <div className="obs-table">
+                    <div
+                      data-setting-id="activeCrew"
+                      className="settings-row settings-row--static settings-row--wrap"
+                    >
+                      <div className="settings-row-main">
+                        <strong className="settings-row-title">当前展示角色</strong>
+                        <span className="settings-row-hint">
+                          选择首页展示的默认角色（单科练习时会自动匹配对应学科角色）
+                        </span>
+                      </div>
+                      <div className="settings-crew-grid" role="radiogroup" aria-label="选择角色">
+                        {CREW.map((c) => {
+                          const on = c.id === activeCrewId;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              className={`settings-crew-chip${on ? ' is-on' : ''}`}
+                              style={{ ['--crew-color' as string]: c.color }}
+                              onClick={() => patch({ activeCrewId: c.id })}
+                            >
+                              <span className="settings-crew-dot" aria-hidden="true" />
+                              <span>{c.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <Segmented
+                      settingId="workspaceMode"
+                      label="答题陪伴模式"
+                      hint="简洁模式：低干扰，仅保留紧凑提示；陪伴模式：展示角色立绘、鼓励台词与连击反馈"
+                      value={workspaceMode}
+                      options={[
+                        { value: 'routine', label: '简洁模式' },
+                        { value: 'joint', label: '陪伴模式' },
+                      ]}
+                      onChange={(nextMode) => patch({ workspaceMode: nextMode })}
+                    />
+                  </div>
+                  <div className="companion-preview">
+                    <CompanionBar
+                      subjectId={previewSubjectId}
+                      activeCrewId={activeCrewId}
+                      workspaceMode={workspaceMode}
+                      onToggleWorkspaceMode={() =>
+                        patch({ workspaceMode: workspaceMode === 'routine' ? 'joint' : 'routine' })
+                      }
+                      audioPack={audioPack}
+                      muted={muted}
+                      onToggleMute={() => patch({ muted: !muted })}
+                      mood="praise"
+                      streak={3}
+                    />
+                    <p className="companion-preview__hint">
+                      实时预览：刷题页顶部的陪伴栏效果，随上方模式与下方音效配置同步变化。
+                    </p>
                   </div>
                 </div>
+              </section>
+
+              <section className="settings-group">
+                <h3 className="settings-group-title">答题音效设置</h3>
+                <div className="obs-panel settings-audio-panel">
+                  <AudioWorkshop
+                    audioPack={audioPack}
+                    tactileStyle={tactileStyle}
+                    muted={muted}
+                    fadeIn={audioFadeIn}
+                    fadeOut={audioFadeOut}
+                    onChangePack={(nextPack) => patch({ audioPack: nextPack })}
+                    onChangeTactileStyle={(nextStyle) => patch({ tactileStyle: nextStyle })}
+                    onChangeMuted={(nextMuted) => patch({ muted: nextMuted })}
+                    onChangeFadeIn={(nextFadeIn) => patch({ audioFadeIn: nextFadeIn })}
+                    onChangeFadeOut={(nextFadeOut) => patch({ audioFadeOut: nextFadeOut })}
+                    onToast={toast}
+                    focusSlot={audioFocus?.slot}
+                    focusNonce={audioFocus?.nonce}
+                  />
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* ==================== 5. 数据与高级 ==================== */}
+          {activeCategory === 'system' && (
+            <>
+              <header className="settings-stage-head">
+                <h2>数据与高级</h2>
+                <p>管理本地数据备份与重置、高级调试工具及应用版本信息。</p>
+              </header>
+
+              {/* 1. 数据备份与重置（放在最前，最常用） */}
+              <section className="settings-group" data-setting-id="dataBackup">
+                <h3 className="settings-group-title">数据备份与重置</h3>
                 <div className="obs-panel">
                   <div className="obs-table">
                     <button
@@ -1624,8 +1486,10 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       onClick={doExport}
                     >
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">导出进度</strong>
-                        <span className="settings-row-hint">下载一个 JSON 备份文件</span>
+                        <strong className="settings-row-title">导出学习数据</strong>
+                        <span className="settings-row-hint">
+                          将当前学习进度、错题本与设置导出为本地 JSON 文件
+                        </span>
                       </div>
                       <Icon name="download" className="settings-row-icon" />
                     </button>
@@ -1635,8 +1499,10 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       onClick={() => fileRef.current?.click()}
                     >
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">导入进度</strong>
-                        <span className="settings-row-hint">会覆盖当前设备上的记录</span>
+                        <strong className="settings-row-title">导入学习数据</strong>
+                        <span className="settings-row-hint">
+                          从 JSON 备份文件恢复（会覆盖当前设备上的记录）
+                        </span>
                       </div>
                       <Icon name="upload" className="settings-row-icon" />
                     </button>
@@ -1649,7 +1515,9 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                         <strong className="settings-row-title settings-row-title--danger">
                           清空学习记录
                         </strong>
-                        <span className="settings-row-hint">保留自定义题目与设置</span>
+                        <span className="settings-row-hint">
+                          删除复习卡片、作答记录与错题本，保留自定义题目与偏好设置
+                        </span>
                       </div>
                       <Icon name="trash" className="settings-row-icon settings-row-icon--danger" />
                     </button>
@@ -1667,62 +1535,83 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                 </div>
               </section>
 
-              {/* About ZHISTAR */}
-              <section className="obs-section">
-                <div className="obs-section-head">
-                  <div>
-                    <span className="obs-section-code">ABOUT</span>
-                    <h2>关于知星</h2>
+              {/* 2. 开发者与页面调试工具 */}
+              <section className="settings-group">
+                <div className="settings-group-head">
+                  <h3 className="settings-group-title">调试工具</h3>
+                  <span className={`settings-stage-pill${debugInspector ? ' is-live' : ''}`}>
+                    {debugInspector ? '运行中 · Alt+I' : '快捷键 Alt+I'}
+                  </span>
+                </div>
+                <div className="obs-panel">
+                  <div className="obs-table">
+                    <Toggle
+                      settingId="debugInspector"
+                      label="开启页面调试悬浮窗"
+                      hint="在任意页面悬浮查看可用设置、点选元素检查配色并追踪音效日志（Alt+I 切换）"
+                      value={debugInspector}
+                      onChange={toggleDebugInspector}
+                    />
+                    <Toggle
+                      settingId="debugShowMutedAudio"
+                      label="记录静默与被跳过音效"
+                      hint="在调试工具的音效流水里保留静音或回退记录，便于排查无声原因"
+                      value={debugShowMutedAudio}
+                      onChange={(next) => patch({ debugShowMutedAudio: next })}
+                    />
+                    <button
+                      type="button"
+                      data-setting-id="portholeDebug"
+                      className="settings-row settings-row--action"
+                      onClick={() => navigate('/porthole-debug')}
+                    >
+                      <div className="settings-row-main">
+                        <strong className="settings-row-title">3D 背景渲染调试</strong>
+                        <span className="settings-row-hint">
+                          预览并调试首页 WebGL 着色器与视口渲染参数
+                        </span>
+                      </div>
+                      <Icon name="chevron-right" className="settings-row-icon" />
+                    </button>
                   </div>
                 </div>
+              </section>
+
+              {/* 3. 关于知星 */}
+              <section className="settings-group">
+                <h3 className="settings-group-title">关于知星</h3>
                 <div className="obs-panel">
                   <div className="obs-table">
                     <div className="settings-row settings-row--static">
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">题库内容</strong>
+                        <strong className="settings-row-title">题库规模</strong>
                         <span className="settings-row-hint">
                           {content.subjects.length} 个科目 · {content.kps.length} 个知识点 ·{' '}
                           {questions.length} 道题
                         </span>
                       </div>
-                      <span className="settings-row-meta">内置</span>
+                      <span className="settings-row-meta">内置题库</span>
                     </div>
                     <div className="settings-row settings-row--static">
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">内容校对</strong>
+                        <strong className="settings-row-title">内容说明</strong>
                         <span className="settings-row-hint">
-                          知识体系为 AI 辅助整理，请以教材与课标为准；真题来源待逐步补齐。
+                          知识体系为 AI 辅助整理，请以教材与课标为准；历年真题持续补充中。
                         </span>
                       </div>
                     </div>
                     <div className="settings-row settings-row--static">
                       <div className="settings-row-main">
-                        <strong className="settings-row-title">游戏系统</strong>
+                        <strong className="settings-row-title">版本信息</strong>
                         <span className="settings-row-hint">
-                          尚未接入；学习数据与文明档案已按接口预留
+                          离线优先 · 支持 wris.me 账号登录与多端进度同步
                         </span>
                       </div>
-                      <span className="badge tone-muted">施工中</span>
-                    </div>
-                    <div className="settings-row settings-row--static">
-                      <div className="settings-row-main">
-                        <strong className="settings-row-title">知星</strong>
-                        <span className="settings-row-hint">
-                          离线优先 · wris.me 账号登录 · 学习进度与真题记录云端同步
-                        </span>
-                      </div>
-                      <span className="settings-row-meta">v0.8</span>
+                      <span className="settings-row-meta">v0.9</span>
                     </div>
                   </div>
                 </div>
               </section>
-
-              <div className="obs-console-foot settings-foot-whisper">
-                <span className="obs-whisper-dot" />
-                <p className="obs-whisper">
-                  把不会的题做对两次，它就会从错题本毕业；让薄弱的知识点亮起来，星图会记住你走过的路。
-                </p>
-              </div>
             </>
           )}
         </div>
@@ -1757,9 +1646,9 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         }
       >
         <p className="sheet-text">
-          这会删除所有复习卡片、作答记录、错题本和统计数据，且无法恢复。自定义题目和设置会保留。
+          此操作将删除所有复习卡片、作答记录、错题本和学习统计，且无法恢复。自定义题目和偏好设置会保留。
         </p>
-        <p className="sheet-text quiet">建议先导出进度备份。</p>
+        <p className="sheet-text quiet">建议先点击「导出学习数据」做好备份。</p>
       </Sheet>
     </div>
   );

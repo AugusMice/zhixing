@@ -78,7 +78,7 @@ export function CompanionBar({
     <aside
       className={`companion-bar companion-bar--${mode}${compact ? ' companion-bar--compact' : ''}${streak >= 3 ? ' companion-bar--streak' : ''}${isRevenge || mood === 'revenge' ? ' companion-bar--revenge' : ''}`}
       style={{ '--crew-color': member.color } as React.CSSProperties}
-      aria-label="星伴通讯栏"
+      aria-label="角色陪伴栏"
       data-audio-pack={audioPack}
     >
       <div className="companion-bar__avatar-wrap">
@@ -95,23 +95,23 @@ export function CompanionBar({
       </div>
 
       <div className="companion-bar__identity">
-        <strong>{member.name}<span className="companion-bar__title"> · {mode === 'routine' ? '常务测算' : '联合观测'} · {PACK_LABELS[audioPack] ?? audioPack}</span></strong>
+        <strong>{member.name}<span className="companion-bar__title"> · {mode === 'routine' ? '简洁模式' : '陪伴模式'} · {PACK_LABELS[audioPack] ?? audioPack}</span></strong>
         {mode === 'joint' && !compact && <span className="companion-bar__trait">{member.title}</span>}
       </div>
 
       {!compact && mode === 'joint' && (
         <div className="companion-bar__line" aria-live="polite">
           <span>{line}</span>
-          {(isRevenge || mood === 'revenge') && <b className="companion-bar__revenge-tag">正向涌现</b>}
+          {(isRevenge || mood === 'revenge') && <b className="companion-bar__revenge-tag">错题攻克</b>}
           {streak >= 3 && <b className="companion-bar__streak-tag">连击 ×{streak}</b>}
         </div>
       )}
 
-      {compact && <span className="companion-bar__compact-line">{mode === 'joint' ? line : '专注测算中'}</span>}
+      {compact && <span className="companion-bar__compact-line">{mode === 'joint' ? line : '专注答题中'}</span>}
 
       <div className="companion-bar__actions">
         {streak >= 3 && <span className="companion-bar__streak-dot" aria-label={`${streak} 连击`} />}
-        <button type="button" className="companion-bar__icon-button" onClick={onToggleMute} aria-pressed={muted} aria-label={muted ? '开启陪伴音效' : '静音陪伴音效'} title={`${PACK_LABELS[audioPack] ?? audioPack} · ${muted ? '已静音' : '音效开启'}`}>
+        <button type="button" className="companion-bar__icon-button" onClick={onToggleMute} aria-pressed={muted} aria-label={muted ? '开启答题音效' : '静音答题音效'} title={`${PACK_LABELS[audioPack] ?? audioPack} · ${muted ? '已静音' : '音效开启'}`}>
           {muted ? (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M11 5L6 9H3v6h3l5 4V5z" />
@@ -126,8 +126,8 @@ export function CompanionBar({
             </svg>
           )}
         </button>
-        <button type="button" className="companion-bar__mode-button" onClick={toggleMode} aria-label={mode === 'routine' ? '切换到联合观测' : '切回常务测算'}>
-          {mode === 'routine' ? '联合观测' : '常务测算'}
+        <button type="button" className="companion-bar__mode-button" onClick={toggleMode} aria-label={mode === 'routine' ? '切换到陪伴模式' : '切换为简洁模式'}>
+          {mode === 'routine' ? '陪伴模式' : '简洁模式'}
         </button>
       </div>
     </aside>

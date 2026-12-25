@@ -5,8 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useApp } from '../state/AppState';
 import { computeSubjectMastery, weakKps } from '../engine/mastery';
@@ -28,37 +26,29 @@ import {
   weekdayCN,
 } from '../lib/format';
 import { navigate } from '../lib/router';
-import { isDaytime } from '../lib/theme';
+import {
+  OBS_FULLSCREEN_TOGGLE_EVENT,
+  OBS_SCENE_CHANGE_EVENT,
+  OBS_WARP_AIM_EVENT,
+  OBS_WARP_PREVIEW_EVENT,
+  consumeHomeFullscreen,
+  dispatchFullscreenState,
+  dispatchTransitionState,
+} from '../lib/observatoryEvents';
 import { Icon, type IconName } from '../components/Icon';
 import { MasteryBadge, Meter } from '../components/ui';
 import { ObservatoryViewport } from '../components/ObservatoryViewport';
 import {
   CREW,
   CREW_BY_ID,
-  DEFAULT_WARP_ORIGIN,
   OBSERVATORY_SCENES,
   STAR,
   crewAsset,
   resolveWarpOrigin,
   type CrewMember,
   type ObservatoryScene,
-  type WarpPresetId,
 } from '../data/crew';
-import type { ObservatoryWarpConfig } from '../types';
 import '../styles-lobby-v3.css';
-
-const WARP_PRESET_ITEMS: Array<{ id: Exclude<WarpPresetId, 'custom'>; label: string }> = [
-  { id: 'screen_center', label: '屏幕中心' },
-  { id: 'behind_crew', label: '角色身后' },
-  { id: 'sky_center', label: '天穹中心' },
-  { id: 'celestial_focus', label: '天体焦点' },
-];
-
-const WARP_SPIN_ITEMS: Array<{ key: string; label: string; value: number }> = [
-  { key: 'ccw', label: '逆旋 ↺', value: -0.75 },
-  { key: 'straight', label: '直跃', value: 0 },
-  { key: 'cw', label: '顺旋 ↻', value: 0.75 },
-];
 
 function pickRandom<T>(arr: T[], seed: number): T {
   return arr[Math.floor(seed % arr.length)];
@@ -205,11 +195,11 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const startDaily = () => {
     const ok = startSession('daily', {
-      label: '常务测算 · 今日序列',
+      label: '每日练习',
       count: 0,
       reveal: 'immediate',
     });
-    if (!ok) toast('今日暂无待测算序列，可前往学科星域自由校准');
+    if (!ok) toast('今日暂无待练题目，可前往学科页自由选择');
   };
 
   const practiceKp = (kpId: string, name: string) => {
@@ -230,7 +220,6 @@ export function Home({ active = true }: { active?: boolean }) {
     () => OBSERVATORY_SCENES.find((s) => s.id === scene) ?? OBSERVATORY_SCENES[0],
     [scene],
   );
-  const sceneLabel = currentSceneMeta.label;
   const resolvedWarp = useMemo(
     () => resolveWarpOrigin(data.settings.observatoryWarp, scene),
     [data.settings.observatoryWarp, scene],
@@ -239,16 +228,9 @@ export function Home({ active = true }: { active?: boolean }) {
     () => [resolvedWarp.x, resolvedWarp.y],
     [resolvedWarp.x, resolvedWarp.y],
   );
-  const isDefaultWarp =
-    resolvedWarp.preset === DEFAULT_WARP_ORIGIN.preset &&
-    Math.abs(resolvedWarp.x - DEFAULT_WARP_ORIGIN.x) < 0.001 &&
-    Math.abs(resolvedWarp.y - DEFAULT_WARP_ORIGIN.y) < 0.001 &&
-    Math.abs(resolvedWarp.angle - DEFAULT_WARP_ORIGIN.angle) < 0.01 &&
-    Math.abs(resolvedWarp.spin - DEFAULT_WARP_ORIGIN.spin) < 0.01;
 
   const activeCrewId = data.settings.activeCrewId ?? 'math';
   const activeCrew: CrewMember | null = CREW_BY_ID.get(activeCrewId) ?? null;
-  const [showScenePicker, setShowScenePicker] = useState(false);
   const [showCrewPicker, setShowCrewPicker] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -258,14 +240,11 @@ export function Home({ active = true }: { active?: boolean }) {
   const [isWarpReceding, setIsWarpReceding] = useState(false);
   const [isPreviewingWarp, setIsPreviewingWarp] = useState(false);
   const [lockedWarpCenter, setLockedWarpCenter] = useState<[number, number] | null>(null);
-  const [isDraggingPad, setIsDraggingPad] = useState(false);
-  const [isAdjustingAngle, setIsAdjustingAngle] = useState(false);
+  const [aimingWarp, setAimingWarp] = useState(false);
   const [isNodding, setIsNodding] = useState(false);
   const [warpNotice, setWarpNotice] = useState<{ label: string; hint: string; index: string } | null>(
     null,
   );
-  const aimingWarp = showScenePicker && !isPreviewingWarp && (isDraggingPad || isAdjustingAngle);
-  const warpPadRef = useRef<HTMLDivElement | null>(null);
   const isSceneTransitioningRef = useRef(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -278,6 +257,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
   useLayoutEffect(() => {
     document.body.classList.toggle('obs-ui-hidden', uiHidden);
+    dispatchFullscreenState(uiHidden);
     window.dispatchEvent(new Event('obs:porthole-resize'));
     if (!uiHidden) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -287,41 +267,34 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.body.classList.remove('obs-ui-hidden');
+      dispatchFullscreenState(false);
       window.dispatchEvent(new Event('obs:porthole-resize'));
     };
   }, [uiHidden]);
 
-  // 切离大厅时收起抽屉、下拉与跃迁读数，返回时保持干净首屏（组件常驻挂载，状态不会自动重置）
   useEffect(() => {
-    if (active) return;
-    setDrawerOpen(false);
-    setShowScenePicker(false);
-    setShowCrewPicker(false);
-    setIsDraggingPad(false);
-    setIsAdjustingAngle(false);
-    setIsPreviewingWarp(false);
-    if (noticeShowTimerRef.current) clearTimeout(noticeShowTimerRef.current);
-    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
-    setWarpNotice(null);
+    dispatchTransitionState(isSceneTransitioning, isPreviewingWarp);
+  }, [isSceneTransitioning, isPreviewingWarp]);
+
+  // 切离首页时收起抽屉、下拉与提示，返回时如从其他页点击「全屏模式」则立即进入全屏
+  useEffect(() => {
+    if (!active) {
+      setDrawerOpen(false);
+      setShowCrewPicker(false);
+      setAimingWarp(false);
+      setIsPreviewingWarp(false);
+      setUiHidden(false);
+      if (noticeShowTimerRef.current) clearTimeout(noticeShowTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      setWarpNotice(null);
+      return;
+    }
+    if (consumeHomeFullscreen()) {
+      setDrawerOpen(false);
+      setShowCrewPicker(false);
+      setUiHidden(true);
+    }
   }, [active]);
-
-  useEffect(() => {
-    if (showScenePicker) return;
-    setIsDraggingPad(false);
-    setIsAdjustingAngle(false);
-  }, [showScenePicker]);
-
-  // 倾角滑块拖动时兜底监听全局指针释放，确保准星立即消隐
-  useEffect(() => {
-    if (!isAdjustingAngle) return;
-    const release = () => setIsAdjustingAngle(false);
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
-    return () => {
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('pointercancel', release);
-    };
-  }, [isAdjustingAngle]);
 
   // 抽屉 ESC 收拢
   useEffect(() => {
@@ -333,18 +306,17 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen]);
 
-  // 点击外部收起场景 / 席位下拉
+  // 点击外部收起角色切换下拉
   useEffect(() => {
-    if (!showScenePicker && !showCrewPicker) return;
+    if (!showCrewPicker) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (!target.closest('.obs-scene-switcher')) setShowScenePicker(false);
       if (!target.closest('.lobby-crew-switch')) setShowCrewPicker(false);
     };
     window.addEventListener('pointerdown', onPointerDown);
     return () => window.removeEventListener('pointerdown', onPointerDown);
-  }, [showScenePicker, showCrewPicker]);
+  }, [showCrewPicker]);
 
   // Cleanup timers on unmount to prevent memory leaks
   useEffect(() => {
@@ -433,137 +405,20 @@ export function Home({ active = true }: { active?: boolean }) {
     speak(activeCrew.clickLines, 'pose_guide');
   };
 
-  const toggleUiHidden = () => {
+  const toggleUiHidden = (forced?: boolean) => {
     if (isSceneTransitioningRef.current) return;
-    setShowScenePicker(false);
     setShowCrewPicker(false);
     setDrawerOpen(false);
-    setUiHidden((prev) => !prev);
+    setUiHidden((prev) => (typeof forced === 'boolean' ? forced : !prev));
   };
 
   const toggleDrawer = () => {
-    setShowScenePicker(false);
     setShowCrewPicker(false);
     setDrawerOpen((v) => !v);
   };
 
-  const commitWarpConfig = useCallback(
-    (next: ObservatoryWarpConfig) => {
-      update((d) => updateSettings(d, { observatoryWarp: next }));
-    },
-    [update],
-  );
-
-  const applyWarpPreset = (preset: Exclude<WarpPresetId, 'custom'>) => {
-    const nextResolved = resolveWarpOrigin(
-      {
-        preset,
-        angle: resolvedWarp.angle,
-        spin: resolvedWarp.spin,
-      },
-      scene,
-    );
-    commitWarpConfig({
-      preset,
-      x: Math.round(nextResolved.x * 1000) / 1000,
-      y: Math.round(nextResolved.y * 1000) / 1000,
-      angle: nextResolved.angle,
-      spin: nextResolved.spin,
-    });
-  };
-
-  const updateWarpAngle = (angle: number) => {
-    const clamped = Math.max(-90, Math.min(90, Math.round(angle)));
-    commitWarpConfig({
-      preset: resolvedWarp.preset,
-      x: Math.round(resolvedWarp.x * 1000) / 1000,
-      y: Math.round(resolvedWarp.y * 1000) / 1000,
-      angle: clamped,
-      spin: resolvedWarp.spin,
-    });
-  };
-
-  const updateWarpSpin = (spin: number) => {
-    commitWarpConfig({
-      preset: resolvedWarp.preset,
-      x: Math.round(resolvedWarp.x * 1000) / 1000,
-      y: Math.round(resolvedWarp.y * 1000) / 1000,
-      angle: resolvedWarp.angle,
-      spin,
-    });
-  };
-
-  const resetWarpConfig = () => {
-    commitWarpConfig({ ...DEFAULT_WARP_ORIGIN });
-  };
-
-  const updateWarpFromPointer = useCallback(
-    (clientX: number, clientY: number) => {
-      const el = warpPadRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const rawX = (clientX - rect.left) / rect.width;
-      const rawY = (clientY - rect.top) / rect.height;
-      const x = Math.round(Math.max(0.08, Math.min(0.92, rawX)) * 1000) / 1000;
-      const y = Math.round(Math.max(0.08, Math.min(0.88, rawY)) * 1000) / 1000;
-      commitWarpConfig({
-        preset: 'custom',
-        x,
-        y,
-        angle: resolvedWarp.angle,
-        spin: resolvedWarp.spin,
-      });
-    },
-    [commitWarpConfig, resolvedWarp.angle, resolvedWarp.spin],
-  );
-
-  const handleWarpPadPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (isSceneTransitioningRef.current) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setIsDraggingPad(true);
-    updateWarpFromPointer(e.clientX, e.clientY);
-  };
-
-  const handleWarpPadPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!isDraggingPad) return;
-    updateWarpFromPointer(e.clientX, e.clientY);
-  };
-
-  const handleWarpPadPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    setIsDraggingPad(false);
-  };
-
-  const handleWarpPadKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (isSceneTransitioningRef.current) return;
-    const step = e.shiftKey ? 0.05 : 0.02;
-    let dx = 0;
-    let dy = 0;
-    if (e.key === 'ArrowLeft') dx = -step;
-    else if (e.key === 'ArrowRight') dx = step;
-    else if (e.key === 'ArrowUp') dy = -step;
-    else if (e.key === 'ArrowDown') dy = step;
-    else return;
-    e.preventDefault();
-    const x = Math.round(Math.max(0.08, Math.min(0.92, resolvedWarp.x + dx)) * 1000) / 1000;
-    const y = Math.round(Math.max(0.08, Math.min(0.88, resolvedWarp.y + dy)) * 1000) / 1000;
-    commitWarpConfig({
-      preset: 'custom',
-      x,
-      y,
-      angle: resolvedWarp.angle,
-      spin: resolvedWarp.spin,
-    });
-  };
-
   const changeScene = (s: ObservatoryScene) => {
-    setShowScenePicker(false);
-    setIsDraggingPad(false);
-    setIsAdjustingAngle(false);
+    setAimingWarp(false);
     if (isSceneTransitioningRef.current || s === scene) return;
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     if (shakeDelayTimerRef.current) clearTimeout(shakeDelayTimerRef.current);
@@ -595,7 +450,6 @@ export function Home({ active = true }: { active?: boolean }) {
       return;
     }
 
-    // t = 0ms：锁定切换并固定当前出发场景焦点，1.55s 跃迁全程绝不移动焦点
     const currentOrigin = resolveWarpOrigin(data.settings.observatoryWarp, scene);
     setLockedWarpCenter([currentOrigin.x, currentOrigin.y]);
     isSceneTransitioningRef.current = true;
@@ -604,23 +458,19 @@ export function Home({ active = true }: { active?: boolean }) {
     setTransitSeq((n) => n + 1);
     void playWarpSlipCue({ muted: data.settings.muted === true });
 
-    // t = 900ms：新星域凝焦同时柔和恢复指令列与字幕清晰度
     recedeTimerRef.current = setTimeout(() => {
       setIsWarpReceding(false);
     }, 900);
 
-    // t = 380ms：切换目标星域，驱动 Dual-FBO 380ms -> 800ms 曲率引力波前形变
     transitionTimerRef.current = setTimeout(() => {
       update((d) => updateSettings(d, { observatoryScene: s }));
     }, 380);
 
-    // t = 520ms：波前峰值处 280ms 阻尼引擎震颤
     shakeDelayTimerRef.current = setTimeout(() => {
       setShaking(true);
       shakeTimerRef.current = setTimeout(() => setShaking(false), 280);
     }, 520);
 
-    // t = 620ms：与轨道锁定晶铃声同步浮现 COORD LOCKED 遥测读数，1900ms 后轻柔消散
     if (nextNotice) {
       noticeShowTimerRef.current = setTimeout(() => {
         setWarpNotice(nextNotice);
@@ -628,7 +478,6 @@ export function Home({ active = true }: { active?: boolean }) {
       }, 620);
     }
 
-    // t = 1580ms：跃迁滑移完成，解锁交互并释放静态焦点锁（下一轮再切入新场景焦点）
     unlockTimerRef.current = setTimeout(() => {
       isSceneTransitioningRef.current = false;
       setIsSceneTransitioning(false);
@@ -638,12 +487,11 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const previewWarp = () => {
     if (isSceneTransitioningRef.current) return;
-    setIsDraggingPad(false);
-    setIsAdjustingAngle(false);
+    setAimingWarp(false);
     setLockedWarpCenter(null);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void playWarpSlipCue({ muted: data.settings.muted === true });
-      toast('已开启减弱动态效果，当前跃迁参数已保存');
+      toast('已开启减弱动态效果，当前动效参数已保存');
       return;
     }
 
@@ -678,10 +526,42 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const changeSceneRef = useRef(changeScene);
   changeSceneRef.current = changeScene;
+  const previewWarpRef = useRef(previewWarp);
+  previewWarpRef.current = previewWarp;
   const toggleUiHiddenRef = useRef(toggleUiHidden);
   toggleUiHiddenRef.current = toggleUiHidden;
 
-  // 大厅键盘快捷键：[ / ] 切星域，H 切换纯享，ESC 收拢弹层
+  // 响应统一顶栏的场景切换、动效预览、焦点瞄准与全屏模式事件
+  useEffect(() => {
+    if (!active) return;
+    const onSceneChange = (e: Event) => {
+      const nextScene = (e as CustomEvent<{ scene?: ObservatoryScene }>).detail?.scene;
+      if (nextScene) changeSceneRef.current(nextScene);
+    };
+    const onWarpPreview = () => {
+      previewWarpRef.current();
+    };
+    const onWarpAim = (e: Event) => {
+      const aiming = Boolean((e as CustomEvent<{ aiming?: boolean }>).detail?.aiming);
+      setAimingWarp(aiming);
+    };
+    const onFullscreenToggle = (e: Event) => {
+      const value = (e as CustomEvent<{ value?: boolean }>).detail?.value;
+      toggleUiHiddenRef.current(value);
+    };
+    window.addEventListener(OBS_SCENE_CHANGE_EVENT, onSceneChange);
+    window.addEventListener(OBS_WARP_PREVIEW_EVENT, onWarpPreview);
+    window.addEventListener(OBS_WARP_AIM_EVENT, onWarpAim);
+    window.addEventListener(OBS_FULLSCREEN_TOGGLE_EVENT, onFullscreenToggle);
+    return () => {
+      window.removeEventListener(OBS_SCENE_CHANGE_EVENT, onSceneChange);
+      window.removeEventListener(OBS_WARP_PREVIEW_EVENT, onWarpPreview);
+      window.removeEventListener(OBS_WARP_AIM_EVENT, onWarpAim);
+      window.removeEventListener(OBS_FULLSCREEN_TOGGLE_EVENT, onFullscreenToggle);
+    };
+  }, [active]);
+
+  // 首页键盘快捷键：[ / ] 切换背景场景，H 切换全屏模式，ESC 收起弹层
   useEffect(() => {
     if (!active || drawerOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -711,14 +591,13 @@ export function Home({ active = true }: { active?: boolean }) {
         toggleUiHiddenRef.current();
         return;
       }
-      if (e.key === 'Escape' && (showScenePicker || showCrewPicker)) {
-        setShowScenePicker(false);
+      if (e.key === 'Escape' && showCrewPicker) {
         setShowCrewPicker(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, drawerOpen, scene, showScenePicker, showCrewPicker]);
+  }, [active, drawerOpen, scene, showCrewPicker]);
 
   const changeCrew = (id: string) => {
     update((d) => updateSettings(d, { activeCrewId: id }));
@@ -749,14 +628,6 @@ export function Home({ active = true }: { active?: boolean }) {
       fadeOut: data.settings.audioFadeOut === true,
       volume: 0.28,
     });
-  };
-
-  const isLight = resolvedTheme === 'light';
-  const toggleTheme = () => {
-    const nextResolved = isLight ? 'dark' : 'light';
-    const natural = isDaytime() ? 'light' : 'dark';
-    const next = nextResolved === natural ? 'auto' : nextResolved;
-    update((d) => updateSettings(d, { theme: next }));
   };
 
   const promptCountdown = () => {
@@ -826,12 +697,12 @@ export function Home({ active = true }: { active?: boolean }) {
   };
 
   const drawerNavItems: Array<{ label: string; path: string; icon: IconName; badge?: number }> = [
-    { label: '一诊参谋', path: '/advisor', icon: 'target' },
-    { label: '全科星图', path: '/star', icon: 'star' },
-    { label: '偏差档案', path: '/wrong', icon: 'bookmark', badge: wrongCount > 0 ? wrongCount : undefined },
-    { label: '学科星域', path: '/subjects', icon: 'grid' },
+    { label: '备考分析', path: '/advisor', icon: 'target' },
+    { label: '知识图谱', path: '/star', icon: 'star' },
+    { label: '错题本', path: '/wrong', icon: 'bookmark', badge: wrongCount > 0 ? wrongCount : undefined },
+    { label: '全部学科', path: '/subjects', icon: 'grid' },
     { label: '古诗文库', path: '/texts', icon: 'book' },
-    { label: '观测记录', path: '/stats', icon: 'chart' },
+    { label: '学习记录', path: '/stats', icon: 'chart' },
     { label: '系统设置', path: '/settings', icon: 'sliders' },
   ];
 
@@ -927,12 +798,12 @@ export function Home({ active = true }: { active?: boolean }) {
         </div>
       )}
 
-      {/* 隐藏界面后的轻提示、场景快捷切换与退出按钮 */}
+      {/* 全屏模式下的轻提示、场景快捷切换与退出按钮 */}
       {uiHidden && (
         <div
           className={`obs-ui-hidden-bar${isSceneTransitioning ? ' is-locked' : ''}`}
           role="region"
-          aria-label="纯享舷窗模式控制栏"
+          aria-label="全屏模式控制栏"
         >
           <div className="obs-ui-hidden-scenes">
             {OBSERVATORY_SCENES.map((s) => (
@@ -947,7 +818,7 @@ export function Home({ active = true }: { active?: boolean }) {
               </button>
             ))}
           </div>
-          <span className="obs-ui-hidden-hint mono">ESC 返回</span>
+          <span className="obs-ui-hidden-hint mono">ESC 退出</span>
           <button
             type="button"
             className="obs-ui-hidden-exit"
@@ -956,12 +827,12 @@ export function Home({ active = true }: { active?: boolean }) {
               if (!isSceneTransitioning) setUiHidden(false);
             }}
           >
-            退出隐藏
+            退出全屏
           </button>
         </div>
       )}
 
-      {/* 星舰跃迁坐标锁定极简建筑级遥测读数（常规与纯享视图共用） */}
+      {/* 场景切换提示 */}
       {warpNotice && (
         <div
           key={`${warpNotice.index}-${warpNotice.label}`}
@@ -970,27 +841,16 @@ export function Home({ active = true }: { active?: boolean }) {
           aria-live="polite"
         >
           <span className="hl-coord-rule" aria-hidden="true" />
-          <span className="hl-coord-tag mono">COORD LOCKED · {warpNotice.index}</span>
+          <span className="hl-coord-tag mono">SCENE · {warpNotice.index}</span>
           <strong className="hl-coord-title">{warpNotice.label}</strong>
           <span className="hl-coord-hint">{warpNotice.hint}</span>
         </div>
       )}
 
-      {/* ═══ ZONE 1 — Ultra-Light Borderless Top HUD ═══ */}
-      <header className="hl-hud">
-        <div className="hl-hud-left">
-          <div className="hl-brand">
-            <span className="hl-mark" aria-hidden="true">
-              <Icon name="sparkles" size={14} filled />
-            </span>
-            <span className="hl-brand-copy">
-              <h1 className="hl-brand-title">知星</h1>
-              <span className="hl-brand-tag mono">ZHISTAR</span>
-            </span>
-          </div>
-
-          <span className="hl-hud-sep" aria-hidden="true" />
-
+      {/* ═══ MAIN STAGE — Status Strip, Character & Right Command Column ═══ */}
+      <main className="hl-stage">
+        {/* Top-left airy status strip (unified TopBar sits consistently above) */}
+        <div className="hl-subbar" aria-label="今日学习状态">
           <span className="hl-date">
             {shortDate} 周{weekdayCN(now)} · {greeting(now)}
           </span>
@@ -1012,9 +872,7 @@ export function Home({ active = true }: { active?: boolean }) {
               </span>
             </button>
           )}
-        </div>
 
-        <div className="hl-hud-right">
           <div className="hl-micro-stats" aria-label="今日概览">
             <span>
               连续 <b>{streak}</b> 天
@@ -1026,322 +884,13 @@ export function Home({ active = true }: { active?: boolean }) {
               今日 <b>{todayCount}</b> 题
             </span>
           </div>
-
-          <span className="hl-hud-sep" aria-hidden="true" />
-
-          {/* 场景切换器（双栏工作室弹层：左星域坐标 + 右可扩展场景微调） */}
-          <div className="obs-scene-switcher">
-            <button
-              type="button"
-              className={`hl-hud-btn ${showScenePicker ? 'is-active' : ''}`}
-              aria-expanded={showScenePicker}
-              disabled={isSceneTransitioning}
-              onClick={() => {
-                if (!isSceneTransitioning) {
-                  setShowCrewPicker(false);
-                  setShowScenePicker((v) => !v);
-                }
-              }}
-              title="切换观测站天体场景与跃迁微调 ([ / ])"
-            >
-              <span>{sceneLabel}</span>
-              <Icon name="chevron-down" size={12} />
-            </button>
-            {showScenePicker && (
-              <div
-                className={`obs-scene-picker obs-scene-picker--studio${
-                  isPreviewingWarp ? ' is-previewing-warp' : ''
-                }`}
-                role="dialog"
-                aria-label="天体场景与跃迁微调"
-              >
-                {/* Left Pane — Astrometric Star-Chart Scene Cards */}
-                <div className="obs-scene-list" role="radiogroup" aria-label="星域坐标">
-                  <div className="obs-scene-pane-head">
-                    <span className="obs-scene-pane-title mono">星域坐标 · SECTORS</span>
-                    <kbd className="obs-scene-kbd mono" title="使用 [ / ] 键切换星域">
-                      [ / ]
-                    </kbd>
-                  </div>
-                  <div className="obs-scene-options">
-                    {OBSERVATORY_SCENES.map((s) => (
-                      <button
-                        type="button"
-                        key={s.id}
-                        role="radio"
-                        aria-checked={s.id === scene}
-                        className={`obs-scene-option ${s.id === scene ? 'is-active' : ''}`}
-                        style={{ ['--scene-swatch' as string]: s.swatch }}
-                        disabled={isSceneTransitioning}
-                        onClick={() => changeScene(s.id)}
-                      >
-                        <span className="obs-scene-opt-meta">
-                          <span className="obs-scene-swatch" aria-hidden="true" />
-                          <span className="obs-scene-idx mono">{s.index}</span>
-                          <span className="obs-scene-sector mono">{s.sector}</span>
-                        </span>
-                        <strong>{s.label}</strong>
-                        <span className="obs-scene-hint">{s.hint}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <span className="obs-scene-studio-divider" aria-hidden="true" />
-
-                {/* Right Pane — Extensible Scene Micro-Tuning Panel */}
-                <div className="obs-scene-diy" aria-label="场景微调">
-                  <div className="obs-scene-pane-head">
-                    <span className="obs-scene-pane-title">
-                      场景微调 <span className="obs-scene-pane-sub mono">SCENE DIY</span>
-                    </span>
-                    <button
-                      type="button"
-                      className="hl-diy-reset"
-                      disabled={isDefaultWarp || isSceneTransitioning}
-                      onClick={resetWarpConfig}
-                      title="重置跃迁中心与旋转为默认值"
-                    >
-                      重置
-                    </button>
-                  </div>
-
-                  {/* Module 1: Warp Origin & Rotation */}
-                  <section className="hl-diy-section" aria-label="跃迁中心与旋转">
-                    <div className="hl-diy-section-head">
-                      <span className="hl-diy-section-title">跃迁中心与旋转</span>
-                      <span className="hl-diy-section-tag mono">
-                        {resolvedWarp.preset === 'custom'
-                          ? 'CUSTOM'
-                          : resolvedWarp.preset === 'celestial_focus'
-                            ? 'TRACK'
-                            : 'PRESET'}
-                      </span>
-                    </div>
-
-                    {/* 1. Interactive 2D Mini-Viewport Pad (16:10) */}
-                    <div
-                      ref={warpPadRef}
-                      className={`hl-warp-pad${isDraggingPad ? ' is-dragging' : ''}`}
-                      role="slider"
-                      tabIndex={0}
-                      aria-label="跃迁中心二维微调板，拖动或使用方向键调整坐标"
-                      aria-valuemin={8}
-                      aria-valuemax={92}
-                      aria-valuenow={Math.round(resolvedWarp.x * 100)}
-                      aria-valuetext={`X ${Math.round(resolvedWarp.x * 100)}%，Y ${Math.round(
-                        resolvedWarp.y * 100,
-                      )}%`}
-                      style={{
-                        ['--scene-swatch' as string]: currentSceneMeta.swatch,
-                        ['--warp-x' as string]: `${resolvedWarp.x * 100}%`,
-                        ['--warp-y' as string]: `${resolvedWarp.y * 100}%`,
-                        ['--warp-angle' as string]: `${resolvedWarp.angle}deg`,
-                        ['--celestial-x' as string]: `${currentSceneMeta.celestialCenter[0] * 100}%`,
-                        ['--celestial-y' as string]: `${currentSceneMeta.celestialCenter[1] * 100}%`,
-                      }}
-                      onPointerDown={handleWarpPadPointerDown}
-                      onPointerMove={handleWarpPadPointerMove}
-                      onPointerUp={handleWarpPadPointerUp}
-                      onPointerCancel={() => setIsDraggingPad(false)}
-                      onLostPointerCapture={() => setIsDraggingPad(false)}
-                      onKeyDown={handleWarpPadKeyDown}
-                    >
-                      <span className="hl-warp-pad-sky" aria-hidden="true" />
-                      <span className="hl-warp-pad-grid-h" aria-hidden="true" />
-                      <span className="hl-warp-pad-grid-v" aria-hidden="true" />
-                      <span className="hl-warp-pad-floor" aria-hidden="true" />
-                      <span className="hl-warp-pad-crew" aria-hidden="true" />
-                      <span className="hl-warp-pad-celestial" aria-hidden="true" />
-                      <span className="hl-warp-pad-axis" aria-hidden="true" />
-                      {Math.abs(resolvedWarp.spin) > 0.05 && (
-                        <span
-                          className={`hl-warp-pad-spin ${
-                            resolvedWarp.spin < 0 ? 'is-ccw' : 'is-cw'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          <svg viewBox="0 0 36 36" width="32" height="32">
-                            <path
-                              d={
-                                resolvedWarp.spin > 0
-                                  ? 'M18 5 A13 13 0 0 1 31 18'
-                                  : 'M18 5 A13 13 0 0 0 5 18'
-                              }
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                              strokeLinecap="round"
-                              strokeDasharray="2.5 2.5"
-                            />
-                            <path
-                              d={
-                                resolvedWarp.spin > 0
-                                  ? 'M18 31 A13 13 0 0 1 5 18'
-                                  : 'M18 31 A13 13 0 0 0 31 18'
-                              }
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                              strokeLinecap="round"
-                              strokeDasharray="2.5 2.5"
-                            />
-                          </svg>
-                        </span>
-                      )}
-                      <span className="hl-warp-pad-handle" aria-hidden="true" />
-                    </div>
-
-                    <div className="hl-warp-readout mono">
-                      <span>
-                        X {Math.round(resolvedWarp.x * 100)}% · Y {Math.round(resolvedWarp.y * 100)}%
-                      </span>
-                      <span>
-                        倾角 {resolvedWarp.angle > 0 ? '+' : ''}
-                        {resolvedWarp.angle}°
-                      </span>
-                    </div>
-
-                    {/* 2. 4 Quick Presets (2×2 compact grid) */}
-                    <div className="hl-diy-presets" role="group" aria-label="跃迁中心快捷预设">
-                      {WARP_PRESET_ITEMS.map((item) => {
-                        const isActive = resolvedWarp.preset === item.id;
-                        return (
-                          <button
-                            type="button"
-                            key={item.id}
-                            className={`hl-diy-preset-btn${isActive ? ' is-active' : ''}`}
-                            aria-pressed={isActive}
-                            disabled={isSceneTransitioning}
-                            onClick={() => applyWarpPreset(item.id)}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* 3. Rotation & Vortex Controls */}
-                    <div className="hl-diy-controls">
-                      <div className="hl-diy-slider-row">
-                        <div className="hl-diy-row-head">
-                          <label htmlFor="hl-warp-angle-slider" className="hl-diy-label">
-                            倾角
-                          </label>
-                          <button
-                            type="button"
-                            className={`hl-diy-val-btn mono${resolvedWarp.angle === 0 ? ' is-zero' : ''}`}
-                            disabled={isSceneTransitioning}
-                            onClick={() => updateWarpAngle(0)}
-                            title="点击重置倾角为 0°"
-                          >
-                            {resolvedWarp.angle > 0 ? '+' : ''}
-                            {resolvedWarp.angle}°
-                          </button>
-                        </div>
-                        <div className="hl-diy-range-wrap">
-                          <span className="hl-diy-range-zero" aria-hidden="true" />
-                          <input
-                            id="hl-warp-angle-slider"
-                            type="range"
-                            className="hl-diy-range"
-                            min={-90}
-                            max={90}
-                            step={5}
-                            value={resolvedWarp.angle}
-                            disabled={isSceneTransitioning}
-                            onPointerDown={() => setIsAdjustingAngle(true)}
-                            onPointerUp={() => setIsAdjustingAngle(false)}
-                            onPointerCancel={() => setIsAdjustingAngle(false)}
-                            onBlur={() => setIsAdjustingAngle(false)}
-                            onChange={(e) => updateWarpAngle(Number(e.target.value))}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="hl-diy-spin-row">
-                        <span className="hl-diy-label">涡流</span>
-                        <div className="hl-diy-segmented" role="group" aria-label="涡流旋转方向">
-                          {WARP_SPIN_ITEMS.map((opt) => {
-                            const isActive =
-                              opt.value === 0
-                                ? Math.abs(resolvedWarp.spin) <= 0.1
-                                : opt.value < 0
-                                  ? resolvedWarp.spin < -0.1
-                                  : resolvedWarp.spin > 0.1;
-                            return (
-                              <button
-                                type="button"
-                                key={opt.key}
-                                className={`hl-diy-seg-btn${isActive ? ' is-active' : ''}`}
-                                aria-pressed={isActive}
-                                disabled={isSceneTransitioning}
-                                onClick={() => updateWarpSpin(opt.value)}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 4. Preview Action Button */}
-                    <button
-                      type="button"
-                      className="hl-diy-preview-btn"
-                      disabled={isSceneTransitioning}
-                      onClick={previewWarp}
-                    >
-                      <Icon name="sparkles" size={13} />
-                      <span>试看跃迁</span>
-                    </button>
-                  </section>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className={`hl-hud-btn hl-pure-view-btn ${uiHidden ? 'is-active' : ''}`}
-            aria-pressed={uiHidden}
-            disabled={isSceneTransitioning}
-            onClick={toggleUiHidden}
-            title={uiHidden ? '恢复界面 (ESC / H)' : '纯享舷窗背景 (H 切换 · ESC 返回)'}
-          >
-            纯享
-          </button>
-
-          <button
-            type="button"
-            className="hl-hud-icon"
-            onClick={toggleTheme}
-            aria-label={isLight ? '切换到夜幕主题' : '切换到晨曦主题'}
-            title={isLight ? '切换到夜幕主题' : '切换到晨曦主题'}
-          >
-            <Icon name={isLight ? 'sun' : 'moon'} size={15} />
-          </button>
-
-          <button
-            type="button"
-            className="hl-hud-icon"
-            onClick={() => navigate('/settings')}
-            aria-label="系统设置"
-            title="系统设置"
-          >
-            <Icon name="sliders" size={15} />
-          </button>
         </div>
-      </header>
 
-      {/* ═══ MAIN STAGE — Zone 2 (Character + Film Subtitle) & Zone 3 (Command) ═══ */}
-      <main className="hl-stage">
-        {/* ZONE 2A — Cinematic Character Stage */}
+        {/* ZONE 2A — Character Stage */}
         {activeCrew && (
           <section
             className="hl-character-stage"
-            aria-label="值守角色舞台"
+            aria-label="主页角色展示"
             style={{ ['--crew-color' as string]: activeCrew.color }}
           >
             <div className="hl-portrait-parallax">
@@ -1403,20 +952,17 @@ export function Home({ active = true }: { active?: boolean }) {
                     <button
                       type="button"
                       className={`hl-seat-pill ${showCrewPicker ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setShowScenePicker(false);
-                        setShowCrewPicker((v) => !v);
-                      }}
+                      onClick={() => setShowCrewPicker((v) => !v)}
                       aria-expanded={showCrewPicker}
-                      title="切换值守席位"
+                      title="切换主页角色"
                     >
-                      <span>换班</span>
+                      <span>切换角色</span>
                       <span className="hl-seat-pill-icon" aria-hidden="true">
                         ⇄
                       </span>
                     </button>
                     {showCrewPicker && (
-                      <div className="obs-crew-picker" role="menu" aria-label="值守席位选择">
+                      <div className="obs-crew-picker" role="menu" aria-label="选择角色">
                         {CREW.map((c) => (
                           <button
                             type="button"
@@ -1440,7 +986,7 @@ export function Home({ active = true }: { active?: boolean }) {
                   </div>
 
                   <button type="button" className="hl-seat-pill" onClick={interactCrew}>
-                    倾听
+                    对话
                   </button>
                 </div>
               </div>
@@ -1499,13 +1045,13 @@ export function Home({ active = true }: { active?: boolean }) {
                   onClick={() => navigate('/drill?tab=progress')}
                   title="查看理论进度与知识点掌握度"
                 >
-                  <span className="hl-stat-label">已点亮坐标</span>
+                  <span className="hl-stat-label">已掌握知识点</span>
                   <span className="hl-stat-value">
                     <b>{kpProgress.mastered}</b>
                     <span>/ {kpProgress.total}</span>
                   </span>
                   <span className="hl-stat-sub">
-                    {kpProgress.weakAll > 0 ? `薄弱待突破 ${kpProgress.weakAll}` : '点击查进度'}
+                    {kpProgress.weakAll > 0 ? `薄弱待加强 ${kpProgress.weakAll}` : '点击查看进度'}
                   </span>
                 </button>
 
@@ -1566,15 +1112,15 @@ export function Home({ active = true }: { active?: boolean }) {
               type="button"
               className={`hl-tile ${hasPlan ? '' : 'is-clear'}`}
               onClick={startDaily}
-              aria-label={hasPlan ? `常务测算，待测 ${dailyDueTotal} 题` : '常务测算，今日已清'}
+              aria-label={hasPlan ? `每日练习，待练 ${dailyDueTotal} 题` : '每日练习，今日已完成'}
             >
               <span className="hl-tile-icon" aria-hidden="true">
                 <Icon name="sparkles" size={16} />
               </span>
               <span className="hl-tile-body">
-                <span className="hl-tile-label">常务测算</span>
+                <span className="hl-tile-label">每日练习</span>
                 <span className="hl-tile-status">
-                  {hasPlan ? `待测 ${dailyDueTotal} 题` : '今日已清'}
+                  {hasPlan ? `待练 ${dailyDueTotal} 题` : '今日已完成'}
                 </span>
               </span>
             </button>
@@ -1588,9 +1134,9 @@ export function Home({ active = true }: { active?: boolean }) {
                 <Icon name="compass" size={16} />
               </span>
               <span className="hl-tile-body">
-                <span className="hl-tile-label">远星勘探</span>
+                <span className="hl-tile-label">勘探演练</span>
                 <span className="hl-tile-status">
-                  {data.expeditionRun ? '航次进行中' : '卡牌演练'}
+                  {data.expeditionRun ? '进行中' : '卡牌刷题'}
                 </span>
               </span>
             </button>
@@ -1623,8 +1169,8 @@ export function Home({ active = true }: { active?: boolean }) {
                 <i key={c.id} style={{ background: c.color }} />
               ))}
             </span>
-            <span className="hl-drawer-trigger-title">态势总览与更多</span>
-            <span className="hl-drawer-trigger-hint">参谋 · 星图 · 错题 · 档案</span>
+            <span className="hl-drawer-trigger-title">学习总览与更多</span>
+            <span className="hl-drawer-trigger-hint">分析 · 图谱 · 错题 · 记录</span>
             <span className="hl-drawer-trigger-chevron" aria-hidden="true">
               <Icon name={drawerOpen ? 'chevron-down' : 'chevron-up'} size={14} />
             </span>
@@ -1632,26 +1178,26 @@ export function Home({ active = true }: { active?: boolean }) {
         </aside>
       </main>
 
-      {/* ═══ FULL FROSTED SPECTRUM & NAVIGATION DRAWER ═══ */}
+      {/* ═══ FULL FROSTED OVERVIEW & NAVIGATION DRAWER ═══ */}
       <div
         id="lobby-spectrum-drawer"
         className={`hl-drawer ${drawerOpen ? 'is-open' : ''}`}
         aria-hidden={!drawerOpen}
         role="dialog"
-        aria-label="态势总览与光谱解析抽屉"
+        aria-label="学习总览抽屉"
       >
         <button
           type="button"
           className="hl-drawer-backdrop"
           tabIndex={-1}
-          aria-label="收拢态势总览"
+          aria-label="收起学习总览"
           onClick={() => setDrawerOpen(false)}
         />
         <div className="hl-drawer-panel">
           <header className="hl-drawer-head">
             <div className="hl-drawer-head-left">
               <span className="obs-dot obs-dot--white" aria-hidden="true" />
-              <span className="hl-drawer-head-title">全科态势与星图导航</span>
+              <span className="hl-drawer-head-title">全科进度与功能导航</span>
               <span className="hl-drawer-head-lv mono">
                 LV.{String(civ.level).padStart(2, '0')}
               </span>
@@ -1660,7 +1206,7 @@ export function Home({ active = true }: { active?: boolean }) {
               type="button"
               className="hl-drawer-close"
               onClick={() => setDrawerOpen(false)}
-              aria-label="收拢态势总览"
+              aria-label="收起学习总览"
             >
               <Icon name="close" size={16} />
             </button>
@@ -1688,7 +1234,7 @@ export function Home({ active = true }: { active?: boolean }) {
               <div className="obs-panel-head">
                 <div className="obs-panel-tag">
                   <span className="obs-dot obs-dot--white" />
-                  <span>观测者档案 · 光谱合束</span>
+                  <span>综合学习进度</span>
                 </div>
                 <span className="obs-panel-meta mono">
                   LV.{String(civ.level).padStart(2, '0')}
@@ -1745,19 +1291,19 @@ export function Home({ active = true }: { active?: boolean }) {
 
                 <div className="obs-prism-readout">
                   <div className="obs-prism-row">
-                    <span>已点亮星域</span>
+                    <span>已掌握学科</span>
                     <strong className="mono">
                       {civ.litSystems} / {civ.totalSystems}
                     </strong>
                   </div>
                   <div className="obs-prism-row">
-                    <span>累计测算</span>
+                    <span>累计答题</span>
                     <strong className="mono">
                       {civ.totalAnswered} 题 · {pct(civ.accuracy)}
                     </strong>
                   </div>
                   <div className="obs-prism-row">
-                    <span>演进经验</span>
+                    <span>当前经验</span>
                     <strong className="mono">
                       {civ.levelInto} / {civ.levelNeed} XP
                     </strong>
@@ -1767,7 +1313,7 @@ export function Home({ active = true }: { active?: boolean }) {
                     height={3}
                   />
                   <p className="obs-prism-note">
-                    九道光谱各自独立校准，终归于中心原点「星」。
+                    各学科独立追踪掌握度，汇总呈现整体备考水平。
                   </p>
                 </div>
               </div>
@@ -1777,8 +1323,8 @@ export function Home({ active = true }: { active?: boolean }) {
             <section className="obs-section lobby-sectors">
               <div className="obs-section-head">
                 <div>
-                  <span className="obs-section-code">学习态势</span>
-                  <h2>学科星域矩阵</h2>
+                  <span className="obs-section-code">学习进度</span>
+                  <h2>各科掌握情况</h2>
                 </div>
                 <div className="obs-section-actions">
                   <button
@@ -1835,7 +1381,7 @@ export function Home({ active = true }: { active?: boolean }) {
                           {kpCount} KP · {qCount} Q
                         </span>
                         <span className={due > 0 ? 'is-due' : ''}>
-                          {due > 0 ? `${due} 待回流` : '稳定'}
+                          {due > 0 ? `${due} 题待复习` : '稳定'}
                         </span>
                       </div>
                     </button>
@@ -1850,20 +1396,20 @@ export function Home({ active = true }: { active?: boolean }) {
                 <div className="obs-panel-head">
                   <div className="obs-panel-tag">
                     <span className="obs-dot obs-dot--warn" />
-                    <span>薄弱节点修补</span>
+                    <span>薄弱知识点</span>
                   </div>
                   <button
                     type="button"
                     className="obs-link-btn"
                     onClick={() => navigateFromDrawer('/star')}
                   >
-                    星图定位 <Icon name="chevron-right" size={13} />
+                    图谱查看 <Icon name="chevron-right" size={13} />
                   </button>
                 </div>
 
                 {weak.length === 0 ? (
                   <div className="obs-empty-inline">
-                    <p>尚无薄弱记录。完成第一组测算后，此处将自动排出最需补强的知识点坐标。</p>
+                    <p>尚无薄弱记录。完成第一组练习后，此处将自动排出最需补强的知识点。</p>
                   </div>
                 ) : (
                   <div className="obs-table">
@@ -1895,7 +1441,7 @@ export function Home({ active = true }: { active?: boolean }) {
                               <MasteryBadge mastery={stat?.mastery ?? null} />
                               {mem && mem.evidenceCount > 0 && mem.retention != null && (
                                 <span className="mono obs-row-neg">
-                                  负熵 {Math.round(mem.retention * 100)}%
+                                  记忆率 {Math.round(mem.retention * 100)}%
                                 </span>
                               )}
                             </div>
@@ -1959,13 +1505,13 @@ export function Home({ active = true }: { active?: boolean }) {
                 </div>
 
                 <div className="obs-cadence-foot">
-                  <span>柱高为每日测算题量，亮铜段为正确占比</span>
+                  <span>柱高为每日答题量，高亮段为正确占比</span>
                   <button
                     type="button"
                     className="obs-link-btn"
                     onClick={() => navigateFromDrawer('/stats')}
                   >
-                    完整测算记录 <Icon name="chevron-right" size={13} />
+                    完整学习记录 <Icon name="chevron-right" size={13} />
                   </button>
                 </div>
               </div>

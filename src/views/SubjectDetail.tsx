@@ -268,7 +268,7 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
         <div>
           <span className="obs-kicker subj-detail-kicker">
             <Icon name="book" size={13} />
-            <span>学科星域</span>
+            <span>全部学科</span>
             <span className="obs-kicker-sep">/</span>
             <span>{subject.name}</span>
           </span>
@@ -291,8 +291,8 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
             type="button"
             className="obs-icon-btn subj-star-icon-btn"
             onClick={() => navigate(`/star?subject=${subject.id}`)}
-            aria-label="打开星图"
-            title="打开星图"
+            aria-label="打开知识图谱"
+            title="打开知识图谱"
           >
             <Icon name="star" size={16} />
           </button>
@@ -342,7 +342,7 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
             <div className="subj-hero-copy">
               <p className="subj-hero-note">
                 {mastery === 0
-                  ? '还没有开始。先做几道题，星图会亮起来。'
+                  ? '还没有开始。先做几道题，即可追踪掌握进度。'
                   : mastery < 0.55
                     ? '基础还不稳，建议从薄弱知识点逐点突破。'
                     : '保持节奏，用到期复习维持记忆。'}
@@ -363,7 +363,7 @@ export function SubjectDetail({ subjectId }: { subjectId: string }) {
                   className="obs-btn obs-btn--ghost"
                   onClick={() => navigate(`/star?subject=${subject.id}`)}
                 >
-                  <Icon name="star" size={14} /> 星图
+                  <Icon name="star" size={14} /> 知识图谱
                 </button>
               </div>
             </div>

@@ -643,11 +643,8 @@ function ClassicBattleView({ onSwitchExpedition }: ClassicBattleViewProps) {
     return (
       <div className="bt-view bt-view--setup">
         <header className="bt-top">
-          <button className="icon-btn" onClick={() => navigate('/')} aria-label="返回星图">
-            <Icon name="arrow-left" />
-          </button>
           <div className="bt-top-main">
-            <h1 className="bt-title">星域演武</h1>
+            <h1 className="bt-title">经典对决</h1>
             <p className="bt-sub">经典舰炮对决 · 答题即开火</p>
           </div>
           <button
@@ -980,11 +977,8 @@ function ClassicBattleView({ onSwitchExpedition }: ClassicBattleViewProps) {
     return (
       <div className="bt-view bt-view--result">
         <header className="bt-top">
-          <button className="icon-btn" onClick={() => navigate('/')} aria-label="返回星图">
-            <Icon name="arrow-left" />
-          </button>
           <div className="bt-top-main">
-            <h1 className="bt-title">战果</h1>
+            <h1 className="bt-title">对决结算</h1>
             <p className="bt-sub">
               {summary.subjectName} · {summary.difficultyLabel}
             </p>
@@ -1055,7 +1049,7 @@ function ClassicBattleView({ onSwitchExpedition }: ClassicBattleViewProps) {
               <Icon name="sliders" size={15} /> 换科目 / 难度
             </button>
             <button className="btn btn--ghost" onClick={() => navigate('/')}>
-              <Icon name="grid" size={15} /> 返回星图
+              <Icon name="grid" size={15} /> 返回首页
             </button>
           </div>
         </div>

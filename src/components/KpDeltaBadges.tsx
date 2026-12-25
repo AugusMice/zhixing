@@ -71,7 +71,7 @@ export function KpDeltaBadges({
             d.partialRatio < 1;
           const partialPct = hasPartial ? Math.round(d.partialRatio! * 100) : null;
           const text = d.isNew
-            ? `✦ 首次测算 · ${d.after}${d.delta !== 0 ? ` (${formatSigned(d.delta)})` : ''}`
+            ? `✦ 首次作答 · ${d.after}${d.delta !== 0 ? ` (${formatSigned(d.delta)})` : ''}`
             : d.delta > 0
               ? `▲ ${d.before} → ${d.after} (${formatSigned(d.delta)})`
               : d.delta < 0
@@ -198,7 +198,7 @@ export function KpDeltaBadges({
                     </button>
                     <div className="kpd-row-meta">
                       {crumb && <span className="kpd-crumb">{crumb}</span>}
-                      {d.isNew && <span className="kpd-pill-tag kpd-tag-new">✦ 首次测算</span>}
+                      {d.isNew && <span className="kpd-pill-tag kpd-tag-new">✦ 首次作答</span>}
                       {d.recalledByMemory && (
                         <span className="kpd-pill-tag kpd-tag-mem">复核稳固</span>
                       )}

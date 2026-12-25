@@ -74,7 +74,7 @@ export function KpMemoryChart({ stat }: { stat?: KpMemoryStat }) {
       <div className="kp-memory-stats">
         <div className={isBelowThreshold ? 'is-warn' : undefined}>
           <b>{pct(stat.retention)}</b>
-          <span>当前有效负熵</span>
+          <span>当前记忆保持率</span>
         </div>
         <div>
           <b>{stat.stabilityDays.toFixed(1)} 天</b>
@@ -82,7 +82,7 @@ export function KpMemoryChart({ stat }: { stat?: KpMemoryStat }) {
         </div>
         <div className={isDue ? 'is-warn' : undefined}>
           <b>{isDue ? '建议现在复习' : `约 ${days} 天后`}</b>
-          <span>{pct(stat.threshold)} 回流线</span>
+          <span>{pct(stat.threshold)} 复习警戒线</span>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ export function KpMemoryChart({ stat }: { stat?: KpMemoryStat }) {
         className="kp-memory-chart"
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         role="img"
-        aria-label={`有效负熵：过去14天作答回放和未来42天的预测。当前${pct(stat.retention)}，警戒线${pct(stat.threshold)}。`}
+        aria-label={`记忆保持率：过去14天作答回放和未来42天的预测。当前${pct(stat.retention)}，复习警戒线${pct(stat.threshold)}。`}
       >
         <defs>
           <linearGradient id={pastGradId} x1="0" y1="0" x2="0" y2="1">
@@ -145,7 +145,7 @@ export function KpMemoryChart({ stat }: { stat?: KpMemoryStat }) {
         >
           <rect x="-50" y="0" width="50" height="13" rx="6.5" />
           <text x="-25" y="9.1" textAnchor="middle">
-            回流 {pct(stat.threshold)}
+            复习线 {pct(stat.threshold)}
           </text>
         </g>
 

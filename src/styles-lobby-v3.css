@@ -126,8 +126,8 @@
   position: relative;
   width: 100%;
   max-width: none;
-  height: 100dvh;
-  min-height: 100dvh;
+  height: calc(100dvh - 55px);
+  min-height: calc(100dvh - 55px);
   margin: 0;
   padding: 0;
   gap: 0;
@@ -136,6 +136,11 @@
   flex-direction: column;
   isolation: isolate;
   color: var(--hl-ink);
+}
+
+.obs-view.obs-lobby.obs-lobby--v3.is-ui-hidden {
+  height: 100dvh;
+  min-height: 100dvh;
 }
 
 .obs-view.obs-lobby.obs-lobby--v3[data-scene='planet_orbit'] {
@@ -1742,6 +1747,20 @@
 /* ============================================================================
    MAIN STAGE (.hl-stage) — Zone 2 (Character + Film Subtitles) & Zone 3 (Command)
    ============================================================================ */
+/* ── Top-Left Floating Status Strip inside Home Stage (.hl-subbar) ────────── */
+.hl-subbar {
+  position: absolute;
+  top: 16px;
+  left: clamp(20px, 3.2vw, 52px);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  max-width: calc(100% - 40px);
+  animation: hl-enter-down 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .obs-lobby--v3 > .hl-stage {
   position: relative;
   z-index: 10;
@@ -1753,7 +1772,7 @@
 
 /* ── ZONE 2A: Cinematic Character Standing Stage (Left / Center-Left) ─────── */
 .hl-character-stage {
-  --hl-char-h: min(77dvh, calc(100dvh - 114px));
+  --hl-char-h: min(76dvh, calc(100dvh - 128px));
   position: absolute;
   left: 33%;
   bottom: clamp(42px, 6.2vh, 62px);
@@ -3121,8 +3140,18 @@
 @media (max-width: 1023px) {
   .obs-view.obs-lobby.obs-lobby--v3 {
     height: auto;
-    min-height: 100dvh;
+    min-height: calc(100dvh - 55px);
     overflow: visible;
+  }
+
+  .hl-subbar {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(560px, 100%);
+    max-width: 100%;
+    padding-top: 10px;
+    justify-content: space-between;
   }
 
   .obs-lobby--v3 .obs-scene-switcher .obs-scene-picker.obs-scene-picker--studio {

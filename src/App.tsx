@@ -45,17 +45,17 @@ const PortholeDebug = lazy(() =>
 );
 
 const TAB_ROUTES = new Set(['/', '/subjects', '/wrong', '/stats', '/settings']);
-const FULL_ROUTES = new Set(['/session', '/battle']);
+const FULL_ROUTES = new Set(['/session']);
 const TAB_ORDER = ['/', '/subjects', '/wrong', '/stats', '/settings'];
 
 function NotFound() {
   return (
     <div className="view">
       <div className="empty">
-        <h3>这里还没有星图</h3>
-        <p>页面走丢了，回今日看看。</p>
+        <h3>页面不存在</h3>
+        <p>当前路径没有对应内容，请返回首页。</p>
         <button className="btn btn--primary" onClick={() => { window.location.hash = '/'; }}>
-          返回今日
+          返回首页
         </button>
       </div>
     </div>
@@ -204,9 +204,9 @@ export function App() {
 
   const showNav = TAB_ROUTES.has(path);
   const full = FULL_ROUTES.has(path);
-  // 桌面端已取消常驻左侧导轨：非首页改由轻量顶栏承担返回与切页；
-  // 沉浸式测算（/session）保留全屏，不叠加顶栏。
-  const showTopBar = !isHome && !full;
+  // 统一全站顶栏：首页、勘探、设置等所有主壳层视图共享同一顶栏，始终存在并保持一致；
+  // 仅专注刷题（/session）保持全屏无干扰，首页进入「全屏模式」时由 body.obs-ui-hidden 临时隐藏顶栏。
+  const showTopBar = !full;
   // 考试页（/paper/:id/take）底部有固定操作栏（上一题 / 答题卡 / 下一题·交卷），
   // 草稿板启动按钮与悬浮窗需抬到操作栏上方，避免遮挡「下一题/交卷」。
   const examRoute = segments[0] === 'paper' && segments[2] === 'take';

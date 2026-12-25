@@ -586,8 +586,8 @@ button.exp-preset-card:hover {
 }
 
 .app--shell .exp-shell.exp-shell--play {
-  height: calc(100dvh - 53px);
-  max-height: calc(100dvh - 53px);
+  height: calc(100dvh - 55px);
+  max-height: calc(100dvh - 55px);
 }
 
 .app--full .exp-shell.exp-shell--play {

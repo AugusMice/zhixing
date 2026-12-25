@@ -175,7 +175,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
           <button
             className="obs-icon-btn"
             onClick={() => navigate(`/star?subject=${kp.subjectId}&focus=${kp.id}`)}
-            aria-label="在星图中查看"
+            aria-label="在知识图谱中查看"
           >
             <Icon name="star" />
           </button>
@@ -200,7 +200,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
                 ? '这个知识点还没有配题，可以先看理论。'
                 : stat?.attempts
                   ? `已作答 ${stat.attempts} 次，正确率 ${pct(stat.attempts ? stat.correct / stat.attempts : null)}。保持到期复习，记忆会更牢。`
-                  : '还没有开始。先做一道题，星图会记录你的第一次接触。'}
+                  : '还没有开始。先做一道题，系统会记录你的掌握进度。'}
             </p>
             <div className="kp-hero-actions">
               <button className="obs-btn obs-btn--primary" onClick={practice}>
@@ -210,7 +210,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
                 className="obs-btn obs-btn--ghost"
                 onClick={() => navigate(`/star?subject=${kp.subjectId}&focus=${kp.id}`)}
               >
-                <Icon name="star" size={16} /> 星图
+                <Icon name="star" size={16} /> 知识图谱
               </button>
             </div>
           </div>
@@ -228,7 +228,7 @@ export function KpDetail({ kpId }: { kpId: string }) {
 
       <section className="obs-panel">
         <div className="obs-panel-head">
-          <div className="obs-panel-tag">记忆曲线 · 熵增回流</div>
+          <div className="obs-panel-tag">记忆曲线与复习预测</div>
           <div className="obs-panel-meta">过去 14 天回放 · 未来 42 天估算</div>
         </div>
         <div className="kp-panel-body">

@@ -1078,14 +1078,14 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
         return (
           <div className="dbg-ctrl-row" key={controlId}>
             <div className="dbg-ctrl-label">
-              <strong>同步观测大厅 HUD 配色</strong>
-              <span>将 DIY 面板与强调色同步至首页舷窗</span>
+              <strong>同步首页卡片配色</strong>
+              <span>将自定义主题面板与强调色同步至首页界面</span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={normalizedTheme.applyToHomeHud}
-              aria-label="同步观测大厅 HUD 配色"
+              aria-label="同步首页卡片配色"
               className={`dbg-switch ${normalizedTheme.applyToHomeHud ? 'is-on' : ''}`}
               onClick={() =>
                 applyCustomThemePatch(
@@ -1103,7 +1103,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
         return (
           <div className="dbg-ctrl-row dbg-ctrl-row--stack" key={controlId}>
             <div className="dbg-ctrl-label">
-              <strong>天体舷窗场景</strong>
+              <strong>首页背景场景</strong>
               <span>{activeSceneMeta.label} · {activeSceneMeta.hint}</span>
             </div>
             <div className="dbg-seg">
@@ -1135,14 +1135,14 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
         return (
           <div className="dbg-ctrl-row" key={controlId}>
             <div className="dbg-ctrl-label">
-              <strong>工作台模式</strong>
-              <span>星伴陪跑或低干扰常规测算</span>
+              <strong>答题陪伴模式</strong>
+              <span>选择简洁低干扰或角色立绘全程陪伴</span>
             </div>
             <div className="dbg-seg">
               {(
                 [
-                  { value: 'routine', label: '常规测算' },
-                  { value: 'joint', label: '联合观测' },
+                  { value: 'routine', label: '简洁模式' },
+                  { value: 'joint', label: '陪伴模式' },
                 ] as const
               ).map((opt) => (
                 <button
@@ -1151,8 +1151,8 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
                   className={`dbg-seg__btn ${workspaceMode === opt.value ? 'is-on' : ''}`}
                   onClick={() =>
                     applySetting(
-                      '切换工作台模式',
-                      `${workspaceMode === 'routine' ? '常规测算' : '联合观测'} → ${opt.label}`,
+                      '切换答题陪伴模式',
+                      `${workspaceMode === 'routine' ? '简洁模式' : '陪伴模式'} → ${opt.label}`,
                       { workspaceMode: opt.value },
                       { workspaceMode },
                       'setting',
@@ -1171,7 +1171,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
         return (
           <div className="dbg-ctrl-row dbg-ctrl-row--stack" key={controlId}>
             <div className="dbg-ctrl-label">
-              <strong>声学音效包</strong>
+              <strong>答题音效包</strong>
               <span>{activePackMeta.description}</span>
             </div>
             <div className="dbg-seg">
@@ -1716,7 +1716,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
             className="dbg-pill__main"
             role="button"
             tabIndex={0}
-            aria-label="展开星站调试仪 (Alt+I)"
+            aria-label="展开页面调试工具 (Alt+I)"
             aria-keyshortcuts="Alt+I"
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -1769,7 +1769,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
           ref={panelRef}
           className={`dbg-panel ${isDragging ? 'is-dragging' : ''}`}
           style={panelStyle}
-          aria-label="星站调试仪"
+          aria-label="页面调试工具"
         >
           {/* Draggable Header */}
           <header className="dbg-head" onPointerDown={(e) => startDrag('panel', e)}>
@@ -1779,7 +1779,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
                 aria-hidden="true"
               />
               <div className="dbg-head__titles">
-                <span className="dbg-head__title">星站调试仪</span>
+                <span className="dbg-head__title">页面调试工具</span>
                 <span className="dbg-head__route" title={`${profile.title} · ${path}`}>
                   {profile.title} · {path}
                 </span>
@@ -2195,7 +2195,7 @@ function DebugInspectorActive({ path, segments, hasTopBar = false }: DebugInspec
                       <strong>{activeSceneMeta.label}</strong>
                     </div>
                     <div className="dbg-snap-cell">
-                      <small>声学包</small>
+                      <small>音效包</small>
                       <strong>
                         {activePackMeta.label}
                         {muted ? ' (静音)' : ''}

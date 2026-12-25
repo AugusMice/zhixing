@@ -868,21 +868,21 @@ export function AudioWorkshop({
       <div className="audio-ws__head" data-setting-id="muted">
         <div className="audio-ws__title">
           <strong>
-            声学分区与本地工坊
-            <span className="audio-ws__badge">响度自动统一</span>
+            答题音效与本地音频
+            <span className="audio-ws__badge">音量自动均衡</span>
           </strong>
           <span>
-            内置零版权物理合成 · 逐条音频自动 RMS 响度均衡与防爆音限幅，试听与做题音量完全一致
+            内置无版权合成音效 · 自动 RMS 响度均衡与防爆音处理，试听与做题音量保持一致
           </span>
         </div>
         <div className="audio-ws__mute-wrap">
-          <span>{muted ? '已静音' : '音效开启'}</span>
+          <span>{muted ? '音效已关闭' : '音效已开启'}</span>
           <button
             type="button"
-            className={`switch ${muted ? 'is-on' : ''}`}
+            className={`switch ${!muted ? 'is-on' : ''}`}
             role="switch"
-            aria-checked={muted}
-            aria-label="静音陪伴音效"
+            aria-checked={!muted}
+            aria-label="开启答题音效"
             onClick={() => onChangeMuted(!muted)}
           >
             <i />
@@ -890,8 +890,8 @@ export function AudioWorkshop({
         </div>
       </div>
 
-      {/* 分组分区选择器 */}
-      <div className="audio-ws__groups" role="group" aria-label="声学分区" data-setting-id="audioPack">
+      {/* 分组音效预设选择器 */}
+      <div className="audio-ws__groups" role="group" aria-label="音效预设" data-setting-id="audioPack">
         {PACK_GROUPS.map((group) => (
           <div key={group.key} className="audio-ws__group">
             <span className="audio-ws__group-label">{group.label}</span>

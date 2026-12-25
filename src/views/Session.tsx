@@ -515,7 +515,7 @@ export function SessionView() {
       style={{ ['--subject' as string]: subject?.color ?? 'var(--accent)' }}
     >
       <header className="session-head obs-session-head">
-        <button className="obs-icon-btn" onClick={() => navigate('/')} aria-label="返回观测大厅">
+        <button className="obs-icon-btn" onClick={() => navigate('/')} aria-label="返回首页">
           <Icon name="arrow-left" size={16} />
         </button>
 
@@ -791,14 +791,14 @@ export function SessionView() {
                     <Icon name={feedback.correct ? 'check' : 'x'} size={18} />
                   </span>
                   <div>
-                    <strong>{feedback.correct ? '测算命中' : '偏差已记录'}</strong>
+                    <strong>{feedback.correct ? '回答正确' : '回答错误，已加入错题本'}</strong>
                     <p>
                       {question.type === 'short' && score
                         ? `自评 ${score} 分 · ${feedback.correct ? '达到及格线' : '未达到 60%'}`
                         : feedback.correct
                           ? `用时 ${formatDuration(feedback.elapsedMs)}`
                           : immediate
-                            ? '稍后将再次回流检验；连对两次移出偏差档案。'
+                            ? '稍后将安排再次复习；连续答对两次即可移出错题本。'
                             : `用时 ${formatDuration(feedback.elapsedMs)}`}
                     </p>
                   </div>
@@ -905,9 +905,9 @@ export function SessionView() {
                 {feedback
                   ? feedback.correct
                     ? 'ENTER // 下一题'
-                    : '校准解析后继续'
+                    : '查看解析后继续'
                   : canSubmit
-                    ? 'ENTER // 提交测算'
+                    ? 'ENTER // 提交答案'
                     : '作答后提交'}
               </span>
               <div className="q-foot-actions">
@@ -918,7 +918,7 @@ export function SessionView() {
                 )}
                 {feedback ? (
                   <button type="submit" className="btn btn--primary">
-                    {session.index + 1 >= total ? '查看测算结论' : '下一题'}
+                    {session.index + 1 >= total ? '查看练习总结' : '下一题'}
                     <Icon name="chevron-right" size={16} />
                   </button>
                 ) : (
@@ -933,7 +933,7 @@ export function SessionView() {
         </main>
 
         {/* PC 端极简伴随观测侧栏：队列刻度 + 关联理论 + 席位/「星」通讯预留槽 */}
-        <aside className="obs-session-aside" aria-label="测算辅栏">
+        <aside className="obs-session-aside" aria-label="练习侧栏">
           <div className="obs-aside-block">
             <div className="obs-aside-head">
               <span className="mono">SEQUENCE</span>

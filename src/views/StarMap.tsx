@@ -538,21 +538,21 @@ export function StarMapView({
       <header className="obs-topbar">
         <div className="obs-topbar-left">
           <div className="obs-kicker">
-            <span className="obs-kicker-code">OBS-STARMAP // {all ? 'ALL' : subjectId.toUpperCase()}</span>
+            <span className="obs-kicker-code">KNOWLEDGE GRAPH // {all ? 'ALL' : subjectId.toUpperCase()}</span>
             <span className="obs-kicker-sep">/</span>
-            <span>{all ? '全学科知识巡天' : subject?.name}</span>
+            <span>{all ? '全学科知识图谱' : subject?.name}</span>
           </div>
           <div className="kmap-title">
             <div className="kmap-title-row">
-              <button className="icon-btn kmap-back-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总星图'}>
+              <button className="icon-btn kmap-back-btn" onClick={back} aria-label={groupId ? '返回学科' : all ? '返回' : '返回总图谱'}>
                 <Icon name="arrow-left" size={16} />
               </button>
-              <h1 className="obs-page-h1">{all ? '知识总星图' : subject?.name}</h1>
+              <h1 className="obs-page-h1">{all ? '全科知识图谱' : subject?.name}</h1>
             </div>
             <p className="kmap-subtitle">
               {all
-                ? `${content.subjects.length} 个学科 · ${content.kps.length} 颗星球 · 已点亮 ${scopeLit}`
-                : `${groupId ? `${shortGroup(groupId)} · ` : ''}${scopeKps.length} 颗星球 · 已点亮 ${scopeLit}${
+                ? `${content.subjects.length} 个学科 · ${content.kps.length} 个知识点 · 已掌握 ${scopeLit}`
+                : `${groupId ? `${shortGroup(groupId)} · ` : ''}${scopeKps.length} 个知识点 · 已掌握 ${scopeLit}${
                     subjectMastery != null ? ` · 掌握 ${pct(subjectMastery)}` : ''
                   }${scopeDue > 0 ? ` · ${scopeDue} 道到期` : ''}`}
             </p>
@@ -562,8 +562,8 @@ export function StarMapView({
           <button
             className="obs-btn obs-btn--ghost kmap-nav-btn"
             onClick={() => navigate(all ? '/subjects' : '/star')}
-            aria-label={all ? '科目列表' : '总星图'}
-            title={all ? '科目列表' : '总星图'}
+            aria-label={all ? '科目列表' : '全科知识图谱'}
+            title={all ? '科目列表' : '全科知识图谱'}
           >
             <Icon name={all ? 'grid' : 'star'} size={15} />
             <span className="kmap-nav-btn-label">{all ? '科目总览' : '返回总图'}</span>
