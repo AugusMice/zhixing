@@ -54,6 +54,9 @@ export interface AudioWorkshopProps {
   focusNonce?: number;
 }
 
+const AUDIO_PACKS_GUIDE_URL =
+  'https://github.com/AugusMice/zhixing/blob/main/docs/audio-packs-guide.md';
+
 const PACK_GROUPS: ReadonlyArray<{
   key: string;
   label: string;
@@ -347,15 +350,6 @@ export function AudioWorkshop({
     };
   }, [clipMetaMap, expandedSlots, packSlots, poolOpen]);
 
-  const initDirsCommand = 'node scripts/pack_local_audio.mjs --init-dirs ./my-audio-packs';
-  const packDirHint =
-    activePack === 'tactile' || activePack === 'meme_cn' || activePack === 'meme_global'
-      ? `./my-audio-packs/${activePack}`
-      : './my-sounds';
-  const cliCommand = `node scripts/pack_local_audio.mjs --dir ${packDirHint} --pack ${activePack}${
-    activePack === 'tactile' ? ` --style ${tactileStyle}` : ''
-  } --out ${activePack}.zxpack.json`;
-
   const toggleSlotExpanded = (slot: ExtendedAudioCue) => {
     setExpandedSlots((prev) => {
       const next = new Set(prev);
@@ -557,19 +551,6 @@ export function AudioWorkshop({
     } catch (err) {
       notify(err instanceof Error ? err.message : '音效包导入失败');
     }
-  };
-
-  const handleCopyCli = async (command: string, successMessage: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(command);
-        notify(successMessage);
-        return;
-      }
-    } catch {
-      // Fall through to toast notice.
-    }
-    notify('请手动复制命令行');
   };
 
   /** Reusable sleek progress bar + time strip used by cues, streak keys, slots, and clips. */
@@ -892,30 +873,50 @@ export function AudioWorkshop({
 
       {/* 分组音效预设选择器 */}
       <div className="audio-ws__groups" role="group" aria-label="音效预设" data-setting-id="audioPack">
-        {PACK_GROUPS.map((group) => (
-          <div key={group.key} className="audio-ws__group">
-            <span className="audio-ws__group-label">{group.label}</span>
-            <div className="audio-ws__group-pills">
-              {group.packs.map((packId) => {
-                const isActive = activePack === packId;
-                return (
-                  <button
-                    key={packId}
-                    type="button"
-                    className={`audio-ws__pill${isActive ? ' is-active' : ''}`}
-                    aria-pressed={isActive}
-                    onClick={() => onChangePack(packId)}
-                  >
-                    {getPackButtonLabel(packId)}
-                  </button>
-                );
-              })}
+        {PACK_GROUPS.map((group) => {
+          const groupHasActive = group.packs.includes(activePack);
+          return (
+            <div
+              key={group.key}
+              className={`audio-ws__group${groupHasActive ? ' has-active' : ''}`}
+            >
+              <span className="audio-ws__group-label">
+                {groupHasActive && <span className="audio-ws__group-dot" aria-hidden="true" />}
+                {group.label}
+              </span>
+              <div className="audio-ws__group-pills">
+                {group.packs.map((packId) => {
+                  const isActive = activePack === packId;
+                  return (
+                    <button
+                      key={packId}
+                      type="button"
+                      className={`audio-ws__pill${isActive ? ' is-active' : ''}`}
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        if (packId === activePack) return;
+                        onChangePack(packId);
+                        notify(`已切换至「${getPackButtonLabel(packId)}」音效`);
+                      }}
+                    >
+                      {isActive && <span className="audio-ws__pill-dot" aria-hidden="true" />}
+                      <span>{getPackButtonLabel(packId)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <p className="audio-ws__desc">{AUDIO_PACK_META[activePack].description}</p>
+      <div className="audio-ws__desc" key={activePack} role="status" aria-live="polite">
+        <span className="audio-ws__active-tag">
+          <span className="audio-ws__active-dot" aria-hidden="true" />
+          当前生效 · {getPackButtonLabel(activePack)}
+        </span>
+        <span className="audio-ws__desc-text">{AUDIO_PACK_META[activePack].description}</span>
+      </div>
 
       {/* 独立渐入 / 渐出包络开关 */}
       <div className="audio-ws__fade-grid" role="group" aria-label="音效渐入与渐出设置" data-setting-id="audioFade">
@@ -958,7 +959,7 @@ export function AudioWorkshop({
         <section className="audio-ws__tactile" aria-label="FPS 手感组设置" data-setting-id="tactileStyle">
           <div className="audio-ws__tactile-head">
             <strong>手感子风格</strong>
-            <span className="audio-ws__tactile-badge">
+            <span className="audio-ws__tactile-badge" key={tactileStyle}>
               {TACTILE_STYLE_META[tactileStyle].badge} · {TACTILE_STYLE_META[tactileStyle].description}
             </span>
           </div>
@@ -973,7 +974,10 @@ export function AudioWorkshop({
                   className={`audio-ws__style-btn${isActive ? ' is-active' : ''}`}
                   aria-pressed={isActive}
                   onClick={() => {
-                    onChangeTactileStyle(styleId);
+                    if (styleId !== tactileStyle) {
+                      onChangeTactileStyle(styleId);
+                      notify(`已切换手感风格为「${meta.label}」`);
+                    }
                     handleToggleSlotControl('streak:s1', 'streak_1', {
                       packOverride: 'tactile',
                       styleOverride: styleId,
@@ -981,7 +985,10 @@ export function AudioWorkshop({
                     });
                   }}
                 >
-                  <b>{meta.label}</b>
+                  <b>
+                    {isActive && <span className="audio-ws__style-dot" aria-hidden="true" />}
+                    {meta.label}
+                  </b>
                   <small>{meta.badge}</small>
                 </button>
               );
@@ -1245,56 +1252,20 @@ export function AudioWorkshop({
         </span>
       </div>
 
-      <div
-        className="audio-ws__cli-hint"
-        style={{ flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}
+      <a
+        href={AUDIO_PACKS_GUIDE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="audio-ws__doc-link"
       >
-        <div style={{ color: 'var(--aw-ink-2)', fontWeight: 500 }}>
-          本地真音频搜集与打包（新世代热梗清单见 <code>docs/audio-packs-guide.md</code>）：
+        <div className="audio-ws__doc-link-copy">
+          <strong>本地真音频打包与热梗清单文档</strong>
+          <span>前往 GitHub 查看 docs/audio-packs-guide.md</span>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-            <span>1. 建槽位文件夹：</span>
-            <code>{initDirsCommand}</code>
-          </div>
-          <button
-            type="button"
-            className="audio-ws__mini-btn"
-            onClick={() => void handleCopyCli(initDirsCommand, '建槽位文件夹命令已复制')}
-          >
-            复制命令
-          </button>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-            <span>2. 一键打包：</span>
-            <code>{cliCommand}</code>
-          </div>
-          <button
-            type="button"
-            className="audio-ws__mini-btn"
-            onClick={() => void handleCopyCli(cliCommand, '打包命令已复制')}
-          >
-            复制命令
-          </button>
-        </div>
-      </div>
+        <span className="audio-ws__doc-link-cta" aria-hidden="true">
+          GitHub ↗
+        </span>
+      </a>
 
       <input
         ref={audioInputRef}

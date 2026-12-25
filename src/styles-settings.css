@@ -195,9 +195,19 @@
   opacity: 0.48;
 }
 
+.settings-row--link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.settings-row--danger {
+  background: color-mix(in srgb, var(--bad) 7%, transparent);
+  box-shadow: inset 2.5px 0 0 color-mix(in srgb, var(--bad) 62%, transparent);
+}
+
 .settings-row--danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--bad) 8%, transparent);
-  box-shadow: inset 2.5px 0 0 var(--bad);
+  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--bad);
 }
 
 .settings-row-main {
@@ -3062,6 +3072,182 @@
   border-radius: 50%;
   flex-shrink: 0;
   background: var(--crew-color, var(--obs-brass));
+}
+
+/* ── Character Live Preview Card (Settings -> 形象与音效) ─────────────────── */
+
+.settings-crew-preview {
+  --crew-prev-accent: var(--crew-color, var(--obs-brass));
+  width: 100%;
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+  padding: 12px 18px 12px 12px;
+  border-radius: calc(var(--obs-r, 10px) + 4px);
+  border: 1px solid color-mix(in srgb, var(--crew-prev-accent) 28%, var(--glass-border));
+  background:
+    radial-gradient(240px 180px at 14% 50%, color-mix(in srgb, var(--crew-prev-accent) 16%, transparent), transparent 70%),
+    var(--glass-bg-recessed);
+  box-shadow: var(--glass-inset);
+  overflow: hidden;
+  transition: border-color 220ms ease, background 220ms ease;
+}
+
+.settings-crew-preview__stage {
+  position: relative;
+  height: 196px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: calc(var(--obs-r, 10px));
+  background: radial-gradient(
+    ellipse 70% 80% at 50% 60%,
+    color-mix(in srgb, var(--crew-prev-accent) 18%, transparent),
+    transparent 72%
+  );
+  overflow: hidden;
+}
+
+.settings-crew-preview__img {
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
+  animation: crewPreviewFade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  user-select: none;
+}
+
+:root[data-theme='light'] .settings-crew-preview__img {
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.16));
+}
+
+@keyframes crewPreviewFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.settings-crew-preview__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: crewPreviewFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.settings-crew-preview__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-crew-preview__code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--crew-prev-accent);
+  background: color-mix(in srgb, var(--crew-prev-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--crew-prev-accent) 34%, transparent);
+}
+
+:root[data-theme='light'] .settings-crew-preview__code {
+  color: color-mix(in srgb, var(--crew-prev-accent) 72%, #141821);
+}
+
+.settings-crew-preview__name {
+  font-size: 1.08rem;
+  font-weight: 640;
+  color: var(--obs-ink);
+  letter-spacing: -0.01em;
+}
+
+.settings-crew-preview__title {
+  font-size: 0.76rem;
+  color: var(--obs-ink-3);
+}
+
+.settings-crew-preview__trait {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--obs-ink-2);
+}
+
+.settings-crew-preview__quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--crew-prev-accent) 68%, transparent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--obs-ink) 3.5%, transparent);
+  color: var(--obs-ink-2);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.settings-crew-preview__poses {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.settings-crew-pose-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--obs-ink-3);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.settings-crew-pose-btn:hover:not(.is-on) {
+  color: var(--obs-ink);
+  border-color: var(--glass-border-strong);
+}
+
+.settings-crew-pose-btn.is-on {
+  color: var(--obs-ink);
+  font-weight: 600;
+  background: var(--glass-bg-elevated);
+  border-color: color-mix(in srgb, var(--crew-prev-accent) 52%, var(--glass-border-strong));
+}
+
+@media (max-width: 560px) {
+  .settings-crew-preview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .settings-crew-preview__stage {
+    height: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-crew-preview__img,
+  .settings-crew-preview__info {
+    animation: none !important;
+  }
 }
 
 .settings-stage-head {

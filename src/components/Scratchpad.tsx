@@ -154,6 +154,53 @@ interface DragState {
   dy: number;
 }
 
+interface LauncherDragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+  width: number;
+  height: number;
+  moved: boolean;
+}
+
+const LAUNCHER_POS_STORAGE_KEY = 'zhixing:scratchpad:launcher-pos:v1';
+const LAUNCHER_DRAG_THRESHOLD = 5;
+
+function clampViewportPos(x: number, y: number, width: number, height: number): { x: number; y: number } {
+  const maxX = Math.max(8, window.innerWidth - width - 8);
+  const maxY = Math.max(8, window.innerHeight - height - 8);
+  return {
+    x: Math.min(Math.max(8, x), maxX),
+    y: Math.min(Math.max(8, y), maxY),
+  };
+}
+
+function loadLauncherPos(): { x: number; y: number } | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(LAUNCHER_POS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { x?: unknown; y?: unknown } | null;
+    if (!parsed || typeof parsed.x !== 'number' || typeof parsed.y !== 'number') return null;
+    if (!Number.isFinite(parsed.x) || !Number.isFinite(parsed.y)) return null;
+    return { x: parsed.x, y: parsed.y };
+  } catch {
+    return null;
+  }
+}
+
+function saveLauncherPos(pos: { x: number; y: number }): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(LAUNCHER_POS_STORAGE_KEY, JSON.stringify(pos));
+    }
+  } catch {
+    // 忽略存储限制
+  }
+}
+
 function readTheme(): ScratchTheme {
   if (typeof document === 'undefined') return 'dark';
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -191,15 +238,22 @@ export function Scratchpad({ hasTopBar = false }: ScratchpadProps) {
   const [theme, setTheme] = useState<ScratchTheme>(() => readTheme());
   const [drawing, setDrawing] = useState(false);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [launcherPos, setLauncherPos] = useState<{ x: number; y: number } | null>(() => loadLauncherPos());
+  const [launcherDragging, setLauncherDragging] = useState(false);
 
   const sizeInputId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const metricsRef = useRef({ width: 0, height: 0, dpr: 1 });
   const liveRef = useRef<LiveStroke | null>(null);
   const dragRef = useRef<DragState | null>(null);
+  const launcherDragRef = useRef<LauncherDragState | null>(null);
+  const suppressLauncherClickRef = useRef(false);
+  const launcherPosRef = useRef(launcherPos);
+  launcherPosRef.current = launcherPos;
 
   const openRef = useRef(open);
   openRef.current = open;
@@ -411,6 +465,70 @@ export function Scratchpad({ hasTopBar = false }: ScratchpadProps) {
     [updateSettings],
   );
 
+  /* ------------------------------ 启动胶囊拖动 ------------------------------ */
+
+  const onLauncherPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const btn = launcherRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    launcherDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      width: rect.width,
+      height: rect.height,
+      moved: false,
+    };
+    suppressLauncherClickRef.current = false;
+    try {
+      btn.setPointerCapture(event.pointerId);
+    } catch {
+      // 不支持指针捕获时退化为普通事件。
+    }
+  };
+
+  const onLauncherPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = launcherDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < LAUNCHER_DRAG_THRESHOLD) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      setLauncherDragging(true);
+    }
+    const next = clampViewportPos(drag.originX + dx, drag.originY + dy, drag.width, drag.height);
+    launcherPosRef.current = next;
+    setLauncherPos(next);
+  };
+
+  const onLauncherPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = launcherDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    launcherDragRef.current = null;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // 忽略已释放的捕获。
+    }
+    if (drag.moved) {
+      suppressLauncherClickRef.current = true;
+      setLauncherDragging(false);
+      if (launcherPosRef.current) saveLauncherPos(launcherPosRef.current);
+    }
+  };
+
+  const onLauncherClick = () => {
+    if (suppressLauncherClickRef.current) {
+      suppressLauncherClickRef.current = false;
+      return;
+    }
+    setOpen(true);
+  };
+
   /* ------------------------------ 悬浮窗拖动 ------------------------------ */
 
   const onHeadPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
@@ -459,22 +577,32 @@ export function Scratchpad({ hasTopBar = false }: ScratchpadProps) {
   };
 
   useEffect(() => {
+    const clampLauncher = () => {
+      const btn = launcherRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      setLauncherPos((current) => {
+        if (!current) return current;
+        const clamped = clampViewportPos(current.x, current.y, rect.width, rect.height);
+        return clamped.x === current.x && clamped.y === current.y ? current : clamped;
+      });
+    };
+    if (!open) clampLauncher();
     const onResize = () => {
       const panel = panelRef.current;
-      if (!panel) return;
-      const rect = panel.getBoundingClientRect();
-      setPos((current) => {
-        if (!current) return current;
-        const maxX = Math.max(8, window.innerWidth - rect.width - 8);
-        const maxY = Math.max(8, window.innerHeight - rect.height - 8);
-        const x = Math.min(Math.max(8, current.x), maxX);
-        const y = Math.min(Math.max(8, current.y), maxY);
-        return x === current.x && y === current.y ? current : { x, y };
-      });
+      if (panel) {
+        const rect = panel.getBoundingClientRect();
+        setPos((current) => {
+          if (!current) return current;
+          const clamped = clampViewportPos(current.x, current.y, rect.width, rect.height);
+          return clamped.x === current.x && clamped.y === current.y ? current : clamped;
+        });
+      }
+      clampLauncher();
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [open]);
 
   /* ------------------------------ 面板内键盘：Esc 收起 / Ctrl+Z 撤销 ------------------------------ */
 
@@ -509,6 +637,11 @@ export function Scratchpad({ hasTopBar = false }: ScratchpadProps) {
     return { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' };
   }, [settings.mode, pos]);
 
+  const launcherStyle: CSSProperties | undefined = useMemo(() => {
+    if (!launcherPos) return undefined;
+    return { left: launcherPos.x, top: launcherPos.y, right: 'auto', bottom: 'auto' };
+  }, [launcherPos]);
+
   const rootClass = [
     'scratch',
     `scratch--${settings.mode}`,
@@ -530,13 +663,23 @@ export function Scratchpad({ hasTopBar = false }: ScratchpadProps) {
     >
       {!open && (
         <button
+          ref={launcherRef}
           type="button"
-          className="scratch__launcher"
-          onClick={() => setOpen(true)}
-          aria-label="打开草稿板（Alt+D）"
+          className={`scratch__launcher${launcherDragging ? ' is-dragging' : ''}`}
+          style={launcherStyle}
+          onPointerDown={onLauncherPointerDown}
+          onPointerMove={onLauncherPointerMove}
+          onPointerUp={onLauncherPointerUp}
+          onPointerCancel={onLauncherPointerUp}
+          onLostPointerCapture={onLauncherPointerUp}
+          onClick={onLauncherClick}
+          aria-label="打开草稿板（Alt+D，可拖动移动位置）"
           aria-keyshortcuts="Alt+D"
-          title="草稿板 · Alt+D"
+          title="草稿板 · Alt+D（拖动可移动）"
         >
+          <span className="scratch__launcher-grip" aria-hidden="true">
+            <ScratchIcon name="grip" size={12} />
+          </span>
           <ScratchIcon name="pen" size={18} />
           <span className="scratch__launcher-label">草稿板</span>
           <kbd className="scratch__kbd">Alt+D</kbd>

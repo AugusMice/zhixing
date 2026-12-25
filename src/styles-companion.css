@@ -397,17 +397,17 @@
 /* Smooth vignette portrait crop */
 .companion-bar__portrait {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   object-fit: cover;
-  object-position: center 16%;
+  object-position: center 12%;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--companion-accent) 28%, var(--cb-border));
+  border: 1px solid color-mix(in srgb, var(--companion-accent) 32%, var(--cb-border));
   background:
     radial-gradient(
       circle at 50% 28%,
-      color-mix(in srgb, var(--companion-accent) 20%, transparent),
-      color-mix(in srgb, var(--companion-accent) 7%, transparent) 68%,
+      color-mix(in srgb, var(--companion-accent) 22%, transparent),
+      color-mix(in srgb, var(--companion-accent) 8%, transparent) 68%,
       transparent 100%
     );
   box-shadow:
@@ -781,7 +781,7 @@
 }
 
 .companion-preview {
-  padding: 0 16px 16px;
+  padding: 14px 16px 16px;
 }
 
 .companion-preview .companion-bar {

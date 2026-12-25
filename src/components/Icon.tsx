@@ -41,6 +41,7 @@ export type IconName =
   | 'volume'
   | 'undo'
   | 'activity'
+  | 'external-link'
   | 'pen';
 
 const paths: Record<IconName, ReactNode> = {
@@ -213,6 +214,13 @@ const paths: Record<IconName, ReactNode> = {
   ),
   activity: (
     <path d="M2.5 12h4.2l2.6-6.5 4.6 13 2.8-6.5h4.8" />
+  ),
+  'external-link': (
+    <>
+      <path d="M15 3h6v6" />
+      <path d="M10 14L21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </>
   ),
   pen: (
     <>

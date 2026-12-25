@@ -213,7 +213,7 @@
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding: 0 15px 0 13px;
+  padding: 0 15px 0 10px;
   margin: 0;
   border: 1px solid var(--sc-hair-strong);
   border-radius: 999px;
@@ -226,7 +226,10 @@
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -234,6 +237,35 @@
     border-color 0.18s ease,
     box-shadow 0.2s ease,
     background-color 0.18s ease;
+}
+
+.scratch__launcher.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  transform: none;
+  border-color: color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 86%, var(--sc-hair-strong));
+  box-shadow:
+    var(--sc-bevel),
+    var(--sc-shadow-hover),
+    0 0 20px -4px color-mix(in srgb, var(--scene-edge-glow, var(--sc-brass-line)) 48%, transparent);
+}
+
+.scratch__launcher-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  margin-right: -3px;
+  color: var(--sc-ink-3);
+  opacity: 0.56;
+  flex: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.scratch__launcher:hover .scratch__launcher-grip,
+.scratch__launcher.is-dragging .scratch__launcher-grip {
+  opacity: 0.96;
+  color: var(--sc-ink-2);
 }
 
 .scratch__launcher::before {
@@ -271,7 +303,7 @@
   transform: rotate(-7deg) scale(1.04);
 }
 
-.scratch__launcher:active {
+.scratch__launcher:active:not(.is-dragging) {
   transform: translateY(0.5px) scale(0.975);
 }
 

@@ -3580,6 +3580,38 @@ details.reference > p {
   gap: 9px;
 }
 
+.sheet-backdrop--centered {
+  align-items: center;
+  padding: 20px;
+}
+.sheet.sheet--centered {
+  max-width: 440px;
+  border-bottom: 1px solid var(--glass-border-strong, var(--line-strong));
+  border-radius: 20px;
+  padding-bottom: 0;
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.18)), 0 24px 64px -16px rgba(0, 0, 0, 0.56);
+  animation: modal-pop-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root[data-theme='light'] .sheet.sheet--centered {
+  box-shadow: var(--glass-bevel, inset 0 1px 0 rgba(255, 255, 255, 0.98)), 0 24px 56px -18px rgba(15, 23, 42, 0.22);
+}
+.sheet.sheet--centered .sheet-head {
+  padding: 16px 16px 12px 20px;
+}
+.sheet.sheet--centered .sheet-foot {
+  padding: 12px 20px 18px;
+}
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ------------------------------ 提示 / 启动 ------------------------------ */
 
 .toast {

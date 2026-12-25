@@ -774,6 +774,8 @@ export function ThemeStudio({
   const scrollTimerRef = useRef<number | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
+  const previewMode = config.enabled ? editMode : resolvedTheme;
+  const previewTokens = config[previewMode];
   const editTokens = config[editMode];
   const defaultTokens = editMode === 'dark' ? DEFAULT_DARK_TOKENS : DEFAULT_LIGHT_TOKENS;
   const swatches = editMode === 'dark' ? DARK_SWATCHES : LIGHT_SWATCHES;
@@ -919,14 +921,17 @@ export function ThemeStudio({
   };
 
   const handleSeparationPreset = (level: 'soft' | 'clear' | 'solid') => {
-    const nextTokens = applySeparationPreset(editTokens, editMode, level);
+    const targetMode = config.enabled ? editMode : resolvedTheme;
+    const nextTokens = applySeparationPreset(config[targetMode], targetMode, level);
+    if (!config.enabled) setEditMode(targetMode);
     commit({
       ...config,
+      enabled: true,
       activePresetId: undefined,
-      [editMode]: nextTokens,
+      [targetMode]: nextTokens,
     });
     const labels = { soft: '柔和磨砂', clear: '清晰分层', solid: '纯色高对比' };
-    onToast(`已将${editMode === 'dark' ? '空夜' : '晨曦'}轨道切为「${labels[level]}」`);
+    onToast(`已将${targetMode === 'dark' ? '空夜' : '晨曦'}轨道切为「${labels[level]}」`);
   };
 
   const handleGenerateHarmony = () => {
@@ -961,8 +966,15 @@ export function ThemeStudio({
   };
 
   const handleFixContrast = () => {
-    const readable = pickReadableInk(editTokens.surface);
-    patchEditTokens({ text: readable });
+    const targetMode = config.enabled ? editMode : resolvedTheme;
+    const readable = pickReadableInk(config[targetMode].surface);
+    if (!config.enabled) setEditMode(targetMode);
+    commit({
+      ...config,
+      enabled: true,
+      activePresetId: undefined,
+      [targetMode]: { ...config[targetMode], text: readable },
+    });
     onToast('已自动校准正文文字高对比色');
   };
 
@@ -1159,61 +1171,10 @@ export function ThemeStudio({
         </div>
       </div>
 
-      {/* Disabled state: 1-click preset try-on strip */}
-      {!config.enabled && (
-        <div className="ts-quick-strip">
-          <div className="ts-quick-strip-head">
-            <strong>一键试装精选护眼预设</strong>
-            <span>点击任意预设立即启用工坊并生效（支持随时关闭）</span>
-          </div>
-          <div className="ts-quick-grid">
-            {THEME_PRESETS.map((preset) => {
-              const t = preset[resolvedTheme];
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="ts-preset-mini"
-                  title={preset.desc}
-                  onClick={() => applyPreset(preset.id, true)}
-                >
-                  <span
-                    className="ts-preset-mini-swatch"
-                    style={{ backgroundColor: t.bg }}
-                    aria-hidden="true"
-                  >
-                    <span
-                      className="ts-preset-mini-card"
-                      style={{
-                        backgroundColor: t.surface,
-                        borderColor: hexToRgba(t.border, 0.24),
-                      }}
-                    >
-                      <span
-                        className="ts-preset-mini-line"
-                        style={{ backgroundColor: t.text }}
-                      />
-                      <span
-                        className="ts-preset-mini-dot"
-                        style={{ backgroundColor: t.accent }}
-                      />
-                    </span>
-                  </span>
-                  <span className="ts-preset-mini-meta">
-                    <span className="ts-preset-mini-name">{preset.name}</span>
-                    <span className="ts-preset-mini-tag">{preset.tag}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Enabled state: Full Studio Workbench */}
-      {config.enabled && (
-        <div className="ts-workbench">
-          {/* A. Active Track Switcher & Quick Utility Bar */}
+      {/* Unified Studio Workbench: live preview & curated presets always shown in identical style */}
+      <div className="ts-workbench">
+        {/* A. Active Track Switcher & Quick Utility Bar (only when enabled) */}
+        {config.enabled && (
           <div className="ts-toolbar">
             <div className="ts-toolbar-left">
               <div className="ts-mode-switch" role="group" aria-label="编辑轨道切换">
@@ -1263,79 +1224,88 @@ export function ThemeStudio({
               </button>
             </div>
           </div>
+        )}
 
-          {/* B. Interactive Live Mini-Preview Stage + Diagnostics */}
-          <ThemeLivePreview
-            tokens={editTokens}
-            mode={editMode}
-            fontStyle={config.fontStyle}
-            onFixContrast={handleFixContrast}
-            onFixSeparation={() => handleSeparationPreset('clear')}
-          />
+        {/* B. Interactive Live Mini-Preview Stage + Diagnostics (shown by default) */}
+        <ThemeLivePreview
+          tokens={previewTokens}
+          mode={previewMode}
+          fontStyle={config.fontStyle}
+          onFixContrast={handleFixContrast}
+          onFixSeparation={() => handleSeparationPreset('clear')}
+        />
 
-          {/* C. Curated Preset Gallery */}
-          <div className="ts-block">
-            <div className="ts-block-head">
-              <h3 className="ts-block-title">8 套精选护眼与高分层预设</h3>
-              <span className="ts-block-hint">双轨道同步切换 · 随时可在下方按需精修</span>
-            </div>
-            <div className="ts-presets-grid">
-              {THEME_PRESETS.map((preset) => {
-                const t = preset[editMode];
-                const isActive = config.activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`ts-preset-card${isActive ? ' is-active' : ''}`}
-                    onClick={() => applyPreset(preset.id, false)}
+        {/* C. Curated Preset Gallery (identical size and style whether enabled or disabled) */}
+        <div className="ts-block">
+          <div className="ts-block-head">
+            <h3 className="ts-block-title">8 套精选护眼与高分层预设</h3>
+            <span className="ts-block-hint">
+              {config.enabled
+                ? '双轨道同步切换 · 随时可在下方按需精修'
+                : '点击任意预设立即启用工坊并生效（支持随时关闭）'}
+            </span>
+          </div>
+          <div className="ts-presets-grid">
+            {THEME_PRESETS.map((preset) => {
+              const t = preset[previewMode];
+              const isActive = config.enabled && config.activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`ts-preset-card${isActive ? ' is-active' : ''}`}
+                  title={preset.desc}
+                  onClick={() => applyPreset(preset.id, !config.enabled)}
+                >
+                  <div
+                    className="ts-preset-thumb"
+                    style={{ backgroundColor: t.bg }}
+                    aria-hidden="true"
                   >
                     <div
-                      className="ts-preset-thumb"
-                      style={{ backgroundColor: t.bg }}
-                      aria-hidden="true"
+                      className="ts-preset-thumb-card"
+                      style={{
+                        backgroundColor: hexToRgba(t.surface, t.surfaceAlpha),
+                        borderColor: hexToRgba(t.border, 0.25 * t.borderStrength),
+                      }}
                     >
-                      <div
-                        className="ts-preset-thumb-card"
-                        style={{
-                          backgroundColor: hexToRgba(t.surface, t.surfaceAlpha),
-                          borderColor: hexToRgba(t.border, 0.25 * t.borderStrength),
-                        }}
-                      >
-                        <div className="ts-preset-thumb-row">
-                          <span
-                            className="ts-preset-thumb-bar"
-                            style={{ backgroundColor: t.text }}
-                          />
-                          <span
-                            className="ts-preset-thumb-dot"
-                            style={{ backgroundColor: t.accent }}
-                          />
-                        </div>
+                      <div className="ts-preset-thumb-row">
                         <span
-                          className="ts-preset-thumb-bar ts-preset-thumb-bar--sm"
-                          style={{ backgroundColor: t.text2 }}
+                          className="ts-preset-thumb-bar"
+                          style={{ backgroundColor: t.text }}
+                        />
+                        <span
+                          className="ts-preset-thumb-dot"
+                          style={{ backgroundColor: t.accent }}
                         />
                       </div>
-                      {isActive && (
-                        <span className="ts-preset-check">
-                          <Icon name="check" size={11} />
-                        </span>
-                      )}
+                      <span
+                        className="ts-preset-thumb-bar ts-preset-thumb-bar--sm"
+                        style={{ backgroundColor: t.text2 }}
+                      />
                     </div>
+                    {isActive && (
+                      <span className="ts-preset-check">
+                        <Icon name="check" size={11} />
+                      </span>
+                    )}
+                  </div>
 
-                    <div className="ts-preset-info">
-                      <div className="ts-preset-head">
-                        <span className="ts-preset-name">{preset.name}</span>
-                        <span className="ts-preset-tag">{preset.tag}</span>
-                      </div>
-                      <p className="ts-preset-desc">{preset.desc}</p>
+                  <div className="ts-preset-info">
+                    <div className="ts-preset-head">
+                      <span className="ts-preset-name">{preset.name}</span>
+                      <span className="ts-preset-tag">{preset.tag}</span>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                    <p className="ts-preset-desc">{preset.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
+        </div>
+
+        {config.enabled && (
+          <>
 
           {/* Instant Power Tools: Hierarchy Quick-Adjust + Single-Color Auto Harmony */}
           <div className="ts-power-grid">
@@ -2186,8 +2156,9 @@ export function ThemeStudio({
               )}
             </div>
           </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -132,15 +132,46 @@
   border: 1px solid var(--aw-border);
   border-radius: 12px;
   box-shadow: var(--aw-inset);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.audio-ws__group.has-active {
+  border-color: color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 48%, var(--aw-border-strong));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 9%, transparent) 0%,
+      transparent 100%
+    ),
+    var(--aw-surface-sub);
+  box-shadow:
+    var(--aw-inset),
+    0 0 0 1px color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 22%, transparent);
 }
 
 .audio-ws__group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--aw-ink-3);
   padding: 0 2px;
+  transition: color 0.18s ease;
+}
+
+.audio-ws__group.has-active .audio-ws__group-label {
+  color: var(--aw-ink);
+}
+
+.audio-ws__group-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aw-ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--aw-ok) 68%, transparent);
 }
 
 .audio-ws__group-pills {
@@ -151,6 +182,10 @@
 
 .audio-ws__pill {
   flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 34px;
   padding: 0 11px;
   font-size: 0.8rem;
@@ -182,27 +217,105 @@
   color: var(--aw-primary-ink);
   background: var(--aw-primary-bg);
   background-origin: border-box;
-  border-color: transparent;
-  box-shadow: var(--aw-shadow);
-  font-weight: 600;
+  border-color: color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 58%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 34%, transparent),
+    var(--aw-shadow);
+  font-weight: 650;
+  animation: audio-pill-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .audio-ws__pill.is-active:hover {
   background: var(--aw-primary-hover);
   background-origin: border-box;
   color: var(--aw-primary-ink);
-  box-shadow: var(--aw-shadow-hover);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 42%, transparent),
+    var(--aw-shadow-hover);
+}
+
+.audio-ws__pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--aw-ok);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--aw-ok) 25%, transparent);
+}
+
+@keyframes audio-pill-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .audio-ws__desc {
   margin: 0;
-  padding: 9px 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   font-size: 0.77rem;
   line-height: 1.5;
   color: var(--aw-ink-2);
-  background: var(--aw-surface-sub);
-  border: 1px solid var(--aw-border);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--aw-ok) 8%, transparent) 0%,
+      transparent 45%
+    ),
+    var(--aw-surface-sub);
+  border: 1px solid color-mix(in srgb, var(--aw-ok) 28%, var(--aw-border));
+  border-left: 3px solid var(--aw-ok);
   border-radius: 10px;
+  animation: audio-desc-flash 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-ws__active-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--aw-ok);
+  background: color-mix(in srgb, var(--aw-ok) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aw-ok) 34%, transparent);
+  white-space: nowrap;
+}
+
+.audio-ws__active-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aw-ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--aw-ok) 65%, transparent);
+}
+
+.audio-ws__desc-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+@keyframes audio-desc-flash {
+  0% {
+    opacity: 0.65;
+    border-color: var(--aw-ok);
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--aw-ok) 28%, var(--aw-border));
+    transform: translateY(0);
+  }
 }
 
 /* ---------- 独立渐入 / 渐出包络控制条 ---------- */
@@ -303,9 +416,21 @@
 }
 
 .audio-ws__style-btn b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.81rem;
   font-weight: 600;
   color: inherit;
+}
+
+.audio-ws__style-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--aw-ok);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--aw-ok) 25%, transparent);
 }
 
 .audio-ws__style-btn small {
@@ -325,8 +450,11 @@
   color: var(--aw-primary-ink);
   background: var(--aw-primary-bg);
   background-origin: border-box;
-  border-color: transparent;
-  box-shadow: var(--aw-shadow);
+  border-color: color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 58%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent, var(--obs-brass, #c4b79e)) 32%, transparent),
+    var(--aw-shadow);
+  animation: audio-pill-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- 通用播放/暂停圆钮与可拖动进度条 ---------- */
@@ -1007,25 +1135,55 @@
   box-shadow: var(--aw-inset);
 }
 
-.audio-ws__cli-hint {
+.audio-ws__doc-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
+  gap: 12px;
+  padding: 11px 14px;
   border-radius: 10px;
   background: var(--aw-surface-sub);
   border: 1px solid var(--aw-border);
-  font-size: 0.72rem;
-  color: var(--aw-ink-3);
+  color: var(--aw-ink);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
 }
 
-.audio-ws__cli-hint code {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
-  font-size: 0.7rem;
-  color: var(--aw-ink-2);
+.audio-ws__doc-link:hover {
+  border-color: var(--aw-border-strong);
+  background: var(--aw-surface-hover);
+  transform: translateY(-1px);
+}
+
+.audio-ws__doc-link-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.audio-ws__doc-link-copy strong {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--aw-ink);
+}
+
+.audio-ws__doc-link-copy span {
+  font-size: 0.71rem;
+  color: var(--aw-ink-3);
   word-break: break-all;
+}
+
+.audio-ws__doc-link-cta {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--obs-brass, var(--aw-ink));
+  background: var(--obs-brass-soft, var(--aw-pill-bg));
+  border: 1px solid var(--obs-brass-line, var(--aw-border-strong));
+  white-space: nowrap;
 }
 
 /* ---------- 响应式与动效收敛 ---------- */
@@ -1084,7 +1242,14 @@
   .audio-ws__pill:hover,
   .audio-ws__style-btn:hover,
   .audio-ws__play-btn:hover,
-  .audio-ws__btn:hover {
+  .audio-ws__btn:hover,
+  .audio-ws__doc-link:hover {
     transform: none;
+  }
+
+  .audio-ws__pill.is-active,
+  .audio-ws__style-btn.is-active,
+  .audio-ws__desc {
+    animation: none;
   }
 }

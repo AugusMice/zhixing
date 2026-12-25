@@ -128,6 +128,11 @@
   box-shadow: var(--glass-bevel), var(--diy-shadow-3);
 }
 
+:root[data-custom-theme='on'] .sheet.sheet--centered,
+:root[data-custom-theme='on'][data-theme='light'] .sheet.sheet--centered {
+  border-radius: var(--diy-radius-lg);
+}
+
 /* ── 3. Global Shell (styles-shell.css) ────────────────────────────────────── */
 
 :root[data-custom-theme='on'],

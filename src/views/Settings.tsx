@@ -9,7 +9,7 @@ import {
 } from '../engine/store';
 import { AUDIO_PACK_META, normalizeAudioPack } from '../engine/audio';
 import { THEME_PRESETS } from '../lib/themeStudio';
-import { CREW } from '../data/crew';
+import { CREW, crewAsset, type PoseKey } from '../data/crew';
 import { dateKey, pct, relativeTime } from '../lib/format';
 import { navigate } from '../lib/router';
 import { Icon, type IconName } from '../components/Icon';
@@ -36,6 +36,8 @@ const CATEGORY_SHORT_LABEL: Record<SettingsCategoryId, string> = {
   audio: '形象与音效',
   system: '数据与高级',
 };
+
+const GITHUB_REPO_URL = 'https://github.com/AugusMice/zhixing';
 
 const AUDIO_PACK_LABEL_OVERRIDE: Record<string, string> = {
   meme_cn: '中文网梗',
@@ -631,13 +633,17 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
 
   const workspaceMode = data.settings.workspaceMode ?? 'joint';
   const activeCrewId = data.settings.activeCrewId ?? 'math';
+  const activeCrew = useMemo(
+    () => CREW.find((c) => c.id === activeCrewId) ?? CREW[0],
+    [activeCrewId],
+  );
+  const [previewPose, setPreviewPose] = useState<Extract<PoseKey, 'base' | 'pose_praise' | 'pose_guide'>>('base');
   const audioPack = data.settings.audioPack ?? 'quiet';
   const tactileStyle = data.settings.tactileStyle ?? 'valorant';
   const audioFadeIn = data.settings.audioFadeIn === true;
   const audioFadeOut = data.settings.audioFadeOut === true;
   const autoNextDelaySec = Math.max(0.5, Math.min(10, data.settings.autoNextDelaySec ?? 1));
   const muted = data.settings.muted === true;
-  const previewSubjectId = data.settings.examSubjects?.[0] ?? content.subjects[0]?.id ?? null;
 
   const debugInspector = data.settings.debugInspector === true;
   const debugShowMutedAudio = data.settings.debugShowMutedAudio !== false;
@@ -1409,6 +1415,56 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                           );
                         })}
                       </div>
+
+                      <div
+                        className="settings-crew-preview"
+                        style={{ ['--crew-color' as string]: activeCrew.color }}
+                        aria-live="polite"
+                      >
+                        <div className="settings-crew-preview__stage" aria-hidden="true">
+                          <img
+                            key={`${activeCrew.id}:${previewPose}`}
+                            className="settings-crew-preview__img"
+                            src={crewAsset(activeCrew, previewPose)}
+                            alt={`${activeCrew.name}立绘预览`}
+                            draggable={false}
+                          />
+                        </div>
+                        <div className="settings-crew-preview__info" key={activeCrew.id}>
+                          <div className="settings-crew-preview__head">
+                            <span className="settings-crew-preview__code">{activeCrew.code}</span>
+                            <strong className="settings-crew-preview__name">{activeCrew.name}</strong>
+                            <span className="settings-crew-preview__title">{activeCrew.title}</span>
+                          </div>
+                          <p className="settings-crew-preview__trait">{activeCrew.trait}</p>
+                          <blockquote className="settings-crew-preview__quote">
+                            「{previewPose === 'pose_praise'
+                              ? activeCrew.praiseLines[0]
+                              : previewPose === 'pose_guide'
+                                ? activeCrew.guideLines[0]
+                                : activeCrew.idleLines[0]}」
+                          </blockquote>
+                          <div className="settings-crew-preview__poses" role="group" aria-label="立绘姿态预览">
+                            {(
+                              [
+                                { id: 'base', label: '站姿' },
+                                { id: 'pose_praise', label: '称赞' },
+                                { id: 'pose_guide', label: '引导' },
+                              ] as const
+                            ).map((pose) => (
+                              <button
+                                key={pose.id}
+                                type="button"
+                                className={`settings-crew-pose-btn${previewPose === pose.id ? ' is-on' : ''}`}
+                                aria-pressed={previewPose === pose.id}
+                                onClick={() => setPreviewPose(pose.id)}
+                              >
+                                {pose.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
                     <Segmented
@@ -1425,7 +1481,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                   </div>
                   <div className="companion-preview">
                     <CompanionBar
-                      subjectId={previewSubjectId}
+                      subjectId={null}
                       activeCrewId={activeCrewId}
                       workspaceMode={workspaceMode}
                       onToggleWorkspaceMode={() =>
@@ -1438,7 +1494,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       streak={3}
                     />
                     <p className="companion-preview__hint">
-                      实时预览：刷题页顶部的陪伴栏效果，随上方模式与下方音效配置同步变化。
+                      实时预览：刷题页顶部的陪伴栏效果，随上方角色、模式与下方音效配置同步变化。
                     </p>
                   </div>
                 </div>
@@ -1609,6 +1665,18 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
                       </div>
                       <span className="settings-row-meta">v0.9</span>
                     </div>
+                    <a
+                      href={GITHUB_REPO_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="settings-row settings-row--action settings-row--link"
+                    >
+                      <div className="settings-row-main">
+                        <strong className="settings-row-title">GitHub 开源仓库</strong>
+                        <span className="settings-row-hint">github.com/AugusMice/zhixing</span>
+                      </div>
+                      <Icon name="external-link" size={16} className="settings-row-icon" />
+                    </a>
                   </div>
                 </div>
               </section>
@@ -1621,6 +1689,7 @@ export function Settings({ query }: { query?: URLSearchParams } = {}) {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="清空学习记录？"
+        centered
         footer={
           <div className="sheet-actions">
             <button

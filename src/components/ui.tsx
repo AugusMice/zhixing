@@ -200,12 +200,14 @@ export function Sheet({
   title,
   children,
   footer,
+  centered = false,
 }: {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  centered?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -223,14 +225,17 @@ export function Sheet({
 
   if (!open) return null;
   return createPortal(
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      className={`sheet-backdrop${centered ? ' sheet-backdrop--centered' : ''}`}
+      onClick={onClose}
+    >
       <div
-        className="sheet"
+        className={`sheet${centered ? ' sheet--centered' : ''}`}
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sheet-grip" />
+        {!centered && <div className="sheet-grip" />}
         <div className="sheet-head">
           <div className="sheet-title">{title}</div>
           <button className="icon-btn" onClick={onClose} aria-label="关闭">
